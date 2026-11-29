@@ -541,6 +541,7 @@ document.getElementById('changeAccount').addEventListener('click',function(){
 });
 document.getElementById('connectedForget').addEventListener('click',function(){document.getElementById('forgetAccount').click();});
 function disconnectState(message){
+  authGeneration++;autoBackupPromise=null;
   hideConnectedCard();
   nuvioToken='';
   latestSourceFingerprint='';
@@ -948,6 +949,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     document.getElementById('checkSetupBtn').hidden=!(d.addons&&d.addons.length);
     document.getElementById('accountHint').textContent=rememberNotice||'';
     restoringRemembered=false;
+    startAutoBackup().then(function(){if(rememberNotice)document.getElementById('accountHint').textContent+=' '+rememberNotice;});
     maxWizardStep=2;
     showWizardStep(1);
   }catch(e){
@@ -962,9 +964,23 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
   }finally{setBusy(btn,false);}
 });
 
-document.getElementById('backupBtn').addEventListener('click',async function(){
-  var btn=this,box=document.getElementById('backupStatus');
-  if(!connected)return;
+// Respaldo automático al conectar (29-nov-2026): un tercio de las visitas se iba en el paso 2.
+// El respaldo se crea solo; «Continuar» lleva directo a preferencias. El paso 2 queda para restaurar y opciones avanzadas.
+var autoBackupPromise=null,authGeneration=0;
+function startAutoBackup(){
+  var hint=document.getElementById('accountHint');
+  hint.textContent='Creando el respaldo de seguridad de tus complementos…';
+  autoBackupPromise=runBackup(document.getElementById('backupBtn'),true).then(function(ok){
+    if(ok)hint.textContent='✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».';
+    else hint.textContent='✗ No se pudo crear el respaldo automático. Pulsa «Continuar» para reintentarlo.';
+    return ok;
+  });
+  return autoBackupPromise;
+}
+document.getElementById('backupBtn').addEventListener('click',function(){runBackup(this,false);});
+async function runBackup(btn,auto){
+  var box=document.getElementById('backupStatus');
+  if(!connected)return false;
   setBusy(btn,true,'Creando y verificando…');
   try{
     var input=document.getElementById('aioBackupInput');
@@ -975,7 +991,9 @@ document.getElementById('backupBtn').addEventListener('click',async function(){
       catch(_){throw new Error('La exportación AIOStreams no es un JSON válido.');}
     }
     var mode=document.getElementById('aioInstallMode').value;
+    var gen=authGeneration;
     var d=await post('/api/backup',Object.assign({},authPayload(),{aioConfig:aioConfig}));
+    if(gen!==authGeneration)return false; // la cuenta o el perfil cambió mientras se respaldaba
     if(!d.verified)throw new Error('El servidor no confirmó la verificación');
     var partial=false;
     preparedBackupId=partial?'':d.backupId;
@@ -991,7 +1009,7 @@ document.getElementById('backupBtn').addEventListener('click',async function(){
     if(!partial)renderOrganizer(true);
     setSetupLocked(partial);
     maxWizardStep=partial?2:3;
-    showWizardStep(2);
+    if(!auto)showWizardStep(2);
     document.getElementById('nextBackup').hidden=partial;
     if(!partial){
       document.getElementById('backupBtn').className='secondary';
@@ -1028,6 +1046,7 @@ document.getElementById('backupBtn').addEventListener('click',async function(){
       URL.revokeObjectURL(a.href);
     });
     document.getElementById('accountHint').textContent=partial?'El AIOStreams actual requiere la contraseña original o su exportación JSON para actualizarlo.':'Copia verificada ✓. Ya puedes configurar.';
+    return !partial;
   }catch(e){
     backupReady=false;
     preparedBackupId='';
@@ -1040,8 +1059,9 @@ document.getElementById('backupBtn').addEventListener('click',async function(){
     setSetupLocked(true);
     box.className='result note bad show';
     box.textContent='No se habilitó la configuración: '+e.message;
+    return false;
   }finally{setBusy(btn,false);}
-});
+}
 
 document.getElementById('restoreJsonBtn').addEventListener('click',function(){
   if(connected) document.getElementById('restoreJsonInput').click();
@@ -1727,7 +1747,14 @@ document.getElementById('profileInput').addEventListener('change',async function
   }catch(e){alert('No se pudo importar: '+e.message);}
   finally{this.value='';}
 });
-document.getElementById('nextAccount').addEventListener('click',function(){if(connected)advanceWizardStep(2);});
+document.getElementById('nextAccount').addEventListener('click',async function(){
+  if(!connected)return;
+  var btn=this;
+  if(!backupReady&&autoBackupPromise){setBusy(btn,true,'Terminando el respaldo…');try{await autoBackupPromise;}finally{setBusy(btn,false);}}
+  if(backupReady){advanceWizardStep(3);return;}
+  // Si el respaldo automático falló, el paso 2 muestra el motivo y el botón para reintentar.
+  advanceWizardStep(2);
+});
 
 // Revisar mi configuración: detecta complementos caídos o retirados y permite quitarlos con respaldo.
 document.getElementById('checkSetupBtn').addEventListener('click',async function(){

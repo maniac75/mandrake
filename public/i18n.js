@@ -22,6 +22,10 @@ Cada vez más personas lo usan para configurar Stremio y Nuvio, así que quisimo
 . Guárdala en tus favoritos. El link anterior te seguirá trayendo aquí.	. Bookmark it. The old link will keep bringing you here.
 Si habías guardado tu cuenta o tus claves en este navegador, tendrás que escribirlas una vez más. ¡Gracias por usarlo!	If you had saved your account or keys in this browser, you'll need to enter them once more. Thanks for using it!
 Cerrar	Close
+Creando el respaldo de seguridad de tus complementos…	Creating the safety backup of your add-ons…
+✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».	✓ Safety backup created and verified. Tap “Continue”.
+✗ No se pudo crear el respaldo automático. Pulsa «Continuar» para reintentarlo.	✗ The automatic backup couldn't be created. Tap “Continue” to retry.
+Terminando el respaldo…	Finishing the backup…
 Recordar mis claves en este navegador	Remember my keys in this browser
 Guarda cifradas las claves Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini y Easynews para la próxima vez. Quedan sólo en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini and Easynews keys encrypted for next time. They stay only in this browser, never on the server. Use it only on a personal device: anyone using this browser will be able to reuse them.
 Olvidar claves guardadas	Forget saved keys
