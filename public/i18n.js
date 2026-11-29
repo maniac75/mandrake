@@ -36,7 +36,7 @@ complementos que no son parte de la configuración recomendada.	add-ons that are
 Los que marques abajo se conservan; los que no marques se quitan.	The ones you tick below are kept; the rest are removed.
 Todo lo que tienes hoy quedó en el	Everything you have today is in the
 respaldo verificado	verified backup
-: puedes volver atrás cuando quieras desde el paso 2 («Restaurar respaldo anterior»).	: you can go back anytime from step 2 (“Restore previous backup”).
+: puedes volver atrás cuando quieras desde el paso 2, en «Restaurar una configuración anterior».	: you can go back anytime from step 2, under “Restore a previous setup”.
 Detalles técnicos	Technical details
 Tus otros complementos: marca los que quieres conservar	Your other add-ons: tick the ones to keep
 Los marcados se vuelven a agregar con su misma configuración. Los que no marques se quitan, pero siguen en tu respaldo. Si hay variantes con el mismo ID, elige sólo una.	Ticked ones are added back with the same configuration. Unticked ones are removed but stay in your backup. If there are variants with the same ID, pick only one.

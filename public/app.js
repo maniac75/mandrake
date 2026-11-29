@@ -979,9 +979,18 @@ function startAutoBackup(){
   var hint=document.getElementById('accountHint');
   var cardLine=document.getElementById('connectedBackup');
   var say=function(t){hint.textContent=t;cardLine.textContent=t;};
+  var gen=authGeneration;
   say('Creando el respaldo de seguridad de tus complementos…');
   autoBackupPromise=runBackup(document.getElementById('backupBtn'),true).then(function(ok){
-    if(ok)say('✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».');
+    if(gen!==authGeneration)return false; // la cuenta cambió: no pisar el estado de la cuenta nueva
+    if(ok){
+      say('✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».');
+      // Copia propia opcional: el botón original queda en el paso 2, que ahora casi nadie ve.
+      var dl=document.createElement('button');
+      dl.type='button';dl.className='linkButton';dl.textContent='Descargar copia JSON';
+      dl.addEventListener('click',function(){var j=document.getElementById('downloadJsonBackup');if(j)j.click();});
+      cardLine.appendChild(document.createTextNode(' '));cardLine.appendChild(dl);
+    }
     else say('✗ No se pudo crear el respaldo automático. Pulsa «Continuar» para reintentarlo.');
     return ok;
   });
@@ -1251,7 +1260,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       '<li><span aria-hidden="true">＋ </span>Se instalarán <b>'+willAdd+'</b> '+(c.noDebrid?'complementos configurados por el wizard (modo gratuito, sin Debrid).':'complementos configurados por el wizard.')+'</li>'+
       (willRemove?'<li><span aria-hidden="true">✕ </span>Se quitarán <b>'+willRemove+'</b> complementos repetidos, caídos o reemplazados.</li>':'')+
       (asks.length?'<li><span aria-hidden="true">✋ </span>Tienes <b>'+asks.length+'</b> complementos que no son parte de la configuración recomendada. <b>Los que marques abajo se conservan; los que no marques se quitan.</b> <span id="keepCount"></span></li>':'')+
-      '<li><span aria-hidden="true">🛡 </span>Todo lo que tienes hoy quedó en el <b>respaldo verificado</b>: puedes volver atrás cuando quieras desde el paso 2 («Restaurar respaldo anterior»).</li>'+
+      '<li><span aria-hidden="true">🛡 </span>Todo lo que tienes hoy quedó en el <b>respaldo verificado</b>: puedes volver atrás cuando quieras desde el paso 2, en «Restaurar una configuración anterior».</li>'+
       '</ul></div>';
     html+='<details class="fold" id="planTech"><summary>Detalles técnicos</summary><pre>'+esc(summary.join('\n'))+'</pre></details>';
     html+='<details class="fold" id="planDetails"><summary>Ver cambios automáticos ('+(additions.length+fixed.length)+')</summary>';
