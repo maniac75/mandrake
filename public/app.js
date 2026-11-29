@@ -1247,7 +1247,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
     }
     var willAdd=additions.length+fixed.filter(function(p){return p.action==='replace';}).length;
     var willRemove=fixed.filter(function(p){return p.action!=='replace';}).length;
-    var html='<div class="planSummary"><h3>Así quedará tu '+esc(platformName())+'</h3><ul>'+
+    var html='<div class="planOverview"><h3>Así quedará tu '+esc(platformName())+'</h3><ul>'+
       '<li><span aria-hidden="true">＋ </span>Se instalarán <b>'+willAdd+'</b> '+(c.noDebrid?'complementos configurados por el wizard (modo gratuito, sin Debrid).':'complementos configurados por el wizard.')+'</li>'+
       (willRemove?'<li><span aria-hidden="true">✕ </span>Se quitarán <b>'+willRemove+'</b> complementos repetidos, caídos o reemplazados.</li>':'')+
       (asks.length?'<li><span aria-hidden="true">✋ </span>Tienes <b>'+asks.length+'</b> complementos que no son parte de la configuración recomendada. <b>Los que marques abajo se conservan; los que no marques se quitan.</b> <span id="keepCount"></span></li>':'')+

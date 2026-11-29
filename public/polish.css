@@ -51,7 +51,7 @@ footer{font-size:11px;line-height:1.5;text-align:center;color:#8498a2}
 .footerNote,.footerSupport{font-size:12px;line-height:1.5;opacity:.85;margin-top:6px}
 .footerSupport a{margin:0 2px}
 .supportCard{background:linear-gradient(135deg,rgba(255,170,60,.16),rgba(80,150,220,.08))}
-.planSummary{border-color:rgba(40,110,170,.35)}
+.planOverview{border-color:rgba(40,110,170,.35)}
 
 a.button{display:inline-flex;align-items:center;justify-content:center;border-radius:13px;padding:11px 16px;font-size:14px;font-weight:700;text-decoration:none}
 a.button.primary{background:#087f86;color:#fff;box-shadow:0 7px 18px rgba(8,127,134,.17)}
