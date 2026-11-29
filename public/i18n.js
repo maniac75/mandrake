@@ -26,6 +26,27 @@ Creando el respaldo de seguridad de tus complementos…	Creating the safety back
 ✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».	✓ Safety backup created and verified. Tap “Continue”.
 ✗ No se pudo crear el respaldo automático. Pulsa «Continuar» para reintentarlo.	✗ The automatic backup couldn't be created. Tap “Continue” to retry.
 Terminando el respaldo…	Finishing the backup…
+Se instalarán	Will install
+complementos configurados por el wizard.	add-ons configured by the wizard.
+complementos configurados por el wizard (modo gratuito, sin Debrid).	add-ons configured by the wizard (free mode, no Debrid).
+Se quitarán	Will remove
+complementos repetidos, caídos o reemplazados.	duplicate, broken or replaced add-ons.
+Tienes	You have
+complementos que no son parte de la configuración recomendada.	add-ons that aren't part of the recommended setup.
+Los que marques abajo se conservan; los que no marques se quitan.	The ones you tick below are kept; the rest are removed.
+Todo lo que tienes hoy quedó en el	Everything you have today is in the
+respaldo verificado	verified backup
+: puedes volver atrás cuando quieras desde el paso 2 («Restaurar respaldo anterior»).	: you can go back anytime from step 2 (“Restore previous backup”).
+Detalles técnicos	Technical details
+Tus otros complementos: marca los que quieres conservar	Your other add-ons: tick the ones to keep
+Los marcados se vuelven a agregar con su misma configuración. Los que no marques se quitan, pero siguen en tu respaldo. Si hay variantes con el mismo ID, elige sólo una.	Ticked ones are added back with the same configuration. Unticked ones are removed but stay in your backup. If there are variants with the same ID, pick only one.
+↗ Extra opcional: Subtitle Sync	↗ Optional extra: Subtitle Sync
+Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. El wizard no lo instala: se configura en su propia página con una cuenta gratuita de OpenSubtitles.	Finds subtitles in your languages and times them to the exact file you're watching. Works best with TorBox. The wizard doesn't install it: you set it up on its own page with a free OpenSubtitles account.
+Abrir subtitlesync.stream	Open subtitlesync.stream
+☕ ¿Te ahorró tiempo?	☕ Did it save you time?
+Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.	Mandrake is free and I maintain it myself: I fix add-ons that break and test new ones. If it helped you, a tip helps keep it that way.
+☕ Apoyar en Ko-fi	☕ Support on Ko-fi
+♥ GitHub Sponsors	♥ GitHub Sponsors
 Recordar mis claves en este navegador	Remember my keys in this browser
 Guarda cifradas las claves Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini y Easynews para la próxima vez. Quedan sólo en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini and Easynews keys encrypted for next time. They stay only in this browser, never on the server. Use it only on a personal device: anyone using this browser will be able to reuse them.
 Olvidar claves guardadas	Forget saved keys
@@ -717,6 +738,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^1 · Conecta tu cuenta (.*)$/,'1 · Connect your $1 account'],
     [/^Complementos actuales: (.*)$/,'Current addons: $1'],
     [/^Clave verificada con (.*?)\.$/,'Key verified with $1.'],
+    [/^Ahora: conservas (\d+) de (\d+)\.$/,'Now: keeping $1 of $2.'],
+    [/^Así quedará tu (Stremio|Nuvio)$/,'How your $1 will look'],
     [/^La clave fue rechazada por (.*?)\.$/,'The key was rejected by $1.'],
     [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
     [/^Ver complementos instalados \((.*)\)$/,'View installed addons ($1)'],

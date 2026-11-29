@@ -541,7 +541,7 @@ document.getElementById('changeAccount').addEventListener('click',function(){
 });
 document.getElementById('connectedForget').addEventListener('click',function(){document.getElementById('forgetAccount').click();});
 function disconnectState(message){
-  authGeneration++;autoBackupPromise=null;
+  authGeneration++;autoBackupPromise=null;var cb=document.getElementById('connectedBackup');if(cb)cb.textContent='';
   hideConnectedCard();
   nuvioToken='';
   latestSourceFingerprint='';
@@ -967,12 +967,22 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
 // Respaldo automático al conectar (29-nov-2026): un tercio de las visitas se iba en el paso 2.
 // El respaldo se crea solo; «Continuar» lleva directo a preferencias. El paso 2 queda para restaurar y opciones avanzadas.
 var autoBackupPromise=null,authGeneration=0;
+function addonHost(u){try{return new URL(String(u).replace(/^stremio:\/\//,'https://')).host;}catch(_){return '';}}
+function syncKeepCount(){
+  var el=document.getElementById('keepCount');if(!el)return;
+  var all=document.querySelectorAll('.keepExisting').length,kept=document.querySelectorAll('.keepExisting:checked').length;
+  el.textContent='Ahora: conservas '+kept+' de '+all+'.';
+}
+document.addEventListener('change',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('keepExisting'))syncKeepCount();});
+document.addEventListener('click',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('selectGroup'))setTimeout(syncKeepCount,0);});
 function startAutoBackup(){
   var hint=document.getElementById('accountHint');
-  hint.textContent='Creando el respaldo de seguridad de tus complementos…';
+  var cardLine=document.getElementById('connectedBackup');
+  var say=function(t){hint.textContent=t;cardLine.textContent=t;};
+  say('Creando el respaldo de seguridad de tus complementos…');
   autoBackupPromise=runBackup(document.getElementById('backupBtn'),true).then(function(ok){
-    if(ok)hint.textContent='✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».';
-    else hint.textContent='✗ No se pudo crear el respaldo automático. Pulsa «Continuar» para reintentarlo.';
+    if(ok)say('✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».');
+    else say('✗ No se pudo crear el respaldo automático. Pulsa «Continuar» para reintentarlo.');
     return ok;
   });
   return autoBackupPromise;
@@ -1235,7 +1245,15 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       else if(d.aioPreview.newInstallation)summary.push('AIOStreams nuevo: se aplicará el perfil seleccionado desde cero.');
       else summary.push('Comparación detallada AIOStreams no disponible: adjunta su exportación en el respaldo.');
     }
-    var html='<pre>'+esc(summary.join('\n'))+'</pre>';
+    var willAdd=additions.length+fixed.filter(function(p){return p.action==='replace';}).length;
+    var willRemove=fixed.filter(function(p){return p.action!=='replace';}).length;
+    var html='<div class="planSummary"><h3>Así quedará tu '+esc(platformName())+'</h3><ul>'+
+      '<li><span aria-hidden="true">＋ </span>Se instalarán <b>'+willAdd+'</b> '+(c.noDebrid?'complementos configurados por el wizard (modo gratuito, sin Debrid).':'complementos configurados por el wizard.')+'</li>'+
+      (willRemove?'<li><span aria-hidden="true">✕ </span>Se quitarán <b>'+willRemove+'</b> complementos repetidos, caídos o reemplazados.</li>':'')+
+      (asks.length?'<li><span aria-hidden="true">✋ </span>Tienes <b>'+asks.length+'</b> complementos que no son parte de la configuración recomendada. <b>Los que marques abajo se conservan; los que no marques se quitan.</b> <span id="keepCount"></span></li>':'')+
+      '<li><span aria-hidden="true">🛡 </span>Todo lo que tienes hoy quedó en el <b>respaldo verificado</b>: puedes volver atrás cuando quieras desde el paso 2 («Restaurar respaldo anterior»).</li>'+
+      '</ul></div>';
+    html+='<details class="fold" id="planTech"><summary>Detalles técnicos</summary><pre>'+esc(summary.join('\n'))+'</pre></details>';
     html+='<details class="fold" id="planDetails"><summary>Ver cambios automáticos ('+(additions.length+fixed.length)+')</summary>';
 
     additions.forEach(function(p){
@@ -1250,14 +1268,14 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
 
     html+='</details>';
     if(asks.length){
-      html+='<h3>Complementos actuales fuera del perfil: elige cuáles agregar</h3>';
-      html+='<div class="small" style="margin-bottom:8px">La instalación parte con una lista limpia. Marca solamente los complementos actuales que quieras volver a agregar; conservarán su URL y configuración. Si hay variantes con el mismo ID, elige sólo una.</div>';
+      html+='<h3>Tus otros complementos: marca los que quieres conservar</h3>';
+      html+='<div class="small" style="margin-bottom:8px">Los marcados se vuelven a agregar con su misma configuración. Los que no marques se quitan, pero siguen en tu respaldo. Si hay variantes con el mismo ID, elige sólo una.</div>';
       html+='<div class="actions" style="margin:0 0 10px"><button class="secondary selectGroup" type="button" data-group="existingAddons" data-checked="true">Seleccionar todos</button><button class="secondary selectGroup" type="button" data-group="existingAddons" data-checked="false">Borrar selección</button></div><div id="existingAddons">';
       var seenAsk={};
       asks.forEach(function(p){
         var key=addonIdentity(p),duplicate=!!(key&&seenAsk[key]);
         if(key)seenAsk[key]=true;
-        html+='<div class="check" style="margin:7px 0"><input class="keepExisting" type="checkbox" '+'value="'+(p.index-1)+'" data-addon-id="'+esc(key)+'"><label style="flex:1"><b>'+esc(p.name)+'</b> '+(duplicate?'<span class="rec-tag tag-redundant">ID REPETIDO · ELIGE UNO</span>':'<span class="rec-tag tag-rec">AGREGAR AL PERFIL</span>')+'<div class="small" style="overflow-wrap:anywhere">'+esc(p.url||'Sin URL')+'</div><div class="small">'+esc(p.reason)+'</div></label></div>';
+        html+='<div class="check" style="margin:7px 0"><input class="keepExisting" type="checkbox" '+'value="'+(p.index-1)+'" data-addon-id="'+esc(key)+'"><label style="flex:1"><b>'+esc(p.name)+'</b> '+(duplicate?'<span class="rec-tag tag-redundant">ID REPETIDO · ELIGE UNO</span>':'<span class="rec-tag tag-rec">AGREGAR AL PERFIL</span>')+'<div class="small" title="'+esc(p.url||'')+'">'+esc(addonHost(p.url)||'Sin URL')+'</div><div class="small">'+esc(p.reason)+'</div></label></div>';
       });
       html+='</div>';
     }
@@ -1269,6 +1287,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
     document.getElementById('configureBtn').disabled=true;
     box.className='result note good show';
     box.innerHTML=html;
+    syncKeepCount();
     document.getElementById('workHint').textContent='Plan revisado. Puedes configurar cuando estés conforme.';
   }catch(e){
     analysisDone=false;
@@ -1543,9 +1562,10 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       recoveryHtml+
       '<div class="note howToCheck"><b>Cómo comprobar que funciona:</b> abre '+platformName()+' (si ya estaba abierto, ciérralo y vuelve a abrirlo), busca una película conocida y entra a su ficha. Deberían aparecer enlaces de AIOStreams en la lista de fuentes. Si no aparece nada, espera un minuto y vuelve a intentar.'+
         (d.collections&&d.collections.applied?' En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.':'')+'</div>'+
-      '<div class="note supportNote"><b>☕ ¿Te ahorró tiempo?</b> El wizard es gratis y lo mantengo: arreglo los complementos que se caen y pruebo nuevos. Si quieres apoyarlo: '+
-        '<a class="link" href="https://ko-fi.com/supermaniac" target="_blank" rel="noopener noreferrer">Ko-fi</a> · '+
-        '<a class="link" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a></div>'+
+      '<div class="note subtitleSyncTip"><b>↗ Extra opcional: Subtitle Sync</b><div class="small">Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. El wizard no lo instala: se configura en su propia página con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream" target="_blank" rel="noopener">Abrir subtitlesync.stream</a></div></div>'+
+      '<div class="supportCard"><h3>☕ ¿Te ahorró tiempo?</h3><p>Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.</p>'+
+        '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/supermaniac" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
+        '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>'+
       (d.platform==='nuvio'&&Array.isArray(d.profiles)&&d.profiles.length>1?
         '<div class="note nuvioProfiles"><b>¿Tienes más perfiles en Nuvio?</b><div class="small">Copia esta misma configuración a otros perfiles de la cuenta. Antes de cambiar cada perfil, el wizard guarda su respaldo.</div>'+
         '<div class="checks">'+d.profiles.filter(function(p){return p.id!==d.profileId;}).map(function(p){

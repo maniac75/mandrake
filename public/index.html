@@ -255,6 +255,17 @@ footer{font-size:11px;line-height:1.5;text-align:center;color:var(--muted)}
 /* Aviso no oficial y apoyo (15-nov-2026) */
 .footerNote,.footerSupport{font-size:12px;line-height:1.5;opacity:.85;margin-top:6px}
 .footerSupport a{margin:0 2px}
+.supportCard{margin-top:14px;padding:18px;border-radius:16px;border:1px solid rgba(255,196,92,.45);background:linear-gradient(135deg,rgba(255,196,92,.14),rgba(129,211,255,.08));text-align:center}
+.supportCard h3{margin:0 0 6px;font-size:20px}
+.supportCard p{margin:0 auto 12px;max-width:560px}
+.supportButtons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.supportButtons a{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none}
+.supportButtons .kofi{background:#ff5e5b;color:#fff}
+.supportButtons .ghs{background:#24292f;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.planSummary{margin:0 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(129,211,255,.35)}
+.planSummary h3{margin:0 0 8px}
+.planSummary ul{margin:0;padding-left:20px}
+.planSummary li{margin:4px 0}
 @media(max-width:550px){.statusbar{flex-wrap:nowrap;gap:6px;align-items:center}.statusbar>*{margin:0!important}.statusbar>*{height:32px;display:inline-flex;align-items:center;box-sizing:border-box}.statusbar .pill{flex:0 1 auto}.statusbar .uiLanguage{flex:0 0 auto;gap:5px}}
 </style>
 <link rel="stylesheet" href="/polish.css" id="lightTheme">
@@ -304,6 +315,7 @@ footer{font-size:11px;line-height:1.5;text-align:center;color:var(--muted)}
   <div id="connectedCard" class="connectedCard" hidden role="status">
     <div class="connectedTitle">✓ <span id="connectedText">Conectado</span></div>
     <div class="small" id="connectedWho"></div>
+    <div class="small" id="connectedBackup" aria-live="polite"></div>
     <div class="actions" id="connectedActions"></div>
     <div class="small connectedLinks"><button class="linkButton" type="button" id="changeAccount">Cambiar de cuenta</button><span id="connectedForgetWrap" hidden> · <button class="linkButton" type="button" id="connectedForget">Olvidar cuenta guardada</button></span></div>
     <div class="small" id="connectedNotice"></div>
@@ -484,7 +496,6 @@ footer{font-size:11px;line-height:1.5;text-align:center;color:var(--muted)}
     <div class="check"><input id="subtitles" type="checkbox" checked><label for="subtitles"><b>SubSense</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Busca subtítulos en varias fuentes y los reúne en un solo complemento.</div></label></div>
     <div class="check"><input id="openSubtitles" type="checkbox" checked><label for="openSubtitles"><b>OpenSubtitles PRO</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Segundo proveedor de subtítulos para ampliar cobertura y servir de respaldo.</div></label></div>
     <div class="check"><input id="subSync" type="checkbox"><label for="subSync"><b>SubSync</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Agrega subtítulos ya corregidos cuando fueron hechos para otra velocidad de video (23,976 o 25 cuadros por segundo), el desfase que va creciendo durante la película. No pide cuentas ni claves. Es un complemento nuevo: si no te convence, desactívalo.</div></label></div>
-    <div class="check linkCheck"><span aria-hidden="true" style="flex:none;width:18px;text-align:center;font-weight:700">↗</span><div><b>Subtitle Sync</b> <span class="rec-tag tag-opt">OPCIONAL · EXTERNO</span><div class="small">Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. Se configura en su propia página con una cuenta gratuita de OpenSubtitles: <a href="https://subtitlesync.stream" target="_blank" rel="noopener">abrir subtitlesync.stream</a>.</div></div></div>
     <div class="check"><input id="stores" type="checkbox" checked><label for="stores"><b>Store por Debrid</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Catálogo para explorar lo que ya tienes guardado en cada servicio Debrid.</div></label></div>
   </div>
   <div class="small" style="margin-top:11px">AIOStreams reúne las fuentes principales. Aquí puedes sumar subtítulos, tráileres y otras opciones. AIOMetadata se instala siempre.</div>
