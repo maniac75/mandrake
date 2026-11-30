@@ -1561,6 +1561,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
           '<button class="secondary" id="copyAioCredentials" type="button">Copiar ambos</button>'+
           (window.PasswordCredential&&navigator.credentials?'<button class="primary" id="storeAioCredentials" type="button">Guardar en el navegador</button>':'')+
           '<button class="secondary" id="exportAioCsv" type="button">Descargar para gestor de contraseñas</button>'+
+          '<button class="secondary" id="rememberAioBtn" type="button">Recordar en este navegador para actualizarlo después</button>'+
         '</div>'+
         '<p class="small" id="aioSaveHint" hidden></p>'+
         '<div class="credentialWarning"><b>Importante:</b> el wizard no guarda esta contraseña en el servidor ni en sus respaldos. Se mantiene sólo durante esta sesión y en el JSON que descargues. <b>Antes de cerrar o recargar esta página, guárdala en un gestor de contraseñas o en otro lugar seguro.</b></div>'+
@@ -1647,6 +1648,14 @@ document.getElementById('configureBtn').addEventListener('click',async function(
           saveHint.hidden=false;
           saveHint.textContent='El navegador no permitió guardarlo. Usa «Descargar para gestor de contraseñas» o cópialo a mano.';
         }
+      });
+      var rememberAioBtn=document.getElementById('rememberAioBtn');
+      if(rememberAioBtn)rememberAioBtn.addEventListener('click',async function(){
+        try{
+          await saveRememberedAio(lastRecovery.uuid,lastRecovery.password,aioPrefsFromForm());
+          rememberAioBtn.textContent='Recordado en este navegador ✓';rememberAioBtn.disabled=true;
+          saveHint.hidden=false;saveHint.textContent='Quedó cifrado en este navegador. Para actualizar AIOStreams después, conecta tu cuenta y pulsa «Revisar y actualizar».';
+        }catch(_){saveHint.hidden=false;saveHint.textContent='Este navegador no permitió guardarlo cifrado.';}
       });
       var csvButton=document.getElementById('exportAioCsv');
       if(csvButton)csvButton.addEventListener('click',function(){
@@ -1807,9 +1816,47 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     }else{
       html+='<div class="small">✓ No hay complementos caídos ni retirados. Si quieres la configuración más reciente del wizard, continúa al respaldo y vuelve a aplicar.</div>';
     }
+    var updates=d.results.filter(function(r){return r.update;});
+    if(updates.length){
+      html+='<h3 style="margin-top:14px">Hay versiones nuevas de '+updates.length+' complemento(s)</h3>'+
+        '<div class="small">Se actualizan desde su misma dirección: tus claves y ajustes no cambian. Antes se guarda un respaldo.</div>'+
+        '<div class="checks" style="margin-top:8px">'+updates.map(function(r,i){
+          var what=r.update.contentOnly?'Catálogos o funciones nuevas':(r.update.from||'?')+' → '+(r.update.to||'?');
+          return '<div class="check"><input class="refreshAddon" type="checkbox" checked id="upA'+i+'" value="'+esc(r.url)+'"><label for="upA'+i+'"><b>'+esc(r.name)+'</b><div class="small">'+esc(what)+'</div></label></div>';
+        }).join('')+'</div>'+
+        '<div class="actions"><button class="primary" id="refreshAddonsBtn" type="button">Actualizar los marcados (con respaldo)</button></div>';
+    }else if(d.platform!=='nuvio'){
+      html+='<div class="small" style="margin-top:8px">✓ Todos tus complementos están en su versión más reciente.</div>';
+    }else{
+      html+='<div class="small" style="margin-top:8px">Nuvio lee la versión al día de cada complemento por sí solo.</div>';
+    }
+    if(d.aioManageable){
+      html+='<div class="note" id="aioUpdateBox" style="margin-top:14px"><b>AIOStreams: ponerlo al día</b>'+
+        '<div class="small">Aplica la configuración más reciente del wizard (plantilla Tamtaro y ajustes) conservando tus servicios Debrid y sus claves. Necesita la clave de edición de tu AIOStreams; el wizard no la guarda.</div>'+
+        '<div id="aioCredState" class="small" style="margin:8px 0"></div>'+
+        '<div id="aioCredFields" class="grid" hidden>'+
+          '<div><label for="aioUpdUuid">UUID de AIOStreams</label><input id="aioUpdUuid" autocomplete="username" spellcheck="false" value="'+esc(d.aioUuid||'')+'" readonly></div>'+
+          '<div><label for="aioUpdPass">Clave de edición / contraseña</label><input id="aioUpdPass" type="password" autocomplete="current-password"></div>'+
+        '</div>'+
+        '<div class="check" id="aioRememberRow" hidden><input id="aioUpdRemember" type="checkbox" checked><label for="aioUpdRemember">Recordar en este navegador para la próxima vez (cifrado)</label></div>'+
+        '<div class="actions"><button class="secondary" id="aioFromBrowser" type="button" hidden>Usar la guardada en el navegador</button><button class="secondary" id="aioPreviewBtn" type="button">Ver qué cambia</button><button class="primary" id="aioApplyBtn" type="button" hidden>Actualizar AIOStreams</button></div>'+
+        '<div id="aioUpdateResult" class="small"></div></div>';
+    }
     if(!d.hasAio)html+='<div class="small">Esta cuenta no tiene AIOStreams: el wizard te lo puede instalar.</div>';
     box.className='result note show '+(problems.length?'warn':'good');
     box.innerHTML=html;
+    var refreshBtn=document.getElementById('refreshAddonsBtn');
+    if(refreshBtn)refreshBtn.addEventListener('click',async function(){
+      var urls=Array.from(box.querySelectorAll('.refreshAddon:checked')).map(function(x){return x.value;});
+      if(!urls.length){alert('Marca al menos un complemento.');return;}
+      setBusy(refreshBtn,true,'Actualizando…');
+      try{
+        var r=await post('/api/refresh-addons',Object.assign({},authPayload(),{urls:urls,sourceFingerprint:d.sourceFingerprint}));
+        if(r.backupId)backupVaultAdd(r.backupId);
+        refreshBtn.closest('.actions').outerHTML='<div class="note good">✓ '+(r.updated.length?'Actualizados: '+r.updated.map(function(u){return esc(u.name)+(u.contentOnly?'':' ('+esc(u.to)+')');}).join(', ')+'. Respaldo: '+esc(r.backupLabel||'guardado en este navegador')+'. Cierra y vuelve a abrir Stremio para verlos.':esc(r.message||'Ya estaban al día.'))+'</div>';
+      }catch(e){alert('No se pudo actualizar: '+e.message);setBusy(refreshBtn,false);}
+    });
+    if(d.aioManageable)setupAioUpdate(d);
     var rm=document.getElementById('removeAddonsBtn');
     if(rm)rm.addEventListener('click',async function(){
       var urls=Array.from(box.querySelectorAll('.removeAddon:checked')).map(function(x){return x.value;});
@@ -2238,6 +2285,42 @@ document.getElementById('factoryBtn').addEventListener('click',async function(){
 // ---- Recordar claves en este navegador (opcional) ----
 // Mismo cifrado que «Recordar cuenta»: AES-GCM con una llave no exportable guardada en IndexedDB.
 var rememberedKeysStorage='stremio-wizard-keys-v1';
+// AIOStreams recordado (30-nov-2026): UUID, clave de edición y preferencias, cifrados con la clave no exportable
+// del navegador, para actualizarlo después sin escribir nada. Nunca se envían al servidor salvo al actualizar.
+var rememberedAioStorage='mandrake-aio-v1';
+async function readRememberedAioMap(){
+  var saved=localStorage.getItem(rememberedAioStorage);if(!saved)return {};
+  try{
+    var r=JSON.parse(saved);if(r.v!==1)return {};
+    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(r.iv)},await rememberedCryptoKey(),base64ToBytes(r.data));
+    return JSON.parse(new TextDecoder().decode(plain))||{};
+  }catch(_){return {};}
+}
+async function writeRememberedAioMap(map){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var enc=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await rememberedCryptoKey(),new TextEncoder().encode(JSON.stringify(map)));
+  localStorage.setItem(rememberedAioStorage,JSON.stringify({v:1,iv:bytesToBase64(iv),data:bytesToBase64(new Uint8Array(enc))}));
+}
+async function saveRememberedAio(uuid,password,prefs){
+  var map=await readRememberedAioMap();
+  map[uuid]={password:password,prefs:prefs||null,savedAt:new Date().toISOString()};
+  await writeRememberedAioMap(map);
+}
+async function getRememberedAio(uuid){var map=await readRememberedAioMap();return uuid&&map[uuid]?map[uuid]:null;}
+async function forgetRememberedAio(uuid){var map=await readRememberedAioMap();delete map[uuid];await writeRememberedAioMap(map);}
+function aioPrefsFromForm(){
+  var c=collect(),out={};
+  ['language','audioLanguages','subtitleLanguages','startPreset','profileMode','anime','no4k','cachedOnly'].forEach(function(k){if(k in c)out[k]=c[k];});
+  return out;
+}
+async function aioPasswordFromBrowser(uuid){
+  if(!window.PasswordCredential||!navigator.credentials)return '';
+  try{
+    var cred=await navigator.credentials.get({password:true,mediation:'optional'});
+    if(cred&&cred.password&&(!uuid||cred.id===uuid))return cred.password;
+  }catch(_){}
+  return '';
+}
 function collectKeysForStorage(){
   var debrids=Array.from(document.querySelectorAll('.debrid')).map(function(row){
     var service=row.querySelector('.service').value,entry={service:service,key:row.querySelector('.key').value.trim()};
@@ -2410,3 +2493,58 @@ if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEv
   var legacy=document.getElementById('legacyBackupNote');
   if(legacy&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2026-12-29T03:00:00Z'))legacy.hidden=false;
 })();
+
+async function setupAioUpdate(d){
+  var state=document.getElementById('aioCredState'),fields=document.getElementById('aioCredFields'),
+      remRow=document.getElementById('aioRememberRow'),fromBrowser=document.getElementById('aioFromBrowser'),
+      previewBtn=document.getElementById('aioPreviewBtn'),applyBtn=document.getElementById('aioApplyBtn'),
+      result=document.getElementById('aioUpdateResult'),pass=document.getElementById('aioUpdPass');
+  var remembered=null;
+  try{remembered=await getRememberedAio(d.aioUuid);}catch(_){}
+  var showManual=function(){fields.hidden=false;remRow.hidden=false;if(window.PasswordCredential&&navigator.credentials)fromBrowser.hidden=false;};
+  if(remembered){
+    state.innerHTML='✓ Clave recordada en este navegador. <button class="linkButton" type="button" id="aioForget">Olvidarla</button>';
+    document.getElementById('aioForget').addEventListener('click',async function(){await forgetRememberedAio(d.aioUuid);remembered=null;state.textContent='Clave olvidada en este navegador.';showManual();});
+  }else{
+    state.textContent='Escribe la clave de edición que Mandrake te mostró al crear tu AIOStreams (o usa la guardada en el navegador).';
+    showManual();
+  }
+  fromBrowser.addEventListener('click',async function(){
+    var p=await aioPasswordFromBrowser(d.aioUuid);
+    if(p){pass.value=p;result.textContent='✓ Clave tomada del navegador.';}
+    else result.textContent='El navegador no tiene una clave guardada para este AIOStreams.';
+  });
+  var request=function(apply){
+    var password=remembered?remembered.password:pass.value;
+    if(!password){result.textContent='Escribe la clave de edición de AIOStreams.';pass.focus();return null;}
+    var prefs=remembered&&remembered.prefs?remembered.prefs:aioPrefsFromForm();
+    return post('/api/aio-update',Object.assign({},authPayload(),{aioUuid:d.aioUuid,aioPassword:password,prefs:prefs,apply:apply}))
+      .then(function(r){return {r:r,password:password,prefs:prefs};});
+  };
+  previewBtn.addEventListener('click',async function(){
+    setBusy(previewBtn,true,'Revisando…');
+    try{
+      var x=await request(false);if(!x)return;
+      var p=x.r.preview;
+      result.innerHTML='<ul style="margin:6px 0;padding-left:18px">'+
+        '<li>Configuración: '+(p.fromVersion?'Tamtaro '+esc(p.fromVersion):'versión actual')+' → <b>Tamtaro '+esc(p.toVersion)+'</b></li>'+
+        '<li>Se conservan: '+(p.services.length?esc(p.services.join(', ')):'modo gratuito (sin Debrid)')+(p.keptKeys.debridio?', Debridio':'')+(p.keptKeys.tmdb?', clave TMDB':'')+(p.keptKeys.tvdb?', clave TVDB':'')+'</li>'+
+        '<li>Idioma: '+esc(p.language)+(remembered&&remembered.prefs?' (el que elegiste al crearlo)':' (el elegido en Preferencias; cámbialo ahí si quieres otro)')+'</li>'+
+        '<li>La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.</li></ul>';
+      applyBtn.hidden=false;
+    }catch(e){result.textContent=e.message;applyBtn.hidden=true;}
+    finally{setBusy(previewBtn,false);}
+  });
+  applyBtn.addEventListener('click',async function(){
+    if(!confirm('¿Actualizar AIOStreams con la configuración más reciente? Tus servicios y claves se conservan, y antes se guarda un respaldo.'))return;
+    setBusy(applyBtn,true,'Actualizando…');
+    try{
+      var x=await request(true);if(!x)return;
+      if(x.r.backupId)backupVaultAdd(x.r.backupId);
+      if(!remembered&&document.getElementById('aioUpdRemember').checked){try{await saveRememberedAio(d.aioUuid,x.password,x.prefs);}catch(_){}}
+      result.innerHTML='<div class="note good">✓ AIOStreams actualizado a Tamtaro '+esc(x.r.preview.toVersion)+'. Respaldo: '+esc(x.r.backupLabel||'guardado')+'. Cierra y vuelve a abrir '+esc(platformName())+' para verlo.</div>';
+      applyBtn.hidden=true;previewBtn.hidden=true;
+    }catch(e){result.textContent=e.message;}
+    finally{setBusy(applyBtn,false);}
+  });
+}

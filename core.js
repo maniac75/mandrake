@@ -26,7 +26,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.32.2';
+const WIZARD_VERSION = '0.33.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -3289,11 +3289,163 @@ async function checkInstalledAddon(addon) {
   }
   try {
     const data = await fetchJson(url, {}, 9000);
-    if (data && (data.id || data.manifest?.id)) return { url, name, host, status: 'ok' };
+    if (data && (data.id || data.manifest?.id)) {
+      const live = data.id ? data : data.manifest;
+      const update = manifestUpdate(addon?.manifest, live);
+      return update ? { url, name, host, status: 'ok', update } : { url, name, host, status: 'ok' };
+    }
     return { url, name, host, status: 'down', detail: 'Respuesta inesperada' };
   } catch (error) {
     return { url, name, host, status: 'down', detail: String(error?.message || error).replace(/https?:\/\/\S+/g, '[url]').slice(0, 140) };
   }
+}
+
+// Actualizar complementos (30-nov-2026): Stremio guarda una copia del manifiesto de cada complemento al
+// instalarlo; si el autor agrega catálogos o funciones, no aparecen hasta reinstalar. Se relee el manifiesto
+// desde la MISMA dirección (que ya trae las claves del usuario) y se guarda la copia nueva, con respaldo previo.
+function manifestShape(m) {
+  return JSON.stringify({
+    resources: m?.resources || [], types: m?.types || [], idPrefixes: m?.idPrefixes || [],
+    catalogs: (m?.catalogs || []).map(c => [c?.type, c?.id, c?.name, (c?.extra || []).map(e => e?.name)]),
+    behaviorHints: m?.behaviorHints || {}
+  });
+}
+function manifestUpdate(stored, live) {
+  if (!stored || !live || String(stored.id || '') !== String(live.id || '')) return null;
+  const from = String(stored.version || ''), to = String(live.version || '');
+  if (from !== to) return { from, to };
+  if (manifestShape(stored) !== manifestShape(live)) return { from, to, contentOnly: true };
+  return null;
+}
+
+async function handleRefreshAddons(body) {
+  const auth = await resolveStremioAuth(body);
+  if (auth.platform === 'nuvio') throw new Error('Nuvio lee la versión al día de cada complemento por sí solo: no hace falta actualizar.');
+  const current = await getAddonCollection(auth);
+  if (body.sourceFingerprint && !fingerprintMatches(body.sourceFingerprint, current)) {
+    throw new Error('Los complementos cambiaron desde la revisión. Vuelve a revisar antes de actualizar.');
+  }
+  const wanted = new Set((Array.isArray(body.urls) ? body.urls : []).map(u => normalizeManifestUrl(String(u))));
+  const candidates = current.map((addon, index) => ({ addon, index }))
+    .filter(x => !isSystemAddon(x.addon) && wanted.has(normalizeManifestUrl(x.addon?.transportUrl))).slice(0, 40);
+  if (!candidates.length) throw new Error('Elige al menos un complemento para actualizar');
+  const fresh = await Promise.all(candidates.map(async ({ addon, index }) => {
+    try {
+      const data = await fetchJson(normalizeManifestUrl(addon.transportUrl), {}, 9000);
+      const live = data?.id ? data : data?.manifest;
+      const update = manifestUpdate(addon.manifest, live);
+      return update ? { index, live, update, name: addon?.manifest?.name || addonHost(addon) } : null;
+    } catch { return null; }
+  }));
+  const changes = fresh.filter(Boolean);
+  if (!changes.length) return { ok: true, updated: [], total: current.length, message: 'Ya estaban al día.' };
+  const backupId = await backupCollection(auth.identity, current, null, null);
+  const next = current.map(a => deepClone(a));
+  for (const c of changes) next[c.index].manifest = c.live;
+  await setAddonCollection(auth, next);
+  const after = await getAddonCollection(auth);
+  const pending = changes.filter(c => {
+    const a = after.find(x => normalizeManifestUrl(x?.transportUrl) === normalizeManifestUrl(current[c.index].transportUrl));
+    return !a || manifestUpdate(a.manifest, c.live);
+  });
+  if (pending.length) throw new Error('Stremio no guardó todas las actualizaciones; tu respaldo quedó guardado.');
+  const backup = await readBackup(backupId);
+  console.log(JSON.stringify({ event: 'refresh_addons_result', platform: 'stremio', ok: true, updated: changes.length }));
+  return { ok: true, updated: changes.map(c => ({ name: c.name, from: c.update.from, to: c.update.to, contentOnly: !!c.update.contentOnly })),
+    total: after.length, backupId, backupLabel: backupLabel(backup) };
+}
+
+// Actualizar AIOStreams a la configuración más reciente del wizard conservando sus servicios y claves.
+// La URL instalada trae la contraseña cifrada, que AIOStreams no acepta para editar: hace falta la real
+// (recordada en el navegador, del gestor de contraseñas o escrita por el usuario). El wizard no la guarda.
+function aioKeysFromConfig(config) {
+  const services = Array.isArray(config?.services) ? config.services : [];
+  const debrids = [];
+  let easynews = null;
+  for (const svc of services) {
+    if (!svc || svc.enabled === false) continue;
+    const creds = svc.credentials || {};
+    if (svc.id === 'easynews' && creds.username && creds.password) easynews = { service: 'easynews', key: creds.username, password: creds.password };
+    else if (svc.id && creds.apiKey) debrids.push({ service: svc.id, key: creds.apiKey });
+  }
+  let debridioKey = '';
+  const visit = v => {
+    if (!v || typeof v !== 'object' || debridioKey) return;
+    if (Array.isArray(v)) { v.forEach(visit); return; }
+    if (['debridio', 'debridio-watchtower'].includes(v.type) && v.options?.debridioApiKey) debridioKey = v.options.debridioApiKey;
+    Object.values(v).forEach(visit);
+  };
+  visit(config?.presets);
+  const tmdbKey = String(config?.tmdbApiKey || config?.tmdbAccessToken || '');
+  const tvdbKey = String(config?.tvdbApiKey || '');
+  return { debrids: easynews ? [...debrids, easynews] : debrids, debridioKey, tmdbKey, tvdbKey };
+}
+const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'profileMode', 'anime', 'no4k', 'cachedOnly'];
+
+async function handleAioUpdate(body) {
+  const auth = await resolveStremioAuth(body);
+  const current = await getAddonCollection(auth);
+  const installed = findAioAddon(current);
+  const parsed = installed && parseAioManifest(installed.transportUrl);
+  if (!installed) throw new Error('Esta cuenta no tiene AIOStreams instalado.');
+  if (!parsed) throw new Error('Este AIOStreams está en un servidor que el wizard no puede administrar.');
+  const uuid = String(body.aioUuid || '').trim();
+  const password = String(body.aioPassword || '');
+  if (!password || password.length > 200) throw new Error('Falta la contraseña (clave de edición) de AIOStreams.');
+  if (uuid && uuid !== parsed.uuid) throw new Error('Ese UUID no corresponde al AIOStreams instalado en esta cuenta.');
+  let live;
+  try {
+    live = (await fetchJson(parsed.base + '/api/v1/user?raw=true', { headers: { Authorization: basicAuth(parsed.uuid, password) } }, 20000))?.data?.userData;
+  } catch (error) {
+    if (/40[13]|unauthor|password|invalid/i.test(String(error?.message || ''))) throw new Error('AIOStreams rechazó la contraseña. Revísala e inténtalo de nuevo.');
+    throw new Error('No se pudo leer tu AIOStreams: ' + friendlyAioError(error));
+  }
+  if (!live) throw new Error('AIOStreams no entregó su configuración.');
+  const keys = aioKeysFromConfig(live);
+  const prefs = body.prefs && typeof body.prefs === 'object' ? body.prefs : {};
+  const optionsBody = {};
+  for (const k of AIO_PREF_KEYS) if (k in prefs) optionsBody[k] = prefs[k];
+  Object.assign(optionsBody, {
+    debrids: keys.debrids, debridioKey: keys.debridioKey,
+    noDebrid: !keys.debrids.length,
+    tmdbMode: keys.tmdbKey ? 'personal' : 'instance', tmdbKey: keys.tmdbKey,
+    tvdbMode: keys.tvdbKey ? 'personal' : 'instance', tvdbKey: keys.tvdbKey
+  });
+  if (optionsBody.noDebrid) optionsBody.startPreset = prefs.startPreset === 'http' ? 'http' : 'recommended';
+  const options = normalizeOptions(optionsBody);
+  const built = await buildAioConfig(options);
+  const tam = (live.appliedTemplates || []).find(t => t?.id === 'tamtaro.complete');
+  const preview = {
+    host: new URL(parsed.base).host,
+    fromVersion: tam?.version || '', toVersion: built.templateVersion || '',
+    services: keys.debrids.map(d => d.service),
+    keptKeys: { debridio: !!keys.debridioKey, tmdb: !!keys.tmdbKey, tvdb: !!keys.tvdbKey },
+    language: options.language,
+    changedFields: configChangePaths(live, built.config).slice(0, 30)
+  };
+  if (body.apply !== true) return { ok: true, applied: false, preview };
+  const backupId = await backupCollection(auth.identity, current, { host: preview.host, config: live }, null);
+  const rollback = { kind: 'updated', base: parsed.base, uuid: parsed.uuid, token: password, previousConfig: live };
+  try {
+    await fetchJson(parsed.base + '/api/v1/user', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: basicAuth(parsed.uuid, password) },
+      body: JSON.stringify({ config: built.config })
+    }, 30000);
+    const manifest = await fetchJson(normalizeManifestUrl(installed.transportUrl), {}, 30000);
+    if (!manifest?.id) throw new Error('AIOStreams no respondió después de actualizar');
+    // Stremio guarda una copia del manifiesto: se refresca para que se vean los cambios.
+    if (auth.platform !== 'nuvio') {
+      const next = current.map(a => a === installed ? { ...deepClone(a), manifest } : deepClone(a));
+      await setAddonCollection(auth, next);
+    }
+  } catch (error) {
+    try { await rollbackAioChange(rollback); } catch (e) { logError('Falló rollback AIOStreams:', e.message); }
+    throw new Error('No se pudo actualizar AIOStreams; se dejó como estaba. ' + friendlyAioError(error));
+  }
+  const backup = await readBackup(backupId);
+  console.log(JSON.stringify({ event: 'aio_update_result', platform: auth.platform || 'stremio', ok: true, from: preview.fromVersion, to: preview.toVersion }));
+  return { ok: true, applied: true, preview, uuid: parsed.uuid, backupId, backupLabel: backupLabel(backup) };
 }
 
 async function handleCheckSetup(body) {
@@ -3307,8 +3459,11 @@ async function handleCheckSetup(body) {
   const counts = results.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
   const aio = findAioAddon(addons);
   console.log(JSON.stringify({ event: 'check_setup_result', platform: auth.platform || 'stremio', ok: true, down: counts.down || 0, retired: counts.retired || 0 }));
+  const aioParsed = aio && parseAioManifest(aio.transportUrl);
   return { ok: true, platform: auth.platform || 'stremio', total: list.length, checked: toCheck.length, counts,
-    hasAio: !!aio, results, sourceFingerprint: collectionFingerprint(addons) };
+    hasAio: !!aio, aioManageable: !!aioParsed, aioUuid: aioParsed ? aioParsed.uuid : '', results,
+    updates: auth.platform === 'nuvio' ? 0 : results.filter(r => r.update).length,
+    sourceFingerprint: collectionFingerprint(addons) };
 }
 
 // Quita complementos elegidos (caídos o retirados), con respaldo previo verificado.
@@ -3415,6 +3570,8 @@ const ROUTES = {
   'POST /api/nuvio-apply-profiles': handleNuvioApplyProfiles,
   'POST /api/check-setup': handleCheckSetup,
   'POST /api/remove-addons': handleRemoveAddons,
+  'POST /api/refresh-addons': handleRefreshAddons,
+  'POST /api/aio-update': handleAioUpdate,
   'POST /api/restore-json': handleRestoreJson,
   'POST /api/validate-addon': async body => {
     const addon = await customAddonFromUrl(body.url);
@@ -3473,4 +3630,4 @@ function recordStep(pathname, body, ok, started, error, context) {
 module.exports = { configure, handleApi, WIZARD_VERSION, buildAioConfig, buildStandaloneAddons, normalizeOptions,
   languageProfile, backupCollection, readBackup, parseAioManifest, handleAioPush, createOrUpdateAio,
   handleTransferPreview, handleTransferApply, transferDesired, createWatchlyAddon, addonPlan,
-  _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon };
+  _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon, _aioKeysFromConfig: aioKeysFromConfig, _normalizeOptions: normalizeOptions, _manifestUpdate: manifestUpdate, _buildAioConfig: buildAioConfig };

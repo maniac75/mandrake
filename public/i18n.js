@@ -47,6 +47,31 @@ Abrir subtitlesync.stream	Open subtitlesync.stream
 Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.	Mandrake is free and I maintain it myself: I fix add-ons that break and test new ones. If it helped you, a tip helps keep it that way.
 ☕ Apoyar en Ko-fi	☕ Support on Ko-fi
 ♥ GitHub Sponsors	♥ GitHub Sponsors
+Se actualizan desde su misma dirección: tus claves y ajustes no cambian. Antes se guarda un respaldo.	They're updated from their same address: your keys and settings don't change. A backup is saved first.
+Catálogos o funciones nuevas	New catalogs or features
+Actualizar los marcados (con respaldo)	Update the ticked ones (with backup)
+✓ Todos tus complementos están en su versión más reciente.	✓ All your add-ons are on their latest version.
+Nuvio lee la versión al día de cada complemento por sí solo.	Nuvio reads each add-on's current version by itself.
+AIOStreams: ponerlo al día	AIOStreams: bring it up to date
+Aplica la configuración más reciente del wizard (plantilla Tamtaro y ajustes) conservando tus servicios Debrid y sus claves. Necesita la clave de edición de tu AIOStreams; el wizard no la guarda.	Applies the wizard's latest configuration (Tamtaro template and settings) while keeping your Debrid services and their keys. It needs your AIOStreams edit password; the wizard doesn't store it.
+UUID de AIOStreams	AIOStreams UUID
+Clave de edición / contraseña	Edit password
+Recordar en este navegador para la próxima vez (cifrado)	Remember in this browser for next time (encrypted)
+Usar la guardada en el navegador	Use the one saved in the browser
+Ver qué cambia	See what changes
+Actualizar AIOStreams	Update AIOStreams
+Actualizando…	Updating…
+Olvidarla	Forget it
+Escribe la clave de edición que Mandrake te mostró al crear tu AIOStreams (o usa la guardada en el navegador).	Enter the edit password Mandrake showed you when it created your AIOStreams (or use the one saved in the browser).
+✓ Clave tomada del navegador.	✓ Password taken from the browser.
+El navegador no tiene una clave guardada para este AIOStreams.	The browser has no saved password for this AIOStreams.
+Escribe la clave de edición de AIOStreams.	Enter the AIOStreams edit password.
+Clave olvidada en este navegador.	Password forgotten in this browser.
+Recordar en este navegador para actualizarlo después	Remember in this browser to update it later
+Recordado en este navegador ✓	Remembered in this browser ✓
+Quedó cifrado en este navegador. Para actualizar AIOStreams después, conecta tu cuenta y pulsa «Revisar y actualizar».	Saved encrypted in this browser. To update AIOStreams later, connect your account and tap “Check & update”.
+Este navegador no permitió guardarlo cifrado.	This browser didn't allow saving it encrypted.
+La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.	Same AIOStreams address: nothing to reinstall. A backup is saved first.
 Recordar mis claves en este navegador	Remember my keys in this browser
 Guarda cifradas las claves Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini y Easynews para la próxima vez. Quedan sólo en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini and Easynews keys encrypted for next time. They stay only in this browser, never on the server. Use it only on a personal device: anyone using this browser will be able to reuse them.
 Olvidar claves guardadas	Forget saved keys
@@ -496,6 +521,7 @@ Nuvio está limitando los intentos de inicio de sesión. Espera unos minutos y v
 Stremio está limitando los intentos de inicio de sesión. Espera unos minutos y vuelve a intentar.	Stremio is limiting sign-in attempts. Wait a few minutes and try again.
 No se pudo iniciar sesión en Stremio	Could not sign in to Stremio
 Revisar mi configuración actual	Check my current setup
+Revisar y actualizar	Check & update
 Revisando…	Checking…
 Revisando cada complemento instalado…	Checking each installed addon…
 Quitar los marcados (con respaldo)	Remove the checked ones (with backup)
@@ -739,6 +765,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Complementos actuales: (.*)$/,'Current addons: $1'],
     [/^Clave verificada con (.*?)\.$/,'Key verified with $1.'],
     [/^Ahora: conservas (\d+) de (\d+)\.$/,'Now: keeping $1 of $2.'],
+    [/^Hay versiones nuevas de (\d+) complemento\(s\)$/,'New versions for $1 add-on(s)'],
+    [/^✓ Clave recordada en este navegador\.$/,'✓ Password remembered in this browser.'],
     [/^Así quedará tu (Stremio|Nuvio)$/,'How your $1 will look'],
     [/^La clave fue rechazada por (.*?)\.$/,'The key was rejected by $1.'],
     [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
