@@ -61,6 +61,17 @@ Usar la guardada en el navegador	Use the one saved in the browser
 Ver qué cambia	See what changes
 Actualizar AIOStreams	Update AIOStreams
 Actualizando…	Updating…
+Nuvio lee la versión al día de cada complemento por sí solo: no hace falta actualizar.	Nuvio reads each add-on's current version by itself: no update needed.
+Los complementos cambiaron desde la revisión. Vuelve a revisar antes de actualizar.	Your add-ons changed since the check. Check again before updating.
+Elige al menos un complemento para actualizar	Pick at least one add-on to update
+Stremio no guardó todas las actualizaciones; tu respaldo quedó guardado.	Stremio didn't save every update; your backup is saved.
+Esta cuenta no tiene AIOStreams instalado.	This account doesn't have AIOStreams installed.
+Este AIOStreams está en un servidor que el wizard no puede administrar.	This AIOStreams is on a server the wizard can't manage.
+Falta la contraseña (clave de edición) de AIOStreams.	The AIOStreams password (edit password) is missing.
+Ese UUID no corresponde al AIOStreams instalado en esta cuenta.	That UUID doesn't match the AIOStreams installed on this account.
+AIOStreams rechazó la contraseña. Revísala e inténtalo de nuevo.	AIOStreams rejected the password. Check it and try again.
+AIOStreams no entregó su configuración.	AIOStreams didn't return its configuration.
+¿Actualizar AIOStreams con la configuración más reciente? Tus servicios y claves se conservan, y antes se guarda un respaldo.	Update AIOStreams to the latest configuration? Your services and keys are kept, and a backup is saved first.
 Olvidarla	Forget it
 Escribe la clave de edición que Mandrake te mostró al crear tu AIOStreams (o usa la guardada en el navegador).	Enter the edit password Mandrake showed you when it created your AIOStreams (or use the one saved in the browser).
 ✓ Clave tomada del navegador.	✓ Password taken from the browser.
@@ -766,6 +777,14 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Clave verificada con (.*?)\.$/,'Key verified with $1.'],
     [/^Ahora: conservas (\d+) de (\d+)\.$/,'Now: keeping $1 of $2.'],
     [/^Hay versiones nuevas de (\d+) complemento\(s\)$/,'New versions for $1 add-on(s)'],
+    [/^No se pudo actualizar: ([\s\S]+)$/,function(m,a){return 'Could not update: '+translate(a);}],
+    [/^No se pudo actualizar AIOStreams; se dejó como estaba\. ([\s\S]*)$/,'Could not update AIOStreams; it was left as it was. $1'],
+    [/^No se pudo leer tu AIOStreams: ([\s\S]*)$/,'Could not read your AIOStreams: $1'],
+    [/^Configuración: (?:Tamtaro (\S+)|versión actual) →$/,function(m,v){return 'Configuration: '+(v?'Tamtaro '+v:'current version')+' →';}],
+    [/^Se conservan: ([\s\S]+)$/,function(m,a){return 'Kept: '+a.replace('modo gratuito (sin Debrid)','free mode (no Debrid)').replace('clave TMDB','TMDB key').replace('clave TVDB','TVDB key');}],
+    [/^Idioma: (.+?) \((el que elegiste al crearlo|el elegido en Preferencias; cámbialo ahí si quieres otro)\)$/,function(m,l,w){return 'Language: '+l+(w[3]==='q'?' (the one you chose when creating it)':' (the one chosen in Preferences; change it there if you want another)');}],
+    [/^✓ AIOStreams actualizado a Tamtaro (\S+)\. Respaldo: (.+)\. Cierra y vuelve a abrir (.+) para verlo\.$/,'✓ AIOStreams updated to Tamtaro $1. Backup: $2. Close and reopen $3 to see it.'],
+    [/^✓ Actualizados: (.+)\. Respaldo: (.+)\. Cierra y vuelve a abrir Stremio para verlos\.$/,'✓ Updated: $1. Backup: $2. Close and reopen Stremio to see them.'],
     [/^✓ Clave recordada en este navegador\.$/,'✓ Password remembered in this browser.'],
     [/^Así quedará tu (Stremio|Nuvio)$/,'How your $1 will look'],
     [/^La clave fue rechazada por (.*?)\.$/,'The key was rejected by $1.'],
