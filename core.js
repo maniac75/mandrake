@@ -26,7 +26,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.33.5';
+const WIZARD_VERSION = '0.33.6';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -3414,12 +3414,16 @@ async function handleAioUpdate(body) {
   if (optionsBody.noDebrid) optionsBody.startPreset = prefs.startPreset === 'http' ? 'http' : 'recommended';
   const options = normalizeOptions(optionsBody);
   const built = await buildAioConfig(options);
+  // Conserva las dos credenciales de TMDB (token v4 y clave v3) y la de TVDB tal como estaban.
+  for (const k of ['tmdbAccessToken', 'tmdbApiKey', 'tvdbApiKey']) {
+    if (typeof live[k] === 'string' && live[k].trim()) built.config[k] = live[k];
+  }
   const tam = (live.appliedTemplates || []).find(t => t?.id === 'tamtaro.complete');
   const preview = {
     host: new URL(parsed.base).host,
     fromVersion: tam?.version || '', toVersion: built.templateVersion || '',
     services: keys.debrids.map(d => d.service),
-    keptKeys: { debridio: !!keys.debridioKey, tmdb: !!keys.tmdbKey, tvdb: !!keys.tvdbKey },
+    keptKeys: { debridio: !!keys.debridioKey, tmdb: !!(live.tmdbAccessToken || live.tmdbApiKey), tvdb: !!keys.tvdbKey },
     language: options.language,
     changedFields: configChangePaths(live, built.config).slice(0, 30)
   };
