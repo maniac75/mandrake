@@ -61,6 +61,7 @@ Usar la guardada en el navegador	Use the one saved in the browser
 Ver qué cambia	See what changes
 Actualizar AIOStreams	Update AIOStreams
 Actualizando…	Updating…
+✓ No hay complementos caídos ni retirados.	✓ No broken or retired add-ons.
 Nuvio lee la versión al día de cada complemento por sí solo: no hace falta actualizar.	Nuvio reads each add-on's current version by itself: no update needed.
 Los complementos cambiaron desde la revisión. Vuelve a revisar antes de actualizar.	Your add-ons changed since the check. Check again before updating.
 Elige al menos un complemento para actualizar	Pick at least one add-on to update

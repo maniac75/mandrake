@@ -1814,7 +1814,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
       '<div class="actions"><button class="primary" id="removeAddonsBtn" type="button">Quitar los marcados (con respaldo)</button></div>'+
       '<div class="small">Si un complemento no responde, puede ser una caída temporal. Si es uno que instaló el wizard, al terminar el wizard se vuelve a instalar con la configuración actual.</div>';
     }else{
-      html+='<div class="small">✓ No hay complementos caídos ni retirados. Si quieres la configuración más reciente del wizard, continúa al respaldo y vuelve a aplicar.</div>';
+      html+='<div class="small">✓ No hay complementos caídos ni retirados.</div>';
     }
     var updates=d.results.filter(function(r){return r.update;});
     if(updates.length){
