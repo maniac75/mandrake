@@ -2507,7 +2507,7 @@ function localBackupLabel(label){
   if(!m)return label;
   var t=new Date(m[1]+'T'+m[2]+':00Z');
   if(isNaN(t))return label;
-  try{return t.toLocaleString(document.documentElement.lang==='en'?'en':'es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(_){return label;}
+  try{return t.toLocaleString(document.documentElement.lang==='en'?'en':'es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});}catch(_){return label;}
 }
 async function setupAioUpdate(d){
   var state=document.getElementById('aioCredState'),fields=document.getElementById('aioCredFields'),
