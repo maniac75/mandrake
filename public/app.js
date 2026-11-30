@@ -1490,7 +1490,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
           form.querySelector('.actions').hidden=true;
           plan.hidden=true;
           status.textContent='Copia completada: '+sourceName+' → '+targetName+'. '+targetName+' tiene '+applied.total+
-            ' complementos verificados y utiliza el mismo AIOStreams. '+sourceName+' quedó intacto. Respaldo de '+targetName+': '+(applied.backupLabel||'guardado en este navegador')+'.';
+            ' complementos verificados y utiliza el mismo AIOStreams. '+sourceName+' quedó intacto. Respaldo de '+targetName+': '+(localBackupLabel(applied.backupLabel)||'guardado en este navegador')+'.';
           if(applied.collections&&applied.collections.applied){
             var collectionsNote=document.createElement('div');collectionsNote.className='small';
             collectionsNote.textContent='También se agregaron las colecciones de inicio de Nuvio.';
@@ -1538,7 +1538,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     document.getElementById('restoreBtn').style.display='inline-block';
 
     var details=[
-      'Copia de seguridad: '+(d.backupLabel||'guardada en este navegador'),
+      'Copia de seguridad: '+(localBackupLabel(d.backupLabel)||'guardada en este navegador'),
       d.collections?(d.collections.applied?'Colecciones de inicio de Nuvio: '+d.collections.count+' agregadas':'Colecciones de inicio de Nuvio: no se pudieron agregar'):'Colecciones de inicio de Nuvio: no aplica',
       'AIOStreams: '+(c.profileMode==='tamtaro'?'configuración predeterminada de Tamtaro':'configuración recomendada')+' · Tamtaro '+d.aio.templateVersion,
       'Verificación '+platformName()+': '+(d.verification&&d.verification.collection?'correcta':'no confirmada'),
@@ -1818,13 +1818,13 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     }
     var updates=d.results.filter(function(r){return r.update;});
     if(updates.length){
-      html+='<h3 style="margin-top:14px">Hay versiones nuevas de '+updates.length+' complemento(s)</h3>'+
+      html+='<div id="updatesSection"><h3 style="margin-top:14px">Hay versiones nuevas de '+updates.length+' complemento(s)</h3>'+
         '<div class="small">Se actualizan desde su misma dirección: tus claves y ajustes no cambian. Antes se guarda un respaldo.</div>'+
         '<div class="checks" style="margin-top:8px">'+updates.map(function(r,i){
           var what=r.update.contentOnly?'Catálogos o funciones nuevas':(r.update.from||'?')+' → '+(r.update.to||'?');
           return '<div class="check"><input class="refreshAddon" type="checkbox" checked id="upA'+i+'" value="'+esc(r.url)+'"><label for="upA'+i+'"><b>'+esc(r.name)+'</b><div class="small">'+esc(what)+'</div></label></div>';
         }).join('')+'</div>'+
-        '<div class="actions"><button class="primary" id="refreshAddonsBtn" type="button">Actualizar los marcados (con respaldo)</button></div>';
+        '<div class="actions"><button class="primary" id="refreshAddonsBtn" type="button">Actualizar los marcados (con respaldo)</button></div></div>';
     }else if(d.platform!=='nuvio'){
       html+='<div class="small" style="margin-top:8px">✓ Todos tus complementos están en su versión más reciente.</div>';
     }else{
@@ -1853,7 +1853,15 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
       try{
         var r=await post('/api/refresh-addons',Object.assign({},authPayload(),{urls:urls,sourceFingerprint:d.sourceFingerprint}));
         if(r.backupId)backupVaultAdd(r.backupId);
-        refreshBtn.closest('.actions').outerHTML='<div class="note good">✓ '+(r.updated.length?'Actualizados: '+r.updated.map(function(u){return esc(u.name)+(u.contentOnly?'':' ('+esc(u.to)+')');}).join(', ')+'. Respaldo: '+esc(r.backupLabel||'guardado en este navegador')+'. Cierra y vuelve a abrir Stremio para verlos.':esc(r.message||'Ya estaban al día.'))+'</div>';
+        var sec=document.getElementById('updatesSection');
+        if(r.updated.length){
+          sec.innerHTML='<div class="note good" style="margin-top:14px"><b>✓ '+(r.updated.length===1?'1 complemento actualizado':r.updated.length+' complementos actualizados')+'</b>'+
+            '<div class="small">Respaldo: '+esc(localBackupLabel(r.backupLabel)||'guardado en este navegador')+'. Cierra y vuelve a abrir Stremio para verlos.</div>'+
+            '<details style="margin-top:6px"><summary class="small">Ver detalle</summary><ul class="small" style="margin:6px 0;padding-left:18px">'+
+            r.updated.map(function(u){return '<li>'+esc(u.name)+(u.contentOnly||!u.to?'':' → '+esc(u.to))+'</li>';}).join('')+'</ul></details></div>';
+        }else{
+          sec.innerHTML='<div class="note good" style="margin-top:14px">✓ '+esc(r.message||'Ya estaban al día.')+'</div>';
+        }
       }catch(e){alert('No se pudo actualizar: '+e.message);setBusy(refreshBtn,false);}
     });
     if(d.aioManageable)setupAioUpdate(d);
@@ -1866,7 +1874,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
       try{
         var r=await post('/api/remove-addons',Object.assign({},authPayload(),{removeUrls:urls,sourceFingerprint:d.sourceFingerprint}));
         box.className='result note show good';
-        box.innerHTML='✓ Se quitaron: '+r.removed.map(esc).join(', ')+'. Tu cuenta queda con '+r.total+' complementos. Respaldo: '+esc(r.backupLabel||'guardado en este navegador')+'.';
+        box.innerHTML='✓ Se quitaron: '+r.removed.map(esc).join(', ')+'. Tu cuenta queda con '+r.total+' complementos. Respaldo: '+esc(localBackupLabel(r.backupLabel)||'guardado en este navegador')+'.';
       }catch(e){box.className='result note show bad';box.textContent='No se pudieron quitar: '+e.message;}
       finally{setBusy(rm,false);}
     });
@@ -2494,6 +2502,13 @@ if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEv
   if(legacy&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2026-12-29T03:00:00Z'))legacy.hidden=false;
 })();
 
+function localBackupLabel(label){
+  var m=String(label||'').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC$/);
+  if(!m)return label;
+  var t=new Date(m[1]+'T'+m[2]+':00Z');
+  if(isNaN(t))return label;
+  try{return t.toLocaleString(document.documentElement.lang==='en'?'en':'es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(_){return label;}
+}
 async function setupAioUpdate(d){
   var state=document.getElementById('aioCredState'),fields=document.getElementById('aioCredFields'),
       remRow=document.getElementById('aioRememberRow'),fromBrowser=document.getElementById('aioFromBrowser'),
@@ -2542,7 +2557,7 @@ async function setupAioUpdate(d){
       var x=await request(true);if(!x)return;
       if(x.r.backupId)backupVaultAdd(x.r.backupId);
       if(!remembered&&document.getElementById('aioUpdRemember').checked){try{await saveRememberedAio(d.aioUuid,x.password,x.prefs);}catch(_){}}
-      result.innerHTML='<div class="note good">✓ AIOStreams actualizado a Tamtaro '+esc(x.r.preview.toVersion)+'. Respaldo: '+esc(x.r.backupLabel||'guardado')+'. Cierra y vuelve a abrir '+esc(platformName())+' para verlo.</div>';
+      result.innerHTML='<div class="note good">✓ AIOStreams actualizado a Tamtaro '+esc(x.r.preview.toVersion)+'. Respaldo: '+esc(localBackupLabel(x.r.backupLabel)||'guardado')+'. Cierra y vuelve a abrir '+esc(platformName())+' para verlo.</div>';
       applyBtn.hidden=true;previewBtn.hidden=true;
     }catch(e){result.textContent=e.message;}
     finally{setBusy(applyBtn,false);}

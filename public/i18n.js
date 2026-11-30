@@ -61,6 +61,9 @@ Usar la guardada en el navegador	Use the one saved in the browser
 Ver qué cambia	See what changes
 Actualizar AIOStreams	Update AIOStreams
 Actualizando…	Updating…
+Ver detalle	See details
+✓ 1 complemento actualizado	✓ 1 add-on updated
+Ya estaban al día.	They were already up to date.
 ✓ No hay complementos caídos ni retirados.	✓ No broken or retired add-ons.
 Nuvio lee la versión al día de cada complemento por sí solo: no hace falta actualizar.	Nuvio reads each add-on's current version by itself: no update needed.
 Los complementos cambiaron desde la revisión. Vuelve a revisar antes de actualizar.	Your add-ons changed since the check. Check again before updating.
@@ -778,6 +781,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Clave verificada con (.*?)\.$/,'Key verified with $1.'],
     [/^Ahora: conservas (\d+) de (\d+)\.$/,'Now: keeping $1 of $2.'],
     [/^Hay versiones nuevas de (\d+) complemento\(s\)$/,'New versions for $1 add-on(s)'],
+    [/^✓ (\d+) complementos actualizados$/,'✓ $1 add-ons updated'],
+    [/^Respaldo: (.+)\. Cierra y vuelve a abrir Stremio para verlos\.$/,'Backup: $1. Close and reopen Stremio to see them.'],
     [/^No se pudo actualizar: ([\s\S]+)$/,function(m,a){return 'Could not update: '+translate(a);}],
     [/^No se pudo actualizar AIOStreams; se dejó como estaba\. ([\s\S]*)$/,'Could not update AIOStreams; it was left as it was. $1'],
     [/^No se pudo leer tu AIOStreams: ([\s\S]*)$/,'Could not read your AIOStreams: $1'],
