@@ -1,6 +1,6 @@
 {
   "name": "stremio-nuvio-wizard",
-  "version": "0.36.0",
+  "version": "0.36.1",
   "private": true,
   "description": "Step-by-step setup wizard for Stremio and Nuvio: connect your account, take a verified backup, choose add-ons and review before applying.",
   "main": "server.js",
@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "wrangler dev",
     "headers": "node scripts/build-headers.js",
-    "deploy": "node scripts/build-headers.js && wrangler deploy"
+    "deploy": "node scripts/build-headers.js && wrangler deploy",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=20"

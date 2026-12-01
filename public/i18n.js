@@ -10,9 +10,6 @@ Comprobando…	Checking…
 Todavía no aparece conectado. Termina la autorización en la pestaña de Trakt y vuelve a comprobar.	It doesn't show as connected yet. Finish authorizing in the Trakt tab and check again.
 Trakt en Nuvio se conecta dentro de la app	In Nuvio, Trakt is connected inside the app
 Abre	Open
-o Stremio en el computador e inicia sesión. En Ajustes, busca «Trakt Scrobbling» (en algunas versiones está en la pestaña Integraciones) y pulsa Autenticar. La app del iPhone no trae esta opción.	or Stremio on a computer and sign in. In Settings, find “Trakt Scrobbling” (in some versions it is under the Integrations tab) and press Authenticate. The iPhone app doesn't have this option.
-Al conectarlo, Stremio agrega el complemento Trakt Integration con tus listas de Trakt. Si no quieres esas filas, puedes quitarlo: la sincronización sigue funcionando.	Once connected, Stremio adds the Trakt Integration addon with your Trakt lists. If you don't want those rows you can remove it: syncing keeps working.
-OPCIONAL · EXTERNO	OPTIONAL · EXTERNAL
 Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. Se configura en su propia página con una cuenta gratuita de OpenSubtitles:	Finds subtitles in your languages and times them to the exact file you're watching. Works best with TorBox. It's set up on its own page with a free OpenSubtitles account:
 abrir subtitlesync.stream	open subtitlesync.stream
 ¿Tienes respaldos creados antes del 28-nov-2026? Siguen en la dirección anterior hasta el 28-dic-2026:	Have backups made before 28 Nov 2026? They stay at the previous address until 28 Dec 2026:
@@ -246,17 +243,14 @@ Deja al menos un catálogo marcado en cada complemento.	Keep at least one catalo
 Conectar Trakt (opcional)	Connect Trakt (optional)
 Trakt guarda lo que ves y lo sincroniza entre apps y dispositivos. La autorización la das tú directamente en Trakt; el wizard nunca ve esa cuenta.	Trakt keeps track of what you watch and syncs it across apps and devices. You authorize it directly on Trakt; the wizard never sees that account.
 En Nuvio, abre Ajustes › Integraciones, elige Trakt e inicia sesión.	In Nuvio, open Settings › Integrations, choose Trakt and sign in.
-En Stremio, abre Ajustes, busca Trakt y pulsa Autenticar. También puedes hacerlo en	In Stremio, open Settings, find Trakt and tap Authenticate. You can also do it at
 Watchly no necesita Trakt: arma sus recomendaciones con tu historial de Stremio, que ya quedó conectado.	Watchly doesn't need Trakt: it builds its recommendations from your Stremio history, which is already connected.
 Watchly no necesita Trakt: arma sus recomendaciones con tu historial de Nuvio, que ya quedó conectado.	Watchly doesn't need Trakt: it builds its recommendations from your Nuvio history, which is already connected.
 Esperando que autorices en la pestaña de Trakt… se detecta solo.	Waiting for you to authorize in the Trakt tab… it's detected automatically.
 No detecté la autorización. Si ya la diste, aprieta «Ya lo autoricé, comprobar».	I didn't detect the authorization. If you already gave it, press “I authorized it, check”.
-, inicia sesión con la misma cuenta y conecta Trakt.	, sign in with the same account and connect Trakt.
 Watchly se vuelve a conectar con tu cuenta y el idioma elegido.	Watchly is reconnected to your account and chosen language.
 Recomendaciones personalizadas según lo que ves.	Personalized recommendations based on what you watch.
 Tus complementos cambiaron desde la instalación. Vuelve a conectar la cuenta antes de personalizar	Your addons changed since the installation. Connect the account again before customizing
 La app no confirmó el orden y los catálogos	The app did not confirm the order and catalogs
-Pelis necesita tu propia API de TMDB para instalarse. Selecciona «Usar mi propia clave» en TMDB e ingrésala para habilitarlo.	Pelis needs your own TMDB API key to install. Select "Use my own key" under TMDB and enter it to enable Pelis.
 Especializado en castellano. Requiere TorBox o AllDebrid; el wizard crea su configuración.	Specialized in Spanish from Spain. Requires TorBox or AllDebrid; the wizard creates its configuration.
 Idioma de la página	Page language
 Volver al inicio	Back to start
@@ -280,25 +274,19 @@ Si hay varios perfiles, elige cuál vas a configurar antes de crear el respaldo.
 Correo electrónico	Email address
 Contraseña	Password
 o	or
-Pega aquí la AuthKey	Paste your AuthKey here
-¿Cómo obtener la AuthKey?	How do I get an AuthKey?
 Abre	Open
-, inicia sesión y en la consola del navegador ejecuta:	, sign in, and run this in your browser console:
 Recordar cuenta en este navegador	Remember account in this browser
 Guarda tu token de acceso en este navegador para reconectar automáticamente. Úsalo sólo en un equipo personal.	Stores your access token in this browser to reconnect automatically. Use it only on a personal device.
 Conectar cuenta	Connect account
 Olvidar cuenta guardada	Forget saved account
-Continuar al respaldo →	Continue to backup →
 2 · Respalda tu cuenta	2 · Back up your account
 PASO NECESARIO PARA CONTINUAR	REQUIRED STEP TO CONTINUE
 Pulsa «Crear respaldo seguro».	Click “Create secure backup”.
-El wizard guardará y verificará la lista actual de complementos. Después se activará aquí mismo «Continuar a preferencias».	The wizard will save and verify your current addon list. Then “Continue to preferences” will become available here.
 Crear respaldo seguro	Create secure backup
 Continuar a preferencias →	Continue to preferences →
 Agregar copia de los ajustes del AIOStreams anterior (opcional)	Add a copy of your previous AIO settings (optional)
 Exportación JSON de AIOStreams	AIOStreams JSON export
 Puedes adjuntarla si ya la tienes. No hace falta para seguir. Guárdala en privado: puede contener claves.	Attach it if you already have it. It is not required to continue. Keep it private: it may contain keys.
-Opcional: restaurar una copia anterior	Optional: restore a previous backup
 Restaurar reemplaza los complementos actuales. Usa estas opciones sólo si quieres volver a una configuración anterior.	Restoring replaces the current addons. Only use this to return to a previous setup.
 Restaurar desde JSON	Restore from JSON
 Restaurar respaldo anterior	Restore previous backup
@@ -345,11 +333,8 @@ OPCIONAL	OPTIONAL
 OPCIONAL VISUAL	VISUAL OPTION
 Clave integrada de AIOMetadata	Built-in AIOMetadata key
 Usar mi propia clave	Use my own key
-Mi API key v3 o Read Access Token v4 de TMDB	My TMDB API key v3 or Read Access Token v4
 Obtener API key ↗	Get API key ↗
 Mi API key de TVDB	My TVDB API key
-Información de TVDB ↗	TVDB information ↗
-Sin posters RPDB	No RPDB posters
 Mi API key de RPDB	My RPDB API key
 TMDB y TVDB pueden usar las claves internas de la instancia, sin mostrarlas ni guardarlas en el wizard. RPDB requiere una clave propia para activar sus posters.	TMDB and TVDB can use the instance keys without showing or storing them in the wizard. RPDB requires your own key to enable its posters.
 Complementos para añadir	Addons to add
@@ -367,34 +352,20 @@ Estas opciones aparecen en la guía de	These options appear in the
 RECOMENDADO ES	RECOMMENDED FOR SPANISH
 Muy útil para castellano. El wizard lo configura en español, excluye 3D/VHS/Screener y usa tu Debrid.	Useful for Spanish-language content. The wizard sets it to Spanish, excludes 3D/VHS/Screener, and uses your Debrid.
 Versión de Comet enfocada en contenido hispano; prioriza español y puede usar Debrid o P2P según el modo elegido.	A Comet version focused on Spanish-language content; prioritizes Spanish and can use Debrid or P2P depending on the selected mode.
-Fuentes HTTP. Se configura con CineHDplus y VerHDlink como recomienda la guía.	HTTP sources. Configured with CineHDplus and VerHDlink as the guide recommends.
 SI VES ANIME	IF YOU WATCH ANIME
 AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams.	AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime, and more, with catalogs and streams.
 OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Especializado en castellano. Requiere TMDB y TorBox o AllDebrid; el wizard crea su configuración.	Focused on Spanish-language content. Requires TMDB and TorBox or AllDebrid; the wizard builds its configuration.
 Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.	Useful for older content in Spanish from Spain. Automated with TorBox or AllDebrid.
 Fuentes adicionales y opciones avanzadas	Additional sources and advanced options
-Se instalan por separado. La mayoría ya está incluida en AIOStreams, por eso vienen desactivados. Puedes activarlos si quieres otra fuente directa.	Installed separately. Most are already included in AIOStreams, so they are off by default. Turn them on if you want another direct source.
 GUÍA ES	SPANISH GUIDE
-NO NECESARIO CON AIOStreams	NOT NEEDED WITH AIO
-YA INCLUIDO EN AIOStreams	ALREADY IN AIO
-NO RECOMENDADO CON DEBRID	NOT RECOMMENDED WITH DEBRID
-Fuente directa adicional; AIOStreams ya consulta Torrentio.	An extra direct source; AIOStreams already queries Torrentio.
-Rápido y compatible con Debrid o P2P; AIOStreams ya lo integra.	Fast and compatible with Debrid or P2P; AIO already includes it.
-Buena alternativa, pero ya forma parte del AIO.	A good alternative, but already part of AIO.
-Fuentes HTTP útiles para nicho; AIOStreams ya las consulta.	Useful niche HTTP sources; AIO already queries them.
-Fuentes HTTP adicionales, pero Sootio ya está dentro del AIO.	Additional HTTP sources, but Sootio is already in AIO.
-HD/4K con TorBox; AIOStreams ya lo consulta.	HD/4K with TorBox; AIO already queries it.
-P2P directo. Con Debrid normalmente sólo agrega ruido y exposición innecesaria.	Direct P2P. With Debrid, it usually only adds noise and unnecessary exposure.
 Indexadores adicionales; puede aportar resultados raros que AIOStreams no encuentre.	Extra indexers that may find uncommon results AIO misses.
 Otra base de torrents; útil como redundancia.	Another torrent database; useful as a fallback.
 AIOStreams ya usa STorz; con Debrid usa tus servicios y en modo gratuito usa P2P.	AIOStreams already uses STorz; with Debrid it uses your services, and in free mode it uses P2P.
-Muy completo; puede usar Debrid o fuentes P2P, pero AIOStreams ya lo integra.	Comprehensive; it can use Debrid or P2P sources, but AIO already includes it.
 Agregar un complemento por URL (opcional)	Add an addon by URL (optional)
 Una URL	One URL
 por línea	per line
 Validar URLs	Validate URLs
-Guardar o importar opciones para otra cuenta	Save or import options for another account
 Exportar o importar tus opciones (sin claves)	Export or import your options (no keys)
 Exporta las selecciones del wizard sin contraseñas, claves Debrid ni URL privadas. Al importar tendrás que ingresar las claves y URLs personalizadas de esa cuenta.	Exports your wizard choices without passwords, Debrid keys, or private URLs. When importing, enter the keys and custom URLs for the new account.
 Descargar perfil sin claves	Download profile without keys
@@ -406,7 +377,6 @@ Continuar a revisión →	Continue to review →
 Actualizar el plan	Refresh plan
 Confirmo el respaldo y el plan mostrado	I confirm the backup and the plan shown
 Aplicar en Stremio	Apply to Stremio
-Aplicar en Nuvio	Apply to Nuvio
 Actualizar sólo AIOStreams	Update AIO only
 Privacidad y seguridad	Privacy and security
 Tu correo y contraseña pasan por el servidor del wizard sólo para iniciar sesión en Stremio o Nuvio y no se guardan. El servidor no guarda nada: los respaldos quedan cifrados (AES-256-GCM) en este navegador, sirven 30 días y sólo este servicio puede abrirlos. Si eliges «Recordar cuenta», el token de acceso queda cifrado en este navegador: úsalo sólo en un equipo personal. Las credenciales nuevas de AIOStreams no se guardan. Antes de aplicar cambios se verifica el respaldo.	Your email and password pass through the wizard server only to sign in to Stremio or Nuvio and are not stored. The server stores nothing: backups stay encrypted (AES-256-GCM) in this browser, are valid for 30 days and can only be opened by this service. If you choose “Remember account”, the access token is kept encrypted in this browser: use it only on a personal device. New AIO credentials are not stored. The backup is verified before any change is applied.
@@ -416,34 +386,23 @@ Código fuente	Source code
 Continuar →	Continue →
 Abrir opciones  ▾	Open options  ▾
 Ocultar opciones  ▴	Hide options  ▴
-¿Quieres instalar lo mismo en Nuvio?	Would you like to install the same setup in Nuvio?
-¿Quieres instalar lo mismo en Stremio?	Would you like to install the same setup in Stremio?
-Se copiarán las URL instaladas, incluido el mismo AIOStreams. Primero conectaremos y respaldaremos la segunda cuenta. No se creará otro AIO.	The installed URLs, including the same AIOStreams, will be copied. First we will connect and back up the second account. No new AIO will be created.
-Sí, instalar también en Nuvio	Yes, install in Nuvio too
-Sí, instalar también en Stremio	Yes, install in Stremio too
 Correo de Nuvio	Nuvio email
-Correo de Stremio	Stremio email
 Contraseña de Nuvio	Nuvio password
 Contraseña de Stremio	Stremio password
 AuthKey de Stremio (opcional, en vez de contraseña)	Stremio AuthKey (optional, instead of a password)
 Perfil de Nuvio	Nuvio profile
 Conectar segunda cuenta	Connect second account
 Crear respaldo y revisar	Create backup and review
-Cuenta conectada. Ahora crea el respaldo y revisa el plan para Nuvio.	Account connected. Back up and review the Nuvio plan.
-Cuenta conectada. Ahora crea el respaldo y revisa el plan para Stremio.	Account connected. Back up and review the Stremio plan.
 Revisa el cambio antes de aplicarlo. La primera cuenta permanecerá intacta.	Review the change before applying. The first account will remain untouched.
 Descargar lista de Nuvio	Download Nuvio addon list
 Descargar lista de Stremio	Download Stremio addon list
-Comprobar si ya quedó instalado	Check whether it is already installed
 Comprobando…	Checking…
-Copiar cuentas	Copy accounts
 Cerrar ✕	Close ✕
 Tema de la página	Page theme
 Claro	Light
 Oscuro	Dark
 Deja tus cuentas de Stremio y Nuvio con los mismos complementos sin configurar todo dos veces. Antes de cambiar nada, el wizard respalda la cuenta que se va a configurar, y ambas apps usan el mismo AIOStreams.	Give your Stremio and Nuvio accounts the same addons without setting everything up twice. Before changing anything, the wizard backs up the account being set up, and both apps use the same AIOStreams.
 Completa lo que falta en este paso para continuar.	Complete what's missing in this step to continue.
-Copiar a la otra cuenta	Copy to the other account
 Trakt en AIOMetadata	Trakt in AIOMetadata
 Agrega a tu inicio «Trakt Up Next» (el siguiente episodio de lo que estás viendo) y tu lista de pendientes de Trakt. Abre la conexión, autoriza en Trakt, copia el Token ID que te muestra AIOMetadata y pégalo aquí. No se guarda tu contraseña de Trakt.	Adds “Trakt Up Next” (the next episode of what you are watching) and your Trakt watchlist to your home screen. Open the connection, authorize on Trakt, copy the Token ID AIOMetadata shows you and paste it here. Your Trakt password is never stored.
 Conectar Trakt ↗	Connect Trakt ↗
@@ -456,12 +415,8 @@ Ese Token ID no es de Trakt.	That Token ID is not a Trakt token.
 La autorización de Trakt venció o fue revocada. Vuelve a conectar Trakt.	The Trakt authorization expired or was revoked. Connect Trakt again.
 Usar esta configuración también en Stremio	Use this setup in Stremio too
 Usar esta configuración también en Nuvio	Use this setup in Nuvio too
-Usa la lista de una cuenta para configurar la otra. El mismo AIOStreams se conserva; antes de aplicar se guarda un respaldo de destino.	Use one account’s addon list to set up the other. The same AIOStreams is kept; a backup of the destination is saved before applying.
 Primero conecta la cuenta de origen en el paso 1. Después podrás comprobar o copiar sus complementos sin repetir la instalación de AIOStreams.	First connect the source account in step 1. Then check or copy its addons without installing AIOStreams again.
-Nuvio omite Cinemeta y Streailer: por eso puede mostrar dos complementos menos que Stremio.	Nuvio omits Cinemeta and Streailer, so it may show two fewer addons than Stremio.
-Copiar Stremio ↔ Nuvio	Copy Stremio ↔ Nuvio
 Usar en Stremio y Nuvio	Use in Stremio and Nuvio
-¿También usas la otra app?	Do you also use the other app?
 ¿Usas Stremio y Nuvio?	Do you use Stremio and Nuvio?
 Entrar con Stremio, sin escribir tu contraseña aquí	Sign in with Stremio, without typing your password here
 Entrar con Stremio	Sign in with Stremio
@@ -495,11 +450,9 @@ con código QR	with a QR code
 con correo y contraseña	with email and password
 ocultar correo y contraseña	hide email and password
 Te lleva al sitio oficial de Stremio; al aprobar vuelves aquí solo.	Takes you to Stremio's official site; after approving you come back here automatically.
-¿Prefieres aprobar desde otro dispositivo con un QR?	Rather approve from another device with a QR?
 Escanea el QR con el celular (o abre el enlace) y aprueba el acceso en el sitio de Stremio. Cuando apruebes, vuelve a esta pantalla: el wizard lo detecta solo.	Scan the QR with your phone (or open the link) and approve access on Stremio's site. Once approved, come back to this screen: the wizard detects it automatically.
 Stremio no devolvió el acceso. Prueba de nuevo o usa correo y contraseña.	Stremio didn't return access. Try again or use email and password.
 ✓ Stremio aprobó el acceso. Conectando…	✓ Stremio approved access. Connecting…
-Abre el enlace oficial de Stremio y aprueba el acceso. Si no has iniciado sesión allá, Stremio te la pedirá en su propio sitio. El wizard detecta solo cuando apruebas.	Open Stremio's official link and approve access. If you're not signed in there, Stremio will ask you on its own site. The wizard detects when you approve.
 Abrir Stremio y aprobar ↗	Open Stremio and approve ↗
 Desde otro dispositivo: escanea el QR o entra a	From another device: scan the QR or go to
 Esperando que apruebes en Stremio…	Waiting for you to approve in Stremio…
@@ -510,7 +463,6 @@ Código QR del enlace de Stremio	QR code for the Stremio link
 Copia tu configuración de complementos entre Stremio y Nuvio sin volver a instalar todo desde cero. El wizard respalda primero la cuenta de destino y reutiliza el mismo AIOStreams.	Copy your addon setup between Stremio and Nuvio without reinstalling everything from scratch. The wizard backs up the destination account first and reuses the same AIOStreams.
 Copiar configuración entre Stremio y Nuvio	Copy setup between Stremio and Nuvio
 Misma configuración en Stremio y Nuvio	Same setup in Stremio and Nuvio
-Esta herramienta replica en una app la lista de complementos que ya tienes en la otra. La cuenta conectada en el paso 1 será el origen; la otra cuenta será el destino.	This tool replicates the addon list from one app to the other. The account connected in step 1 is the source; the other account is the destination.
 ¿Usas Stremio y Nuvio? Deja ambas apps con los mismos complementos sin configurar dos veces. Tu cuenta del paso 1 sirve de modelo y no se modifica; se configura tu cuenta de la otra app.	Use both Stremio and Nuvio? Give both apps the same addons without setting things up twice. Your step 1 account is the model and is not changed; your account in the other app is the one configured.
 Stremio → Nuvio	Stremio → Nuvio
 Nuvio → Stremio	Nuvio → Stremio
@@ -532,9 +484,6 @@ Confirmar plan para aplicar	Confirm plan to apply
 Aplicación donde instalar	App to configure
 AuthKey de Stremio	Stremio AuthKey
 Mandrake · asistente de configuración para Stremio y Nuvio · creado por supermaniac75 · 2026	Mandrake · setup wizard for Stremio & Nuvio · created by supermaniac75 · 2026
-Comprobando servicios…	Checking services…
-⚠ Algún servicio no responde	⚠ A service is not responding
-✓ Servicios funcionando	✓ Services working
 ✓ Servicios OK	✓ Services OK
 ⚠ Servicios con fallas	⚠ Service issues
 Opciones avanzadas (la mayoría no las necesita)	Advanced options (most people don't need these)
@@ -572,7 +521,6 @@ Si un complemento no responde, puede ser una caída temporal. Si es uno que inst
 Esta cuenta no tiene AIOStreams: el wizard te lo puede instalar.	This account doesn't have AIOStreams: the wizard can install it for you.
 Marca al menos un complemento.	Check at least one addon.
 ☕ ¿Te ahorró tiempo?	☕ Did it save you time?
-El wizard es gratis y lo mantengo: arreglo los complementos que se caen y pruebo nuevos. Si quieres apoyarlo:	The wizard is free and I keep it maintained: I fix addons that go down and test new ones. If you'd like to support it:
 Extras de Nuvio (opcional)	Nuvio extras (optional)
 Colecciones de inicio	Home collections
 Filas Ver ahora, Géneros, Décadas, Temáticas e Internacional. Reemplaza las colecciones actuales del perfil; quedan en el respaldo.	Watch now, Genres, Decades, Themed and International rows. Replaces the profile's current collections; they stay in the backup.
@@ -598,7 +546,6 @@ Wizard sin conexión	Wizard offline
 AIOStreams destino offline	Target AIO offline
 Este paso no cambia tus complementos.	This step does not change your addons.
 Ingresa tu correo y contraseña de Stremio.	Enter your Stremio email and password.
-Usa el correo y la contraseña de tu cuenta Nuvio. Al conectar aún no se modifica nada.	Use your Nuvio email and password. Connecting does not change anything yet.
 No se pudo recuperar la cuenta guardada. Conéctala de nuevo.	Could not restore the saved account. Connect again.
 Guardaremos tus complementos y sus URL antes de instalar un AIOStreams nuevo. El AIOStreams anterior no se modificará.	We will save your addons and URLs before installing a new AIOStreams. The previous AIO will not be changed.
 Guardaremos tus complementos y sus URL antes de instalar un AIOStreams nuevo. El AIOStreams anterior no se modificará; puedes añadir una copia de sus ajustes si ya tienes la exportación.	We will save your addons and URLs before installing a new AIOStreams. The previous AIO will not be changed; you may attach its settings if you already have an export.
@@ -608,10 +555,6 @@ Comprobando clave…	Checking key…
 Procesando…	Processing…
 Conectando…	Connecting…
 No se pudo guardar la cuenta en este navegador.	Could not save this account in this browser.
-email + contraseña	email + password
-Siguiente paso obligatorio: crear o restaurar un respaldo.	Required next step: create or restore a backup.
-Cuenta conectada. Revisa tus complementos y continúa al respaldo.	Account connected. Review your addons and continue to the backup.
-Cuenta conectada.	Account connected.
 Si la sesión guardada venció, vuelve a conectar la cuenta.	If your saved session expired, connect again.
 Creando y verificando…	Creating and verifying…
 Rehacer respaldo	Create backup again
@@ -666,7 +609,6 @@ Primero revisa el plan final.	Review the final plan first.
 Configurando…	Configuring…
 Aplicando cambios. No cierres esta pestaña.	Applying changes. Do not close this tab.
 Ver detalles de la instalación	View installation details
-Descargar UUID y contraseña AIOStreams	Download AIO UUID and password
 Descargar lista y URL de complementos	Download addon list and URLs
 Ver complementos instalados	View installed addons
 Configuración aplicada. Tu respaldo anterior sigue disponible para restaurar.	Configuration applied. Your previous backup is still available for restoration.
@@ -767,7 +709,6 @@ OpenSubtitles PRO está desactivado.	OpenSubtitles PRO is turned off.
 Anime Kitsu seguirá instalado.	Anime Kitsu will remain installed.
 Anime está desactivado.	Anime is turned off.
 Argentina TV seguirá instalado.	Argentina TV will remain installed.
-TV en vivo está desactivada.	Live TV is turned off.
 Se recrea según los Debrid seleccionados.	Recreated for the selected Debrid services.
 Stores están desactivados.	Stores are turned off.
 WatchHub está marcado para eliminar.	WatchHub is marked for removal.

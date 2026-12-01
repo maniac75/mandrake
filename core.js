@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.36.0';
+const WIZARD_VERSION = '0.36.1';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -143,10 +143,6 @@ function deepMerge(target, source) {
 
 function randomSecret(bytes) {
   return crypto.randomBytes(bytes || 24).toString('base64url');
-}
-
-function safeName(value) {
-  return String(value || '').replace(/[^a-z0-9_-]/gi, '_').slice(0, 80);
 }
 
 function hashText(value) {
@@ -1293,9 +1289,7 @@ async function handleValidateKey(body) {
       if (!/^eyJ/.test(key)) return { status: 'invalid', message: 'Ese no es el token de lectura: el token es el largo, que empieza con «eyJ».' };
       url = 'https://api.themoviedb.org/3/configuration'; bearer();
     } else if (service === 'tmdb') {
-      const v4 = false;
-      url = 'https://api.themoviedb.org/3/configuration' + (v4 ? '' : '?api_key=' + encodeURIComponent(key));
-      if (v4) bearer();
+      url = 'https://api.themoviedb.org/3/configuration?api_key=' + encodeURIComponent(key);
     } else if (service === 'tvdb') {
       url = 'https://api4.thetvdb.com/v4/login';
       options = { ...options, method: 'POST', headers: { ...options.headers, 'Content-Type': 'application/json' },
@@ -2182,9 +2176,7 @@ function addonPlan(addon, options) {
       : { action: 'remove', reason: 'Anime está desactivado.' };
   }
   if (isArgentinaTvAddon(addon)) {
-    return options.argentinaTv
-      ? { action: 'replace', reason: 'Argentina TV seguirá instalado.' }
-      : { action: 'remove', reason: 'TV en vivo está desactivada.' };
+    return { action: 'remove', reason: 'Argentina TV fue retirado.' };
   }
   if (low.startsWith('store |') || (id.includes('stremthru') && low.includes('store'))) {
     return options.stores
@@ -2308,7 +2300,6 @@ async function buildDesiredAddons(options, currentAddons, auth) {
     catch (error) { logError('SubMaker omitido:', error.message); }
   }
   if (options.anime && preset.extras?.kitsu) staticDesired.push(deepClone(preset.extras.kitsu));
-  if (options.argentinaTv && preset.extras?.argentinatv) staticDesired.push(deepClone(preset.extras.argentinatv));
 
   const standalone = await buildStandaloneAddons(preset, options);
   let metadata, metadataReused = false;
@@ -2443,7 +2434,6 @@ function normalizeOptions(body) {
     malWatching: body.malWatching !== false, malPlan: body.malPlan !== false,
     traktWatchlist: body.traktWatchlist !== false,
     anime: body.anime === true,
-    argentinaTv: false, // retirado: Argentina TV ya no se ofrece; si estaba instalado, se quita
     nuvioCollections: body.nuvioCollections !== false,
     nuvioCollectionLayout: normalizeCollectionLayout(body.nuvioCollectionLayout),
     stores: noDebrid ? false : body.stores !== false,
@@ -2614,7 +2604,6 @@ async function handleAnalyze(body) {
   if (options.subSync) addIfMissing(ids.has('community.subsync'), 'SubSync', 'Corrige subtítulos desfasados por la velocidad del video.');
   if (options.subMaker) addIfMissing(ids.has('com.stremio.submaker'), 'SubMaker', options.geminiKey ? 'Más subtítulos y traducción con IA (Gemini).' : 'Más subtítulos de otras fuentes.');
   if (options.anime) addIfMissing(ids.has('community.anime.kitsu'), 'Anime Kitsu', 'Catálogos y metadata de anime.');
-  if (options.argentinaTv) addIfMissing(ids.has('community.argentinatv'), 'Argentina TV', 'Canales en vivo.');
   if (options.watchly) addIfMissing(addons.some(isWatchlyAddon), 'Watchly', 'Recomendaciones personalizadas según lo que ves.');
 
   const standaloneDefs = [
