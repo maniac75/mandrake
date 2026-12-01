@@ -108,7 +108,11 @@ No se pudo crear el respaldo. Ábrelo desde «Respaldo y restauración», en el 
 Vas a preparar una nueva aplicación y esta pantalla, con las credenciales de AIOStreams, se cerrará. ¿Ya las guardaste?	You are about to prepare a new setup and this screen, with the AIOStreams credentials, will close. Have you saved them?
 No se pudo instalar todo	Not everything could be installed
 Estos servicios no respondieron a tiempo o no se pudieron configurar, así que quedaron fuera. Lo demás está instalado y funciona.	These services did not answer in time or could not be set up, so they were left out. Everything else is installed and working.
-Suele ser pasajero: vuelve a aplicar la configuración más tarde para sumarlos.	It is usually temporary: apply the setup again later to add them.
+Suele ser pasajero. Reintenta ahora o más tarde, sin cerrar esta página: sólo se agregan los que faltan, con respaldo previo.	It is usually temporary. Retry now or later, without closing this page: only the missing ones are added, after a backup.
+Reintentar lo que faltó	Retry what was missing
+Reintentando…	Retrying…
+Consultando otra vez los servicios que faltaron…	Asking the missing services again…
+ⓘ No había nada que agregar: todo lo que elegiste ya está instalado.	ⓘ There was nothing to add: everything you chose is already installed.
 SubSense con tus claves de SubDL/SubSource (quedó la versión básica, sin ellas)	SubSense with your SubDL/SubSource keys (the basic version was installed, without them)
 SubSense con inglés de respaldo (quedó la versión básica)	SubSense with English as a fallback (the basic version was installed)
 Probar de nuevo	Test again
@@ -822,6 +826,9 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Hay versiones nuevas de (\d+) complemento\(s\)$/,'New versions for $1 add-on(s)'],
     [/^TMDB: (se agregan|se conservan) tus claves \((clave y token|clave|token)\)$/,function(m,a,b){return 'TMDB: your '+({'clave y token':'key and token',clave:'key',token:'token'})[b]+(a==='se agregan'?' will be added':' are kept');}],
     [/^✓ (\d+) complementos actualizados$/,'✓ $1 add-ons updated'],
+    [/^✓ Se agregaron: (.+?)\.(?: Respaldo: (.+?)\.)? Cierra y vuelve a abrir (.+) para verlos\.$/,function(m,a,b,c){return '✓ Added: '+a+'.'+(b?' Backup: '+b+'.':'')+' Close and reopen '+c+' to see them.';}],
+    [/^✗ Siguen sin responder: (.+)\. Prueba de nuevo en unos minutos\.$/,'✗ Still not answering: $1. Try again in a few minutes.'],
+    [/^No se pudo reintentar: ([\s\S]+)$/,function(m,a){return 'Could not retry: '+translate(a);}],
     [/^✓ AIOStreams encontró (\d+) fuentes para «(.+)» en (\d+) s\.$/,'✓ AIOStreams found $1 sources for “$2” in $3 s.'],
     [/^ⓘ (\d+) de sus fuentes internas no respondieron esta vez; es normal que alguna falle\.$/,'ⓘ $1 of its internal sources did not answer this time; it is normal for one to fail.'],
     [/^ⓘ (\d+) de sus fuentes internas devolvieron error\.$/,'ⓘ $1 of its internal sources returned an error.'],

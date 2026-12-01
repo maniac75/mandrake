@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.41.7';
+const WIZARD_VERSION = '0.42.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -2284,6 +2284,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   const staticDesired = [presetAddon(preset, 'cinemeta', options.language)];
   if (options.trailers) staticDesired.push(presetAddon(preset, 'streailer', options.language));
   let subsenseFallback = '';
+  const earlySkipped = [];
   if (options.subtitles) {
     // SubSense a veces tarda: se intenta dos veces antes de usar el del preset (que no lleva las claves del usuario).
     let own = null, lastError = null;
@@ -2302,11 +2303,11 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   if (options.openSubtitles) staticDesired.push(presetAddon(preset, 'opensubtitlespro', options.language));
   if (options.subSync) {
     try { staticDesired.push(await buildSubSyncAddon(options)); }
-    catch (error) { logError('SubSync omitido:', error.message); }
+    catch (error) { logError('SubSync omitido:', error.message); earlySkipped.push('SubSync'); }
   }
   if (options.subMaker) {
     try { staticDesired.push(await buildSubMakerAddon(options)); }
-    catch (error) { logError('SubMaker omitido:', error.message); }
+    catch (error) { logError('SubMaker omitido:', error.message); earlySkipped.push('SubMaker'); }
   }
   if (options.anime && preset.extras?.kitsu) staticDesired.push(deepClone(preset.extras.kitsu));
 
@@ -2327,6 +2328,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   let watchly = null, watchlyReused = false;
   const skipped = [...(standalone.skipped || [])];
   if (subsenseFallback) skipped.push(subsenseFallback);
+  skipped.push(...earlySkipped);
   if (options.watchly) {
     try { watchly = await createWatchlyAddon(options, auth); }
     catch (error) {
@@ -3631,6 +3633,78 @@ async function handleTestSetup(body) {
     subtitles: subtitles ? { found: true, name: String(subAddon?.manifest?.name || addonHost(subAddon)).slice(0, 40), ...subtitles } : { found: false } };
 }
 
+// Reintentar lo que faltó: tras aplicar, vuelve a pedir sólo los servicios que no respondieron (SubSense con
+// las claves del usuario, SubSync, SubMaker, Watchly y los complementos opcionales elegidos) y agrega a la
+// cuenta los que ahora sí responden, con respaldo previo. No toca AIOStreams, AIOMetadata ni el resto.
+async function handleRetrySkipped(body) {
+  const options = normalizeOptions(body);
+  const auth = await resolveStremioAuth(options);
+  const current = await getAddonCollection(auth);
+  const preset = await fetchJson(PRESET_URL);
+  const idOf = a => String(a?.manifest?.id || '').trim().toLowerCase();
+  const hostOf = url => { try { return new URL(url).host.toLowerCase(); } catch { return ''; } };
+  const have = new Set(current.map(idOf).filter(Boolean));
+  const hasHost = host => current.some(a => addonHost(a) === host);
+  const next = current.slice();
+  const added = [], missing = [];
+  const addedUrls = [];
+  const add = addon => { next.push(addon); addedUrls.push(String(addon.transportUrl || '')); added.push(String(addon?.manifest?.name || addonHost(addon)).slice(0, 60)); have.add(idOf(addon)); };
+
+  if (options.subtitles) {
+    const subsenseHost = hostOf(SUBSENSE_BASE);
+    const index = next.findIndex(a => addonHost(a) === subsenseHost);
+    let basicUrl = '';
+    try { basicUrl = normalizeManifestUrl(presetAddon(preset, 'subsense', options.language).transportUrl); } catch {}
+    const isBasic = index >= 0 && normalizeManifestUrl(next[index].transportUrl) === basicUrl;
+    if (index < 0 || isBasic) {
+      try {
+        const own = await buildSubSenseAddon(options);
+        if (index >= 0) { next[index] = own; addedUrls.push(String(own.transportUrl || '')); added.push('SubSense'); } else add(own);
+      } catch (error) { logError('Reintento de SubSense:', error.message); missing.push('SubSense'); }
+    }
+  }
+  if (options.subSync && !hasHost(hostOf(SUBSYNC_BASE))) {
+    try { add(await buildSubSyncAddon(options)); } catch (error) { logError('Reintento de SubSync:', error.message); missing.push('SubSync'); }
+  }
+  if (options.subMaker && !hasHost(hostOf(SUBMAKER_BASE))) {
+    try { add(await buildSubMakerAddon(options)); } catch (error) { logError('Reintento de SubMaker:', error.message); missing.push('SubMaker'); }
+  }
+  if (options.watchly && !current.some(isWatchlyAddon)) {
+    try { add(await createWatchlyAddon(options, auth)); } catch (error) { logError('Reintento de Watchly:', error); missing.push('Watchly'); }
+  }
+  if ((options.standaloneAddons || []).length) {
+    const built = await buildStandaloneAddons(preset, options);
+    for (const addon of built) {
+      const id = idOf(addon);
+      if (id ? have.has(id) : current.some(a => normalizeManifestUrl(a.transportUrl) === normalizeManifestUrl(addon.transportUrl))) continue;
+      if (auth.platform === 'nuvio' && ['com.linvo.cinemeta', 'org.streailer.trailer'].includes(id)) continue;
+      add(addon);
+    }
+    for (const label of built.skipped || []) missing.push(String(label).replace(/: .*$/, '').slice(0, 60));
+  }
+
+  if (!added.length) {
+    console.log(JSON.stringify({ event: 'retry_skipped_result', platform: auth.platform || 'stremio', ok: true, added: 0, missing: missing.length }));
+    return { ok: true, added: [], missing, total: current.length };
+  }
+  const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
+  const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
+  let after;
+  try { await setAddonCollection(auth, next); after = await getAddonCollection(auth); }
+  catch (error) {
+    // En Nuvio el guardado puede responder con error aunque haya escrito: se comprueba antes de darlo por fallido.
+    if (auth.platform !== 'nuvio') throw error;
+    after = await getAddonCollection(auth);
+  }
+  const afterUrls = new Set(after.map(a => String(a.transportUrl || '')));
+  if (after.length < current.length || addedUrls.some(url => !afterUrls.has(url))) {
+    throw new Error('La cuenta no quedó como se esperaba; tu respaldo quedó guardado y puedes restaurarlo.');
+  }
+  const backup = await readBackup(backupId);
+  console.log(JSON.stringify({ event: 'retry_skipped_result', platform: auth.platform || 'stremio', ok: true, added: added.length, missing: missing.length }));
+  return { ok: true, added, missing, total: after.length, backupId, backupLabel: backupLabel(backup) };
+}
+
 // Quita complementos elegidos (caídos o retirados), con respaldo previo verificado.
 async function handleRemoveAddons(body) {
   const auth = await resolveStremioAuth(body);
@@ -3736,6 +3810,7 @@ const ROUTES = {
   'POST /api/nuvio-apply-profiles': handleNuvioApplyProfiles,
   'POST /api/check-setup': handleCheckSetup,
   'POST /api/test-setup': handleTestSetup,
+  'POST /api/retry-skipped': handleRetrySkipped,
   'POST /api/remove-addons': handleRemoveAddons,
   'POST /api/refresh-addons': handleRefreshAddons,
   'POST /api/aio-update': handleAioUpdate,

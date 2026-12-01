@@ -1592,7 +1592,9 @@ document.getElementById('configureBtn').addEventListener('click',async function(
   document.getElementById('workHint').textContent='Aplicando cambios. No cierres esta pestaña.';
   try{
     var d=await post('/api/configure',c);
-    clearDraft();trackView('done');
+    // El borrador (sin claves) se conserva para que, al volver, las casillas sigan como se dejaron.
+    saveDraft();trackView('done');
+    lastConfigureOptions=c;
     lastBackupId=d.backupId;
     lastRecovery=d.aio&&d.aio.recovery;
     showInstalledAddons(d.addons);
@@ -1631,7 +1633,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     box.className='result note good show';
     box.innerHTML='<div class="successBanner" role="status"><div class="successIcon" aria-hidden="true">✓</div><div><h2>¡Lo lograste! '+platformName()+' está configurado</h2><p>Se instalaron '+d.total+' complementos: '+d.managed+' configurados por el wizard y '+d.preserved+' conservados. La colección quedó verificada en tu cuenta.</p></div></div>'+
       recoveryHtml+
-      (d.skippedAddons&&d.skippedAddons.length?'<div class="note warn skippedNote"><b>No se pudo instalar todo</b><div class="small">Estos servicios no respondieron a tiempo o no se pudieron configurar, así que quedaron fuera. Lo demás está instalado y funciona.</div><ul class="small">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="small">Suele ser pasajero: vuelve a aplicar la configuración más tarde para sumarlos.</div></div>':'')+
+      (d.skippedAddons&&d.skippedAddons.length?'<div class="note warn skippedNote"><b>No se pudo instalar todo</b><div class="small">Estos servicios no respondieron a tiempo o no se pudieron configurar, así que quedaron fuera. Lo demás está instalado y funciona.</div><ul class="small" id="skippedList">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="small">Suele ser pasajero. Reintenta ahora o más tarde, sin cerrar esta página: sólo se agregan los que faltan, con respaldo previo.</div><div class="actions"><button class="primary" id="retrySkippedBtn" type="button">Reintentar lo que faltó</button></div><div class="small" id="retrySkippedStatus" role="status"></div></div>':'')+
       '<div class="note setupTest" id="setupTest"><b>Prueba automática</b><div class="small" id="setupTestStatus" role="status"></div><div class="actions"><button class="secondary" id="setupTestBtn" type="button" hidden>Probar de nuevo</button></div></div>'+
       '<div class="note howToCheck"><b>Cómo comprobar que funciona:</b> abre '+platformName()+' (si ya estaba abierto, ciérralo y vuelve a abrirlo), busca una película conocida y entra a su ficha. Deberían aparecer enlaces de AIOStreams en la lista de fuentes. Si no aparece nada, espera un minuto y vuelve a intentar.'+
         (d.collections&&d.collections.applied?' En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.':'')+'</div>'+
@@ -1664,6 +1666,8 @@ document.getElementById('configureBtn').addEventListener('click',async function(
        '<button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
       (lastRecovery?'<p class="small">El JSON contiene otra copia del UUID, la clave de edición y la URL de instalación de AIOStreams. Guárdalo también en privado. El respaldo de '+platformName()+' permite restaurar la colección anterior, pero <b>no guarda esta clave de AIOStreams</b>.</p>':'<p class="small">Guarda la lista de URL para reinstalar los complementos más adelante. El respaldo de '+platformName()+' permite restaurar la colección anterior.</p>');
 
+    var retryBtn=document.getElementById('retrySkippedBtn');
+    if(retryBtn)retryBtn.addEventListener('click',retrySkipped);
     document.getElementById('setupTestBtn').addEventListener('click',runSetupTest);
     runSetupTest();
 
@@ -2711,6 +2715,28 @@ function applyPages(){
     if(count)count.textContent=pages.length>1?'Parte '+currentPage+' de '+pages.length:'';
   }
   trackCurrentScreen();
+}
+// Reintentar lo que faltó: vuelve a pedir sólo los servicios que no respondieron al aplicar. Usa las opciones
+// y claves de esa aplicación, que siguen en memoria mientras la página esté abierta (el servidor no las guarda).
+var lastConfigureOptions=null;
+async function retrySkipped(){
+  var btn=document.getElementById('retrySkippedBtn'),status=document.getElementById('retrySkippedStatus'),list=document.getElementById('skippedList');
+  if(!btn||!lastConfigureOptions)return;
+  setBusy(btn,true,'Reintentando…');
+  status.textContent='Consultando otra vez los servicios que faltaron…';
+  try{
+    var d=await post('/api/retry-skipped',Object.assign({},lastConfigureOptions,authPayload()));
+    var html='';
+    if(d.added&&d.added.length)html+='<div>✓ Se agregaron: '+esc(d.added.join(', '))+'.'+(d.backupLabel?' Respaldo: '+esc(localBackupLabel(d.backupLabel)||'guardado')+'.':'')+' Cierra y vuelve a abrir '+esc(platformName())+' para verlos.</div>';
+    if(d.missing&&d.missing.length){
+      html+='<div>✗ Siguen sin responder: '+esc(d.missing.join(', '))+'. Prueba de nuevo en unos minutos.</div>';
+      list.innerHTML=d.missing.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+    }else if(d.added&&d.added.length){list.innerHTML='';btn.hidden=true;}
+    if(!html)html='<div>ⓘ No había nada que agregar: todo lo que elegiste ya está instalado.</div>';
+    if(!(d.missing&&d.missing.length)){list.innerHTML='';btn.hidden=true;}
+    status.innerHTML=html;
+  }catch(e){status.textContent='No se pudo reintentar: '+e.message;}
+  finally{setBusy(btn,false);}
 }
 // Prueba automática al terminar: el servidor pide una película conocida al AIOStreams y a un complemento de
 // subtítulos de la cuenta y devuelve sólo cuántos resultados hubo. No cambia nada.
