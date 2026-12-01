@@ -1004,7 +1004,12 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
   function syncContentLanguage(){
     if(!contentLanguage||contentLanguageTouched)return;
     var spain=browserLangs.some(function(x){return x==='es-es'||x==='ca'||x.indexOf('ca-')===0;});
-    contentLanguage.value=locale==='en'?'en':(spain?'es-ES':'es-MX');
+    var want=locale==='en'?'en':(spain?'es-ES':'es-MX');
+    if(contentLanguage.value===want)return;
+    contentLanguage.value=want;
+    // Avisa a app.js para que el orden de audio y subtítulos siga al idioma. Antes dependía de un
+    // temporizador que podía dispararse antes de que este archivo terminara de cargar.
+    contentLanguage.dispatchEvent(new Event('change'));
   }
   function setLanguage(next){
     locale=next==='en'?'en':'es';document.documentElement.lang=locale;
