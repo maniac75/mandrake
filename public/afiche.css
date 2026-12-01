@@ -1,0 +1,209 @@
+/* Mandrake · estilo «Afiche» (aprobado 01-dic-2026).
+   Papel, tinta y rojo; títulos en Archivo Black; sin cajas: el orden lo dan las rayas.
+   Se carga después de las hojas anteriores y manda sobre ellas en los dos temas.
+   Tema: theme.js pone data-theme (auto|light|dark) en <html>; «auto» sigue al sistema. */
+
+@font-face{font-family:"Archivo Black";src:url(/fonts/archivo-black.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+
+/* ---- Fichas de color ---- */
+:root{
+  color-scheme:light;
+  --paper:#F3EDE2;--soft:#E9E1D2;--ink:#141210;--muted:#4D463E;--rule:#141210;--hair:rgba(20,18,16,.28);
+  --red:#C81D11;--redText:#B3170C;--onRed:#FFFFFF;--good:#0B6B3A;--bad:#B3170C;--warn:#8A5A00;
+  --display:"Archivo Black","Arial Black",Impact,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  /* variables de las hojas anteriores, para lo que aún las use */
+  --bg:var(--paper);--panel:transparent;--panel2:var(--soft);--line:var(--hair);--line2:var(--hair);--text:var(--ink);
+  --accent:var(--redText);--accent2:var(--redText);--accent3:var(--redText);--shadow:none;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme=light]){
+    color-scheme:dark;
+    --paper:#141210;--soft:#211E1B;--ink:#F3EDE2;--muted:#BDB4A6;--rule:#F3EDE2;--hair:rgba(243,237,226,.28);
+    --red:#D42416;--redText:#FF6A5C;--onRed:#FFFFFF;--good:#5FD38F;--bad:#FF7A6E;--warn:#F2C46B;
+  }
+}
+html[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#141210;--soft:#211E1B;--ink:#F3EDE2;--muted:#BDB4A6;--rule:#F3EDE2;--hair:rgba(243,237,226,.28);
+  --red:#D42416;--redText:#FF6A5C;--onRed:#FFFFFF;--good:#5FD38F;--bad:#FF7A6E;--warn:#F2C46B;
+}
+
+/* ---- Base ---- */
+html{background:var(--paper)!important}
+body{background:var(--paper)!important;background-image:none!important;color:var(--ink)!important;font-family:var(--body)}
+::selection{background:var(--red);color:var(--onRed)}
+a,.link{color:var(--ink)!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover,.link:hover{color:var(--redText)!important}
+:focus-visible{outline:3px solid var(--red)!important;outline-offset:3px}
+.small,.subtitle,.divider{color:var(--muted)!important}
+b,strong{color:inherit}
+hr{border:0;border-top:1px solid var(--hair)}
+pre{background:var(--soft)!important;color:var(--ink)!important;border:0!important;border-radius:0!important}
+
+/* ---- Títulos ---- */
+h1,h2,h3,.section-kicker,.connectedTitle,.dialogHeader h2,.successBanner h2{font-family:var(--display)!important;font-weight:400!important;letter-spacing:-.01em}
+h1{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;text-transform:uppercase;font-size:clamp(40px,6vw,72px)!important;line-height:.9!important;margin:0 0 8px!important}
+h1 a{color:inherit!important;text-decoration:none!important}
+h2{color:var(--ink)!important;text-transform:uppercase;font-size:clamp(28px,4.2vw,48px)!important;line-height:.95!important;margin:0 0 18px!important}
+h3{color:var(--ink)!important;font-size:21px!important;line-height:1.15!important}
+.section-kicker{color:var(--redText)!important;text-transform:uppercase;letter-spacing:.08em!important;font-size:14px!important}
+
+/* ---- Cabecera: sin caja, una raya gruesa abajo ---- */
+header{background:transparent!important;border:0!important;border-bottom:4px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:8px 0 22px!important}
+header:before,.card:before{display:none!important}
+.pill{background:transparent!important;border:2px solid var(--rule)!important;border-radius:0!important;color:var(--ink)!important;font-weight:700!important;box-shadow:none!important;backdrop-filter:none!important}
+.pill.good{border-color:var(--good)!important;color:var(--good)!important}
+.pill.bad{border-color:var(--bad)!important;color:var(--bad)!important}
+.uiLanguage{background:transparent!important;border:2px solid var(--rule)!important;border-radius:0!important;color:var(--ink)!important;backdrop-filter:none!important;box-shadow:none!important}
+.uiLanguage select{color:var(--ink)!important;background:transparent!important}
+.uiLanguage select option{background:var(--paper)!important;color:var(--ink)!important}
+.uiLanguage::after{color:var(--ink)!important}
+
+/* ---- Pasos: texto con raya; el actual en rojo, los hechos tachados ---- */
+.steps{gap:4px 22px!important;border-bottom:1px solid var(--hair);padding-bottom:2px}
+.steps button{background:transparent!important;border:0!important;border-bottom:4px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.03em;padding:8px 2px!important;min-height:44px}
+.steps button span{background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important}
+.steps button.active{color:var(--redText)!important;border-bottom-color:var(--red)!important}
+.steps button.done{color:var(--ink)!important}
+.steps button.done b{text-decoration:line-through;text-decoration-thickness:2px}
+.steps button:disabled{opacity:.55!important}
+
+/* ---- Pantallas: nada de cajas; una raya gruesa arriba de cada tema ---- */
+.card,.card.full{background:transparent!important;border:0!important;border-top:4px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:26px 0 10px!important;overflow:visible!important}
+.card:not(.setupCard):has(>.fold){padding:14px 0!important}
+
+/* ---- Recuadros de explicación y resultados: rayas finas arriba y abajo ---- */
+.note,.result,.pageIntro,.backupCallout,.crossAppCard,.planOverview,.security-card,.connectionFeedback,.copySafety,.copyDirectionSummary,.transferExtras{
+  background:transparent!important;border:0!important;border-top:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important;padding:14px 0!important}
+.pageIntro b{font-family:var(--display);font-weight:400}
+.result.good,.note.good,.skippedNote.isDone{border-top:3px solid var(--good)!important}
+.result.bad,.note.bad{border-top:3px solid var(--bad)!important}
+.result.warn,.skippedNote.isWarning{border-top:3px solid var(--warn)!important}
+.downNote{color:var(--warn)!important}
+
+/* ---- Campos: una línea, sin caja ---- */
+label,.platformLabel{color:var(--ink)!important;font-weight:700!important}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),textarea,select:not(.uiLanguage select){
+  background-color:transparent!important;color:var(--ink)!important;border:0!important;border-bottom:3px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding-left:2px!important}
+input::placeholder,textarea::placeholder{color:var(--muted)!important;opacity:.85}
+input:focus,textarea:focus,select:focus{border-bottom-color:var(--red)!important;box-shadow:none!important;background-color:transparent!important}
+select:not(.uiLanguage select){appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:600;padding-right:36px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23141210' stroke-width='3' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 6px center!important}
+html[data-theme=dark] select:not(.uiLanguage select){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23F3EDE2' stroke-width='3' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+@media (prefers-color-scheme:dark){html[data-theme=auto] select:not(.uiLanguage select){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23F3EDE2' stroke-width='3' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}}
+select option{background:var(--paper);color:var(--ink)}
+input[type=checkbox],input[type=radio]{accent-color:var(--red)!important;box-shadow:none!important}
+.keyStatus{font-weight:600}
+
+/* ---- Casillas: renglones, no tarjetas ---- */
+.check{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:14px 0!important}
+.check:hover{background:var(--soft)!important}
+.check.freeUnavailable,.check.serviceDown{opacity:.6}
+
+/* ---- Botones ---- */
+button,a.button,.supportButtons a,.toolButton{border-radius:0!important;transition:transform .08s,box-shadow .08s}
+button.primary,a.button.primary,button.floatingNext,.supportButtons .kofi{
+  background:var(--red)!important;color:var(--onRed)!important;border:0!important;box-shadow:5px 5px 0 var(--rule)!important;
+  font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.03em;filter:none!important}
+button.secondary,.supportButtons .ghs,.toolButton{
+  background:transparent!important;color:var(--ink)!important;border:3px solid var(--rule)!important;box-shadow:none!important;
+  font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.03em;filter:none!important}
+button.danger{background:transparent!important;color:var(--bad)!important;border:3px solid var(--bad)!important;box-shadow:none!important;font-weight:800!important}
+button.primary:hover:not(:disabled),button.floatingNext:hover,.supportButtons .kofi:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--rule)!important}
+button.secondary:hover:not(:disabled),.supportButtons .ghs:hover{background:var(--ink)!important;color:var(--paper)!important;box-shadow:none!important}
+button.primary:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--rule)!important}
+button:disabled{opacity:.45!important;box-shadow:none!important;transform:none!important}
+.linkButton{color:var(--ink)!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;background:none!important;border:0!important;box-shadow:none!important}
+.linkButton:hover{color:var(--redText)!important}
+button.floatingNext{box-shadow:5px 5px 0 var(--rule)!important}
+button.floatingNext .fnStep{color:var(--onRed)!important;opacity:.85}
+
+/* ---- Selectores de dos o más opciones (app, modo, Debrid, punto de partida) ---- */
+.platformSwitch,.debridModeSwitch,.modeSwitch,.presetSwitch{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:12px!important}
+button.platformChoice,.debridModeSwitch button,.modeSwitch button,.presetSwitch button{
+  background:transparent!important;color:var(--ink)!important;border:3px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;
+  font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase}
+button.platformChoice.selected,.debridModeSwitch button.active,.modeSwitch button.active,.presetSwitch button.active{background:var(--ink)!important;color:var(--paper)!important}
+button.platformChoice.selected{transform:rotate(-1deg)}
+
+/* ---- Etiquetas: sello torcido ---- */
+.badge,.rec-tag{border-radius:0!important;border:0!important;background:var(--ink)!important;color:var(--paper)!important;font-weight:800!important;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-2deg);display:inline-block}
+.tag-rec{background:var(--red)!important;color:var(--onRed)!important}
+.tag-es,.tag-redundant,.tag-caution{background:transparent!important;color:var(--ink)!important;border:2px solid var(--rule)!important}
+
+/* ---- Plegables: un renglón con «Abrir / Cerrar» ---- */
+.fold,.fold.optionDisclosure,.card:not(.setupCard):has(>.fold) .fold.optionDisclosure{
+  background:transparent!important;border:0!important;border-top:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+.fold+.fold{border-top:0!important}
+.fold>summary,.fold.optionDisclosure>summary{color:var(--ink)!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.02em;font-size:16px!important;padding:14px 0!important}
+.fold>summary:after,.fold.optionDisclosure>summary:after{color:var(--redText)!important;background:transparent!important;border:0!important;border-radius:0!important;font-family:var(--body);font-weight:800!important;text-transform:none;font-size:15px!important;padding:0!important}
+.fold.optionDisclosure:hover{background:transparent!important}
+.fold[open]{padding-bottom:14px!important}
+
+/* ---- Cuenta conectada ---- */
+.connectedCard{background:transparent!important;border:0!important;border-top:3px solid var(--good)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding:16px 0!important}
+.connectedTitle{color:var(--good)!important;font-size:20px!important;text-transform:uppercase}
+.connectedAsk{font-family:var(--display);font-weight:400!important;text-transform:uppercase;font-size:15px!important}
+
+/* ---- Pantalla final ---- */
+.successBanner{background:transparent!important;border:0!important;border-top:4px solid var(--good)!important;border-radius:0!important;box-shadow:none!important;padding:18px 0!important}
+.successBanner h2{text-transform:uppercase}
+.successIcon{background:var(--good)!important;color:var(--paper)!important;border-radius:0!important;box-shadow:none!important;transform:rotate(-4deg)}
+.aioCredentialsCard{background:transparent!important;border:3px solid var(--rule)!important;border-radius:0!important;box-shadow:6px 6px 0 var(--rule)!important;color:var(--ink)!important}
+.credentialBox{background:transparent!important;border:0!important;border-bottom:2px solid var(--rule)!important;border-radius:0!important}
+.credentialWarning{background:transparent!important;border:0!important;border-top:2px dashed var(--warn)!important;border-radius:0!important;color:var(--ink)!important}
+.supportCard{background:transparent!important;border:0!important;border-top:4px solid var(--red)!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important}
+.supportCard h3,.supportCard p{color:var(--ink)!important}
+
+/* ---- Listas, ordenadores y otros ---- */
+.langList li,.debrid,.copyRoute,.customize .orderRow,.catalogRow{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important}
+.debrid>div{background:transparent!important}
+.langList button{border-radius:0!important}
+.posterPreview{border-radius:0!important}
+dialog.toolDialog{background:var(--paper)!important;color:var(--ink)!important;border:4px solid var(--rule)!important;border-radius:0!important;box-shadow:10px 10px 0 var(--rule)!important}
+dialog.toolDialog::backdrop{background:rgba(20,18,16,.55)!important;backdrop-filter:none!important}
+.spinner{border-color:currentColor!important;border-right-color:transparent!important}
+
+/* ---- Pie ---- */
+footer{color:var(--muted)!important;border-top:4px solid var(--rule)!important;padding-top:18px!important;text-align:left!important}
+.footerPrivacy summary{color:var(--muted)!important}
+
+/* ---- Guías (guia.html / guide.html) ---- */
+.hero,.panel,.toc,.tile,.callout,.addonList li,.referralRow{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.hero{border-bottom:4px solid var(--rule)!important;padding-left:0!important;padding-right:0!important}
+.panel{border-top:4px solid var(--rule)!important;padding-left:0!important;padding-right:0!important}
+.toc{border-top:4px solid var(--rule)!important;padding:14px 0!important}
+.tile,.addonList li{border-bottom:1px solid var(--hair)!important;padding-left:0!important;padding-right:0!important}
+.callout{border-top:3px solid var(--red)!important;border-bottom:1px solid var(--rule)!important;padding:14px 0!important;color:var(--ink)!important}
+.callout.amber{border-top-color:var(--warn)!important}
+.eyebrow{color:var(--redText)!important;font-family:var(--display)!important;font-weight:400!important;letter-spacing:.08em!important}
+.step{background:var(--ink)!important;color:var(--paper)!important;border-radius:0!important;font-family:var(--display)!important;font-weight:400!important;transform:rotate(-3deg)}
+.btn{border-radius:0!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.03em;box-shadow:none!important}
+.btn.primary,.btn:not(.secondary):first-child{background:var(--red)!important;color:var(--onRed)!important;border:0!important;box-shadow:5px 5px 0 var(--rule)!important;text-decoration:none!important}
+.btn.secondary,.btn+.btn{background:transparent!important;color:var(--ink)!important;border:3px solid var(--rule)!important;text-decoration:none!important}
+.path span,.toplink,.themeMenu,.languageMenu summary,.languageOptions,.mini{border-radius:0!important;background:transparent!important;border-color:var(--rule)!important;color:var(--ink)!important;box-shadow:none!important}
+.languageOptions{background:var(--paper)!important;border:2px solid var(--rule)!important}
+.brand{font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;color:var(--ink)!important}
+.shareFeedback{background:var(--ink)!important;color:var(--paper)!important;border-radius:0!important}
+code{background:var(--soft)!important;color:var(--ink)!important;border-radius:0!important}
+
+/* ---- Ajustes tras revisar las capturas ---- */
+#newsCard{background:transparent!important;border:0!important;border-top:3px solid var(--red)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;padding:14px 40px 14px 0!important;color:var(--ink)!important}
+#newsCard b{font-family:var(--display);font-weight:400}
+label .small,.check label .small,.check label div.small{font-weight:400!important}
+.crossAppCard>b,.crossAppCard b{color:var(--ink)!important;font-family:var(--display);font-weight:400!important;text-transform:uppercase}
+.successBanner p{color:var(--ink)!important}
+#skippedTitle{font-family:var(--display);font-weight:400}
+/* guías */
+.hero h1 span{color:var(--muted)!important;font-family:var(--body)!important;text-transform:none!important;letter-spacing:0!important;font-weight:700!important}
+.lead,.panel p,.panel ol,.panel ul,.addonList li,.altDebrid span,.mini,.affiliate,.langNote,.toc strong,.path,.footer{color:var(--muted)!important}
+.panel p,.panel ol,.panel ul,.addonList li{color:var(--ink)!important}
+.addonList strong,.altDebrid b,.toc a,.toplink,.languageMenu,.languageOptions a{color:var(--ink)!important}
+.toc a:hover,.languageOptions a:hover{color:var(--redText)!important}
+.iconAction{border:2px solid var(--rule)!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important}
+.iconAction:hover{background:var(--ink)!important;color:var(--paper)!important}
+.referralRow button,.referralRow a{border:2px solid var(--rule)!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important}
+.themeMenu select,.languageMenu select{border:0!important;background-image:none!important;padding-right:4px!important}
+
+.topbar select,.topbarActions select{border-bottom:0!important}
