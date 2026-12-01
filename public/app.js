@@ -1248,9 +1248,23 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
   previous.className='result note';
   previous.textContent='';
   if(!backupReady||!preparedBackupId){
-    box.className='result note bad show';
-    box.textContent='Primero crea y verifica el respaldo obligatorio.';
-    return;
+    // Tras aplicar una configuración el respaldo ya se usó: para volver a aplicar se crea uno nuevo aquí mismo,
+    // en vez de mandar al usuario a buscar el paso de respaldo.
+    if(installationComplete&&lastRecovery&&!confirm('Vas a preparar una nueva aplicación y esta pantalla, con las credenciales de AIOStreams, se cerrará. ¿Ya las guardaste?'))return;
+    box.className='result note show';
+    box.textContent='Creando un respaldo nuevo antes de revisar…';
+    setBusy(btn,true,'Respaldando…');
+    var backedUp=false;
+    try{backedUp=await runBackup(document.getElementById('backupBtn'),true);}catch(_){backedUp=false;}
+    setBusy(btn,false);
+    if(!backedUp||!backupReady||!preparedBackupId){
+      box.className='result note bad show';
+      box.textContent='No se pudo crear el respaldo. Ábrelo desde «Respaldo y restauración», en el paso 1, y vuelve a intentar.';
+      return;
+    }
+    maxWizardStep=5;showWizardStep(5);
+    box.className='result note';box.textContent='';
+    c=collect();
   }
   if(!c.noDebrid&&!c.debrids.length){
     box.className='result note bad show';

@@ -102,6 +102,10 @@ Empezar de cero	Start over
 Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.	Set up your account step by step: language, sources, subtitles and titles. Nothing changes until the last step.
 ¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.	Already set it up before? Check that your addons respond and bring them up to date, without starting over.
 Prueba automática	Automatic test
+Creando un respaldo nuevo antes de revisar…	Creating a new backup before reviewing…
+Respaldando…	Backing up…
+No se pudo crear el respaldo. Ábrelo desde «Respaldo y restauración», en el paso 1, y vuelve a intentar.	The backup could not be created. Open it from “Backup and restore”, in step 1, and try again.
+Vas a preparar una nueva aplicación y esta pantalla, con las credenciales de AIOStreams, se cerrará. ¿Ya las guardaste?	You are about to prepare a new setup and this screen, with the AIOStreams credentials, will close. Have you saved them?
 No se pudo instalar todo	Not everything could be installed
 Estos servicios no respondieron a tiempo o no se pudieron configurar, así que quedaron fuera. Lo demás está instalado y funciona.	These services did not answer in time or could not be set up, so they were left out. Everything else is installed and working.
 Suele ser pasajero: vuelve a aplicar la configuración más tarde para sumarlos.	It is usually temporary: apply the setup again later to add them.
