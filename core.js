@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.44.1';
+const WIZARD_VERSION = '0.45.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -3872,13 +3872,13 @@ function errorType(error) {
 
 // Contador anónimo de pantallas vistas: sólo el nombre de la pantalla (de una lista fija), el modo,
 // la app y el país. Sirve para saber en qué pantalla se abandona el asistente. Sin cuenta, IP ni claves.
-const VIEW_SCREENS = ['account', 'backup', 'preferences', 'debrid', 'subtitles', 'metadata', 'tracking', 'extras', 'review', 'done'];
+const VIEW_SCREENS = ['account', 'backup', 'quick', 'preferences', 'debrid', 'subtitles', 'metadata', 'tracking', 'extras', 'review', 'done'];
 function recordView(body, context) {
   try {
     const screen = VIEW_SCREENS.includes(body?.screen) ? body.screen : null;
     if (!screen) return;
     const country = /^[A-Z]{2}$/.test(String(context?.country || '')) ? context.country : null;
-    console.log(JSON.stringify({ event: 'view', screen, mode: body.mode === 'custom' ? 'custom' : 'simple',
+    console.log(JSON.stringify({ event: 'view', screen, mode: body.mode === 'custom' || body.mode === 'quick' ? body.mode : 'simple',
       platform: body.platform === 'nuvio' || body.platform === 'stremio' ? body.platform : null, country }));
   } catch {}
 }

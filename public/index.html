@@ -225,7 +225,7 @@ dialog.toolDialog::backdrop{background:rgba(1,8,15,.8);backdrop-filter:blur(4px)
 }
 .guideTopLink{display:block;width:max-content;max-width:100%;margin:0 4px 9px auto;color:#176e77;font-size:15px;font-weight:750;text-decoration:none;line-height:1.3}.guideTopLink:hover{text-decoration:underline;text-underline-offset:3px;color:#084d58}.guideTopLink:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .stremioLinkBox{margin:6px 0 14px}.altLogins{text-align:center;margin-top:10px;color:var(--muted)}.orLine{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;margin:4px 0 10px}.orLine:before,.orLine:after{content:"";flex:1;height:1px;background:var(--line)}#stremioLoginBtn{width:100%}.linkButton{border:0;background:none;padding:0;min-height:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.stremioLinkPanel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.stremioLinkRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#stremioLinkQr{border-radius:10px;background:#fff;padding:6px}
-.connectedCard{margin:6px 0 14px;padding:16px;border:1px solid rgba(103,230,167,.45);border-radius:16px;background:rgba(103,230,167,.08)}.connectedTitle{font-weight:800;font-size:17px;color:var(--good)}#connectedWho{margin-top:2px}.connectedCard .actions{margin-top:12px}.connectedCard .actions button{flex:1 1 auto}.connectedLinks{margin-top:14px}.connectedAsk{margin-top:12px;font-weight:700;font-size:16px}.connectedChoices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;align-items:start}.connectedChoice button{width:100%}.connectedChoice .small{margin-top:7px}.connectedChoice:has(>button[hidden]),.connectedChoice:not(:has(>button)){display:none}@media(max-width:720px){.connectedChoices{grid-template-columns:1fr}}#connectedNotice:empty{display:none}#connectedNotice{margin-top:6px;color:var(--warn)}
+.connectedCard{margin:6px 0 14px;padding:16px;border:1px solid rgba(103,230,167,.45);border-radius:16px;background:rgba(103,230,167,.08)}.connectedTitle{font-weight:800;font-size:17px;color:var(--good)}#connectedWho{margin-top:2px}.connectedCard .actions{margin-top:12px}.connectedCard .actions button{flex:1 1 auto}.connectedLinks{margin-top:14px}.connectedAsk{margin-top:12px;font-weight:700;font-size:16px}.connectedChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px;align-items:start}.connectedChoice button{width:100%}.connectedChoice .small{margin-top:7px}.connectedChoice:has(>button[hidden]),.connectedChoice:not(:has(>button)){display:none}@media(max-width:720px){.connectedChoices{grid-template-columns:1fr}}#connectedNotice:empty{display:none}#connectedNotice{margin-top:6px;color:var(--warn)}
 section.isConnected .stremioLinkBox,section.isConnected #passwordLoginRow,section.isConnected .accountControls,section.isConnected #accountHint{display:none!important}
 /* Diseño compartido por ambos temas (los colores claros los pone polish.css) */
 /* Compact account step */
@@ -265,7 +265,7 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
 .planOverview ul{margin:0;padding-left:20px}
 .planOverview li{margin:4px 0}
 @media(max-width:550px){.statusbar{flex-wrap:nowrap;gap:6px;align-items:center}.statusbar>*{margin:0!important}.statusbar>*{height:32px;display:inline-flex;align-items:center;box-sizing:border-box}.statusbar .pill{flex:0 1 auto}.statusbar .uiLanguage{flex:0 0 auto;gap:5px}}
-body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.simpleMode span.simpleOnly{display:inline}body.simpleMode div.simpleOnly{display:block}.simpleTip{margin:10px 0 4px}body.simpleMode #tmdbMode,body.simpleMode #tmdbAioHint{display:none!important}body.simpleMode #tmdbOwn{display:block!important}.howTo{margin:6px 0 2px;padding-left:22px}.howTo li{margin:6px 0;font-size:15px;line-height:1.5}#tmdbSkipNote{margin-top:10px}
+.quickOnly{display:none}body.quickMode .quickOnly{display:block}body.quickMode .noQuick,body.quickMode section[data-step="3"] .pageIntro{display:none!important}.quickIntro{margin-bottom:16px}.quickIntro .linkButton{font-size:inherit}body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.simpleMode span.simpleOnly{display:inline}body.simpleMode div.simpleOnly{display:block}.simpleTip{margin:10px 0 4px}body.simpleMode #tmdbMode,body.simpleMode #tmdbAioHint{display:none!important}body.simpleMode #tmdbOwn{display:block!important}.howTo{margin:6px 0 2px;padding-left:22px}.howTo li{margin:6px 0;font-size:15px;line-height:1.5}#tmdbSkipNote{margin-top:10px}
 .steps button[data-goto="2"]:not(.active){display:none}
 .pageIntro{margin-bottom:16px}.pageIntro div+div{margin-top:5px}
 .modeSwitch{margin-top:6px}
@@ -324,6 +324,7 @@ body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.
     <div class="small" id="connectedBackup" aria-live="polite"></div>
     <div class="connectedAsk">¿Qué quieres hacer?</div>
     <div class="connectedChoices" id="connectedActions">
+      <div class="connectedChoice" id="choiceQuick"><div class="small">Eliges idioma y Debrid en una sola pantalla; lo demás queda con lo recomendado. Antes de instalar ves el plan.</div></div>
       <div class="connectedChoice" id="choiceNext"><div class="small">Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.</div></div>
       <div class="connectedChoice" id="choiceCheck"><div class="small">¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.</div></div>
     </div>
@@ -357,7 +358,7 @@ body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.
   </div>
   <div class="small accountHint" id="accountHint">Este paso no cambia tus complementos.</div>
   <div id="accountResult" class="result note"></div>
-  <div class="actions"><button class="primary" id="nextAccount" type="button" hidden>Continuar →</button><button class="secondary" id="checkSetupBtn" type="button" hidden>Revisar y actualizar</button></div>
+  <div class="actions"><button class="primary" id="quickInstallBtn" type="button" hidden>Instalación rápida →</button><button class="secondary" id="nextAccount" type="button" hidden>Paso a paso →</button><button class="secondary" id="checkSetupBtn" type="button" hidden>Revisar y actualizar</button></div>
   <div id="checkSetupResult" class="result note"></div>
   <div class="crossAppCard">
     <div>
@@ -384,13 +385,14 @@ body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.
 </section>
 
 <section class="card full setupCard locked" data-step="3" data-page="1" hidden>
-  <h2>2 · Preferencias</h2>
+  <div class="quickOnly quickIntro"><h2>Instalación rápida</h2><div class="small">Elige el idioma y tu Debrid. Todo lo demás queda con lo recomendado: subtítulos, fichas y catálogos. Antes de instalar verás el plan y nada cambia hasta que lo apruebes. <button class="linkButton" type="button" id="quickExit">Prefiero elegir paso a paso</button></div></div>
+  <h2 class="noQuick">2 · Preferencias</h2>
   <div class="note pageIntro">
     <div><b>Qué harás:</b> Elegir el idioma de tu contenido.</div>
     <div><b>Para qué sirve:</b> El wizard deja las fichas, el audio y los subtítulos en ese idioma.</div>
     <div><b>Qué necesitas:</b> Nada. En modo Simple, lo demás queda con lo recomendado.</div>
   </div>
-  <div class="field"><div class="platformLabel">¿Cuánto quieres decidir?</div><div class="debridModeSwitch modeSwitch" role="group" aria-label="Modo del asistente"><button class="active" type="button" id="modeSimple">Simple</button><button type="button" id="modeCustom">Personalizado</button></div><div class="small" id="modeHint" style="margin-top:7px"></div></div>
+  <div class="field noQuick" id="modeField"><div class="platformLabel">¿Cuánto quieres decidir?</div><div class="debridModeSwitch modeSwitch" role="group" aria-label="Modo del asistente"><button class="active" type="button" id="modeSimple">Simple</button><button type="button" id="modeCustom">Personalizado</button></div><div class="small" id="modeHint" style="margin-top:7px"></div></div>
   <div class="note" id="backupNotice" role="status" style="margin-bottom:15px"></div>
   <div class="small" id="draftNotice" hidden style="margin:-6px 0 14px">Recuperamos lo que habías elegido en este navegador (sin claves). <a class="link" href="#" id="draftReset">Empezar de cero</a></div>
   <div class="field"><label for="language">Idioma principal</label>
@@ -478,6 +480,7 @@ body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.
   </div>
   <div class="check rememberKeys" style="margin-top:16px"><input id="rememberKeys" type="checkbox"><label for="rememberKeys"><b>Recordar mis claves en este navegador</b><div class="small">Guarda tus claves cifradas en este navegador, nunca en el servidor, para no escribirlas de nuevo. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.</div></label></div>
   <div class="actions" style="margin-top:6px"><button class="secondary" id="forgetKeys" type="button" hidden>Olvidar claves guardadas</button><span class="small" id="rememberKeysHint" role="status"></span></div>
+  <div class="note quickOnly" id="quickTmdbNote" style="margin-top:16px"><b>Sin TMDB.</b> La instalación rápida no pide la clave gratuita de TMDB. Sin ella, AIOStreams no comprueba que cada video sea de la película o serie que buscas, así que a veces puede aparecer un resultado equivocado. Si te pasa, agrégala después desde «Revisar y actualizar» o elige «Paso a paso».</div>
 </section>
 
 <div class="step-actions" data-step="3" hidden><button class="secondary pagePrev" type="button">← Atrás</button><button class="primary" id="nextPreferences" type="button">Continuar a complementos →</button><span class="small" id="preferencesHint"></span><span class="small pageCount"></span></div>

@@ -555,6 +555,8 @@ function showConnectedCard(platform,account,notice){
   document.getElementById('connectedWho').textContent=account?(account.indexOf('@')>0?'Cuenta: '+account:account.charAt(0).toUpperCase()+account.slice(1)):'';
   // Cada botón va con su explicación debajo: qué hace «Continuar» y qué hace «Revisar y actualizar».
   var choiceNext=document.getElementById('choiceNext'),choiceCheck=document.getElementById('choiceCheck');
+  var choiceQuick=document.getElementById('choiceQuick');
+  choiceQuick.insertBefore(document.getElementById('quickInstallBtn'),choiceQuick.firstChild);
   choiceNext.insertBefore(document.getElementById('nextAccount'),choiceNext.firstChild);
   choiceCheck.insertBefore(document.getElementById('checkSetupBtn'),choiceCheck.firstChild);
   document.getElementById('connectedForgetWrap').hidden=!(platform==='stremio'&&localStorage.getItem(rememberedStorageKey));
@@ -594,6 +596,8 @@ function disconnectState(message){
   document.getElementById('installedAddons').className='result note';
   document.getElementById('installedAddons').textContent='';
   document.getElementById('nextAccount').hidden=true;
+  document.getElementById('quickInstallBtn').hidden=true;
+  setQuickMode(false);
   document.getElementById('checkSetupBtn').hidden=true;
   document.getElementById('checkSetupResult').className='result note';
   document.getElementById('checkSetupResult').textContent='';
@@ -994,6 +998,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     showInstalledAddons(d.addons);
     latestSourceFingerprint=d.sourceFingerprint||'';
     document.getElementById('nextAccount').hidden=false;
+    document.getElementById('quickInstallBtn').hidden=false;
     document.getElementById('checkSetupBtn').hidden=!(d.addons&&d.addons.length);
     document.getElementById('accountHint').textContent=rememberNotice||'';
     restoringRemembered=false;
@@ -1854,14 +1859,27 @@ document.getElementById('profileInput').addEventListener('change',async function
   }catch(e){alert('No se pudo importar: '+e.message);}
   finally{this.value='';}
 });
-document.getElementById('nextAccount').addEventListener('click',async function(){
+// Instalación rápida: idioma y Debrid en una sola pantalla y luego el plan; lo demás queda con lo recomendado
+// (los valores del modo Simple, sin pedir TMDB). «Paso a paso» es el recorrido completo de siempre.
+var quickModeSaved=null;
+function isQuickMode(){return document.body.classList.contains('quickMode');}
+function setQuickMode(on){
+  if(on===isQuickMode())return;
+  document.body.classList.toggle('quickMode',on);
+  if(on){quickModeSaved=document.body.classList.contains('simpleMode')?'simple':'custom';setWizardMode('simple',false);}
+  else{if(quickModeSaved)setWizardMode(quickModeSaved,false);quickModeSaved=null;}
+  applyPages();syncFloatingNext();
+}
+document.getElementById('quickExit').addEventListener('click',function(){setQuickMode(false);goToPage(1);});
+document.getElementById('quickInstallBtn').addEventListener('click',function(){setQuickMode(true);leaveAccountStep(this);});
+document.getElementById('nextAccount').addEventListener('click',function(){setQuickMode(false);leaveAccountStep(this);});
+async function leaveAccountStep(btn){
   if(!connected)return;
-  var btn=this;
   if(!backupReady&&autoBackupPromise){setBusy(btn,true,'Terminando el respaldo…');try{await autoBackupPromise;}finally{setBusy(btn,false);}}
   if(backupReady){advanceWizardStep(3);return;}
   // Si el respaldo automático falló, el paso 2 muestra el motivo y el botón para reintentar.
   advanceWizardStep(2);
-});
+}
 
 // Revisar mi configuración: detecta complementos caídos o retirados y permite quitarlos con respaldo.
 document.getElementById('checkSetupBtn').addEventListener('click',async function(){
@@ -1960,13 +1978,13 @@ document.getElementById('confirmPlanCheck').addEventListener('change',function()
   document.getElementById('aioPushBtn').disabled=!(analysisDone&&this.checked&&aioPushPlan);
 });
 document.querySelectorAll('[data-goto]').forEach(function(btn){
-  btn.addEventListener('click',function(){var n=Number(btn.dataset.goto);if(n<=currentWizardStep||installationComplete&&n===5)showWizardStep(n);});
+  btn.addEventListener('click',function(){var n=Number(btn.dataset.goto);if(n===4&&isQuickMode()&&btn.closest('#applyCard'))n=3;if(n<=currentWizardStep||installationComplete&&n===5)showWizardStep(n);});
 });
 document.getElementById('nextPreferences').addEventListener('click',async function(){
   var hint=document.getElementById('preferencesHint');
   if(isFreeMode()){
     hint.textContent='Modo gratuito activo: se usarán fuentes HTTP/P2P compatibles.';
-    advanceWizardStep(4);
+    afterPreferences();
     return;
   }
   var entries=Array.from(document.querySelectorAll('.debrid')).map(function(row){
@@ -1981,8 +1999,13 @@ document.getElementById('nextPreferences').addEventListener('click',async functi
   if(usenetRow&&filled.length<2){hint.textContent='Easynews se suma a un servicio Debrid de torrents: agrega uno, o usa el modo gratuito.';return;}
   hint.textContent='Comprobando las claves Debrid…';
   if(!await checkEnteredKeys(3)){hint.textContent='Corrige la clave indicada antes de continuar.';return;}
-  hint.textContent='';saveRememberedKeys();advanceWizardStep(4);
+  hint.textContent='';saveRememberedKeys();afterPreferences();
 });
+function afterPreferences(){
+  if(!isQuickMode()){advanceWizardStep(4);return;}
+  advanceWizardStep(5);
+  document.getElementById('reviewBtn').click();
+}
 document.getElementById('nextAddons').addEventListener('click',function(){
   if(!backupReady)return;
   saveRememberedKeys();
@@ -1991,7 +2014,7 @@ document.getElementById('nextAddons').addEventListener('click',function(){
 });
 function floatingAction(){
   var id;
-  if(currentWizardStep===1)id=connected?'nextAccount':(document.getElementById('platform').value==='stremio'&&!passwordLoginMode?'stremioLoginBtn':'connectBtn');
+  if(currentWizardStep===1)id=connected?'quickInstallBtn':(document.getElementById('platform').value==='stremio'&&!passwordLoginMode?'stremioLoginBtn':'connectBtn');
   else if(currentWizardStep===2)id=backupReady?'nextBackup':'backupBtn';
   else if(currentWizardStep===3)id='nextPreferences';
   else if(currentWizardStep===4)id='nextAddons';
@@ -2721,6 +2744,14 @@ function applyPages(){
   if(!pages.length){lastPagedStep=step;trackCurrentScreen();return;}
   if(lastPagedStep!==step){currentPage=pendingPage==='last'?pages.length:1;lastPagedStep=step;}
   pendingPage=0;
+  if(step===3&&document.body.classList.contains('quickMode')){
+    // Instalación rápida: las pantallas del paso se muestran juntas, con un solo botón hacia el plan.
+    currentPage=pages.length;
+    document.querySelectorAll('section[data-step="3"][data-page]').forEach(function(sec){sec.hidden=pages.indexOf(sec)<0;});
+    var qnav=document.querySelector('.step-actions[data-step="3"]');
+    if(qnav){qnav.querySelector('button.primary').textContent='Ver el plan →';var qc=qnav.querySelector('.pageCount');if(qc)qc.textContent='';}
+    trackCurrentScreen();return;
+  }
   currentPage=Math.min(Math.max(currentPage,1),pages.length);
   document.querySelectorAll('section[data-step="'+step+'"][data-page]').forEach(function(sec){sec.hidden=sec!==pages[currentPage-1];});
   var nav=document.querySelector('.step-actions[data-step="'+step+'"]');
@@ -2864,11 +2895,11 @@ function trackView(screen){
   if(!screen||viewedScreens[screen])return;
   viewedScreens[screen]=true;
   try{fetch('/api/view',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-    body:JSON.stringify({screen:screen,mode:document.body.classList.contains('simpleMode')?'simple':'custom',platform:document.getElementById('platform').value})}).catch(function(){});}catch(_){}
+    body:JSON.stringify({screen:screen,mode:document.body.classList.contains('quickMode')?'quick':document.body.classList.contains('simpleMode')?'simple':'custom',platform:document.getElementById('platform').value})}).catch(function(){});}catch(_){}
 }
 function trackCurrentScreen(){
   var sec=document.querySelector('section[data-step="'+currentWizardStep+'"][data-page]:not([hidden])');
-  var name=SCREEN_NAMES[sec?currentWizardStep+'.'+sec.dataset.page:String(currentWizardStep)];
+  var name=currentWizardStep===3&&document.body.classList.contains('quickMode')?'quick':SCREEN_NAMES[sec?currentWizardStep+'.'+sec.dataset.page:String(currentWizardStep)];
   // Diferido: al iniciar, el modo Simple se aplica después de mostrar el primer paso.
   setTimeout(function(){trackView(name);},0);
 }
@@ -2880,6 +2911,7 @@ document.addEventListener('click',function(e){
     return;
   }
   if(el.closest('.pagePrev')){
+    if(currentWizardStep===3&&isQuickMode()){showWizardStep(1);return;}
     if(currentPage>1)goToPage(currentPage-1);
     else if(currentWizardStep===3)showWizardStep(1);
     else if(currentWizardStep===4){pendingPage='last';showWizardStep(3);}

@@ -11,6 +11,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 
 ## Features
 
+- **Quick install:** after connecting, pick your language and Debrid on a single screen and go straight to the plan; everything else uses the recommended settings (no TMDB key asked, so title matching in AIOStreams stays off until you add one). "Step by step" shows every option.
 - **Sign in with Stremio:** approve access on Stremio’s official link page (or scan the QR), no password typed into the wizard.
 - **Safe by default:** a verified, encrypted backup is required before any change, and the wizard refuses to apply if the account changed since that backup. Failed applies roll back.
 - **Review before apply:** shows what will be added, replaced or removed, and lets you keep your own add-ons.

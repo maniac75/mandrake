@@ -99,6 +99,15 @@ Cómo obtenerlos (gratis, unos 2 minutos)	How to get them (free, about 2 minutes
 Recuperamos lo que habías elegido en este navegador (sin claves).	We restored what you had chosen in this browser (no keys).
 Empezar de cero	Start over
 ¿Qué quieres hacer?	What would you like to do?
+Instalación rápida →	Quick install →
+Paso a paso →	Step by step →
+Eliges idioma y Debrid en una sola pantalla; lo demás queda con lo recomendado. Antes de instalar ves el plan.	Pick your language and Debrid on a single screen; everything else uses the recommended settings. You see the plan before anything is installed.
+Instalación rápida	Quick install
+Elige el idioma y tu Debrid. Todo lo demás queda con lo recomendado: subtítulos, fichas y catálogos. Antes de instalar verás el plan y nada cambia hasta que lo apruebes.	Choose your language and your Debrid. Everything else uses the recommended settings: subtitles, titles and catalogs. Before installing you'll see the plan, and nothing changes until you approve it.
+Prefiero elegir paso a paso	I'd rather go step by step
+Ver el plan →	See the plan →
+Sin TMDB.	No TMDB.
+La instalación rápida no pide la clave gratuita de TMDB. Sin ella, AIOStreams no comprueba que cada video sea de la película o serie que buscas, así que a veces puede aparecer un resultado equivocado. Si te pasa, agrégala después desde «Revisar y actualizar» o elige «Paso a paso».	Quick install doesn't ask for the free TMDB key. Without it, AIOStreams doesn't check that each video belongs to the movie or show you're looking for, so a wrong result may sometimes show up. If that happens, add it later from “Check & update” or choose “Step by step”.
 Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.	Set up your account step by step: language, sources, subtitles and titles. Nothing changes until the last step.
 ¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.	Already set it up before? Check that your addons respond and bring them up to date, without starting over.
 Prueba automática	Automatic test
