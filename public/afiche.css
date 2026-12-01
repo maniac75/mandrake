@@ -10,7 +10,7 @@
   color-scheme:light;
   --paper:#F3EDE2;--soft:#E9E1D2;--ink:#141210;--muted:#4D463E;--rule:#141210;--hair:rgba(20,18,16,.28);
   --red:#C81D11;--redText:#B3170C;--onRed:#FFFFFF;--good:#0B6B3A;--bad:#B3170C;--warn:#8A5A00;
-  --display:"Archivo Black","Arial Black",Impact,sans-serif;
+  --field:#FFFCF6;--display:"Archivo Black","Arial Black",Impact,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   /* variables de las hojas anteriores, para lo que aún las use */
   --bg:var(--paper);--panel:transparent;--panel2:var(--soft);--line:var(--hair);--line2:var(--hair);--text:var(--ink);
@@ -20,13 +20,13 @@
   html:not([data-theme=light]){
     color-scheme:dark;
     --paper:#141210;--soft:#211E1B;--ink:#F3EDE2;--muted:#BDB4A6;--rule:#F3EDE2;--hair:rgba(243,237,226,.28);
-    --red:#D42416;--redText:#FF6A5C;--onRed:#FFFFFF;--good:#5FD38F;--bad:#FF7A6E;--warn:#F2C46B;
+    --red:#D42416;--redText:#FF6A5C;--onRed:#FFFFFF;--good:#5FD38F;--bad:#FF7A6E;--warn:#F2C46B;--field:#2A2622;
   }
 }
 html[data-theme=dark]{
   color-scheme:dark;
   --paper:#141210;--soft:#211E1B;--ink:#F3EDE2;--muted:#BDB4A6;--rule:#F3EDE2;--hair:rgba(243,237,226,.28);
-  --red:#D42416;--redText:#FF6A5C;--onRed:#FFFFFF;--good:#5FD38F;--bad:#FF7A6E;--warn:#F2C46B;
+  --red:#D42416;--redText:#FF6A5C;--onRed:#FFFFFF;--good:#5FD38F;--bad:#FF7A6E;--warn:#F2C46B;--field:#2A2622;
 }
 
 /* ---- Base ---- */
@@ -216,3 +216,13 @@ label .small,.check label .small,.check label div.small{font-weight:400!importan
   .debrid>.remove .removeText{display:inline}
 }
 @media(max-width:400px){.steps{gap:4px 12px!important}.steps button{letter-spacing:0!important}}
+
+/* v0.46.1 (pedido del autor, 01-dic): los menús y campos se distinguen del papel. Fondo más claro
+   (en oscuro, más claro que el fondo) y borde completo; el menú, además, con su flecha. */
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),textarea,
+select:not(.uiLanguage select):not(.themeMenu select):not(.languageMenu select):not(.topbar select):not(.topbarActions select){
+  background-color:var(--field)!important;border:2px solid var(--rule)!important;padding-left:12px!important;min-height:48px}
+input:focus,textarea:focus,
+select:not(.uiLanguage select):not(.themeMenu select):not(.languageMenu select):not(.topbar select):not(.topbarActions select):focus{
+  border-color:var(--red)!important;background-color:var(--field)!important}
+select:not(.uiLanguage select):not(.themeMenu select):not(.languageMenu select):not(.topbar select):not(.topbarActions select){background-position:right 12px center!important;padding-right:42px!important}
