@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.45.1';
+const WIZARD_VERSION = '0.46.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -843,8 +843,10 @@ function subtitleCodesFor(names) {
 // el orden por defecto del idioma principal.
 function languageProfile(language, options) {
   const map = {
-    'es-MX': { required: ['Latino', 'Spanish'], subtitles: ['Latino', 'Spanish', 'English'] },
-    'es-ES': { required: ['Spanish'], subtitles: ['Spanish', 'English'] },
+    // Español: audio original primero (casi siempre inglés) y el doblaje después; subtítulos en español
+    // (pedido del autor, 01-dic-2026: la mayoría de las películas son en inglés y prefiere el audio original).
+    'es-MX': { required: ['English', 'Latino', 'Spanish'], subtitles: ['Latino', 'Spanish', 'English'] },
+    'es-ES': { required: ['English', 'Spanish'], subtitles: ['Spanish', 'English'] },
     'en': { required: ['English'], subtitles: ['English'] },
     'pt-BR': { required: ['Portuguese (Brazil)', 'Portuguese'], subtitles: ['Portuguese (Brazil)', 'Portuguese', 'English'] },
     'pt-PT': { required: ['Portuguese', 'Portuguese (Brazil)'], subtitles: ['Portuguese', 'Portuguese (Brazil)', 'English'] },
@@ -968,6 +970,13 @@ async function buildAioConfig(options) {
       if (key in generated) config[key] = deepClone(generated[key]);
     }
     config.sortCriteria = deepClone(generated.sortCriteria);
+  }
+  if (/^es-/.test(options.language) && !options.audioLanguages?.length) {
+    // «Original» (el idioma original según los datos de la película, cuando AIOStreams los tiene) va primero;
+    // sin esos datos manda el inglés. Las versiones dobladas siguen apareciendo, más abajo.
+    const order = ['Original', ...languageProfile(options.language, options).required, 'Dual Audio', 'Multi', 'Dubbed', 'Unknown'];
+    config.requiredLanguages = [...order];
+    config.preferredLanguages = [...order];
   }
   if (options.anime && 'presets' in generated) config.presets = deepClone(generated.presets);
   if (options.no4k) {

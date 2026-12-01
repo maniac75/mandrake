@@ -72,7 +72,7 @@ Qué se instala:	What gets installed:
 Para qué sirve:	What it's for:
 Qué necesitas:	What you need:
 Elegir el idioma de tu contenido.	Choose the language of your content.
-El wizard deja las fichas, el audio y los subtítulos en ese idioma.	The wizard sets titles, audio and subtitles to that language.
+El wizard deja las fichas y los subtítulos en ese idioma. En español, el audio prefiere el original (casi siempre inglés) y después el doblaje.	The wizard sets titles and subtitles to that language. For Spanish, audio prefers the original (usually English) and then the dub.
 Nada. En modo Simple, lo demás queda con lo recomendado.	Nothing. In Simple mode everything else uses the recommended settings.
 Decir si tienes un servicio Debrid y pegar su clave.	Say whether you have a Debrid service and paste its key.
 Con Debrid los videos parten al instante y en mejor calidad. Sin Debrid se usan fuentes gratuitas.	With Debrid, videos start instantly and in better quality. Without it, free sources are used.
@@ -297,7 +297,7 @@ y copia el enlace.	and copy the link.
 En Nuvio, abre Perfil › Diseño › Fuentes.	In Nuvio, open Profile › Layout › Streams.
 Pega el enlace en «Fusion badge URLs» y borra la caché.	Paste the link into “Fusion badge URLs” and clear the cache.
 Idiomas de audio y subtítulos (avanzado)	Audio and subtitle languages (advanced)
-Por defecto se usan los del idioma principal. Suma otros idiomas y ordénalos: el primero es el preferido. La versión original, multi y dual se siguen mostrando.	By default the main language is used. Add other languages and order them: the first is preferred. Original, multi and dual versions are still shown.
+Por defecto se usan los del idioma principal (en español, el audio original va primero). Suma otros idiomas y ordénalos: el primero es el preferido. La versión original, multi y dual se siguen mostrando.	By default the main language is used (for Spanish, original audio comes first). Add other languages and order them: the first is preferred. Original, multi and dual versions are still shown.
 Audio, en orden de preferencia	Audio, in order of preference
 Subtítulos, en orden de preferencia	Subtitles, in order of preference
 Agregar idioma de audio	Add audio language

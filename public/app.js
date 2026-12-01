@@ -2092,8 +2092,8 @@ var LANGUAGE_LABELS={
 };
 // Igual que languageProfile() en el servidor.
 var LANGUAGE_DEFAULTS={
-  'es-MX':{audio:['Latino','Spanish'],subtitle:['Latino','Spanish','English']},
-  'es-ES':{audio:['Spanish'],subtitle:['Spanish','English']},
+  'es-MX':{audio:['English','Latino','Spanish'],subtitle:['Latino','Spanish','English']},
+  'es-ES':{audio:['English','Spanish'],subtitle:['Spanish','English']},
   'en':{audio:['English'],subtitle:['English']},
   'pt-BR':{audio:['Portuguese (Brazil)','Portuguese'],subtitle:['Portuguese (Brazil)','Portuguese','English']},
   'pt-PT':{audio:['Portuguese','Portuguese (Brazil)'],subtitle:['Portuguese','Portuguese (Brazil)','English']},

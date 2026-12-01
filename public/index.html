@@ -389,7 +389,7 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
   <h2 class="noQuick">2 · Preferencias</h2>
   <div class="note pageIntro">
     <div><b>Qué harás:</b> Elegir el idioma de tu contenido.</div>
-    <div><b>Para qué sirve:</b> El wizard deja las fichas, el audio y los subtítulos en ese idioma.</div>
+    <div><b>Para qué sirve:</b> El wizard deja las fichas y los subtítulos en ese idioma. En español, el audio prefiere el original (casi siempre inglés) y después el doblaje.</div>
     <div><b>Qué necesitas:</b> Nada. En modo Simple, lo demás queda con lo recomendado.</div>
   </div>
   <div class="field noQuick" id="modeField"><div class="platformLabel">¿Cuánto quieres decidir?</div><div class="debridModeSwitch modeSwitch" role="group" aria-label="Modo del asistente"><button class="active" type="button" id="modeSimple">Simple</button><button type="button" id="modeCustom">Personalizado</button></div><div class="small" id="modeHint" style="margin-top:7px"></div></div>
@@ -421,7 +421,7 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
   </div>
   <input id="instanceMode" type="hidden" value="recommended">
   <details class="fold" id="languageOrderFold"><summary>Idiomas de audio y subtítulos (avanzado)</summary>
-  <div class="small" style="margin:8px 0 12px">Por defecto se usan los del idioma principal. Suma otros idiomas y ordénalos: el primero es el preferido. La versión original, multi y dual se siguen mostrando.</div>
+  <div class="small" style="margin:8px 0 12px">Por defecto se usan los del idioma principal (en español, el audio original va primero). Suma otros idiomas y ordénalos: el primero es el preferido. La versión original, multi y dual se siguen mostrando.</div>
   <div class="langOrder" data-kind="audio">
     <div class="platformLabel">Audio, en orden de preferencia</div>
     <ol class="langList" id="audioLanguageList"></ol>
