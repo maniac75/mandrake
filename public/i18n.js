@@ -61,6 +61,8 @@ Usar la guardada en el navegador	Use the one saved in the browser
 Ver qué cambia	See what changes
 Actualizar AIOStreams	Update AIOStreams
 Actualizando…	Updating…
+TheTVDB ya no entrega claves a usuarios particulares: la integrada basta. Usa la propia solo si ya tienes una.	TheTVDB no longer gives keys to individual users: the built-in one is enough. Use your own only if you already have one.
+Mis claves en TheTVDB ↗	My TheTVDB keys ↗
 Con la clave integrada, tu AIOStreams queda sin TMDB y no puede comprobar que cada resultado sea el título correcto. Recomendado: usa tu propia clave (gratis, 2 minutos).	With the built-in key, your AIOStreams has no TMDB and can't check that each result is the right title. Recommended: use your own key (free, 2 minutes).
 Clave de API de TMDB (la corta, 32 caracteres)	TMDB API key (the short one, 32 characters)
 Token de acceso de lectura de TMDB (el largo, empieza con «eyJ»)	TMDB read access token (the long one, starts with “eyJ”)
