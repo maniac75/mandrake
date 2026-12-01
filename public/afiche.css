@@ -219,3 +219,20 @@ input[data-key-check=invalid]:not([type=checkbox]):not([type=radio]):not([type=h
 [style*="var(--good)"]{color:var(--good)!important}[style*="var(--bad)"]{color:var(--bad)!important}[style*="var(--warn)"]{color:var(--warn)!important}
 /* Controles nativos siempre en claro. */
 input,select,textarea,button,details,summary,option{color-scheme:light}
+
+/* v0.46.7: cabecera limpia. Idioma como texto «ES · EN»; «Servicios OK» solo aparece si algo falla, como línea roja sin caja. */
+.uiLanguage{display:none!important}
+.topLine{display:flex;justify-content:flex-end;align-items:center;gap:22px;flex-wrap:wrap;margin:0 0 9px}
+.topLine .guideTopLink{margin:0!important}
+.langSwitch{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:15px;letter-spacing:.04em}
+.langSwitch span{color:var(--muted)}
+.langSwitch button{all:unset;cursor:pointer;color:var(--muted);padding:4px 2px;border-bottom:3px solid transparent}
+.langSwitch button.active{color:var(--ink);border-bottom-color:var(--red)}
+.langSwitch button:hover{color:var(--redText)}
+.langSwitch button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#serviceStatus{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font-weight:700;white-space:normal!important;text-align:left;line-height:1.35!important;display:block}
+#serviceStatus:not(.bad){display:none!important}
+#serviceStatus.bad{color:var(--bad)!important}
+.statusbar:not(:has(#serviceStatus.bad)){display:none!important}
+/* guías: el menú de idioma como texto, sin caja */
+.languageMenu summary{border:0!important;background:none!important;box-shadow:none!important;font-family:var(--display);letter-spacing:.04em;color:var(--ink)!important;padding:0 2px!important}

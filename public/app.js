@@ -827,7 +827,7 @@ function syncServiceSummary(){
   if(!pill)return;
   var bad=parts.some(function(el){return el&&/\bbad\b/.test(el.className);});
   var pending=parts.some(function(el){return el&&!/\b(good|bad)\b/.test(el.className);});
-  pill.textContent=pending?'Comprobando…':bad?'⚠ Servicios con fallas':'✓ Servicios OK';
+  pill.textContent=pending?'Comprobando…':bad?'⚠ Algunos servicios no responden: puede que la instalación falle. Inténtalo en unos minutos.':'✓ Servicios OK';
   pill.className='pill '+(pending?'':bad?'bad':'good');
   pill.title=parts.filter(Boolean).map(function(el){return el.textContent;}).join(' · ');
 }
@@ -2165,6 +2165,14 @@ document.getElementById('language').addEventListener('change',function(){if(!lan
 (function(){var sel=document.getElementById('uiTheme');if(!sel||!window.wizardTheme)return;
   sel.value=window.wizardTheme.get();sel.addEventListener('change',function(){window.wizardTheme.set(sel.value);});})();
 document.getElementById('uiLanguage').addEventListener('change',function(){setTimeout(function(){if(languageOrderCustomized)renderLanguageOrder();else resetLanguageOrder();},0);});
+// Selector de idioma como texto «ES · EN» (01-dic-2026): maneja el <select id="uiLanguage">, que queda oculto.
+(function(){
+  var sel=document.getElementById('uiLanguage'),btns=document.querySelectorAll('[data-ui-lang]');
+  function mark(){btns.forEach(function(b){var on=b.dataset.uiLang===sel.value;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+  btns.forEach(function(b){b.addEventListener('click',function(){if(sel.value===b.dataset.uiLang)return;sel.value=b.dataset.uiLang;sel.dispatchEvent(new Event('change'));mark();});});
+  sel.addEventListener('change',mark);mark();setTimeout(mark,0);window.addEventListener('load',mark);
+  try{new MutationObserver(mark).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}catch(_){}
+})();
 document.getElementById('watchly').addEventListener('change',function(){if(backupReady)clearReview('Cambiaste las recomendaciones: revisa nuevamente el plan.');});
 
 // ---- Después de instalar: Watchly, Trakt y personalización del inicio ----
