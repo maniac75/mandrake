@@ -207,3 +207,12 @@ label .small,.check label .small,.check label div.small{font-weight:400!importan
 .themeMenu select,.languageMenu select{border:0!important;background-image:none!important;padding-right:4px!important}
 
 .topbar select,.topbarActions select{border-bottom:0!important}
+
+/* v0.45.1: en el teléfono, «Quitar» de cada servicio Debrid es un enlace chico a la derecha, no una caja roja vacía;
+   y la fila de pasos cabe en 360 px. */
+.debrid>.remove .removeText{display:none}
+@media(max-width:780px){
+  .debrid>.remove{width:auto!important;height:auto!important;min-height:0!important;justify-self:end;border:0!important;padding:2px 0!important;margin:-2px 0 0!important;font-family:inherit!important;font-size:15px!important;text-transform:none!important;letter-spacing:0!important;text-decoration:underline;text-underline-offset:3px}
+  .debrid>.remove .removeText{display:inline}
+}
+@media(max-width:400px){.steps{gap:4px 12px!important}.steps button{letter-spacing:0!important}}

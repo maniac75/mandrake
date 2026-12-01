@@ -686,7 +686,7 @@ function addDebrid(service){
     '<div><label class="keyLabel">API key</label><input class="key" type="password" autocomplete="off" placeholder="API key">'+
     '<div class="secretField" hidden><label>Contraseña de Easynews</label><input class="secret" type="password" autocomplete="off" placeholder="Contraseña"></div>'+
     '<div class="linkrow"><a class="link apiKeyLink" target="_blank" rel="noreferrer noopener">Obtener API key ↗</a></div><div class="small keyStatus" role="status"></div></div>'+
-    '<button class="danger remove" title="Quitar">×</button>';
+    '<button class="danger remove" type="button" title="Quitar"><span aria-hidden="true">×</span><span class="removeText"> Quitar</span></button>';
   document.getElementById('debridList').appendChild(row);
 
   function sync(){
