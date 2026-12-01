@@ -159,7 +159,7 @@ function showInstalledAddons(addons){
   var html='<h3>Complementos instalados ('+installedAddons.length+')</h3>'+
     '<div class="small">Puedes guardar nombres y URL para reinstalarlos manualmente. Las URL pueden incluir claves privadas.</div>'+
     '<div class="actions"><button class="secondary" id="downloadInstalled">Descargar lista de complementos y URL</button></div>';
-  if(repeated.length)html+='<p class="small" style="color:#ffdc93">⚠ '+repeated.length+' ID de complemento repetido'+(repeated.length===1?'':'s')+'. Revisa las variantes antes de conservarlas.</p>';
+  if(repeated.length)html+='<p class="small" style="color:var(--warn)">⚠ '+repeated.length+' ID de complemento repetido'+(repeated.length===1?'':'s')+'. Revisa las variantes antes de conservarlas.</p>';
   html+='<details class="installedDisclosure"><summary>Ver complementos instalados ('+installedAddons.length+')</summary>';
   installedAddons.forEach(function(a){
     var key=addonIdentity(a),dup=key&&counts[key]>1;
@@ -641,13 +641,13 @@ async function validateKeyInput(input, service) {
     input.dataset.keyCheck=result.status;
     input.dataset.checkedValue=service+':'+key+':'+secret;
     status.textContent=(result.status==='valid'?'✓ ':result.status==='invalid'?'✗ ':'ⓘ ')+result.message;
-    status.style.color=result.status==='invalid'?'#ff9da5':result.status==='valid'?'#9ce6c9':'#ffdc93';
+    status.style.color=result.status==='invalid'?'var(--bad)':result.status==='valid'?'var(--good)':'var(--warn)';
     return result.status;
   }catch(_){
     if(input.dataset.keyRequest!==request)return 'changed';
     input.dataset.keyCheck='unknown';
     status.textContent='ⓘ No se pudo comprobar la clave ahora. Puedes continuar y revisar después.';
-    status.style.color='#ffdc93';
+    status.style.color='var(--warn)';
     return 'unknown';
   }
 }
@@ -666,7 +666,7 @@ async function checkEnteredKeys(step){
         .map(function(s){return {input:document.getElementById(TOKEN_INPUTS[s]),service:s};}));
   if(step===4&&document.getElementById('rpdbMode').value==='custom'){
     var patternInput=document.getElementById('posterPattern'),problem=posterPatternProblem(patternInput.value.trim());
-    if(problem){var ps=document.getElementById('posterPatternStatus');ps.textContent='✗ '+problem;ps.style.color='#ff9da5';patternInput.focus();return false;}
+    if(problem){var ps=document.getElementById('posterPatternStatus');ps.textContent='✗ '+problem;ps.style.color='var(--bad)';patternInput.focus();return false;}
   }
   var results=await Promise.all(entries.map(function(item){return validateKeyInput(item.input,item.service);}));
   var index=results.findIndex(function(result){return result==='invalid'||result==='changed';});
@@ -766,7 +766,7 @@ function posterPatternProblem(value){
 document.getElementById('posterPattern').addEventListener('input',function(){
   var problem=posterPatternProblem(this.value.trim()),status=document.getElementById('posterPatternStatus');
   status.textContent=this.value.trim()?(problem?'✗ '+problem:'✓ El patrón tiene el formato esperado.'):'';
-  status.style.color=problem?'#ff9da5':'#9ce6c9';
+  status.style.color=problem?'var(--bad)':'var(--good)';
   if(backupReady)clearReview('Cambiaste los pósteres: revisa nuevamente el plan.');
 });
 function syncPostersPlusPreview(){
@@ -2360,7 +2360,7 @@ function syncCatalogGroupsHint(){
   var total=0;document.querySelectorAll('.catalogGroup:checked').forEach(function(x){total+=CATALOG_GROUP_SIZE[x.value]||0;});
   var hint=document.getElementById('catalogGroupsHint');
   hint.textContent='Unas '+total+' filas.'+(total>110&&platformName()==='Stremio'?' Stremio puede ocultar filas si hay demasiadas; conviene dejar menos de 110.':'');
-  hint.style.color=total>110&&platformName()==='Stremio'?'#ffdc93':'';
+  hint.style.color=total>110&&platformName()==='Stremio'?'var(--warn)':'';
 }
 document.getElementById('catalogGroups').addEventListener('change',function(){
   syncCatalogGroupsHint();
@@ -2466,6 +2466,20 @@ function forgetRememberedKeys(){
   document.getElementById('rememberKeysHint').textContent='Claves olvidadas en este navegador.';
   syncForgetKeys();
 }
+// Las claves recuperadas del navegador se comprueban igual que las escritas (pueden haber vencido o cambiado),
+// de a una para no saturar la validación.
+async function validateRestoredKeys(){
+  var list=Array.from(document.querySelectorAll('.debrid')).map(function(row){return [row.querySelector('.key'),row.querySelector('.service').value];});
+  [['debridioKey','debridio'],['mdblistKey','mdblist'],['geminiKey','gemini'],['traktTokenKey','trakttoken'],['simklTokenKey','simkltoken'],['malTokenKey','maltoken'],['subdlKey','subdl'],['subsourceKey','subsource'],['tvdbKey','tvdb'],['rpdbKey','rpdb'],['tmdbKey','tmdb'],['tmdbToken','tmdbtoken']]
+    .forEach(function(x){list.push([document.getElementById(x[0]),x[1]]);});
+  for(var i=0;i<list.length;i++){
+    var input=list[i][0],service=list[i][1];
+    if(!input||!input.value.trim())continue;
+    if(['tvdb','rpdb'].indexOf(service)>=0&&document.getElementById(service+'Mode').value!=='personal')continue;
+    if(service==='easynews'&&!input.closest('.debrid').querySelector('.secret').value)continue;
+    try{await validateKeyInput(input,service);}catch(_){}
+  }
+}
 async function restoreRememberedKeys(){
   var saved=localStorage.getItem(rememberedKeysStorage);
   if(!saved)return;
@@ -2502,6 +2516,7 @@ async function restoreRememberedKeys(){
     syncMetadataModes();
     document.getElementById('rememberKeys').checked=true;
     document.getElementById('rememberKeysHint').textContent='Se cargaron tus claves guardadas en este navegador.';
+    validateRestoredKeys();
   }catch(_){
     localStorage.removeItem(rememberedKeysStorage);
     document.getElementById('rememberKeysHint').textContent='No se pudieron recuperar las claves guardadas. Ingrésalas de nuevo.';
