@@ -225,7 +225,7 @@ dialog.toolDialog::backdrop{background:rgba(1,8,15,.8);backdrop-filter:blur(4px)
 }
 .guideTopLink{display:block;width:max-content;max-width:100%;margin:0 4px 9px auto;color:#176e77;font-size:15px;font-weight:750;text-decoration:none;line-height:1.3}.guideTopLink:hover{text-decoration:underline;text-underline-offset:3px;color:#084d58}.guideTopLink:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .stremioLinkBox{margin:6px 0 14px}.altLogins{text-align:center;margin-top:10px;color:var(--muted)}.orLine{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;margin:4px 0 10px}.orLine:before,.orLine:after{content:"";flex:1;height:1px;background:var(--line)}#stremioLoginBtn{width:100%}.linkButton{border:0;background:none;padding:0;min-height:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.stremioLinkPanel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.stremioLinkRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#stremioLinkQr{border-radius:10px;background:#fff;padding:6px}
-.connectedCard{margin:6px 0 14px;padding:16px;border:1px solid rgba(103,230,167,.45);border-radius:16px;background:rgba(103,230,167,.08)}.connectedTitle{font-weight:800;font-size:17px;color:var(--good)}#connectedWho{margin-top:2px}.connectedCard .actions{margin-top:12px}.connectedCard .actions button{flex:1 1 auto}.connectedLinks{margin-top:10px}#connectedNotice:empty{display:none}#connectedNotice{margin-top:6px;color:var(--warn)}
+.connectedCard{margin:6px 0 14px;padding:16px;border:1px solid rgba(103,230,167,.45);border-radius:16px;background:rgba(103,230,167,.08)}.connectedTitle{font-weight:800;font-size:17px;color:var(--good)}#connectedWho{margin-top:2px}.connectedCard .actions{margin-top:12px}.connectedCard .actions button{flex:1 1 auto}.connectedLinks{margin-top:14px}.connectedAsk{margin-top:12px;font-weight:700;font-size:16px}.connectedChoices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;align-items:start}.connectedChoice button{width:100%}.connectedChoice .small{margin-top:7px}.connectedChoice:has(>button[hidden]),.connectedChoice:not(:has(>button)){display:none}@media(max-width:720px){.connectedChoices{grid-template-columns:1fr}}#connectedNotice:empty{display:none}#connectedNotice{margin-top:6px;color:var(--warn)}
 section.isConnected .stremioLinkBox,section.isConnected #passwordLoginRow,section.isConnected .accountControls,section.isConnected #accountHint{display:none!important}
 /* Diseño compartido por ambos temas (los colores claros los pone polish.css) */
 /* Compact account step */
@@ -320,7 +320,11 @@ body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.
     <div class="connectedTitle">✓ <span id="connectedText">Conectado</span></div>
     <div class="small" id="connectedWho"></div>
     <div class="small" id="connectedBackup" aria-live="polite"></div>
-    <div class="actions" id="connectedActions"></div>
+    <div class="connectedAsk">¿Qué quieres hacer?</div>
+    <div class="connectedChoices" id="connectedActions">
+      <div class="connectedChoice" id="choiceNext"><div class="small">Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.</div></div>
+      <div class="connectedChoice" id="choiceCheck"><div class="small">¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.</div></div>
+    </div>
     <div class="small connectedLinks"><button class="linkButton" type="button" id="changeAccount">Cambiar de cuenta</button><span> · <button class="linkButton" type="button" id="openBackupStep">Respaldo y restauración</button></span><span id="connectedForgetWrap" hidden> · <button class="linkButton" type="button" id="connectedForget">Olvidar cuenta guardada</button></span></div>
     <div class="small" id="connectedNotice"></div>
   </div>

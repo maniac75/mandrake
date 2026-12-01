@@ -98,6 +98,9 @@ Agrega las claves gratuitas de SubDL y SubSource	Add the free SubDL and SubSourc
 Cómo obtenerlos (gratis, unos 2 minutos)	How to get them (free, about 2 minutes)
 Recuperamos lo que habías elegido en este navegador (sin claves).	We restored what you had chosen in this browser (no keys).
 Empezar de cero	Start over
+¿Qué quieres hacer?	What would you like to do?
+Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.	Set up your account step by step: language, sources, subtitles and titles. Nothing changes until the last step.
+¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.	Already set it up before? Check that your addons respond and bring them up to date, without starting over.
 Prueba automática	Automatic test
 Probar de nuevo	Test again
 Buscando una película conocida en tu configuración nueva… (puede tardar hasta medio minuto)	Looking up a well-known movie in your new setup… (it can take up to half a minute)

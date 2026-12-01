@@ -551,9 +551,10 @@ function showConnectedCard(platform,account,notice){
   var name=platform==='nuvio'?'Nuvio':'Stremio';
   document.getElementById('connectedText').textContent='Conectado a '+name;
   document.getElementById('connectedWho').textContent=account?(account.indexOf('@')>0?'Cuenta: '+account:account.charAt(0).toUpperCase()+account.slice(1)):'';
-  var actions=document.getElementById('connectedActions');
-  actions.appendChild(document.getElementById('nextAccount'));
-  actions.appendChild(document.getElementById('checkSetupBtn'));
+  // Cada botón va con su explicación debajo: qué hace «Continuar» y qué hace «Revisar y actualizar».
+  var choiceNext=document.getElementById('choiceNext'),choiceCheck=document.getElementById('choiceCheck');
+  choiceNext.insertBefore(document.getElementById('nextAccount'),choiceNext.firstChild);
+  choiceCheck.insertBefore(document.getElementById('checkSetupBtn'),choiceCheck.firstChild);
   document.getElementById('connectedForgetWrap').hidden=!(platform==='stremio'&&localStorage.getItem(rememberedStorageKey));
   document.getElementById('connectedNotice').textContent=notice||'';
   section.classList.add('isConnected');
