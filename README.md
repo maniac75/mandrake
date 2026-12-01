@@ -34,7 +34,6 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 - **Nuvio collections your way:** choose which home collections and folders to install, and in what order.
 - **Simkl and MyAnimeList (optional):** your lists as home rows in AIOMetadata, like Trakt.
 - **Trakt (optional):** one-click Trakt connect for your Stremio account (auto-detected), plus Trakt Up Next and Watchlist rows in AIOMetadata with a validated Token ID.
-- **Light and dark theme:** follows your system by default, or pick one (saved in your browser).
 - **Beginner's guide** in [English](https://wizard.mandrake-setup.workers.dev/guide.html) and [Spanish](https://wizard.mandrake-setup.workers.dev/guia.html).
 
 ## How it works
