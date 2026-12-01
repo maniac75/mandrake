@@ -55,4 +55,5 @@ a.button{display:inline-flex;align-items:center;justify-content:center;border-ra
 a.button.primary{background:#087f86;color:#fff;box-shadow:0 7px 18px rgba(8,127,134,.17)}
 
 .connectedCard{background:#eef9f3;border-color:#b8e3cb}.connectedTitle{color:#137a57}
-.skippedNote{background:#fff8ea;border-color:#ecd9a8;color:#5b4a1c}
+.skippedNote.isWarning{background:#fff8ea;border-color:#ecd9a8;color:#5b4a1c}.downNote{color:#8a5a00}
+.skippedNote.isDone{background:#eef9f3;border-color:#b8e3cb}

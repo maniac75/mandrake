@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.42.0';
+const WIZARD_VERSION = '0.43.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -1674,10 +1674,14 @@ async function buildStandaloneAddons(preset, options) {
   const selected = new Set(options.standaloneAddons || []);
   const out = [];
   const skipped = [];
+  if (options.simulateSkipped) { const none = []; none.skipped = [...selected]; return none; }
   // Un complemento opcional caído o retirado no debe impedir toda la configuración.
   const optional = async (addon, url) => {
     try { return await manifestAddon(addon, url); }
-    catch (error) {
+    catch (firstError) {
+      // Un segundo intento: muchas fallas son un tiempo de espera pasajero.
+      try { return await manifestAddon(addon, url); } catch {}
+      const error = firstError;
       let host = 'complemento';
       try { host = new URL(url || addon.transportUrl).hostname; } catch {}
       skipped.push(host);
@@ -2288,7 +2292,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   if (options.subtitles) {
     // SubSense a veces tarda: se intenta dos veces antes de usar el del preset (que no lleva las claves del usuario).
     let own = null, lastError = null;
-    for (let attempt = 0; attempt < 2 && !own; attempt++) {
+    for (let attempt = 0; attempt < 2 && !own && !options.simulateSkipped; attempt++) {
       try { own = await buildSubSenseAddon(options); } catch (error) { lastError = error; }
     }
     if (own) staticDesired.push(own);
@@ -2454,6 +2458,7 @@ function normalizeOptions(body) {
     openSubtitles: body.openSubtitles !== false,
     subSync: body.subSync === true,
     subMaker: body.subMaker === true,
+    simulateSkipped: body.simulateSkipped === true,
     subdlKey: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.subdlKey || '').trim()) ? String(body.subdlKey).trim() : '',
     subsourceKey: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.subsourceKey || '').trim()) ? String(body.subsourceKey).trim() : '',
     kids: body.kids === true,
@@ -3638,6 +3643,7 @@ async function handleTestSetup(body) {
 // cuenta los que ahora sí responden, con respaldo previo. No toca AIOStreams, AIOMetadata ni el resto.
 async function handleRetrySkipped(body) {
   const options = normalizeOptions(body);
+  options.simulateSkipped = false;
   const auth = await resolveStremioAuth(options);
   const current = await getAddonCollection(auth);
   const preset = await fetchJson(PRESET_URL);
@@ -3779,6 +3785,10 @@ async function computeAddonHealth() {
     presetOk = false; presetError = String(error?.message || error).slice(0, 160);
   }
   const results = await Promise.all(targets.map(checkAddonTarget));
+  // Con muchas consultas a la vez, alguna puede agotar su tiempo esperando turno: las que fallan se repiten solas.
+  for (let i = 0; i < results.length; i++) {
+    if (!results[i].ok && targets[i].url !== 'https://invalid.invalid/') results[i] = await checkAddonTarget(targets[i]);
+  }
   results.unshift({ key: 'bootstrapper-preset', name: 'Bootstrapper preset', host: 'raw.githubusercontent.com', ok: presetOk, ms: null, error: presetError });
   const failing = results.filter(r => !r.ok).map(r => r.key);
   console.log(JSON.stringify({ event: 'addon_health', failing, total: results.length }));

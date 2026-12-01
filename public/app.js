@@ -334,6 +334,8 @@ function syncDebridMode(markChanged){
   document.getElementById('debridioField').hidden=free;
 
   if(markChanged&&backupReady)clearReview('Cambiaste el modo de streaming: revisa nuevamente el plan.');
+  // Un servicio marcado como caído sigue sin poder elegirse aunque cambie el modo.
+  document.querySelectorAll('input[data-down]').forEach(function(input){input.checked=false;input.disabled=true;});
   syncPelisAvailability();
   syncFloatingNext();
 }
@@ -1242,8 +1244,14 @@ document.querySelectorAll('.setupCard[data-step="3"], .setupCard[data-step="4"]'
   });
 });
 
+var healthUnchecked=[];
 document.getElementById('reviewBtn').addEventListener('click',async function(){
-  var btn=this,box=document.getElementById('analysisResult'),c=collect();
+  var btn=this,box=document.getElementById('analysisResult');
+  // Antes de armar el plan se comprueba qué servicios opcionales responden; los caídos se desmarcan y se avisa.
+  setBusy(btn,true,'Comprobando servicios…');
+  healthUnchecked=healthUnchecked.concat(await refreshServiceHealth(9000)).filter(function(x,i,a){return a.indexOf(x)===i;});
+  setBusy(btn,false);
+  var c=collect();
   var previous=document.getElementById('configureResult');
   previous.className='result note';
   previous.textContent='';
@@ -1277,6 +1285,9 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
     c.preparedBackupId=preparedBackupId;
     var d=await post('/api/analyze',c);
     var summary=['Complementos actuales: '+d.count];
+    var downNow=Array.from(document.querySelectorAll('input[data-down]')).map(function(i){var b=i.closest('.check').querySelector('label b');return b?b.textContent:i.value;});
+    healthUnchecked=healthUnchecked.filter(function(x){return downNow.indexOf(x)>=0;});
+    if(healthUnchecked.length)summary.push('⚠ No responden en este momento y no se instalarán ahora: '+healthUnchecked.join(', ')+'. Puedes aplicar igual y volver más tarde por ellos.');
     if(c.noDebrid)summary.push('Modo gratuito: AIOStreams usará fuentes HTTP/P2P compatibles y no configurará ningún servicio Debrid.');
 
     if(d.aio){
@@ -1591,7 +1602,8 @@ document.getElementById('configureBtn').addEventListener('click',async function(
   setBusy(btn,true,'Configurando…');
   document.getElementById('workHint').textContent='Aplicando cambios. No cierres esta pestaña.';
   try{
-    var d=await post('/api/configure',c);
+    // Interruptor de prueba (?prueba=reintento): simula que los opcionales no respondieron, para ver el reintento automático.
+    var d=await post('/api/configure',/[?&]prueba=reintento\b/.test(location.search)?Object.assign({},c,{simulateSkipped:true}):c);
     // El borrador (sin claves) se conserva para que, al volver, las casillas sigan como se dejaron.
     saveDraft();trackView('done');
     lastConfigureOptions=c;
@@ -1631,9 +1643,9 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       '</div>';
     }
     box.className='result note good show';
-    box.innerHTML='<div class="successBanner" role="status"><div class="successIcon" aria-hidden="true">✓</div><div><h2>¡Lo lograste! '+platformName()+' está configurado</h2><p>Se instalaron '+d.total+' complementos: '+d.managed+' configurados por el wizard y '+d.preserved+' conservados. La colección quedó verificada en tu cuenta.</p></div></div>'+
+    box.innerHTML='<div class="successBanner" role="status"><div class="successIcon" aria-hidden="true">✓</div><div><h2>¡Lo lograste! '+platformName()+' está configurado</h2><p>Se instalaron <span id="installedTotal">'+d.total+'</span> complementos: '+d.managed+' configurados por el wizard y '+d.preserved+' conservados. La colección quedó verificada en tu cuenta.</p></div></div>'+
       recoveryHtml+
-      (d.skippedAddons&&d.skippedAddons.length?'<div class="note warn skippedNote"><b>No se pudo instalar todo</b><div class="small">Estos servicios no respondieron a tiempo o no se pudieron configurar, así que quedaron fuera. Lo demás está instalado y funciona.</div><ul class="small" id="skippedList">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="small">Suele ser pasajero. Reintenta ahora o más tarde, sin cerrar esta página: sólo se agregan los que faltan, con respaldo previo.</div><div class="actions"><button class="primary" id="retrySkippedBtn" type="button">Reintentar lo que faltó</button></div><div class="small" id="retrySkippedStatus" role="status"></div></div>':'')+
+      (d.skippedAddons&&d.skippedAddons.length?'<div class="note skippedNote" id="skippedNote"><b id="skippedTitle">Terminando la instalación…</b><div class="small" id="skippedIntro">Algunos servicios tardaron en responder. El wizard los está instalando ahora; no tienes que hacer nada.</div><ul class="small" id="skippedList">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="actions"><button class="primary" id="retrySkippedBtn" type="button" hidden>Reintentar lo que faltó</button></div><div class="small" id="retrySkippedStatus" role="status"></div></div>':'')+
       '<div class="note setupTest" id="setupTest"><b>Prueba automática</b><div class="small" id="setupTestStatus" role="status"></div><div class="actions"><button class="secondary" id="setupTestBtn" type="button" hidden>Probar de nuevo</button></div></div>'+
       '<div class="note howToCheck"><b>Cómo comprobar que funciona:</b> abre '+platformName()+' (si ya estaba abierto, ciérralo y vuelve a abrirlo), busca una película conocida y entra a su ficha. Deberían aparecer enlaces de AIOStreams en la lista de fuentes. Si no aparece nada, espera un minuto y vuelve a intentar.'+
         (d.collections&&d.collections.applied?' En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.':'')+'</div>'+
@@ -1669,7 +1681,9 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var retryBtn=document.getElementById('retrySkippedBtn');
     if(retryBtn)retryBtn.addEventListener('click',retrySkipped);
     document.getElementById('setupTestBtn').addEventListener('click',runSetupTest);
-    runSetupTest();
+    // Si algo no respondió al aplicar, se termina de instalar solo antes de la prueba automática.
+    if(d.skippedAddons&&d.skippedAddons.length)autoRetrySkipped().then(runSetupTest,runSetupTest);
+    else runSetupTest();
 
     var otherProfilesButton=document.getElementById('applyOtherProfiles');
     if(otherProfilesButton)otherProfilesButton.addEventListener('click',async function(){
@@ -2490,6 +2504,7 @@ syncForgetButton();
 if((location.hash||'').indexOf(STREMIO_RETURN)===0)consumeStremioReturn();else restoreRememberedAccount();
 restoreRememberedKeys();
 health();
+refreshServiceHealth();
 
 // ---- Colecciones de Nuvio: elegir y ordenar ----
 var collectionLayout=null,collectionLayoutTouched=false,collectionCatalogLang='';
@@ -2718,25 +2733,97 @@ function applyPages(){
 }
 // Reintentar lo que faltó: vuelve a pedir sólo los servicios que no respondieron al aplicar. Usa las opciones
 // y claves de esa aplicación, que siguen en memoria mientras la página esté abierta (el servidor no las guarda).
-var lastConfigureOptions=null;
+var lastConfigureOptions=null,serviceHealth=null;
+// Pide al servidor que vuelva a consultar sólo lo que faltó. Devuelve {added, missing, total}.
+async function requestRetrySkipped(){
+  var d=await post('/api/retry-skipped',Object.assign({},lastConfigureOptions,authPayload(),{simulateSkipped:false}));
+  var total=document.getElementById('installedTotal');
+  if(total&&d.total&&d.added&&d.added.length)total.textContent=d.total;
+  var list=document.getElementById('skippedList');
+  if(list)list.innerHTML=(d.missing||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+  return d;
+}
+function skippedNoteDone(added){
+  var note=document.getElementById('skippedNote');if(!note)return;
+  note.className='note skippedNote isDone';
+  document.getElementById('skippedTitle').textContent='✓ Instalación completa';
+  document.getElementById('skippedIntro').textContent=added&&added.length?'Quedó instalado todo lo que elegiste.':'Todo lo que elegiste ya está instalado.';
+  document.getElementById('retrySkippedBtn').hidden=true;
+  document.getElementById('retrySkippedStatus').textContent='';
+}
+function skippedNoteFailed(missing){
+  var note=document.getElementById('skippedNote');if(!note)return;
+  note.className='note skippedNote isWarning';
+  document.getElementById('skippedTitle').textContent='Faltó instalar';
+  document.getElementById('skippedIntro').textContent='Estos servicios no están respondiendo ahora. Lo demás quedó instalado y funciona. Puedes reintentar más tarde sin cerrar esta página: sólo se agregan los que faltan, con respaldo previo.';
+  document.getElementById('retrySkippedBtn').hidden=false;
+}
+// Automático: hasta dos intentos (el segundo tras una pausa). El usuario sólo ve que la instalación termina.
+async function autoRetrySkipped(){
+  if(!lastConfigureOptions||!document.getElementById('skippedNote'))return;
+  var status=document.getElementById('retrySkippedStatus'),missing=null;
+  for(var attempt=0;attempt<2;attempt++){
+    if(attempt){
+      status.textContent='Esperando unos segundos para volver a intentar…';
+      await new Promise(function(r){setTimeout(r,15000);});
+      if(!document.getElementById('skippedNote'))return;
+    }
+    status.textContent='Instalando lo que faltaba…';
+    try{
+      var d=await requestRetrySkipped();
+      missing=d.missing||[];
+      if(!missing.length){skippedNoteDone(d.added);return;}
+    }catch(_){missing=missing||[];}
+  }
+  status.textContent='';
+  skippedNoteFailed(missing);
+}
 async function retrySkipped(){
-  var btn=document.getElementById('retrySkippedBtn'),status=document.getElementById('retrySkippedStatus'),list=document.getElementById('skippedList');
+  var btn=document.getElementById('retrySkippedBtn'),status=document.getElementById('retrySkippedStatus');
   if(!btn||!lastConfigureOptions)return;
   setBusy(btn,true,'Reintentando…');
   status.textContent='Consultando otra vez los servicios que faltaron…';
   try{
-    var d=await post('/api/retry-skipped',Object.assign({},lastConfigureOptions,authPayload()));
+    var d=await requestRetrySkipped();
+    if(!(d.missing&&d.missing.length)){skippedNoteDone(d.added);return;}
     var html='';
-    if(d.added&&d.added.length)html+='<div>✓ Se agregaron: '+esc(d.added.join(', '))+'.'+(d.backupLabel?' Respaldo: '+esc(localBackupLabel(d.backupLabel)||'guardado')+'.':'')+' Cierra y vuelve a abrir '+esc(platformName())+' para verlos.</div>';
-    if(d.missing&&d.missing.length){
-      html+='<div>✗ Siguen sin responder: '+esc(d.missing.join(', '))+'. Prueba de nuevo en unos minutos.</div>';
-      list.innerHTML=d.missing.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
-    }else if(d.added&&d.added.length){list.innerHTML='';btn.hidden=true;}
-    if(!html)html='<div>ⓘ No había nada que agregar: todo lo que elegiste ya está instalado.</div>';
-    if(!(d.missing&&d.missing.length)){list.innerHTML='';btn.hidden=true;}
+    if(d.added&&d.added.length)html+='<div>✓ Se agregaron: '+esc(d.added.join(', '))+'.</div>';
+    html+='<div>✗ Siguen sin responder: '+esc(d.missing.join(', '))+'. Prueba de nuevo en unos minutos.</div>';
     status.innerHTML=html;
   }catch(e){status.textContent='No se pudo reintentar: '+e.message;}
   finally{setBusy(btn,false);}
+}
+
+// Salud de los servicios opcionales: si uno no responde, se avisa antes y no se deja elegir, en vez de fallar al aplicar.
+var HEALTH_INPUTS={subsync:'#subSync',submaker:'#subMaker',watchly:'#watchly'};
+['peerflix','cometa','animes','latinobrid','linkanol','jackettio','torrentsdb'].forEach(function(k){HEALTH_INPUTS[k]='.standaloneAddon[value="'+k+'"]';});
+function applyServiceHealth(){
+  var failing=(serviceHealth&&serviceHealth.failing)||[],unchecked=[];
+  Object.keys(HEALTH_INPUTS).forEach(function(key){
+    var input=document.querySelector(HEALTH_INPUTS[key]);if(!input)return;
+    var card=input.closest('.check'),label=card&&card.querySelector('label'),note=card&&card.querySelector('.downNote');
+    if(failing.indexOf(key)>=0){
+      if(input.checked){input.checked=false;unchecked.push(label&&label.querySelector('b')?label.querySelector('b').textContent:key);input.dispatchEvent(new Event('change',{bubbles:true}));}
+      input.disabled=true;input.dataset.down='1';
+      if(card)card.classList.add('serviceDown');
+      if(label&&!note){note=document.createElement('div');note.className='small downNote';note.textContent='⚠ No responde en este momento, así que no se puede instalar ahora. Prueba más tarde.';label.appendChild(note);}
+    }else if(input.dataset.down){
+      delete input.dataset.down;input.disabled=false;
+      if(card)card.classList.remove('serviceDown');
+      if(note)note.remove();
+      syncDebridMode(false);
+    }
+  });
+  return unchecked;
+}
+// Devuelve los nombres de lo que estaba marcado y se desmarcó por no responder.
+async function refreshServiceHealth(maxMs){
+  try{
+    var load=fetch('/api/addon-health',{cache:'no-store'}).then(function(r){return r.json();});
+    var d=await (maxMs?Promise.race([load,new Promise(function(r){setTimeout(function(){r(null);},maxMs);})]):load);
+    if(d&&Array.isArray(d.failing))serviceHealth=d;
+  }catch(_){}
+  return applyServiceHealth();
 }
 // Prueba automática al terminar: el servidor pide una película conocida al AIOStreams y a un complemento de
 // subtítulos de la cuenta y devuelve sólo cuántos resultados hubo. No cambia nada.
