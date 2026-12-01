@@ -22,8 +22,6 @@ dialog.toolDialog{background:#fff;border-color:#bfd9df;color:#173040;box-shadow:
 :where(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #43a9a9;outline-offset:2px}
 @media(max-width:720px){.wrap{padding-top:8px}header{padding:17px;border-radius:17px}h1{font-size:29px}.card,.card.full{padding:16px;overflow:hidden}.dialogHeader{background:#fff;border-color:#dce7eb}.statusbar .uiLanguage select{background:transparent!important;padding:0!important;border:0!important}}
 #stremioAuthField details summary{color:#08717a!important;font-weight:650}
-#recommendedAddons .check{min-height:94px}
-@media(max-width:720px){#recommendedAddons .check{min-height:0}}
 button.primary:disabled{opacity:1;background:#dce8eb;color:#607b87;box-shadow:none;border:1px solid #d0dfe5}
 /* Compact account step */
 section[data-step="1"]>.field:first-of-type .platformLabel{text-align:center}

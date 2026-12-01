@@ -33,7 +33,7 @@ complementos que no son parte de la configuración recomendada.	add-ons that are
 Los que marques abajo se conservan; los que no marques se quitan.	The ones you tick below are kept; the rest are removed.
 Todo lo que tienes hoy quedó en el	Everything you have today is in the
 respaldo verificado	verified backup
-: puedes volver atrás cuando quieras desde el paso 2, en «Restaurar una configuración anterior».	: you can go back anytime from step 2, under “Restore a previous setup”.
+: puedes volver atrás cuando quieras desde «Respaldo y restauración», en el paso 1.	: you can go back anytime from “Backup and restore”, in step 1.
 Detalles técnicos	Technical details
 Tus otros complementos: marca los que quieres conservar	Your other add-ons: tick the ones to keep
 Los marcados se vuelven a agregar con su misma configuración. Los que no marques se quitan, pero siguen en tu respaldo. Si hay variantes con el mismo ID, elige sólo una.	Ticked ones are added back with the same configuration. Unticked ones are removed but stay in your backup. If there are variants with the same ID, pick only one.
@@ -58,6 +58,42 @@ Usar la guardada en el navegador	Use the one saved in the browser
 Ver qué cambia	See what changes
 Actualizar AIOStreams	Update AIOStreams
 Actualizando…	Updating…
+2 · Preferencias	2 · Preferences
+3 · Subtítulos	3 · Subtitles
+Fichas y pósteres	Titles and posters
+Seguimiento y recomendaciones	Tracking and recommendations
+Extras	Extras
+4 · Revisa y aplica los cambios	4 · Review and apply changes
+Respaldo de tu cuenta	Your account backup
+Respaldo y restauración	Backup and restore
+← Atrás	← Back
+Qué harás:	What you'll do:
+Qué se instala:	What gets installed:
+Para qué sirve:	What it's for:
+Qué necesitas:	What you need:
+Elegir el idioma de tu contenido.	Choose the language of your content.
+El wizard deja las fichas, el audio y los subtítulos en ese idioma.	The wizard sets titles, audio and subtitles to that language.
+Nada. En modo Simple, lo demás queda con lo recomendado.	Nothing. In Simple mode everything else uses the recommended settings.
+Decir si tienes un servicio Debrid y pegar su clave.	Say whether you have a Debrid service and paste its key.
+Con Debrid los videos parten al instante y en mejor calidad. Sin Debrid se usan fuentes gratuitas.	With Debrid, videos start instantly and in better quality. Without it, free sources are used.
+La clave (API key) de tu servicio, o elegir «No tengo Debrid».	Your service's API key, or choose “I don't have Debrid”.
+SubSense y OpenSubtitles PRO, que buscan subtítulos en tu idioma y en inglés.	SubSense and OpenSubtitles PRO, which look for subtitles in your language and in English.
+Que casi todo lo que veas tenga subtítulos.	So that almost everything you watch has subtitles.
+Nada. Con las claves gratuitas de SubDL y SubSource aparecen muchos más en español latino.	Nothing. With the free SubDL and SubSource keys you get many more.
+AIOMetadata, que muestra títulos, sinopsis, pósteres y filas de inicio en tu idioma.	AIOMetadata, which shows titles, synopses, posters and home rows in your language.
+Con tu clave de TMDB, además, AIOStreams comprueba que cada resultado sea el título correcto.	With your TMDB key, AIOStreams also checks that each result is the right title.
+Recomendado: tu clave y tu token gratuitos de TMDB.	Recommended: your free TMDB key and token.
+Conectar Trakt, Simkl o MyAnimeList, y activar Watchly si quieres.	Connect Trakt, Simkl or MyAnimeList, and turn on Watchly if you like.
+Ver «Continuar viendo» y tus listas en el inicio, y recibir recomendaciones.	See “Continue watching” and your lists on the home screen, and get recommendations.
+Una cuenta en esos servicios. Todo es opcional.	An account on those services. Everything is optional.
+Elegir tráileres, catálogos de tu Debrid y fuentes adicionales.	Choose trailers, catalogs of your Debrid and extra sources.
+Sumar extras. AIOStreams ya incluye las fuentes principales.	Add extras. AIOStreams already includes the main sources.
+Nada. Todo es opcional.	Nothing. Everything is optional.
+¿Cuánto quieres decidir?	How much do you want to decide?
+Simple	Simple
+Personalizado	Custom
+Sólo lo esencial: idioma, Debrid y dos claves gratuitas recomendadas. Lo demás queda con los valores recomendados.	Just the essentials: language, Debrid and two recommended free keys. Everything else uses the recommended settings.
+Verás todas las opciones, ordenadas por tema.	You'll see every option, grouped by topic.
 Más subtítulos de otras fuentes, con español latino aparte. Si pusiste tu clave de Gemini en «Búsqueda con IA», agrega «Make …» para traducir con IA cuando no existen en tu idioma (tarda 1 a 3 minutos).	More subtitles from other sources, with Latin American Spanish listed separately. If you added your Gemini key under “AI search”, it adds “Make …” to translate with AI when none exist in your language (takes 1 to 3 minutes).
 Más fuentes para SubSense: SubDL y SubSource	More sources for SubSense: SubDL and SubSource
 Claves gratuitas que suman muchos subtítulos en español latino. Créalas en	Free keys that add many more subtitles, including Latin American Spanish. Create them at
@@ -812,6 +848,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Preparar copia a (Stremio|Nuvio)$/,'Prepare copy to $1'],
     [/^Configurar mi (Stremio|Nuvio)$/,'Set up my $1'],
     [/^Paso (\d)\/(\d)$/,'Step $1/$2'],
+    [/^Parte (\d) de (\d)$/,'Part $1 of $2'],
     [/^AIOMetadata no reconoce ese Token ID\. Vuelve a conectar (.+?) y copia el código completo\.$/,'AIOMetadata does not recognize that Token ID. Connect $1 again and copy the full code.'],
     [/^Ese Token ID no es de (.+?)\.$/,'That Token ID is not from $1.'],
     [/^La autorización de (.+?) venció o fue revocada\. Vuelve a conectar (.+?)\.$/,'The $1 authorization expired or was revoked. Connect $2 again.'],

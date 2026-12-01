@@ -18,6 +18,8 @@ var organizerCatalogs = {};
 var rememberedStorageKey = 'stremio-wizard-account-v1';
 var restoringRemembered = false;
 var currentWizardStep = 1;
+var currentPage=1,pendingPage=0,lastPagedStep=0;
+var FINAL_STEP_LABEL={3:'Continuar a complementos →',4:'Continuar a revisión →'};
 var maxWizardStep = 1;
 var installationComplete = false;
 var latestSourceFingerprint = '';
@@ -28,6 +30,7 @@ function showWizardStep(step){
   if(step>=3&&!backupReady&&step!==currentWizardStep&&!(installationComplete&&step===5))return;
   currentWizardStep=step;
   document.querySelectorAll('[data-step]').forEach(function(el){el.hidden=Number(el.dataset.step)!==step;});
+  applyPages();
   document.querySelectorAll('.steps button').forEach(function(btn){
     var n=Number(btn.dataset.goto);
     btn.disabled=(n>currentWizardStep&&!(installationComplete&&n===5))||n>maxWizardStep||n>=2&&!connected||n>=3&&!backupReady&&!(installationComplete&&n===5);
@@ -635,7 +638,7 @@ async function checkEnteredKeys(step){
   }
   var results=await Promise.all(entries.map(function(item){return validateKeyInput(item.input,item.service);}));
   var index=results.findIndex(function(result){return result==='invalid'||result==='changed';});
-  if(index>=0){entries[index].input.focus();return false;}
+  if(index>=0){revealField(entries[index].input);entries[index].input.focus();return false;}
   return true;
 }
 
@@ -1269,7 +1272,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       '<li><span aria-hidden="true">＋ </span>Se instalarán <b>'+willAdd+'</b> '+(c.noDebrid?'complementos configurados por el wizard (modo gratuito, sin Debrid).':'complementos configurados por el wizard.')+'</li>'+
       (willRemove?'<li><span aria-hidden="true">✕ </span>Se quitarán <b>'+willRemove+'</b> complementos repetidos, caídos o reemplazados.</li>':'')+
       (asks.length?'<li><span aria-hidden="true">✋ </span>Tienes <b>'+asks.length+'</b> complementos que no son parte de la configuración recomendada. <b>Los que marques abajo se conservan; los que no marques se quitan.</b> <span id="keepCount"></span></li>':'')+
-      '<li><span aria-hidden="true">🛡 </span>Todo lo que tienes hoy quedó en el <b>respaldo verificado</b>: puedes volver atrás cuando quieras desde el paso 2, en «Restaurar una configuración anterior».</li>'+
+      '<li><span aria-hidden="true">🛡 </span>Todo lo que tienes hoy quedó en el <b>respaldo verificado</b>: puedes volver atrás cuando quieras desde «Respaldo y restauración», en el paso 1.</li>'+
       '</ul></div>';
     html+='<details class="fold" id="planTech"><summary>Detalles técnicos</summary><pre>'+esc(summary.join('\n'))+'</pre></details>';
     html+='<details class="fold" id="planDetails"><summary>Ver cambios automáticos ('+(additions.length+fixed.length)+')</summary>';
@@ -1959,7 +1962,7 @@ function syncFloatingNext(){
   floating.classList.toggle('isDisabled',target.disabled&&!busy);
   floating.setAttribute('aria-disabled',target.disabled?'true':'false');
   var label=target.id==='confirmPlanCheck'?'Confirmar plan para aplicar':target.textContent.trim();
-  floating.innerHTML='<span class="fnStep">Paso '+currentWizardStep+'/5</span><span class="fnLabel">'+esc(label)+'</span>';
+  floating.innerHTML='<span class="fnStep">Paso '+({1:1,2:1,3:2,4:3,5:4})[currentWizardStep]+'/4</span><span class="fnLabel">'+esc(label)+'</span>';
   floating.setAttribute('aria-label',label);
 }
 var floatScrollQueued=false;
@@ -2596,5 +2599,72 @@ async function setupAioUpdate(d){
   if(!sub||!fold)return;
   var sync=function(){fold.hidden=!sub.checked;};
   sub.addEventListener('change',sync);sync();
-  document.querySelectorAll('.selectGroup[data-group="recommendedAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
+  document.querySelectorAll('.selectGroup[data-group="subtitleAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
 })();
+
+// ---- Pantallas dentro de cada paso y modo Simple / Personalizado ----
+// Cada paso puede tener varias pantallas (section[data-page]). En modo Simple se ocultan las opciones
+// avanzadas ([data-adv]) y se saltan las pantallas avanzadas ([data-adv-page]); sus valores por defecto se aplican igual.
+function stepPages(step){
+  var simple=document.body.classList.contains('simpleMode');
+  return Array.from(document.querySelectorAll('section[data-step="'+step+'"][data-page]')).filter(function(sec){return !(simple&&sec.hasAttribute('data-adv-page'));});
+}
+function applyPages(){
+  var step=currentWizardStep,pages=stepPages(step);
+  if(!pages.length){lastPagedStep=step;return;}
+  if(lastPagedStep!==step){currentPage=pendingPage==='last'?pages.length:1;lastPagedStep=step;}
+  pendingPage=0;
+  currentPage=Math.min(Math.max(currentPage,1),pages.length);
+  document.querySelectorAll('section[data-step="'+step+'"][data-page]').forEach(function(sec){sec.hidden=sec!==pages[currentPage-1];});
+  var nav=document.querySelector('.step-actions[data-step="'+step+'"]');
+  if(nav){
+    var next=nav.querySelector('button.primary'),count=nav.querySelector('.pageCount');
+    next.textContent=currentPage===pages.length?FINAL_STEP_LABEL[step]:'Continuar →';
+    if(count)count.textContent=pages.length>1?'Parte '+currentPage+' de '+pages.length:'';
+  }
+}
+function goToPage(n){currentPage=n;applyPages();window.scrollTo({top:0,behavior:'smooth'});syncFloatingNext();}
+document.addEventListener('click',function(e){
+  var el=e.target&&e.target.closest?e.target:null;if(!el)return;
+  if(el.closest('#nextPreferences,#nextAddons')){
+    if(currentPage<stepPages(currentWizardStep).length){e.stopPropagation();e.preventDefault();goToPage(currentPage+1);}
+    return;
+  }
+  if(el.closest('.pagePrev')){
+    if(currentPage>1)goToPage(currentPage-1);
+    else if(currentWizardStep===3)showWizardStep(1);
+    else if(currentWizardStep===4){pendingPage='last';showWizardStep(3);}
+  }
+},true);
+function setWizardMode(mode,save){
+  var simple=mode!=='custom';
+  document.body.classList.toggle('simpleMode',simple);
+  document.getElementById('modeSimple').classList.toggle('active',simple);
+  document.getElementById('modeCustom').classList.toggle('active',!simple);
+  document.getElementById('modeHint').textContent=simple
+    ?'Sólo lo esencial: idioma, Debrid y dos claves gratuitas recomendadas. Lo demás queda con los valores recomendados.'
+    :'Verás todas las opciones, ordenadas por tema.';
+  if(simple)document.getElementById('subsenseKeysFold').open=true;
+  if(save){try{localStorage.setItem('mandrake-mode',simple?'simple':'custom');}catch(_){}}
+  applyPages();syncFloatingNext();
+}
+// Muestra un campo que quedó oculto (modo Simple, otra pantalla u otro paso), por ejemplo una clave rechazada.
+function revealField(el){
+  if(!el||!el.closest)return;
+  if(document.body.classList.contains('simpleMode')&&el.closest('[data-adv],[data-adv-page]'))setWizardMode('custom',false);
+  var sec=el.closest('section[data-page]');
+  if(sec){
+    var step=Number(sec.dataset.step);
+    if(step!==currentWizardStep)showWizardStep(step);
+    var i=stepPages(step).indexOf(sec);
+    if(step===currentWizardStep&&i>=0){currentPage=i+1;applyPages();}
+  }
+  for(var d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
+}
+document.getElementById('modeSimple').addEventListener('click',function(){setWizardMode('simple',true);});
+document.getElementById('modeCustom').addEventListener('click',function(){setWizardMode('custom',true);});
+document.getElementById('openBackupStep').addEventListener('click',function(){
+  if(!connected)return;
+  maxWizardStep=Math.max(maxWizardStep,2);showWizardStep(2);
+});
+(function(){var saved='simple';try{saved=localStorage.getItem('mandrake-mode')||'simple';}catch(_){}setWizardMode(saved,false);})();
