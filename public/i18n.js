@@ -122,7 +122,7 @@ Con una clave gratuita de Google AI Studio, SubMaker traduce con IA («Make …�
 Más fuentes para SubSense: SubDL y SubSource	More sources for SubSense: SubDL and SubSource
 Claves gratuitas que suman muchos subtítulos en español latino. Créalas en	Free keys that add many more subtitles, including Latin American Spanish. Create them at
 y	and
-; SubSense las guarda cifradas.	; SubSense stores them encrypted.
+; SubSense las guarda cifradas. En SubSource, crea tu cuenta («Create Account») y abre la pestaña «API» de tu panel para ver la clave.	; SubSense stores them encrypted. On SubSource, create your account (“Create Account”) and open the “API” tab of your dashboard to see the key.
 Clave de SubDL	SubDL key
 Clave de SubSource	SubSource key
 Más subtítulos y traducción con IA (Gemini).	More subtitles and AI translation (Gemini).
