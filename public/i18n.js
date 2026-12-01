@@ -102,6 +102,11 @@ Empezar de cero	Start over
 Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.	Set up your account step by step: language, sources, subtitles and titles. Nothing changes until the last step.
 ¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.	Already set it up before? Check that your addons respond and bring them up to date, without starting over.
 Prueba automática	Automatic test
+No se pudo instalar todo	Not everything could be installed
+Estos servicios no respondieron a tiempo o no se pudieron configurar, así que quedaron fuera. Lo demás está instalado y funciona.	These services did not answer in time or could not be set up, so they were left out. Everything else is installed and working.
+Suele ser pasajero: vuelve a aplicar la configuración más tarde para sumarlos.	It is usually temporary: apply the setup again later to add them.
+SubSense con tus claves de SubDL/SubSource (quedó la versión básica, sin ellas)	SubSense with your SubDL/SubSource keys (the basic version was installed, without them)
+SubSense con inglés de respaldo (quedó la versión básica)	SubSense with English as a fallback (the basic version was installed)
 Probar de nuevo	Test again
 Buscando una película conocida en tu configuración nueva… (puede tardar hasta medio minuto)	Looking up a well-known movie in your new setup… (it can take up to half a minute)
 ⓘ No se encontró AIOStreams entre tus complementos.	ⓘ AIOStreams was not found among your addons.

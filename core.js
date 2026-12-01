@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.41.5';
+const WIZARD_VERSION = '0.41.6';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -2283,11 +2283,20 @@ async function buildDesiredAddons(options, currentAddons, auth) {
 
   const staticDesired = [presetAddon(preset, 'cinemeta', options.language)];
   if (options.trailers) staticDesired.push(presetAddon(preset, 'streailer', options.language));
+  let subsenseFallback = '';
   if (options.subtitles) {
-    try { staticDesired.push(await buildSubSenseAddon(options)); }
-    catch (error) {
-      logError('SubSense propio omitido, se usa el del preset:', error.message);
+    // SubSense a veces tarda: se intenta dos veces antes de usar el del preset (que no lleva las claves del usuario).
+    let own = null, lastError = null;
+    for (let attempt = 0; attempt < 2 && !own; attempt++) {
+      try { own = await buildSubSenseAddon(options); } catch (error) { lastError = error; }
+    }
+    if (own) staticDesired.push(own);
+    else {
+      logError('SubSense propio omitido, se usa el del preset:', lastError?.message);
       staticDesired.push(presetAddon(preset, 'subsense', options.language));
+      subsenseFallback = options.subdlKey || options.subsourceKey
+        ? 'SubSense con tus claves de SubDL/SubSource (quedó la versión básica, sin ellas)'
+        : 'SubSense con inglés de respaldo (quedó la versión básica)';
     }
   }
   if (options.openSubtitles) staticDesired.push(presetAddon(preset, 'opensubtitlespro', options.language));
@@ -2317,6 +2326,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   // Watchly es opcional: si su servidor falla, se instala todo lo demás y se avisa.
   let watchly = null, watchlyReused = false;
   const skipped = [...(standalone.skipped || [])];
+  if (subsenseFallback) skipped.push(subsenseFallback);
   if (options.watchly) {
     try { watchly = await createWatchlyAddon(options, auth); }
     catch (error) {
