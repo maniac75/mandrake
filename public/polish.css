@@ -1,11 +1,11 @@
-:root{color-scheme:light;--bg:#eef3f7;--panel:#fff;--panel2:#f4f8fa;--line:#d7e3e9;--line2:#e7eef2;--text:#173040;--muted:#5b7180;--accent:#087f86;--accent2:#2874b5;--accent3:#2874b5;--good:#137a57;--bad:#b94351;--warn:#9a6113;--shadow:0 14px 44px rgba(21,51,73,.08)}
+:root{color-scheme:light;--bg:#eef3f7;--panel:#fff;--panel2:#f4f8fa;--line:#d7e3e9;--line2:#e7eef2;--text:#173040;--muted:#4a6170;--accent:#087f86;--accent2:#2874b5;--accent3:#2874b5;--good:#137a57;--bad:#b94351;--warn:#9a6113;--shadow:0 14px 44px rgba(21,51,73,.08)}
 html{background:#eef3f7}body{background:linear-gradient(180deg,#e6f2f3 0,#f3f7fa 310px,#edf2f6 100%);color:var(--text);background-attachment:scroll}.wrap{padding-top:28px}
 header{background:#fff;border-color:#dce7eb;box-shadow:0 18px 48px rgba(21,62,84,.08);padding:27px 30px}header:before,.card:before{display:none}
 h1{background:none;color:#123b4c;font-size:clamp(30px,4vw,43px)}.subtitle{color:#526b78;line-height:1.5}.statusbar{justify-content:flex-start}
 .pill{background:#f3f7f8;border-color:#dce7e9;color:#506b77;backdrop-filter:none;font-weight:650}.pill.good{background:#e8f6ee;border-color:#b8e3cb;color:#146b4d}.pill.bad{background:#fff0f1;border-color:#f2c8cd;color:#a93546}
 .uiLanguage{background:#fff;border-color:#c7d9df;color:#174557;backdrop-filter:none}.uiLanguage select option{background:#fff;color:#173040}
 .steps button{background:#fff;border-color:#dce7eb;color:#667d88}.steps button span{background:#edf4f5;color:#557080}.steps button.active{border-color:#6bb8b5;background:#e8f6f5;color:#086d74}.steps button.done{color:#197557}.steps button.done span{background:#e0f4e9}
-.card{background:#fff;border-color:#dce7eb;box-shadow:0 12px 36px rgba(20,53,74,.055);border-radius:19px;overflow:visible}h2{color:#193d4d}h3{color:#254a5b}label,.platformLabel{color:#345565;font-weight:600}.small{color:#627987}.section-kicker{color:#087f86}
+.card{background:#fff;border-color:#dce7eb;box-shadow:0 12px 36px rgba(20,53,74,.055);border-radius:19px;overflow:visible}h2{color:#193d4d}h3{color:#254a5b}label,.platformLabel{color:#345565;font-weight:600}.small{color:#4a6170}.section-kicker{color:#087f86}
 input,textarea{border-color:#cbdce3;background:#fff;color:#173040}input::placeholder,textarea::placeholder{color:#8297a1}
 select:not(.uiLanguage select){appearance:none;-webkit-appearance:none;border:1.5px solid #8cb8c2;background:#eff8f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23066e78' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center;padding-right:42px;color:#163b4a;font-weight:650;cursor:pointer}
 select:not(.uiLanguage select):hover{border-color:#087f86;background-color:#e5f4f3}input:focus,select:focus,textarea:focus{border-color:#087f86;box-shadow:0 0 0 3px rgba(8,127,134,.13);background-color:#fff}input[type=checkbox]{accent-color:#087f86;box-shadow:none}
@@ -31,29 +31,29 @@ section[data-step="1"]>.field:first-of-type .platformLabel{text-align:center}
 .platformSwitch+.small{text-align:center}
 .accountControls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:2px}
 .accountRemember{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
-#rememberAccountField{display:inline-flex;align-items:center;gap:8px;margin:0;color:#4e6a77;font-size:12px;font-weight:600;cursor:pointer}
+#rememberAccountField{display:inline-flex;align-items:center;gap:8px;margin:0;color:#4e6a77;font-size:15px;font-weight:600;cursor:pointer}
 #rememberAccountField input{width:16px;height:16px;min-height:0;margin:0;flex:none}
-.accountForget{padding:3px 0;border:0;background:transparent;color:#08717a;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.accountForget{padding:3px 0;border:0;background:transparent;color:#08717a;font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 #connectBtn{min-width:174px;min-height:44px}
 .accountHint{margin-top:7px;min-height:18px}
 @media(max-width:720px){.accountControls{display:grid;gap:11px}.accountRemember{gap:8px 14px}.accountControls #connectBtn{width:100%;min-width:0}.accountHint{margin-top:5px}}
 @media(max-width:720px){.accountControls{width:100%;grid-template-columns:minmax(0,1fr)}.accountControls #connectBtn{display:block;width:100%}}
-footer{font-size:11px;line-height:1.5;text-align:center;color:#8498a2}
+footer{font-size:13px;line-height:1.5;text-align:center;color:#8498a2}
 .footerPrivacy{display:inline-block;vertical-align:top;margin-left:12px;text-align:left}
 .footerPrivacy summary{display:inline-block;cursor:pointer;color:#8498a2;text-decoration:underline;text-decoration-color:#b9c7ce;text-underline-offset:2px;list-style:none}
 .footerPrivacy summary::-webkit-details-marker{display:none}
 .footerPrivacy summary:hover{color:#416a79}
 .footerPrivacy[open]{display:block;margin:5px auto 0;text-align:center;max-width:760px}
-.footerPrivacy div{margin-top:6px;color:#718893;font-size:11px;line-height:1.5}
+.footerPrivacy div{margin-top:6px;color:#718893;font-size:13px;line-height:1.5}
 @media(max-width:720px){.footerPrivacy{display:block;margin:4px 0 0;text-align:center}}
 
 /* Aviso no oficial y apoyo (15-nov-2026) */
-.footerNote,.footerSupport{font-size:12px;line-height:1.5;opacity:.85;margin-top:6px}
+.footerNote,.footerSupport{font-size:13px;line-height:1.5;opacity:.85;margin-top:6px}
 .footerSupport a{margin:0 2px}
 .supportCard{background:linear-gradient(135deg,rgba(255,170,60,.16),rgba(80,150,220,.08))}
 .planOverview{border-color:rgba(40,110,170,.35)}
 
-a.button{display:inline-flex;align-items:center;justify-content:center;border-radius:13px;padding:11px 16px;font-size:14px;font-weight:700;text-decoration:none}
+a.button{display:inline-flex;align-items:center;justify-content:center;border-radius:13px;padding:11px 16px;font-size:16px;font-weight:700;text-decoration:none}
 a.button.primary{background:#087f86;color:#fff;box-shadow:0 7px 18px rgba(8,127,134,.17)}
 
 .connectedCard{background:#eef9f3;border-color:#b8e3cb}.connectedTitle{color:#137a57}
