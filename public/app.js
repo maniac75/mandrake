@@ -2404,7 +2404,7 @@ async function restoreRememberedKeys(){
     }
     if(keys.debridio)document.getElementById('debridioKey').value=keys.debridio;
     if(keys.mdblist)document.getElementById('mdblistKey').value=keys.mdblist;
-    if(keys.gemini)document.getElementById('geminiKey').value=keys.gemini;
+    if(keys.gemini){document.getElementById('geminiKey').value=keys.gemini;document.getElementById('geminiKeySub').value=keys.gemini;}
     if(keys.trakt){document.getElementById('traktTokenKey').value=keys.trakt;}
     if(keys.simkl)document.getElementById('simklTokenKey').value=keys.simkl;
     if(keys.mal)document.getElementById('malTokenKey').value=keys.mal;
@@ -2600,6 +2600,23 @@ async function setupAioUpdate(d){
   var sync=function(){fold.hidden=!sub.checked;};
   sub.addEventListener('change',sync);sync();
   document.querySelectorAll('.selectGroup[data-group="subtitleAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
+})();
+
+// La clave de Gemini se pide junto a SubMaker (que la usa para traducir) y también en «Búsqueda con IA».
+// Es un solo dato: el campo de SubMaker es un espejo de #geminiKey, que es el que se valida y se envía.
+(function(){
+  var box=document.getElementById('subMaker'),wrap=document.getElementById('subMakerGemini');
+  var mirror=document.getElementById('geminiKeySub'),main=document.getElementById('geminiKey');
+  var status=document.getElementById('geminiKeyStatus'),mirrorStatus=document.getElementById('geminiKeySubStatus');
+  if(!box||!wrap||!mirror||!main)return;
+  var sync=function(){wrap.hidden=!box.checked;if(box.checked)mirror.value=main.value;};
+  box.addEventListener('change',sync);sync();
+  document.querySelectorAll('.selectGroup[data-group="subtitleAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
+  mirror.addEventListener('input',function(){main.value=mirror.value;main.dispatchEvent(new Event('input'));});
+  mirror.addEventListener('blur',function(){main.dispatchEvent(new Event('blur'));});
+  main.addEventListener('input',function(){if(mirror.value!==main.value)mirror.value=main.value;});
+  var copyStatus=function(){mirrorStatus.textContent=status.textContent;mirrorStatus.className=status.className;};
+  if(window.MutationObserver)new MutationObserver(copyStatus).observe(status,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 
 // ---- Pantallas dentro de cada paso y modo Simple / Personalizado ----

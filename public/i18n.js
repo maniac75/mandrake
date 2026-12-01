@@ -94,7 +94,9 @@ Simple	Simple
 Personalizado	Custom
 Sólo lo esencial: idioma, Debrid y dos claves gratuitas recomendadas. Lo demás queda con los valores recomendados.	Just the essentials: language, Debrid and two recommended free keys. Everything else uses the recommended settings.
 Verás todas las opciones, ordenadas por tema.	You'll see every option, grouped by topic.
-Más subtítulos de otras fuentes, con español latino aparte. Si pusiste tu clave de Gemini en «Búsqueda con IA», agrega «Make …» para traducir con IA cuando no existen en tu idioma (tarda 1 a 3 minutos).	More subtitles from other sources, with Latin American Spanish listed separately. If you added your Gemini key under “AI search”, it adds “Make …” to translate with AI when none exist in your language (takes 1 to 3 minutes).
+Más subtítulos de otras fuentes, con español latino aparte. Al marcarlo, aquí abajo puedes agregar una clave de Gemini para que además traduzca con IA.	More subtitles from other sources, with Latin American Spanish listed separately. When you tick it, you can add a Gemini key right below so it also translates with AI.
+Traducción con IA para SubMaker (Gemini)	AI translation for SubMaker (Gemini)
+Con una clave gratuita de Google AI Studio, SubMaker agrega «Make …» para traducir con IA cuando no hay subtítulos en tu idioma (tarda 1 a 3 minutos). Sin clave, SubMaker sólo busca subtítulos. Es la misma clave de «Búsqueda con IA» de la pantalla siguiente: basta escribirla una vez.	With a free Google AI Studio key, SubMaker adds “Make …” to translate with AI when there are no subtitles in your language (takes 1 to 3 minutes). Without a key, SubMaker only searches for subtitles. It is the same key as “AI search” on the next screen: you only need to enter it once.
 Más fuentes para SubSense: SubDL y SubSource	More sources for SubSense: SubDL and SubSource
 Claves gratuitas que suman muchos subtítulos en español latino. Créalas en	Free keys that add many more subtitles, including Latin American Spanish. Create them at
 y	and
@@ -165,7 +167,7 @@ Todo lo recomendado más anime, fuentes adicionales y más filas en el inicio.	E
 Sin torrents: sólo fuentes HTTP gratuitas. No necesitas Debrid y nadie ve tu IP, pero hay menos resultados.	No torrents: free HTTP sources only. No Debrid needed and nobody sees your IP, but there are fewer results.
 Cambiaste el punto de partida: revisa nuevamente el plan.	You changed the starting point: review the plan again.
 Búsqueda con IA (Gemini)	AI search (Gemini)
-Permite buscar escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio; queda sólo en tu AIOMetadata.	Lets you search by describing what you want, like “horror movie on a ship”. It needs a free Google AI Studio key, which stays only in your AIOMetadata.
+Permite buscar escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio. Si elegiste SubMaker, la misma clave sirve para traducir subtítulos.	Lets you search by describing what you want, like “horror movie on a ship”. It needs a free Google AI Studio key. If you chose SubMaker, the same key is used to translate subtitles.
 Clave de Gemini (opcional)	Gemini key (optional)
 Google rechazó la clave de Gemini.	Google rejected the Gemini key.
 Clave de Gemini verificada.	Gemini key verified.
