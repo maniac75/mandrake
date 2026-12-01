@@ -21,12 +21,16 @@ function configure(options) {
   if (options.resolveHost) RESOLVE_HOST = options.resolveHost;
 }
 
-const AIO_BASE = 'https://aiostreamsfortheweebs.midnightignite.me';
+// AIOStreams nuevos se crean en la versión estable de Midnight. Los creados antes en la nightly
+// (misma operadora y mismas funciones) se siguen actualizando donde están.
+const AIO_BASE = 'https://aiostreamsfortheweebsstable.midnightignite.me';
+const AIO_FAMILY = new Set([AIO_BASE, 'https://aiostreamsfortheweebs.midnightignite.me']);
+const isOwnAioBase = base => AIO_FAMILY.has(String(base || '').replace(/\/+$/, ''));
 const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.33.6';
+const WIZARD_VERSION = '0.34.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -1064,9 +1068,11 @@ async function buildAioConfig(options) {
     if (options.tmdbKey.startsWith('eyJ')) config.tmdbAccessToken = options.tmdbKey;
     else config.tmdbApiKey = options.tmdbKey;
   }
+  // Token de lectura (v4) opcional: AIOStreams lo usa además de la clave corta.
+  if (options.tmdbMode === 'personal' && options.tmdbToken) config.tmdbAccessToken = options.tmdbToken;
   if (options.tvdbMode === 'personal' && options.tvdbKey) config.tvdbApiKey = options.tvdbKey;
   else delete config.tvdbApiKey;
-  if (!options.tmdbKey) {
+  if (!config.tmdbApiKey && !config.tmdbAccessToken) {
     if (config.yearMatching) config.yearMatching.enabled = false;
     if (config.titleMatching) config.titleMatching.enabled = false;
     config.bitrate = { ...(config.bitrate || {}), useMetadataRuntime: false };
@@ -1152,7 +1158,7 @@ async function createOrUpdateAio(options, currentAddons) {
   const installed = findAioAddon(currentAddons);
   const parsed = installed && parseAioManifest(installed.transportUrl);
   const existing = options.aioInstallMode === 'update' && parsed &&
-    (options.instanceMode === 'keep' || parsed.base === AIO_BASE)
+    (options.instanceMode === 'keep' || isOwnAioBase(parsed.base))
     ? { addon: installed, parsed } : null;
   if (installed && options.aioInstallMode === 'update' && options.instanceMode === 'keep' && !parsed) {
     throw new Error('No se puede conservar AIOStreams: su instancia no permite una actualización verificada. Elige instalar uno nuevo.');
@@ -1253,14 +1259,14 @@ async function validateMetadataOptions(options) {
 async function handleValidateKey(body) {
   const service = String(body?.service || '').toLowerCase();
   const key = String(body?.key || '').trim();
-  const known = new Set(['tmdb', 'tvdb', 'rpdb', 'mdblist', 'debridio', 'gemini', 'torbox', 'realdebrid', 'premiumize', 'alldebrid', 'debridlink', 'easydebrid', 'offcloud', 'debrider', 'easynews', 'trakttoken', 'simkltoken', 'maltoken']);
+  const known = new Set(['tmdb', 'tvdb', 'rpdb', 'mdblist', 'debridio', 'gemini', 'torbox', 'realdebrid', 'premiumize', 'alldebrid', 'debridlink', 'easydebrid', 'offcloud', 'debrider', 'easynews', 'trakttoken', 'simkltoken', 'maltoken', 'tmdbtoken']);
   if (!known.has(service)) throw new Error('Servicio de clave no reconocido');
   if (!key || key.length > 512 || /[\r\n]/.test(key)) return { status: 'invalid', message: 'Ingresa una clave válida.' };
   const unknown = { status: 'unknown', message: 'No hay una comprobación automática fiable para este servicio. Revisa que la clave esté completa.' };
   const secret = String(body?.secret || '');
   if (service === 'easynews' && !secret) return { status: 'unknown', message: 'Escribe también la contraseña para comprobar la cuenta de Easynews.' };
   if (secret.length > 512 || /[\r\n]/.test(secret)) return { status: 'invalid', message: 'Contraseña no válida.' };
-  const names = { tmdb: 'TMDB', tvdb: 'TVDB', rpdb: 'RPDB', mdblist: 'MDBList', debridio: 'Debridio', gemini: 'Gemini',
+  const names = { tmdb: 'TMDB', tmdbtoken: 'TMDB', tvdb: 'TVDB', rpdb: 'RPDB', mdblist: 'MDBList', debridio: 'Debridio', gemini: 'Gemini',
     torbox: 'TorBox', realdebrid: 'Real-Debrid', premiumize: 'Premiumize', alldebrid: 'AllDebrid', debridlink: 'Debrid-Link',
     easydebrid: 'EasyDebrid', offcloud: 'Offcloud', debrider: 'Debrider', easynews: 'Easynews', trakttoken: 'AIOMetadata', simkltoken: 'AIOMetadata', maltoken: 'AIOMetadata' };
   const controller = new AbortController();
@@ -1272,7 +1278,10 @@ async function handleValidateKey(body) {
       // El token de lectura (v4) sirve en TMDB, pero AIOMetadata sólo acepta la clave de API corta (v3).
       return { status: 'invalid', message: 'Ese es el «Token de acceso de lectura» (el largo). Pega la «Clave de API» corta, de 32 caracteres, que aparece en la misma página de TMDB.' };
     }
-    if (service === 'tmdb') {
+    if (service === 'tmdbtoken') {
+      if (!/^eyJ/.test(key)) return { status: 'invalid', message: 'Ese no es el token de lectura: el token es el largo, que empieza con «eyJ».' };
+      url = 'https://api.themoviedb.org/3/configuration'; bearer();
+    } else if (service === 'tmdb') {
       const v4 = false;
       url = 'https://api.themoviedb.org/3/configuration' + (v4 ? '' : '?api_key=' + encodeURIComponent(key));
       if (v4) bearer();
@@ -2336,6 +2345,7 @@ function normalizeOptions(body) {
     posterPattern: body.rpdbMode === 'custom' ? String(body.posterPattern || '').trim().slice(0, 2000) : '',
     postersPlusStyle: POSTERSPLUS_STYLES.has(String(body.postersPlusStyle)) ? String(body.postersPlusStyle) : 'bar_sash',
     tmdbKey: body.tmdbMode === 'instance' ? '' : String(body.tmdbKey || '').trim(),
+    tmdbToken: body.tmdbMode === 'instance' ? '' : (/^eyJ[A-Za-z0-9._-]{20,1000}$/.test(String(body.tmdbToken || '').trim()) ? String(body.tmdbToken).trim() : ''),
     tvdbKey: body.tvdbMode === 'instance' ? '' : String(body.tvdbKey || '').trim(),
     rpdbKey: body.rpdbMode === 'personal' || (!body.rpdbMode && body.rpdbKey) ? String(body.rpdbKey || '').trim() : '',
     mdblistKey: String(body.mdblistKey || '').trim().slice(0, 128),
@@ -2413,11 +2423,11 @@ async function handleAnalyze(body) {
     const parsedInstalled = installedAio && parseAioManifest(installedAio.transportUrl);
     aioPreview.instance = {
       from: installedAio ? (() => { try { return new URL(installedAio.transportUrl).hostname; } catch { return 'desconocida'; } })() : null,
-      to: options.aioInstallMode === 'update' && options.instanceMode === 'keep' && installedAio
+      to: options.aioInstallMode === 'update' && installedAio && (options.instanceMode === 'keep' || isOwnAioBase(parsedInstalled?.base))
         ? (() => { try { return new URL(installedAio.transportUrl).hostname; } catch { return 'desconocida'; } })()
         : new URL(AIO_BASE).hostname,
       changing: !!installedAio && (options.aioInstallMode === 'new' ||
-        (options.instanceMode !== 'keep' && parsedInstalled?.base !== AIO_BASE))
+        (options.instanceMode !== 'keep' && !isOwnAioBase(parsedInstalled?.base)))
     };
     if (parsedInstalled) {
       try {
@@ -2972,7 +2982,7 @@ async function handleAioPush(body) {
   const addon = findAioAddon(current);
   const target = addon && parseAioManifest(addon.transportUrl);
   if (!target) throw new Error('No hay un AIOStreams instalado en una instancia compatible para actualizar');
-  if (options.instanceMode !== 'keep' && target.base !== AIO_BASE) {
+  if (options.instanceMode !== 'keep' && !isOwnAioBase(target.base)) {
     throw new Error('Elegiste cambiar de instancia: usa Configurar Stremio o elige mantener la actual');
   }
   const headers = {
@@ -3246,7 +3256,9 @@ async function computeHealth() {
       version: aio.version,
       channel: aio.channel,
       tag: aio.tag,
-      buildTime: aio.buildTime
+      buildTime: aio.buildTime,
+      // ¿La instancia de AIOStreams trae claves TMDB propias? Si no, conviene la del usuario.
+      tmdb: !!(aio.settings?.metadata?.tmdb?.accessToken || aio.settings?.metadata?.tmdb?.apiKey)
     } : { online: false },
     tamtaro,
     metadata: metaResult.status === 'fulfilled' ? {
@@ -3402,28 +3414,36 @@ async function handleAioUpdate(body) {
   }
   if (!live) throw new Error('AIOStreams no entregó su configuración.');
   const keys = aioKeysFromConfig(live);
+  // TMDB: se conservan las del usuario; si escribió nuevas en «Revisar y actualizar», esas mandan.
+  const typedKey = String(body.tmdbKey || '').trim();
+  const typedToken = String(body.tmdbToken || '').trim();
+  if (typedKey && !/^[A-Za-z0-9]{20,64}$/.test(typedKey)) throw new Error('La clave de API de TMDB no tiene el formato esperado (la corta, de 32 caracteres).');
+  if (typedToken && !/^eyJ[A-Za-z0-9._-]{20,1000}$/.test(typedToken)) throw new Error('El token de lectura de TMDB no tiene el formato esperado (el largo, que empieza con «eyJ»).');
+  const tmdbV3 = typedKey || (typeof live.tmdbApiKey === 'string' ? live.tmdbApiKey.trim() : '');
+  const tmdbV4 = typedToken || (typeof live.tmdbAccessToken === 'string' ? live.tmdbAccessToken.trim() : '');
   const prefs = body.prefs && typeof body.prefs === 'object' ? body.prefs : {};
   const optionsBody = {};
   for (const k of AIO_PREF_KEYS) if (k in prefs) optionsBody[k] = prefs[k];
   Object.assign(optionsBody, {
     debrids: keys.debrids, debridioKey: keys.debridioKey,
     noDebrid: !keys.debrids.length,
-    tmdbMode: keys.tmdbKey ? 'personal' : 'instance', tmdbKey: keys.tmdbKey,
+    tmdbMode: tmdbV3 || tmdbV4 ? 'personal' : 'instance', tmdbKey: tmdbV3, tmdbToken: tmdbV4,
     tvdbMode: keys.tvdbKey ? 'personal' : 'instance', tvdbKey: keys.tvdbKey
   });
   if (optionsBody.noDebrid) optionsBody.startPreset = prefs.startPreset === 'http' ? 'http' : 'recommended';
   const options = normalizeOptions(optionsBody);
   const built = await buildAioConfig(options);
   // Conserva las dos credenciales de TMDB (token v4 y clave v3) y la de TVDB tal como estaban.
-  for (const k of ['tmdbAccessToken', 'tmdbApiKey', 'tvdbApiKey']) {
-    if (typeof live[k] === 'string' && live[k].trim()) built.config[k] = live[k];
-  }
+  if (tmdbV3) built.config.tmdbApiKey = tmdbV3;
+  if (tmdbV4) built.config.tmdbAccessToken = tmdbV4;
+  if (typeof live.tvdbApiKey === 'string' && live.tvdbApiKey.trim()) built.config.tvdbApiKey = live.tvdbApiKey;
   const tam = (live.appliedTemplates || []).find(t => t?.id === 'tamtaro.complete');
   const preview = {
     host: new URL(parsed.base).host,
     fromVersion: tam?.version || '', toVersion: built.templateVersion || '',
     services: keys.debrids.map(d => d.service),
     keptKeys: { debridio: !!keys.debridioKey, tmdb: !!(live.tmdbAccessToken || live.tmdbApiKey), tvdb: !!keys.tvdbKey },
+    tmdb: { apiKey: !!tmdbV3, token: !!tmdbV4, added: !!(typedKey || typedToken) },
     language: options.language,
     changedFields: configChangePaths(live, built.config).slice(0, 30)
   };

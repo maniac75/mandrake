@@ -428,6 +428,7 @@ function collect(){
     postersPlusStyle:document.getElementById('postersPlusStyle').value,
     posterPattern:document.getElementById('rpdbMode').value==='custom'?document.getElementById('posterPattern').value.trim():'',
     tmdbKey:document.getElementById('tmdbMode').value==='personal'?document.getElementById('tmdbKey').value.trim():'',
+    tmdbToken:document.getElementById('tmdbMode').value==='personal'?document.getElementById('tmdbToken').value.trim():'',
     tvdbKey:document.getElementById('tvdbMode').value==='personal'?document.getElementById('tvdbKey').value.trim():'',
     rpdbKey:document.getElementById('rpdbMode').value==='personal'?document.getElementById('rpdbKey').value.trim():'',
     mdblistKey:document.getElementById('mdblistKey').value.trim(),
@@ -620,6 +621,7 @@ async function checkEnteredKeys(step){
       .concat(document.getElementById('debridioKey').value.trim()?[{input:document.getElementById('debridioKey'),service:'debridio'}]:[])
     :['tmdb','tvdb','rpdb'].filter(function(s){return document.getElementById(s+'Mode').value==='personal';})
       .map(function(s){return {input:document.getElementById(s+'Key'),service:s};})
+      .concat(document.getElementById('tmdbMode').value==='personal'&&document.getElementById('tmdbToken').value.trim()?[{input:document.getElementById('tmdbToken'),service:'tmdbtoken'}]:[])
       .concat(document.getElementById('mdblistKey').value.trim()?[{input:document.getElementById('mdblistKey'),service:'mdblist'}]:[])
       .concat(document.getElementById('geminiKey').value.trim()?[{input:document.getElementById('geminiKey'),service:'gemini'}]:[])
       .concat(['trakttoken','simkltoken','maltoken'].filter(function(s){return document.getElementById(TOKEN_INPUTS[s]).value.trim();})
@@ -703,11 +705,14 @@ function syncPelisAvailability(){
   input.closest('.check').classList.toggle('freeUnavailable',input.disabled);
 }
 
+var aioInstanceHasTmdb=null;
 function syncMetadataModes(){
   ['tmdb','tvdb','rpdb'].forEach(function(service){
     var mode=document.getElementById(service+'Mode').value;
     document.getElementById(service+'Own').hidden=mode!=='personal';
   });
+  var tmdbHint=document.getElementById('tmdbAioHint');
+  if(tmdbHint)tmdbHint.hidden=!(aioInstanceHasTmdb===false&&document.getElementById('tmdbMode').value!=='personal');
   var postersPlus=document.getElementById('rpdbMode').value==='postersplus';
   document.getElementById('postersPlusOwn').hidden=!postersPlus;
   document.getElementById('posterPatternOwn').hidden=document.getElementById('rpdbMode').value!=='custom';
@@ -758,8 +763,8 @@ document.getElementById('traktTokenPaste').addEventListener('click',async functi
   input.focus();document.getElementById('traktTokenKeyStatus').textContent='Pega el Token ID en el campo (mantén presionado o Ctrl/Cmd+V).';
 });
 var TOKEN_INPUTS={trakttoken:'traktTokenKey',simkltoken:'simklTokenKey',maltoken:'malTokenKey'};
-['tmdb','tvdb','rpdb','mdblist','debridio','gemini','trakttoken','simkltoken','maltoken'].forEach(function(service){
-  var input=document.getElementById(TOKEN_INPUTS[service]||service+'Key');
+['tmdb','tmdbtoken','tvdb','rpdb','mdblist','debridio','gemini','trakttoken','simkltoken','maltoken'].forEach(function(service){
+  var input=document.getElementById(TOKEN_INPUTS[service]||(service==='tmdbtoken'?'tmdbToken':service+'Key'));
   input.addEventListener('input',function(){
     if(service==='tmdb')syncPelisAvailability();
     input.dataset.keyCheck='';input.dataset.checkedValue='';clearTimeout(input.keyTimer);
@@ -791,6 +796,7 @@ async function health(){
     a.textContent=d.aio&&d.aio.online?'AIOStreams destino '+d.aio.version+' · '+d.aio.channel:'AIOStreams destino offline';
     a.className=d.aio&&d.aio.online?'pill good':'pill bad';
     latestTamtaro=d.tamtaro||null;
+    if(d.aio&&typeof d.aio.tmdb==='boolean'){aioInstanceHasTmdb=d.aio.tmdb;syncMetadataModes();}
     var t=document.getElementById('tamStatus');
     t.textContent=d.tamtaro?'Tamtaro '+d.tamtaro:'Tamtaro ?';
     t.className=d.tamtaro?'pill good':'pill bad';
@@ -1838,6 +1844,10 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
           '<div><label for="aioUpdUuid">UUID de AIOStreams</label><input id="aioUpdUuid" autocomplete="username" spellcheck="false" value="'+esc(d.aioUuid||'')+'" readonly></div>'+
           '<div><label for="aioUpdPass">Clave de edición / contraseña</label><input id="aioUpdPass" type="password" autocomplete="current-password"></div>'+
         '</div>'+
+        '<details class="fold" id="aioTmdbFold" style="margin:8px 0"><summary>Claves de TMDB (si AIOStreams te las pide)</summary>'+
+          '<div class="small">Déjalas en blanco para conservar las que ya tiene. Están en <a class="link" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer noopener">tu página de API de TMDB ↗</a>.</div>'+
+          '<div class="grid"><div><label for="aioUpdTmdbKey">Clave de API (la corta)</label><input id="aioUpdTmdbKey" type="password" autocomplete="off"><div class="small keyStatus" id="aioUpdTmdbKeyStatus" role="status"></div></div>'+
+          '<div><label for="aioUpdTmdbToken">Token de lectura (el largo, «eyJ…»)</label><input id="aioUpdTmdbToken" type="password" autocomplete="off"><div class="small keyStatus" id="aioUpdTmdbTokenStatus" role="status"></div></div></div></details>'+
         '<div class="check" id="aioRememberRow" hidden><input id="aioUpdRemember" type="checkbox" checked><label for="aioUpdRemember">Recordar en este navegador para la próxima vez (cifrado)</label></div>'+
         '<div class="actions"><button class="secondary" id="aioFromBrowser" type="button" hidden>Usar la guardada en el navegador</button><button class="secondary" id="aioPreviewBtn" type="button">Ver qué cambia</button><button class="primary" id="aioApplyBtn" type="button" hidden>Actualizar AIOStreams</button></div>'+
         '<div id="aioUpdateResult" class="small"></div></div>';
@@ -2342,6 +2352,7 @@ function collectKeysForStorage(){
   ['tmdb','tvdb','rpdb'].forEach(function(s){
     if(document.getElementById(s+'Mode').value==='personal'){var v=document.getElementById(s+'Key').value.trim();if(v)keys[s]=v;}
   });
+  if(document.getElementById('tmdbMode').value==='personal'){var tk=document.getElementById('tmdbToken').value.trim();if(tk)keys.tmdbToken=tk;}
   return keys;
 }
 function hasStoredKeys(){return !!localStorage.getItem(rememberedKeysStorage);}
@@ -2350,7 +2361,7 @@ async function saveRememberedKeys(){
   if(!document.getElementById('rememberKeys').checked)return;
   try{
     var keys=collectKeysForStorage();
-    var empty=!keys.debrids.length&&!keys.debridio&&!keys.mdblist&&!keys.gemini&&!keys.trakt&&!keys.simkl&&!keys.mal&&!keys.tmdb&&!keys.tvdb&&!keys.rpdb;
+    var empty=!keys.debrids.length&&!keys.debridio&&!keys.mdblist&&!keys.gemini&&!keys.trakt&&!keys.simkl&&!keys.mal&&!keys.tmdb&&!keys.tmdbToken&&!keys.tvdb&&!keys.rpdb;
     if(empty)return;
     var iv=crypto.getRandomValues(new Uint8Array(12));
     var data=new TextEncoder().encode(JSON.stringify(keys));
@@ -2395,6 +2406,7 @@ async function restoreRememberedKeys(){
     ['tmdb','tvdb','rpdb'].forEach(function(s){
       if(keys[s]){document.getElementById(s+'Mode').value='personal';document.getElementById(s+'Key').value=keys[s];}
     });
+    if(keys.tmdbToken){document.getElementById('tmdbMode').value='personal';document.getElementById('tmdbToken').value=keys.tmdbToken;}
     syncMetadataModes();
     document.getElementById('rememberKeys').checked=true;
     document.getElementById('rememberKeysHint').textContent='Se cargaron tus claves guardadas en este navegador.';
@@ -2529,11 +2541,18 @@ async function setupAioUpdate(d){
     if(p){pass.value=p;result.textContent='✓ Clave tomada del navegador.';}
     else result.textContent='El navegador no tiene una clave guardada para este AIOStreams.';
   });
+  [['aioUpdTmdbKey','tmdb'],['aioUpdTmdbToken','tmdbtoken']].forEach(function(x){
+    var inp=document.getElementById(x[0]);
+    inp.addEventListener('input',function(){applyBtn.hidden=true;clearTimeout(inp.keyTimer);inp.dataset.keyCheck='';
+      document.getElementById(x[0]+'Status').textContent=inp.value.trim()?'Esperando para comprobar…':'';
+      if(inp.value.trim())inp.keyTimer=setTimeout(function(){validateKeyInput(inp,x[1]);},650);});
+  });
   var request=function(apply){
     var password=remembered?remembered.password:pass.value;
     if(!password){result.textContent='Escribe la clave de edición de AIOStreams.';pass.focus();return null;}
     var prefs=remembered&&remembered.prefs?remembered.prefs:aioPrefsFromForm();
-    return post('/api/aio-update',Object.assign({},authPayload(),{aioUuid:d.aioUuid,aioPassword:password,prefs:prefs,apply:apply}))
+    return post('/api/aio-update',Object.assign({},authPayload(),{aioUuid:d.aioUuid,aioPassword:password,prefs:prefs,apply:apply,
+      tmdbKey:document.getElementById('aioUpdTmdbKey').value.trim(),tmdbToken:document.getElementById('aioUpdTmdbToken').value.trim()}))
       .then(function(r){return {r:r,password:password,prefs:prefs};});
   };
   previewBtn.addEventListener('click',async function(){
@@ -2544,9 +2563,11 @@ async function setupAioUpdate(d){
       result.innerHTML='<ul style="margin:6px 0;padding-left:18px">'+
         '<li>Configuración: '+(p.fromVersion?'Tamtaro '+esc(p.fromVersion):'versión actual')+' → <b>Tamtaro '+esc(p.toVersion)+'</b></li>'+
         '<li>Se conservan: '+(p.services.length?esc(p.services.join(', ')):'modo gratuito (sin Debrid)')+(p.keptKeys.debridio?', Debridio':'')+(p.keptKeys.tmdb?', clave TMDB':'')+(p.keptKeys.tvdb?', clave TVDB':'')+'</li>'+
+        '<li>'+(p.tmdb&&(p.tmdb.apiKey||p.tmdb.token)?'TMDB: '+(p.tmdb.added?'se agregan tus claves':'se conservan tus claves')+' ('+[p.tmdb.apiKey?'clave':'',p.tmdb.token?'token':''].filter(Boolean).join(' y ')+')':'TMDB: falta. Sin TMDB, AIOStreams no comprueba que cada resultado sea el título correcto; agrégalas arriba en «Claves de TMDB»')+'</li>'+
         '<li>Idioma: '+esc(p.language)+(remembered&&remembered.prefs?' (el que elegiste al crearlo)':' (el elegido en Preferencias; cámbialo ahí si quieres otro)')+'</li>'+
         '<li>La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.</li></ul>';
       applyBtn.hidden=false;
+      if(p.tmdb&&!p.tmdb.apiKey&&!p.tmdb.token)document.getElementById('aioTmdbFold').open=true;
     }catch(e){result.textContent=e.message;applyBtn.hidden=true;}
     finally{setBusy(previewBtn,false);}
   });

@@ -61,6 +61,20 @@ Usar la guardada en el navegador	Use the one saved in the browser
 Ver qué cambia	See what changes
 Actualizar AIOStreams	Update AIOStreams
 Actualizando…	Updating…
+Con la clave integrada, tu AIOStreams queda sin TMDB y no puede comprobar que cada resultado sea el título correcto. Recomendado: usa tu propia clave (gratis, 2 minutos).	With the built-in key, your AIOStreams has no TMDB and can't check that each result is the right title. Recommended: use your own key (free, 2 minutes).
+Clave de API de TMDB (la corta, 32 caracteres)	TMDB API key (the short one, 32 characters)
+Token de acceso de lectura de TMDB (el largo, empieza con «eyJ»)	TMDB read access token (the long one, starts with “eyJ”)
+Los dos están en la misma página de TMDB. AIOMetadata usa la clave y AIOStreams usa los dos.	Both are on the same TMDB page. AIOMetadata uses the key and AIOStreams uses both.
+Obtener clave y token ↗	Get key and token ↗
+Claves de TMDB (si AIOStreams te las pide)	TMDB keys (if AIOStreams asks for them)
+Déjalas en blanco para conservar las que ya tiene. Están en	Leave them blank to keep the ones it has. They're on
+tu página de API de TMDB ↗	your TMDB API page ↗
+Clave de API (la corta)	API key (the short one)
+Token de lectura (el largo, «eyJ…»)	Read access token (the long one, “eyJ…”)
+TMDB: falta. Sin TMDB, AIOStreams no comprueba que cada resultado sea el título correcto; agrégalas arriba en «Claves de TMDB»	TMDB: missing. Without TMDB, AIOStreams doesn't check that each result is the right title; add them above under “TMDB keys”
+Ese no es el token de lectura: el token es el largo, que empieza con «eyJ».	That's not the read access token: the token is the long one, starting with “eyJ”.
+La clave de API de TMDB no tiene el formato esperado (la corta, de 32 caracteres).	The TMDB API key doesn't look right (it's the short one, 32 characters).
+El token de lectura de TMDB no tiene el formato esperado (el largo, que empieza con «eyJ»).	The TMDB read access token doesn't look right (it's the long one, starting with “eyJ”).
 Ver detalle	See details
 ✓ 1 complemento actualizado	✓ 1 add-on updated
 Ya estaban al día.	They were already up to date.
@@ -781,6 +795,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Clave verificada con (.*?)\.$/,'Key verified with $1.'],
     [/^Ahora: conservas (\d+) de (\d+)\.$/,'Now: keeping $1 of $2.'],
     [/^Hay versiones nuevas de (\d+) complemento\(s\)$/,'New versions for $1 add-on(s)'],
+    [/^TMDB: (se agregan|se conservan) tus claves \((clave y token|clave|token)\)$/,function(m,a,b){return 'TMDB: your '+({'clave y token':'key and token',clave:'key',token:'token'})[b]+(a==='se agregan'?' will be added':' are kept');}],
     [/^✓ (\d+) complementos actualizados$/,'✓ $1 add-ons updated'],
     [/^Respaldo: (.+)\. Cierra y vuelve a abrir Stremio para verlos\.$/,'Backup: $1. Close and reopen Stremio to see them.'],
     [/^No se pudo actualizar: ([\s\S]+)$/,function(m,a){return 'Could not update: '+translate(a);}],
