@@ -265,7 +265,7 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}
 .planOverview ul{margin:0;padding-left:20px}
 .planOverview li{margin:4px 0}
 @media(max-width:550px){.statusbar{flex-wrap:nowrap;gap:6px;align-items:center}.statusbar>*{margin:0!important}.statusbar>*{height:32px;display:inline-flex;align-items:center;box-sizing:border-box}.statusbar .pill{flex:0 1 auto}.statusbar .uiLanguage{flex:0 0 auto;gap:5px}}
-body.simpleMode [data-adv]{display:none!important}
+body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.simpleMode span.simpleOnly{display:inline}body.simpleMode div.simpleOnly{display:block}.simpleTip{margin:10px 0 4px}
 .steps button[data-goto="2"]:not(.active){display:none}
 .pageIntro{margin-bottom:16px}.pageIntro div+div{margin-top:5px}
 .modeSwitch{margin-top:6px}
@@ -475,7 +475,7 @@ body.simpleMode [data-adv]{display:none!important}
 
 <div class="step-actions" data-step="3" hidden><button class="secondary pagePrev" type="button">← Atrás</button><button class="primary" id="nextPreferences" type="button">Continuar a complementos →</button><span class="small" id="preferencesHint"></span><span class="small pageCount"></span></div>
 
-<section class="card full setupCard locked" data-step="4" data-page="1" hidden>
+<section class="card full setupCard locked" data-step="4" data-page="1" data-adv-page hidden>
   <h2>3 · Subtítulos</h2>
   <div class="note pageIntro">
     <div><b>Qué se instala:</b> SubSense y OpenSubtitles PRO, que buscan subtítulos en tu idioma y en inglés.</div>
@@ -500,12 +500,13 @@ body.simpleMode [data-adv]{display:none!important}
 </section>
 
 <section class="card full setupCard locked" data-step="4" data-page="2" hidden>
-  <h2>Fichas y pósteres</h2>
+  <h2><span class="simpleOnly">3 · </span>Fichas y pósteres</h2>
   <div class="note pageIntro">
     <div><b>Qué se instala:</b> AIOMetadata, que muestra títulos, sinopsis, pósteres y filas de inicio en tu idioma.</div>
     <div><b>Para qué sirve:</b> Con tu clave de TMDB, además, AIOStreams comprueba que cada resultado sea el título correcto.</div>
     <div><b>Qué necesitas:</b> Recomendado: tu clave y tu token gratuitos de TMDB.</div>
   </div>
+  <div class="small simpleOnly simpleTip">Los subtítulos ya vienen incluidos (SubSense y OpenSubtitles), sin claves. ¿Quieres más, sobre todo en español latino? <a class="link" href="#" id="openSubKeys">Agrega las claves gratuitas de SubDL y SubSource</a></div>
   <div class="field"><label for="tmdbMode">TMDB <span class="rec-tag tag-rec">RECOMENDADO</span></label><select id="tmdbMode" class="metadataMode"><option value="instance">Clave integrada de AIOMetadata</option><option value="personal">Usar mi propia clave</option></select><div class="small" id="tmdbAioHint" hidden>Con la clave integrada, tu AIOStreams queda sin TMDB y no puede comprobar que cada resultado sea el título correcto. Recomendado: usa tu propia clave (gratis, 2 minutos).</div><div id="tmdbOwn" class="metadataOwn" hidden><label for="tmdbKey">Clave de API de TMDB (la corta, 32 caracteres)</label><input id="tmdbKey" type="password" autocomplete="off" placeholder="Clave de API corta (32 caracteres)"><div class="small keyStatus" id="tmdbKeyStatus" role="status"></div><div style="margin-top:8px"><label for="tmdbToken">Token de acceso de lectura de TMDB (el largo, empieza con «eyJ») <span class="rec-tag tag-rec">RECOMENDADO</span></label><input id="tmdbToken" type="password" autocomplete="off" placeholder="eyJ…"><div class="small keyStatus" id="tmdbTokenStatus" role="status"></div></div><div class="small">Los dos están en la misma página de TMDB. AIOMetadata usa la clave y AIOStreams usa los dos.</div><div class="linkrow"><a class="link" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer noopener">Obtener clave y token ↗</a></div></div></div>
   <div data-adv>
   <div class="field"><label for="tvdbMode">TVDB <span class="rec-tag tag-opt">OPCIONAL</span></label><select id="tvdbMode" class="metadataMode"><option value="instance">Clave integrada de AIOMetadata</option><option value="personal">Usar mi propia clave</option></select><div class="small" id="tvdbNote">TheTVDB ya no entrega claves a usuarios particulares: la integrada basta. Usa la propia solo si ya tienes una.</div><div id="tvdbOwn" class="metadataOwn" hidden><label for="tvdbKey">Mi API key de TVDB</label><input id="tvdbKey" type="password" autocomplete="off"><div class="linkrow"><a class="link" href="https://www.thetvdb.com/dashboard/account/apikey" target="_blank" rel="noreferrer noopener">Mis claves en TheTVDB ↗</a></div><div class="small keyStatus" id="tvdbKeyStatus" role="status"></div></div></div>

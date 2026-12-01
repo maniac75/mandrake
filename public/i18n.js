@@ -92,7 +92,9 @@ Nada. Todo es opcional.	Nothing. Everything is optional.
 ¿Cuánto quieres decidir?	How much do you want to decide?
 Simple	Simple
 Personalizado	Custom
-Sólo lo esencial: idioma, Debrid y dos claves gratuitas recomendadas. Lo demás queda con los valores recomendados.	Just the essentials: language, Debrid and two recommended free keys. Everything else uses the recommended settings.
+Sólo lo esencial: idioma, Debrid y tu clave gratuita de TMDB. Lo demás queda con los valores recomendados.	Just the essentials: language, Debrid and your free TMDB key. Everything else stays on the recommended settings.
+Los subtítulos ya vienen incluidos (SubSense y OpenSubtitles), sin claves. ¿Quieres más, sobre todo en español latino?	Subtitles are already included (SubSense and OpenSubtitles), no keys needed. Want more?
+Agrega las claves gratuitas de SubDL y SubSource	Add the free SubDL and SubSource keys
 Verás todas las opciones, ordenadas por tema.	You'll see every option, grouped by topic.
 Más subtítulos de otras fuentes, con español latino aparte. Al marcarlo, aquí abajo puedes agregar una clave de Gemini para que además traduzca con IA.	More subtitles from other sources, with Latin American Spanish listed separately. When you tick it, you can add a Gemini key right below so it also translates with AI.
 Traducción con IA para SubMaker (Gemini)	AI translation for SubMaker (Gemini)

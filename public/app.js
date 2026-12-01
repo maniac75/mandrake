@@ -2659,13 +2659,13 @@ function setWizardMode(mode,save){
   document.getElementById('modeSimple').classList.toggle('active',simple);
   document.getElementById('modeCustom').classList.toggle('active',!simple);
   document.getElementById('modeHint').textContent=simple
-    ?'Sólo lo esencial: idioma, Debrid y dos claves gratuitas recomendadas. Lo demás queda con los valores recomendados.'
+    ?'Sólo lo esencial: idioma, Debrid y tu clave gratuita de TMDB. Lo demás queda con los valores recomendados.'
     :'Verás todas las opciones, ordenadas por tema.';
-  if(simple)document.getElementById('subsenseKeysFold').open=true;
   if(save){try{localStorage.setItem('mandrake-mode',simple?'simple':'custom');}catch(_){}}
   applyPages();syncFloatingNext();
 }
 // Muestra un campo que quedó oculto (modo Simple, otra pantalla u otro paso), por ejemplo una clave rechazada.
+document.getElementById('openSubKeys').addEventListener('click',function(e){e.preventDefault();var el=document.getElementById('subdlKey');revealField(el);document.getElementById('subsenseKeysFold').open=true;try{el.focus();}catch(_){}});
 function revealField(el){
   if(!el||!el.closest)return;
   if(document.body.classList.contains('simpleMode')&&el.closest('[data-adv],[data-adv-page]'))setWizardMode('custom',false);
