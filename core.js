@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.39.0';
+const WIZARD_VERSION = '0.40.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -3568,6 +3568,59 @@ async function handleCheckSetup(body) {
     sourceFingerprint: collectionFingerprint(addons) };
 }
 
+// Probar la configuración: pide a AIOStreams y a un complemento de subtítulos de la cuenta una película
+// conocida y cuenta lo que devuelven. No cambia nada y no devuelve enlaces ni nombres de archivos.
+const TEST_TITLE = { id: 'tt0111161', name: 'The Shawshank Redemption' };
+function addonBaseUrl(addon) {
+  const url = normalizeManifestUrl(addon?.transportUrl);
+  return /^https:\/\//i.test(url) && /\/manifest\.json(?:[?#].*)?$/i.test(url) ? url.replace(/\/manifest\.json(?:[?#].*)?$/i, '') : '';
+}
+function hasSubtitleResource(addon) {
+  return (addon?.manifest?.resources || []).some(r => (typeof r === 'string' ? r : r?.name) === 'subtitles');
+}
+function summarizeTestStreams(data) {
+  const streams = Array.isArray(data?.streams) ? data.streams : [];
+  // AIOStreams marca sus avisos con streamData.type ('error' o 'statistic') y un externalUrl a su repositorio.
+  const kind = s => String(s?.streamData?.type || '').toLowerCase();
+  const isError = s => kind(s) === 'error' || /^\[❌\]/.test(String(s?.name || ''));
+  const isNotice = s => isError(s) || kind(s) === 'statistic' || /github\.com\/Viren070\/AIOStreams/i.test(String(s?.externalUrl || ''));
+  const failed = streams.filter(isError);
+  const results = streams.filter(s => !isNotice(s) && (s?.url || s?.infoHash || s?.externalUrl || s?.ytId || s?.nzbUrl));
+  return { count: results.length, failed: failed.length };
+}
+function summarizeTestSubtitles(data) {
+  const subs = Array.isArray(data?.subtitles) ? data.subtitles : [];
+  const langs = [...new Set(subs.map(x => String(x?.lang || '').trim()).filter(l => /^[\p{L}\p{N} ()_-]{2,24}$/u.test(l)))].slice(0, 8);
+  return { count: subs.length, langs };
+}
+async function timedTest(url, timeoutMs, summarize) {
+  const started = Date.now();
+  try {
+    return { ok: true, ...summarize(await fetchJson(url, {}, timeoutMs)), ms: Date.now() - started };
+  } catch (error) {
+    const slow = /abort|timeout|timed out/i.test(String(error?.message || error));
+    return { ok: false, reason: slow ? 'timeout' : 'error', ms: Date.now() - started };
+  }
+}
+async function handleTestSetup(body) {
+  const auth = await resolveStremioAuth(body);
+  const addons = await getAddonCollection(auth);
+  const list = auth.platform === 'nuvio' ? uniqueNuvioAddons(addons) : addons;
+  const aio = findAioAddon(list);
+  const subsenseHost = new URL(SUBSENSE_BASE).host;
+  const subAddon = list.find(a => addonHost(a) === subsenseHost) || list.find(a => a !== aio && hasSubtitleResource(a));
+  const aioBase = aio && addonBaseUrl(aio), subBase = subAddon && addonBaseUrl(subAddon);
+  const [streams, subtitles] = await Promise.all([
+    aioBase ? timedTest(aioBase + '/stream/movie/' + TEST_TITLE.id + '.json', 25000, summarizeTestStreams) : null,
+    subBase ? timedTest(subBase + '/subtitles/movie/' + TEST_TITLE.id + '.json', 20000, summarizeTestSubtitles) : null
+  ]);
+  console.log(JSON.stringify({ event: 'test_setup_result', platform: auth.platform || 'stremio',
+    aio: streams ? (streams.ok ? streams.count : -1) : null, subs: subtitles ? (subtitles.ok ? subtitles.count : -1) : null }));
+  return { ok: true, title: TEST_TITLE.name,
+    aio: streams ? { found: true, ...streams } : { found: false },
+    subtitles: subtitles ? { found: true, name: String(subAddon?.manifest?.name || addonHost(subAddon)).slice(0, 40), ...subtitles } : { found: false } };
+}
+
 // Quita complementos elegidos (caídos o retirados), con respaldo previo verificado.
 async function handleRemoveAddons(body) {
   const auth = await resolveStremioAuth(body);
@@ -3672,6 +3725,7 @@ const ROUTES = {
   'POST /api/restore': handleRestore,
   'POST /api/nuvio-apply-profiles': handleNuvioApplyProfiles,
   'POST /api/check-setup': handleCheckSetup,
+  'POST /api/test-setup': handleTestSetup,
   'POST /api/remove-addons': handleRemoveAddons,
   'POST /api/refresh-addons': handleRefreshAddons,
   'POST /api/aio-update': handleAioUpdate,
@@ -3686,6 +3740,7 @@ const ROUTES = {
 async function handleApi(method, pathname, body, context) {
   if (method === 'GET' && pathname === '/api/health') return { status: 200, body: await handleHealth() };
   if (method === 'GET' && pathname === '/api/addon-health') return { status: 200, body: await handleAddonHealth() };
+  if (method === 'POST' && pathname === '/api/view') { recordView(body, context); return { status: 200, body: { ok: true } }; }
   const handler = ROUTES[method + ' ' + pathname];
   if (!handler) return pathname.startsWith('/api/') ? { status: 404, body: { error: 'No encontrado' } } : null;
   const started = Date.now();
@@ -3720,6 +3775,19 @@ function errorType(error) {
   return 'other';
 }
 
+// Contador anónimo de pantallas vistas: sólo el nombre de la pantalla (de una lista fija), el modo,
+// la app y el país. Sirve para saber en qué pantalla se abandona el asistente. Sin cuenta, IP ni claves.
+const VIEW_SCREENS = ['account', 'backup', 'preferences', 'debrid', 'subtitles', 'metadata', 'tracking', 'extras', 'review', 'done'];
+function recordView(body, context) {
+  try {
+    const screen = VIEW_SCREENS.includes(body?.screen) ? body.screen : null;
+    if (!screen) return;
+    const country = /^[A-Z]{2}$/.test(String(context?.country || '')) ? context.country : null;
+    console.log(JSON.stringify({ event: 'view', screen, mode: body.mode === 'custom' ? 'custom' : 'simple',
+      platform: body.platform === 'nuvio' || body.platform === 'stremio' ? body.platform : null, country }));
+  } catch {}
+}
+
 function recordStep(pathname, body, ok, started, error, context) {
   try {
     const platform = body?.platform || body?.target?.platform || null;
@@ -3733,4 +3801,4 @@ function recordStep(pathname, body, ok, started, error, context) {
 module.exports = { configure, handleApi, WIZARD_VERSION, buildAioConfig, buildStandaloneAddons, normalizeOptions,
   languageProfile, backupCollection, readBackup, parseAioManifest, handleAioPush, createOrUpdateAio,
   handleTransferPreview, handleTransferApply, transferDesired, createWatchlyAddon, addonPlan,
-  _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon, _aioKeysFromConfig: aioKeysFromConfig, _normalizeOptions: normalizeOptions, _manifestUpdate: manifestUpdate, _buildAioConfig: buildAioConfig, _buildSubSenseAddon: buildSubSenseAddon, _buildSubMakerAddon: buildSubMakerAddon };
+  _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon, _aioKeysFromConfig: aioKeysFromConfig, _normalizeOptions: normalizeOptions, _summarizeTestStreams: summarizeTestStreams, _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _buildAioConfig: buildAioConfig, _buildSubSenseAddon: buildSubSenseAddon, _buildSubMakerAddon: buildSubMakerAddon };

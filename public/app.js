@@ -19,6 +19,8 @@ var rememberedStorageKey = 'stremio-wizard-account-v1';
 var restoringRemembered = false;
 var currentWizardStep = 1;
 var currentPage=1,pendingPage=0,lastPagedStep=0;
+// Declarado aquí porque showWizardStep se llama al iniciar, antes de llegar al final del archivo.
+var viewedScreens={},SCREEN_NAMES={'1':'account','2':'backup','3.1':'preferences','3.2':'debrid','4.1':'subtitles','4.2':'metadata','4.3':'tracking','4.4':'extras','5':'review'};
 var FINAL_STEP_LABEL={3:'Continuar a complementos →',4:'Continuar a revisión →'};
 var maxWizardStep = 1;
 var installationComplete = false;
@@ -1575,7 +1577,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
   document.getElementById('workHint').textContent='Aplicando cambios. No cierres esta pestaña.';
   try{
     var d=await post('/api/configure',c);
-    clearDraft();
+    clearDraft();trackView('done');
     lastBackupId=d.backupId;
     lastRecovery=d.aio&&d.aio.recovery;
     showInstalledAddons(d.addons);
@@ -1614,6 +1616,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     box.className='result note good show';
     box.innerHTML='<div class="successBanner" role="status"><div class="successIcon" aria-hidden="true">✓</div><div><h2>¡Lo lograste! '+platformName()+' está configurado</h2><p>Se instalaron '+d.total+' complementos: '+d.managed+' configurados por el wizard y '+d.preserved+' conservados. La colección quedó verificada en tu cuenta.</p></div></div>'+
       recoveryHtml+
+      '<div class="note setupTest" id="setupTest"><b>Prueba automática</b><div class="small" id="setupTestStatus" role="status"></div><div class="actions"><button class="secondary" id="setupTestBtn" type="button" hidden>Probar de nuevo</button></div></div>'+
       '<div class="note howToCheck"><b>Cómo comprobar que funciona:</b> abre '+platformName()+' (si ya estaba abierto, ciérralo y vuelve a abrirlo), busca una película conocida y entra a su ficha. Deberían aparecer enlaces de AIOStreams en la lista de fuentes. Si no aparece nada, espera un minuto y vuelve a intentar.'+
         (d.collections&&d.collections.applied?' En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.':'')+'</div>'+
       '<div class="note subtitleSyncTip"><b>↗ Extra opcional: Subtitle Sync</b><div class="small">Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. El wizard no lo instala: se configura en su propia página con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream" target="_blank" rel="noopener">Abrir subtitlesync.stream</a></div></div>'+
@@ -1643,6 +1646,9 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       '<button class="secondary" id="showInstalledAfter" type="button">Ver complementos instalados</button>'+
        '<button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
       (lastRecovery?'<p class="small">El JSON contiene otra copia del UUID, la clave de edición y la URL de instalación de AIOStreams. Guárdalo también en privado. El respaldo de '+platformName()+' permite restaurar la colección anterior, pero <b>no guarda esta clave de AIOStreams</b>.</p>':'<p class="small">Guarda la lista de URL para reinstalar los complementos más adelante. El respaldo de '+platformName()+' permite restaurar la colección anterior.</p>');
+
+    document.getElementById('setupTestBtn').addEventListener('click',runSetupTest);
+    runSetupTest();
 
     var otherProfilesButton=document.getElementById('applyOtherProfiles');
     if(otherProfilesButton)otherProfilesButton.addEventListener('click',async function(){
@@ -2674,7 +2680,7 @@ function stepPages(step){
 }
 function applyPages(){
   var step=currentWizardStep,pages=stepPages(step);
-  if(!pages.length){lastPagedStep=step;return;}
+  if(!pages.length){lastPagedStep=step;trackCurrentScreen();return;}
   if(lastPagedStep!==step){currentPage=pendingPage==='last'?pages.length:1;lastPagedStep=step;}
   pendingPage=0;
   currentPage=Math.min(Math.max(currentPage,1),pages.length);
@@ -2685,6 +2691,54 @@ function applyPages(){
     next.textContent=currentPage===pages.length?FINAL_STEP_LABEL[step]:'Continuar →';
     if(count)count.textContent=pages.length>1?'Parte '+currentPage+' de '+pages.length:'';
   }
+  trackCurrentScreen();
+}
+// Prueba automática al terminar: el servidor pide una película conocida al AIOStreams y a un complemento de
+// subtítulos de la cuenta y devuelve sólo cuántos resultados hubo. No cambia nada.
+var setupTestRun=0;
+function setupTestLine(mark,text){return '<div>'+mark+' '+esc(text)+'</div>';}
+async function runSetupTest(){
+  var status=document.getElementById('setupTestStatus'),btn=document.getElementById('setupTestBtn');
+  if(!status)return;
+  var run=++setupTestRun;
+  btn.hidden=true;
+  status.textContent='Buscando una película conocida en tu configuración nueva… (puede tardar hasta medio minuto)';
+  try{
+    var d=await postRaw('/api/test-setup',authPayload());
+    if(run!==setupTestRun||!document.getElementById('setupTestStatus'))return;
+    var html='',a=d.aio||{},s=d.subtitles||{},free=isFreeMode();
+    if(!a.found)html+=setupTestLine('ⓘ','No se encontró AIOStreams entre tus complementos.');
+    else if(!a.ok)html+=setupTestLine('⚠',a.reason==='timeout'?'AIOStreams tardó demasiado en responder. Suele pasar la primera vez: prueba de nuevo en un minuto.':'AIOStreams no respondió a la prueba. Prueba de nuevo en un minuto.');
+    else if(a.count>0)html+=setupTestLine('✓','AIOStreams encontró '+a.count+' fuentes para «'+d.title+'» en '+Math.max(1,Math.round(a.ms/1000))+' s.')+
+      (a.failed?setupTestLine('ⓘ',a.failed+' de sus fuentes internas no respondieron esta vez; es normal que alguna falle.'):'');
+    else html+=setupTestLine('⚠',free
+      ?'AIOStreams respondió, pero sin fuentes para «'+d.title+'». En modo gratuito puede pasar: prueba con otra película en '+platformName()+'.'
+      :'AIOStreams respondió, pero sin fuentes para «'+d.title+'». Lo más probable es una clave Debrid mal copiada o una cuenta Debrid vencida: revísala y vuelve a aplicar.')+
+      (a.failed?setupTestLine('ⓘ',a.failed+' de sus fuentes internas devolvieron error.'):'');
+    if(s.found){
+      if(!s.ok)html+=setupTestLine('ⓘ','Subtítulos: '+s.name+' no respondió a la prueba.');
+      else if(s.count>0)html+=setupTestLine('✓','Subtítulos: '+s.name+' encontró '+s.count+(s.langs&&s.langs.length?' ('+s.langs.join(', ')+')':'')+'.');
+      else html+=setupTestLine('ⓘ','Subtítulos: '+s.name+' respondió sin resultados para esta película.');
+    }
+    status.innerHTML=html;
+  }catch(e){
+    if(run!==setupTestRun||!document.getElementById('setupTestStatus'))return;
+    status.textContent='No se pudo hacer la prueba ahora. Tu configuración ya quedó aplicada; puedes probarla abriendo '+platformName()+'.';
+  }
+  btn.hidden=false;
+}
+// Contador anónimo de pantallas: una vez por pantalla y por carga de la página, sin datos de la cuenta.
+function trackView(screen){
+  if(!screen||viewedScreens[screen])return;
+  viewedScreens[screen]=true;
+  try{fetch('/api/view',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+    body:JSON.stringify({screen:screen,mode:document.body.classList.contains('simpleMode')?'simple':'custom',platform:document.getElementById('platform').value})}).catch(function(){});}catch(_){}
+}
+function trackCurrentScreen(){
+  var sec=document.querySelector('section[data-step="'+currentWizardStep+'"][data-page]:not([hidden])');
+  var name=SCREEN_NAMES[sec?currentWizardStep+'.'+sec.dataset.page:String(currentWizardStep)];
+  // Diferido: al iniciar, el modo Simple se aplica después de mostrar el primer paso.
+  setTimeout(function(){trackView(name);},0);
 }
 function goToPage(n){currentPage=n;applyPages();window.scrollTo({top:0,behavior:'smooth'});syncFloatingNext();}
 document.addEventListener('click',function(e){

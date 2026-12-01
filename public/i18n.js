@@ -98,6 +98,12 @@ Agrega las claves gratuitas de SubDL y SubSource	Add the free SubDL and SubSourc
 Cómo obtenerlos (gratis, unos 2 minutos)	How to get them (free, about 2 minutes)
 Recuperamos lo que habías elegido en este navegador (sin claves).	We restored what you had chosen in this browser (no keys).
 Empezar de cero	Start over
+Prueba automática	Automatic test
+Probar de nuevo	Test again
+Buscando una película conocida en tu configuración nueva… (puede tardar hasta medio minuto)	Looking up a well-known movie in your new setup… (it can take up to half a minute)
+ⓘ No se encontró AIOStreams entre tus complementos.	ⓘ AIOStreams was not found among your addons.
+⚠ AIOStreams tardó demasiado en responder. Suele pasar la primera vez: prueba de nuevo en un minuto.	⚠ AIOStreams took too long to answer. That is common the first time: test again in a minute.
+⚠ AIOStreams no respondió a la prueba. Prueba de nuevo en un minuto.	⚠ AIOStreams did not answer the test. Test again in a minute.
 Crea una cuenta gratuita en	Create a free account at
 y confirma tu correo.	and confirm your email.
 Configuración → API ↗	Settings → API ↗
@@ -800,6 +806,15 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Hay versiones nuevas de (\d+) complemento\(s\)$/,'New versions for $1 add-on(s)'],
     [/^TMDB: (se agregan|se conservan) tus claves \((clave y token|clave|token)\)$/,function(m,a,b){return 'TMDB: your '+({'clave y token':'key and token',clave:'key',token:'token'})[b]+(a==='se agregan'?' will be added':' are kept');}],
     [/^✓ (\d+) complementos actualizados$/,'✓ $1 add-ons updated'],
+    [/^✓ AIOStreams encontró (\d+) fuentes para «(.+)» en (\d+) s\.$/,'✓ AIOStreams found $1 sources for “$2” in $3 s.'],
+    [/^ⓘ (\d+) de sus fuentes internas no respondieron esta vez; es normal que alguna falle\.$/,'ⓘ $1 of its internal sources did not answer this time; it is normal for one to fail.'],
+    [/^ⓘ (\d+) de sus fuentes internas devolvieron error\.$/,'ⓘ $1 of its internal sources returned an error.'],
+    [/^⚠ AIOStreams respondió, pero sin fuentes para «(.+)»\. En modo gratuito puede pasar: prueba con otra película en (.+)\.$/,'⚠ AIOStreams answered, but with no sources for “$1”. That can happen in free mode: try another movie in $2.'],
+    [/^⚠ AIOStreams respondió, pero sin fuentes para «(.+)»\. Lo más probable es una clave Debrid mal copiada o una cuenta Debrid vencida: revísala y vuelve a aplicar\.$/,'⚠ AIOStreams answered, but with no sources for “$1”. The most likely cause is a mistyped Debrid key or an expired Debrid account: check it and apply again.'],
+    [/^ⓘ Subtítulos: (.+) no respondió a la prueba\.$/,'ⓘ Subtitles: $1 did not answer the test.'],
+    [/^✓ Subtítulos: (.+?) encontró (\d+)( \(.*\))?\.$/,function(m,a,b,c){return '✓ Subtitles: '+a+' found '+b+(c||'')+'.';}],
+    [/^ⓘ Subtítulos: (.+) respondió sin resultados para esta película\.$/,'ⓘ Subtitles: $1 answered with no results for this movie.'],
+    [/^No se pudo hacer la prueba ahora\. Tu configuración ya quedó aplicada; puedes probarla abriendo (.+)\.$/,'The test could not run right now. Your setup is already applied; you can try it by opening $1.'],
     [/^Respaldo: (.+)\. Cierra y vuelve a abrir Stremio para verlos\.$/,'Backup: $1. Close and reopen Stremio to see them.'],
     [/^No se pudo actualizar: ([\s\S]+)$/,function(m,a){return 'Could not update: '+translate(a);}],
     [/^No se pudo actualizar AIOStreams; se dejó como estaba\. ([\s\S]*)$/,'Could not update AIOStreams; it was left as it was. $1'],

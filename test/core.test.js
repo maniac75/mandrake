@@ -61,3 +61,29 @@ test('versión: package.json y core.js coinciden', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
   assert.strictEqual(pkg.version, core.WIZARD_VERSION);
 });
+
+test('el contador de pantallas sólo registra nombres de la lista fija', async () => {
+  const lines = [];
+  const original = console.log;
+  console.log = line => lines.push(String(line));
+  try {
+    const ok = await core.handleApi('POST', '/api/view', { screen: 'debrid', mode: 'custom', platform: 'nuvio', email: 'x@y.z' }, { country: 'CL' });
+    assert.equal(ok.status, 200);
+    await core.handleApi('POST', '/api/view', { screen: 'https://example.com/?key=secreto', mode: 'x' }, { country: 'CL' });
+    await core.handleApi('POST', '/api/view', null, {});
+  } finally { console.log = original; }
+  assert.equal(lines.length, 1);
+  assert.deepEqual(JSON.parse(lines[0]), { event: 'view', screen: 'debrid', mode: 'custom', platform: 'nuvio', country: 'CL' });
+});
+
+test('la prueba de configuración cuenta resultados sin incluir errores ni estadísticas', () => {
+  const streams = core._summarizeTestStreams({ streams: [
+    { name: 'A', url: 'https://example.com/1' }, { name: 'B', infoHash: 'abc' },
+    { name: '[x] Fuente', streamData: { type: 'error' }, externalUrl: 'stremio:///detail' },
+    { name: '[❌] Otra', description: 'sin streamData', externalUrl: 'https://github.com/Viren070/AIOStreams' },
+    { name: 'Resumen', streamData: { type: 'statistic' }, externalUrl: 'https://github.com/Viren070/AIOStreams' }, { name: 'vacío' }] });
+  assert.deepEqual(streams, { count: 2, failed: 2 });
+  assert.deepEqual(core._summarizeTestStreams(null), { count: 0, failed: 0 });
+  const subs = core._summarizeTestSubtitles({ subtitles: [{ lang: 'spa' }, { lang: 'spa' }, { lang: 'eng' }, { lang: 'https://example.com/?k=1' }] });
+  assert.deepEqual(subs, { count: 4, langs: ['spa', 'eng'] });
+});
