@@ -7,7 +7,7 @@
 
 /* ---- Fichas de color ---- */
 :root{
-  color-scheme:light dark; /* ver la nota en index.html: evita que Safari 27.3 oscurezca la página */
+  color-scheme:light; /* solo claro; el Modo oscuro adaptable de Safari 27.3 puede oscurecerla si el usuario lo activa */
   --paper:#F3EDE2;--soft:#E9E1D2;--ink:#141210;--muted:#4D463E;--rule:#141210;--hair:rgba(20,18,16,.28);
   --red:#C81D11;--redText:#B3170C;--onRed:#FFFFFF;--good:#0B6B3A;--bad:#B3170C;--warn:#8A5A00;
   --field:#FFFCF6;--display:"Archivo Black","Arial Black",Impact,sans-serif;
@@ -217,5 +217,5 @@ select:not(.uiLanguage select):not(.themeMenu select):not(.languageMenu select):
 input[data-key-check=valid]:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]){border-color:var(--good)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%230B6B3A' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:44px!important}
 input[data-key-check=invalid]:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]){border-color:var(--bad)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23B3170C' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:44px!important}
 [style*="var(--good)"]{color:var(--good)!important}[style*="var(--bad)"]{color:var(--bad)!important}[style*="var(--warn)"]{color:var(--warn)!important}
-/* v0.46.5: la raíz declara «light dark» solo para que Safari no oscurezca la página; los controles nativos se dibujan siempre en claro. */
+/* Controles nativos siempre en claro. */
 input,select,textarea,button,details,summary,option{color-scheme:light}
