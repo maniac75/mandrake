@@ -223,7 +223,7 @@ function renderOrganizer(reset){
   });
   document.getElementById('organizerList').innerHTML=html;
 }
-function exportWizardProfile(){
+function buildWizardProfile(){
   var c=collect();
   var profile={format:'stremio-wizard-profile-v1',language:c.language,profileMode:c.profileMode,instanceMode:c.instanceMode,
     noDebrid:c.noDebrid,
@@ -231,11 +231,34 @@ function exportWizardProfile(){
     tmdbMode:c.tmdbMode,tvdbMode:c.tvdbMode,rpdbMode:c.rpdbMode,postersPlusStyle:c.postersPlusStyle,
     kids:c.kids,anime:c.anime,no4k:c.no4k,
     cachedOnly:c.cachedOnly,removeWatchHub:c.removeWatchHub,
-    trailers:c.trailers,subtitles:c.subtitles,openSubtitles:c.openSubtitles,subSync:c.subSync,
+    trailers:c.trailers,subtitles:c.subtitles,openSubtitles:c.openSubtitles,subSync:c.subSync,subMaker:c.subMaker,
     stores:c.stores,standaloneAddons:c.standaloneAddons,
     audioLanguages:c.audioLanguages,subtitleLanguages:c.subtitleLanguages,watchly:c.watchly,
     startPreset:c.startPreset,catalogGroups:c.catalogGroups};
-  downloadJsonFile('Stremio-Wizard-perfil-sin-claves.json',profile);
+  return profile;
+}
+function exportWizardProfile(){downloadJsonFile('Stremio-Wizard-perfil-sin-claves.json',buildWizardProfile());}
+// Aplica un perfil sin claves (importado de un archivo o recuperado del borrador de este navegador).
+function applyWizardProfile(p){
+  ['language','profileMode','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle'].forEach(function(id){
+    var el=document.getElementById(id);
+    // instanceMode es un campo oculto de valor fijo: sólo se restauran los selectores.
+    if(el&&el.options&&p[id]&&Array.from(el.options).some(function(x){return x.value===p[id];}))el.value=p[id];
+  });
+  setLanguageOrder(p.audioLanguages,p.subtitleLanguages);
+  if(p.catalogGroups&&typeof p.catalogGroups==='object')document.querySelectorAll('.catalogGroup').forEach(function(x){if(x.value in p.catalogGroups)x.checked=p.catalogGroups[x.value]===true;});
+  if(['recommended','minimal','full','http'].indexOf(p.startPreset)>=0)markPreset(p.startPreset);
+  ['kids','anime','no4k','cachedOnly','removeWatchHub','trailers','subtitles','openSubtitles','subSync','subMaker','stores','watchly'].forEach(function(id){
+    if(typeof p[id]==='boolean')document.getElementById(id).checked=p[id];
+  });
+  document.querySelectorAll('.standaloneAddon').forEach(function(x){x.checked=Array.isArray(p.standaloneAddons)&&p.standaloneAddons.includes(x.value);});
+  document.getElementById('debridList').textContent='';
+  var selected=Array.isArray(p.debridServices)?p.debridServices.filter(function(x){return !!serviceNames[x];}):[];
+  if(p.noDebrid!==true)(selected.length?selected:['torbox']).forEach(addDebrid);
+  document.getElementById('debridMode').value=p.noDebrid===true?'free':'debrid';
+  syncDebridMode(false);
+  syncMetadataModes();
+  ['subtitles','subMaker'].forEach(function(id){document.getElementById(id).dispatchEvent(new Event('change'));});
 }
 var serviceNames = {
   torbox:'TorBox',
@@ -624,7 +647,7 @@ async function checkEnteredKeys(step){
   var entries=step===3
     ?Array.from(document.querySelectorAll('.debrid')).map(function(row){return {input:row.querySelector('.key'),service:row.querySelector('.service').value};})
       .concat(document.getElementById('debridioKey').value.trim()?[{input:document.getElementById('debridioKey'),service:'debridio'}]:[])
-    :['tmdb','tvdb','rpdb'].filter(function(s){return document.getElementById(s+'Mode').value==='personal';})
+    :['tmdb','tvdb','rpdb'].filter(function(s){return document.getElementById(s+'Mode').value==='personal'&&!(s==='tmdb'&&!document.getElementById('tmdbKey').value.trim()&&document.getElementById('tmdbToken').value.trim());})
       .map(function(s){return {input:document.getElementById(s+'Key'),service:s};})
       .concat(document.getElementById('tmdbMode').value==='personal'&&document.getElementById('tmdbToken').value.trim()?[{input:document.getElementById('tmdbToken'),service:'tmdbtoken'}]:[])
       .concat(document.getElementById('mdblistKey').value.trim()?[{input:document.getElementById('mdblistKey'),service:'mdblist'}]:[])
@@ -750,6 +773,14 @@ document.querySelectorAll('.metadataMode').forEach(function(select){
   select.addEventListener('change',syncMetadataModes);
 });
 syncMetadataModes();
+// En modo Simple no hay selector de TMDB: los campos están a la vista y el modo se deduce de si tienen algo.
+function syncSimpleTmdb(){
+  if(!document.body.classList.contains('simpleMode'))return;
+  var select=document.getElementById('tmdbMode');
+  var want=(document.getElementById('tmdbKey').value.trim()||document.getElementById('tmdbToken').value.trim())?'personal':'instance';
+  if(select.value!==want){select.value=want;select.dispatchEvent(new Event('change',{bubbles:true}));}
+}
+['tmdbKey','tmdbToken'].forEach(function(id){document.getElementById(id).addEventListener('input',syncSimpleTmdb);});
 function syncTraktChoices(){
   document.getElementById('traktCatalogChoices').hidden=!document.getElementById('traktTokenKey').value.trim();
   ['simkl','mal'].forEach(function(p){document.getElementById(p+'TokenKeyChoices').hidden=!document.getElementById(p+'TokenKey').value.trim();});
@@ -1544,6 +1575,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
   document.getElementById('workHint').textContent='Aplicando cambios. No cierres esta pestaña.';
   try{
     var d=await post('/api/configure',c);
+    clearDraft();
     lastBackupId=d.backupId;
     lastRecovery=d.aio&&d.aio.recovery;
     showInstalledAddons(d.addons);
@@ -1775,23 +1807,7 @@ document.getElementById('profileInput').addEventListener('change',async function
     if(file.size>100000)throw new Error('El archivo de perfil es demasiado grande.');
     var p=JSON.parse(await file.text());
     if(p.format!=='stremio-wizard-profile-v1')throw new Error('Formato de perfil no reconocido.');
-    ['language','profileMode','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle'].forEach(function(id){
-      if(p[id]&&Array.from(document.getElementById(id).options).some(function(x){return x.value===p[id];}))
-        document.getElementById(id).value=p[id];
-    });
-    setLanguageOrder(p.audioLanguages,p.subtitleLanguages);
-    if(p.catalogGroups&&typeof p.catalogGroups==='object')document.querySelectorAll('.catalogGroup').forEach(function(x){if(x.value in p.catalogGroups)x.checked=p.catalogGroups[x.value]===true;});
-    if(['recommended','minimal','full','http'].indexOf(p.startPreset)>=0)markPreset(p.startPreset);
-    ['kids','anime','no4k','cachedOnly','removeWatchHub','trailers','subtitles','openSubtitles','subSync','stores','watchly'].forEach(function(id){
-      if(typeof p[id]==='boolean')document.getElementById(id).checked=p[id];
-    });
-    document.querySelectorAll('.standaloneAddon').forEach(function(x){x.checked=Array.isArray(p.standaloneAddons)&&p.standaloneAddons.includes(x.value);});
-    document.getElementById('debridList').textContent='';
-    var selected=Array.isArray(p.debridServices)?p.debridServices.filter(function(x){return !!serviceNames[x];}):[];
-    if(p.noDebrid!==true)(selected.length?selected:['torbox']).forEach(addDebrid);
-    document.getElementById('debridMode').value=p.noDebrid===true?'free':'debrid';
-    syncDebridMode(false);
-    syncMetadataModes();
+    applyWizardProfile(p);
     if(backupReady)clearReview('Perfil importado. Revisa nuevamente el plan.');
     alert(isFreeMode()?'Perfil importado en modo gratuito. Revisa tus opciones y URLs personales antes de continuar.':'Perfil importado. Ingresa tus claves Debrid y URLs personales antes de revisar.');
   }catch(e){alert('No se pudo importar: '+e.message);}
@@ -2619,6 +2635,36 @@ async function setupAioUpdate(d){
   if(window.MutationObserver)new MutationObserver(copyStatus).observe(status,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 
+// ---- Borrador: lo elegido (sin claves) se guarda en este navegador para no perderlo si la pestaña se recarga ----
+var DRAFT_KEY='mandrake-draft',DRAFT_DAYS=7,draftTimer=0,draftLangTouched=false;
+function saveDraft(){
+  try{var p=buildWizardProfile();p.languageTouched=draftLangTouched;
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({t:Date.now(),profile:p}));}catch(_){}
+}
+function clearDraft(){clearTimeout(draftTimer);try{localStorage.removeItem(DRAFT_KEY);}catch(_){}}
+function restoreDraft(){
+  try{
+    var raw=localStorage.getItem(DRAFT_KEY);if(!raw)return;
+    var d=JSON.parse(raw);
+    if(!d||!d.profile||d.profile.format!=='stremio-wizard-profile-v1'||!(Date.now()-Number(d.t)<DRAFT_DAYS*864e5)){clearDraft();return;}
+    var p=d.profile;
+    if(p.languageTouched===true){draftLangTouched=true;window.contentLanguageRestored=true;}else delete p.language;
+    applyWizardProfile(p);
+    var note=document.getElementById('draftNotice');if(note)note.hidden=false;
+  }catch(_){clearDraft();}
+}
+['change','click'].forEach(function(type){
+  document.addEventListener(type,function(e){
+    if(!e.isTrusted||!e.target||!e.target.closest)return;
+    if(!e.target.closest('section[data-step="3"],section[data-step="4"]'))return;
+    if(type==='change'&&e.target.id==='language')draftLangTouched=true;
+    if(type==='click'&&!e.target.closest('button'))return;
+    clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,400);
+  },true);
+});
+document.getElementById('draftReset').addEventListener('click',function(e){e.preventDefault();clearDraft();location.reload();});
+restoreDraft();
+
 // ---- Pantallas dentro de cada paso y modo Simple / Personalizado ----
 // Cada paso puede tener varias pantallas (section[data-page]). En modo Simple se ocultan las opciones
 // avanzadas ([data-adv]) y se saltan las pantallas avanzadas ([data-adv-page]); sus valores por defecto se aplican igual.
@@ -2662,6 +2708,8 @@ function setWizardMode(mode,save){
     ?'Sólo lo esencial: idioma, Debrid y tu clave gratuita de TMDB. Lo demás queda con los valores recomendados.'
     :'Verás todas las opciones, ordenadas por tema.';
   if(save){try{localStorage.setItem('mandrake-mode',simple?'simple':'custom');}catch(_){}}
+  document.getElementById('tmdbHowTo').open=simple&&!document.getElementById('tmdbKey').value.trim();
+  syncSimpleTmdb();
   applyPages();syncFloatingNext();
 }
 // Muestra un campo que quedó oculto (modo Simple, otra pantalla u otro paso), por ejemplo una clave rechazada.

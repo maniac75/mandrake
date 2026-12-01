@@ -95,6 +95,17 @@ Personalizado	Custom
 Sólo lo esencial: idioma, Debrid y tu clave gratuita de TMDB. Lo demás queda con los valores recomendados.	Just the essentials: language, Debrid and your free TMDB key. Everything else stays on the recommended settings.
 Los subtítulos ya vienen incluidos (SubSense y OpenSubtitles), sin claves. ¿Quieres más, sobre todo en español latino?	Subtitles are already included (SubSense and OpenSubtitles), no keys needed. Want more?
 Agrega las claves gratuitas de SubDL y SubSource	Add the free SubDL and SubSource keys
+Cómo obtenerlos (gratis, unos 2 minutos)	How to get them (free, about 2 minutes)
+Recuperamos lo que habías elegido en este navegador (sin claves).	We restored what you had chosen in this browser (no keys).
+Empezar de cero	Start over
+Crea una cuenta gratuita en	Create a free account at
+y confirma tu correo.	and confirm your email.
+Configuración → API ↗	Settings → API ↗
+y pide una clave de tipo «Developer» (uso personal).	and request a “Developer” key (personal use).
+Acepta las condiciones y completa el formulario; en la descripción basta decir que es para uso personal.	Accept the terms and fill in the form; in the description it is enough to say it is for personal use.
+Copia «API Key» y «API Read Access Token» y pégalos aquí arriba.	Copy “API Key” and “API Read Access Token” and paste them above.
+¿Prefieres no hacerlo ahora? Deja los dos campos vacíos y continúa. Todo funciona igual, salvo que AIOStreams no podrá comprobar que cada resultado sea el título correcto. Puedes agregarlos después con «Revisar y actualizar».	Rather not do it now? Leave both fields empty and continue. Everything works the same, except AIOStreams will not be able to check that each result is the right title. You can add them later with “Check & update”.
+Este sitio usa TMDB y las API de TMDB, pero no está avalado, certificado ni aprobado de otro modo por TMDB.	This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 Verás todas las opciones, ordenadas por tema.	You'll see every option, grouped by topic.
 Más subtítulos de otras fuentes, con español latino aparte. Al marcarlo, aquí abajo puedes agregar una clave de Gemini para que además traduzca con IA.	More subtitles from other sources, with Latin American Spanish listed separately. When you tick it, you can add a Gemini key right below so it also translates with AI.
 Traducción con IA para SubMaker (Gemini)	AI translation for SubMaker (Gemini)
@@ -973,7 +984,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
   locale=stored==='en'||stored==='es'?stored:(browserLangs.some(function(x){return x.indexOf('es')===0;})?'es':'en');
   selector.value=locale;
   // Idioma del contenido (paso 3): sigue al de la página mientras el usuario no lo cambie a mano.
-  var contentLanguage=document.getElementById('language'), contentLanguageTouched=false;
+  var contentLanguage=document.getElementById('language'), contentLanguageTouched=window.contentLanguageRestored===true;
   if(contentLanguage)contentLanguage.addEventListener('change',function(e){if(e.isTrusted)contentLanguageTouched=true;});
   function syncContentLanguage(){
     if(!contentLanguage||contentLanguageTouched)return;
