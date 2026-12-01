@@ -432,6 +432,9 @@ function collect(){
     tvdbKey:document.getElementById('tvdbMode').value==='personal'?document.getElementById('tvdbKey').value.trim():'',
     rpdbKey:document.getElementById('rpdbMode').value==='personal'?document.getElementById('rpdbKey').value.trim():'',
     mdblistKey:document.getElementById('mdblistKey').value.trim(),
+    subMaker:document.getElementById('subMaker').checked,
+    subdlKey:document.getElementById('subtitles').checked?document.getElementById('subdlKey').value.trim():'',
+    subsourceKey:document.getElementById('subtitles').checked?document.getElementById('subsourceKey').value.trim():'',
     kids:document.getElementById('kids').checked,
     anime:document.getElementById('anime').checked,
     argentinaTv:false,
@@ -624,6 +627,7 @@ async function checkEnteredKeys(step){
       .concat(document.getElementById('tmdbMode').value==='personal'&&document.getElementById('tmdbToken').value.trim()?[{input:document.getElementById('tmdbToken'),service:'tmdbtoken'}]:[])
       .concat(document.getElementById('mdblistKey').value.trim()?[{input:document.getElementById('mdblistKey'),service:'mdblist'}]:[])
       .concat(document.getElementById('geminiKey').value.trim()?[{input:document.getElementById('geminiKey'),service:'gemini'}]:[])
+      .concat(['subdl','subsource'].filter(function(s){return document.getElementById('subtitles').checked&&document.getElementById(s+'Key').value.trim();}).map(function(s){return {input:document.getElementById(s+'Key'),service:s};}))
       .concat(['trakttoken','simkltoken','maltoken'].filter(function(s){return document.getElementById(TOKEN_INPUTS[s]).value.trim();})
         .map(function(s){return {input:document.getElementById(TOKEN_INPUTS[s]),service:s};}));
   if(step===4&&document.getElementById('rpdbMode').value==='custom'){
@@ -763,7 +767,7 @@ document.getElementById('traktTokenPaste').addEventListener('click',async functi
   input.focus();document.getElementById('traktTokenKeyStatus').textContent='Pega el Token ID en el campo (mantén presionado o Ctrl/Cmd+V).';
 });
 var TOKEN_INPUTS={trakttoken:'traktTokenKey',simkltoken:'simklTokenKey',maltoken:'malTokenKey'};
-['tmdb','tmdbtoken','tvdb','rpdb','mdblist','debridio','gemini','trakttoken','simkltoken','maltoken'].forEach(function(service){
+['tmdb','tmdbtoken','tvdb','rpdb','mdblist','debridio','gemini','trakttoken','simkltoken','maltoken','subdl','subsource'].forEach(function(service){
   var input=document.getElementById(TOKEN_INPUTS[service]||(service==='tmdbtoken'?'tmdbToken':service+'Key'));
   input.addEventListener('input',function(){
     if(service==='tmdb')syncPelisAvailability();
@@ -2347,6 +2351,7 @@ function collectKeysForStorage(){
   }).filter(function(x){return x.key;});
   var keys={debrids:debrids,debridio:document.getElementById('debridioKey').value.trim(),
     mdblist:document.getElementById('mdblistKey').value.trim(),gemini:document.getElementById('geminiKey').value.trim(),
+    subdl:document.getElementById('subdlKey').value.trim(),subsource:document.getElementById('subsourceKey').value.trim(),
     trakt:document.getElementById('traktTokenKey').value.trim(),
     simkl:document.getElementById('simklTokenKey').value.trim(),mal:document.getElementById('malTokenKey').value.trim()};
   ['tmdb','tvdb','rpdb'].forEach(function(s){
@@ -2361,7 +2366,7 @@ async function saveRememberedKeys(){
   if(!document.getElementById('rememberKeys').checked)return;
   try{
     var keys=collectKeysForStorage();
-    var empty=!keys.debrids.length&&!keys.debridio&&!keys.mdblist&&!keys.gemini&&!keys.trakt&&!keys.simkl&&!keys.mal&&!keys.tmdb&&!keys.tmdbToken&&!keys.tvdb&&!keys.rpdb;
+    var empty=!keys.debrids.length&&!keys.debridio&&!keys.mdblist&&!keys.gemini&&!keys.trakt&&!keys.simkl&&!keys.mal&&!keys.tmdb&&!keys.tmdbToken&&!keys.tvdb&&!keys.rpdb&&!keys.subdl&&!keys.subsource;
     if(empty)return;
     var iv=crypto.getRandomValues(new Uint8Array(12));
     var data=new TextEncoder().encode(JSON.stringify(keys));
@@ -2406,6 +2411,9 @@ async function restoreRememberedKeys(){
     ['tmdb','tvdb','rpdb'].forEach(function(s){
       if(keys[s]){document.getElementById(s+'Mode').value='personal';document.getElementById(s+'Key').value=keys[s];}
     });
+    if(keys.subdl)document.getElementById('subdlKey').value=keys.subdl;
+    if(keys.subsource)document.getElementById('subsourceKey').value=keys.subsource;
+    if(keys.subdl||keys.subsource)document.getElementById('subsenseKeysFold').open=true;
     if(keys.tmdbToken){document.getElementById('tmdbMode').value='personal';document.getElementById('tmdbToken').value=keys.tmdbToken;}
     syncMetadataModes();
     document.getElementById('rememberKeys').checked=true;
@@ -2584,3 +2592,10 @@ async function setupAioUpdate(d){
     finally{setBusy(applyBtn,false);}
   });
 }
+(function(){
+  var sub=document.getElementById('subtitles'),fold=document.getElementById('subsenseKeysFold');
+  if(!sub||!fold)return;
+  var sync=function(){fold.hidden=!sub.checked;};
+  sub.addEventListener('change',sync);sync();
+  document.querySelectorAll('.selectGroup[data-group="recommendedAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
+})();

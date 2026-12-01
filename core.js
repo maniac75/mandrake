@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.34.1';
+const WIZARD_VERSION = '0.35.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -1259,14 +1259,14 @@ async function validateMetadataOptions(options) {
 async function handleValidateKey(body) {
   const service = String(body?.service || '').toLowerCase();
   const key = String(body?.key || '').trim();
-  const known = new Set(['tmdb', 'tvdb', 'rpdb', 'mdblist', 'debridio', 'gemini', 'torbox', 'realdebrid', 'premiumize', 'alldebrid', 'debridlink', 'easydebrid', 'offcloud', 'debrider', 'easynews', 'trakttoken', 'simkltoken', 'maltoken', 'tmdbtoken']);
+  const known = new Set(['tmdb', 'tvdb', 'rpdb', 'mdblist', 'debridio', 'gemini', 'torbox', 'realdebrid', 'premiumize', 'alldebrid', 'debridlink', 'easydebrid', 'offcloud', 'debrider', 'easynews', 'trakttoken', 'simkltoken', 'maltoken', 'tmdbtoken', 'subdl', 'subsource']);
   if (!known.has(service)) throw new Error('Servicio de clave no reconocido');
   if (!key || key.length > 512 || /[\r\n]/.test(key)) return { status: 'invalid', message: 'Ingresa una clave válida.' };
   const unknown = { status: 'unknown', message: 'No hay una comprobación automática fiable para este servicio. Revisa que la clave esté completa.' };
   const secret = String(body?.secret || '');
   if (service === 'easynews' && !secret) return { status: 'unknown', message: 'Escribe también la contraseña para comprobar la cuenta de Easynews.' };
   if (secret.length > 512 || /[\r\n]/.test(secret)) return { status: 'invalid', message: 'Contraseña no válida.' };
-  const names = { tmdb: 'TMDB', tmdbtoken: 'TMDB', tvdb: 'TVDB', rpdb: 'RPDB', mdblist: 'MDBList', debridio: 'Debridio', gemini: 'Gemini',
+  const names = { subdl: 'SubDL', subsource: 'SubSource', tmdb: 'TMDB', tmdbtoken: 'TMDB', tvdb: 'TVDB', rpdb: 'RPDB', mdblist: 'MDBList', debridio: 'Debridio', gemini: 'Gemini',
     torbox: 'TorBox', realdebrid: 'Real-Debrid', premiumize: 'Premiumize', alldebrid: 'AllDebrid', debridlink: 'Debrid-Link',
     easydebrid: 'EasyDebrid', offcloud: 'Offcloud', debrider: 'Debrider', easynews: 'Easynews', trakttoken: 'AIOMetadata', simkltoken: 'AIOMetadata', maltoken: 'AIOMetadata' };
   const controller = new AbortController();
@@ -1277,6 +1277,17 @@ async function handleValidateKey(body) {
     if (service === 'tmdb' && (key.startsWith('eyJ') || key.length > 80)) {
       // El token de lectura (v4) sirve en TMDB, pero AIOMetadata sólo acepta la clave de API corta (v3).
       return { status: 'invalid', message: 'Ese es el «Token de acceso de lectura» (el largo). Pega la «Clave de API» corta, de 32 caracteres, que aparece en la misma página de TMDB.' };
+    }
+    if (service === 'subdl' || service === 'subsource') {
+      // SubSense valida la clave contra el servicio y es quien la usará.
+      const res = await fetch(SUBSENSE_BASE + '/api/' + service + '/validate', {
+        method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ apiKey: key })
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.valid === true) return { status: 'valid', message: 'Clave verificada con ' + names[service] + '.' };
+      if (data?.valid === false && /invalid/i.test(String(data.error || ''))) return { status: 'invalid', message: 'La clave fue rechazada por ' + names[service] + '.' };
+      return unknown;
     }
     if (service === 'tmdbtoken') {
       if (!/^eyJ/.test(key)) return { status: 'invalid', message: 'Ese no es el token de lectura: el token es el largo, que empieza con «eyJ».' };
@@ -1539,6 +1550,65 @@ async function buildSubSyncAddon(options) {
   const manifest = await fetchJson(transportUrl, {}, 15000);
   if (manifest?.id !== 'community.subsync') throw new Error('SubSync respondió un manifiesto inesperado');
   return { transportUrl, transportName: '', manifest, flags: {} };
+}
+
+// SubSense: agregador de subtítulos. Se arma con los idiomas elegidos (más inglés de respaldo) y, si el
+// usuario las da, sus claves gratuitas de SubDL y SubSource, que SubSense cifra en su propio servidor.
+const SUBSENSE_BASE = 'https://subsense.nepiraw.com';
+const SUBSENSE_CODES = { English: 'en', Spanish: 'es', Latino: 'es', Portuguese: 'pt', 'Portuguese (Brazil)': 'pt',
+  French: 'fr', German: 'de', Italian: 'it', Dutch: 'nl', Japanese: 'ja', Korean: 'ko', Chinese: 'zh', Russian: 'ru',
+  Arabic: 'ar', Turkish: 'tr', Polish: 'pl', Swedish: 'sv', Norwegian: 'no', Danish: 'da', Finnish: 'fi', Greek: 'el',
+  Hebrew: 'he', Czech: 'cs', Hungarian: 'hu', Romanian: 'ro', Ukrainian: 'uk', Vietnamese: 'vi', Thai: 'th',
+  Indonesian: 'id', Bulgarian: 'bg', Croatian: 'hr', Serbian: 'sr' };
+function randomAddonUserId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = crypto.randomBytes(8);
+  return Array.from(bytes, b => chars[b % chars.length]).join('');
+}
+async function buildSubSenseAddon(options) {
+  const names = [...languageProfile(options.language, options).subtitles, 'English'];
+  const languages = [...new Set(names.map(n => SUBSENSE_CODES[n]).filter(Boolean))].slice(0, 5);
+  const config = { languages: languages.length ? languages : ['en'], maxSubtitles: 10 };
+  if (options.subdlKey) config.subdlApiKey = options.subdlKey;
+  if (options.subsourceKey) config.subsourceApiKey = options.subsourceKey;
+  let configString = encodeURIComponent(JSON.stringify({ languages: config.languages, maxSubtitles: 10 }));
+  if (config.subdlApiKey || config.subsourceApiKey) {
+    const data = await fetchJson(SUBSENSE_BASE + '/api/config/encrypt', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ config })
+    }, 15000);
+    const enc = String(data?.encrypted || '');
+    if (!/^[A-Za-z0-9_.~%-]{16,4000}$/.test(enc)) throw new Error('SubSense no cifró la configuración');
+    configString = enc;
+  }
+  const transportUrl = SUBSENSE_BASE + '/' + randomAddonUserId() + '-' + configString + '/manifest.json';
+  const manifest = await fetchJson(transportUrl, {}, 15000);
+  if (manifest?.id !== 'com.subsense.nepiraw') throw new Error('SubSense respondió un manifiesto inesperado');
+  return { transportUrl, transportName: '', manifest, flags: {} };
+}
+
+// SubMaker (instancia pública de ElfHosted): busca subtítulos en varias fuentes y, con una clave de Gemini,
+// ofrece «Traducir a …» con IA cuando no existen en el idioma elegido. Español latino = «spn».
+const SUBMAKER_BASE = 'https://submaker.elfhosted.com';
+const SUBMAKER_CODES = { English: 'eng', Spanish: 'spa', Latino: 'spn', Portuguese: 'por', 'Portuguese (Brazil)': 'pob',
+  French: 'fre', German: 'ger', Italian: 'ita', Dutch: 'dut', Japanese: 'jpn', Korean: 'kor', Chinese: 'chi',
+  Russian: 'rus', Arabic: 'ara', Turkish: 'tur', Polish: 'pol' };
+async function buildSubMakerAddon(options) {
+  const names = languageProfile(options.language, options).subtitles;
+  const langs = [...new Set(names.map(n => SUBMAKER_CODES[n]).filter(Boolean))];
+  const target = langs.find(l => l !== 'eng') || langs[0] || 'eng';
+  const uiLanguage = String(options.language || 'en').slice(0, 2);
+  const config = options.geminiKey && target !== 'eng'
+    ? { sourceLanguages: ['eng'], targetLanguages: [target], noTranslationLanguages: [], geminiApiKey: options.geminiKey, uiLanguage }
+    : { noTranslationMode: true, noTranslationLanguages: [...new Set([...langs, 'eng'])].slice(0, 4), uiLanguage };
+  const data = await fetchJson(SUBMAKER_BASE + '/api/create-session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config)
+  }, 15000);
+  const token = String(data?.token || '');
+  if (!/^[A-Za-z0-9_-]{16,200}$/.test(token)) throw new Error('SubMaker no entregó su configuración');
+  const transportUrl = SUBMAKER_BASE + '/addon/' + token + '/manifest.json';
+  const manifest = await fetchJson(transportUrl, {}, 15000);
+  if (manifest?.id !== 'com.stremio.submaker') throw new Error('SubMaker respondió un manifiesto inesperado');
+  return { transportUrl, transportName: '', manifest, flags: {}, translate: !!config.geminiApiKey };
 }
 
 function presetAddon(preset, key, language) {
@@ -2091,6 +2161,11 @@ function addonPlan(addon, options) {
       ? { action: 'replace', reason: 'Se reinstala con el idioma elegido.' }
       : { action: 'remove', reason: 'SubSense está desactivado en el formulario.' };
   }
+  if (id === 'com.stremio.submaker') {
+    return options.subMaker
+      ? { action: 'replace', reason: 'Se reinstala con los idiomas elegidos.' }
+      : { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
+  }
   if (id === 'community.subsync') {
     return options.subSync
       ? { action: 'replace', reason: 'Se reinstala con los idiomas elegidos.' }
@@ -2216,11 +2291,21 @@ async function buildDesiredAddons(options, currentAddons, auth) {
 
   const staticDesired = [presetAddon(preset, 'cinemeta', options.language)];
   if (options.trailers) staticDesired.push(presetAddon(preset, 'streailer', options.language));
-  if (options.subtitles) staticDesired.push(presetAddon(preset, 'subsense', options.language));
+  if (options.subtitles) {
+    try { staticDesired.push(await buildSubSenseAddon(options)); }
+    catch (error) {
+      logError('SubSense propio omitido, se usa el del preset:', error.message);
+      staticDesired.push(presetAddon(preset, 'subsense', options.language));
+    }
+  }
   if (options.openSubtitles) staticDesired.push(presetAddon(preset, 'opensubtitlespro', options.language));
   if (options.subSync) {
     try { staticDesired.push(await buildSubSyncAddon(options)); }
     catch (error) { logError('SubSync omitido:', error.message); }
+  }
+  if (options.subMaker) {
+    try { staticDesired.push(await buildSubMakerAddon(options)); }
+    catch (error) { logError('SubMaker omitido:', error.message); }
   }
   if (options.anime && preset.extras?.kitsu) staticDesired.push(deepClone(preset.extras.kitsu));
   if (options.argentinaTv && preset.extras?.argentinatv) staticDesired.push(deepClone(preset.extras.argentinatv));
@@ -2366,6 +2451,9 @@ function normalizeOptions(body) {
     subtitles: body.subtitles !== false,
     openSubtitles: body.openSubtitles !== false,
     subSync: body.subSync === true,
+    subMaker: body.subMaker === true,
+    subdlKey: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.subdlKey || '').trim()) ? String(body.subdlKey).trim() : '',
+    subsourceKey: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.subsourceKey || '').trim()) ? String(body.subsourceKey).trim() : '',
     kids: body.kids === true,
     no4k: body.no4k === true,
     cachedOnly: noDebrid ? false : body.cachedOnly === true,
@@ -2524,6 +2612,7 @@ async function handleAnalyze(body) {
   if (options.subtitles) addIfMissing(ids.has('com.subsense.nepiraw'), 'SubSense', 'Subtítulos multi-fuente.');
   if (options.openSubtitles) addIfMissing(ids.has('community.opensubtitlesv3.pro'), 'OpenSubtitles PRO', 'Proveedor adicional de subtítulos.');
   if (options.subSync) addIfMissing(ids.has('community.subsync'), 'SubSync', 'Corrige subtítulos desfasados por la velocidad del video.');
+  if (options.subMaker) addIfMissing(ids.has('com.stremio.submaker'), 'SubMaker', options.geminiKey ? 'Más subtítulos y traducción con IA (Gemini).' : 'Más subtítulos de otras fuentes.');
   if (options.anime) addIfMissing(ids.has('community.anime.kitsu'), 'Anime Kitsu', 'Catálogos y metadata de anime.');
   if (options.argentinaTv) addIfMissing(ids.has('community.argentinatv'), 'Argentina TV', 'Canales en vivo.');
   if (options.watchly) addIfMissing(addons.some(isWatchlyAddon), 'Watchly', 'Recomendaciones personalizadas según lo que ves.');
@@ -3523,6 +3612,7 @@ const ADDON_HEALTH_STATIC = [
   { key: 'watchly', name: 'Watchly', url: WATCHLY_BASE + '/health', expect: d => d?.status === 'healthy' },
   { key: 'postersplus', name: 'PostersPlus', url: POSTERSPLUS_BASE + '/server-caps', expect: d => Array.isArray(d?.presets) && d.presets.length > 0 },
   { key: 'subsync', name: 'SubSync', url: SUBSYNC_BASE + '/manifest.json', expect: d => d?.id === 'community.subsync' },
+  { key: 'submaker', name: 'SubMaker', url: SUBMAKER_BASE + '/manifest.json', expect: d => d?.id === 'com.stremio.submaker' },
   { key: 'subtitlesync', name: 'Subtitle Sync', url: 'https://subtitlesync.stream/manifest.json', expect: d => d?.id === 'org.subtitlesync.reference' },
   { key: 'peerflix', name: 'Peerflix', url: 'https://addon.peerflix.mov/manifest.json' },
   { key: 'cometa', name: 'Cometa', url: 'https://cometa.stremx.net/manifest.json' },
@@ -3654,4 +3744,4 @@ function recordStep(pathname, body, ok, started, error, context) {
 module.exports = { configure, handleApi, WIZARD_VERSION, buildAioConfig, buildStandaloneAddons, normalizeOptions,
   languageProfile, backupCollection, readBackup, parseAioManifest, handleAioPush, createOrUpdateAio,
   handleTransferPreview, handleTransferApply, transferDesired, createWatchlyAddon, addonPlan,
-  _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon, _aioKeysFromConfig: aioKeysFromConfig, _normalizeOptions: normalizeOptions, _manifestUpdate: manifestUpdate, _buildAioConfig: buildAioConfig };
+  _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon, _aioKeysFromConfig: aioKeysFromConfig, _normalizeOptions: normalizeOptions, _manifestUpdate: manifestUpdate, _buildAioConfig: buildAioConfig, _buildSubSenseAddon: buildSubSenseAddon, _buildSubMakerAddon: buildSubMakerAddon };

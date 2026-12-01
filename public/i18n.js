@@ -61,6 +61,15 @@ Usar la guardada en el navegador	Use the one saved in the browser
 Ver qué cambia	See what changes
 Actualizar AIOStreams	Update AIOStreams
 Actualizando…	Updating…
+Más subtítulos de otras fuentes, con español latino aparte. Si pusiste tu clave de Gemini en «Búsqueda con IA», agrega «Make …» para traducir con IA cuando no existen en tu idioma (tarda 1 a 3 minutos).	More subtitles from other sources, with Latin American Spanish listed separately. If you added your Gemini key under “AI search”, it adds “Make …” to translate with AI when none exist in your language (takes 1 to 3 minutes).
+Más fuentes para SubSense: SubDL y SubSource	More sources for SubSense: SubDL and SubSource
+Claves gratuitas que suman muchos subtítulos en español latino. Créalas en	Free keys that add many more subtitles, including Latin American Spanish. Create them at
+y	and
+; SubSense las guarda cifradas.	; SubSense stores them encrypted.
+Clave de SubDL	SubDL key
+Clave de SubSource	SubSource key
+Más subtítulos y traducción con IA (Gemini).	More subtitles and AI translation (Gemini).
+Más subtítulos de otras fuentes.	More subtitles from other sources.
 TheTVDB ya no entrega claves a usuarios particulares: la integrada basta. Usa la propia solo si ya tienes una.	TheTVDB no longer gives keys to individual users: the built-in one is enough. Use your own only if you already have one.
 Mis claves en TheTVDB ↗	My TheTVDB keys ↗
 Con la clave integrada, tu AIOStreams queda sin TMDB y no puede comprobar que cada resultado sea el título correcto. Recomendado: usa tu propia clave (gratis, 2 minutos).	With the built-in key, your AIOStreams has no TMDB and can't check that each result is the right title. Recommended: use your own key (free, 2 minutes).
@@ -104,7 +113,7 @@ Quedó cifrado en este navegador. Para actualizar AIOStreams después, conecta t
 Este navegador no permitió guardarlo cifrado.	This browser didn't allow saving it encrypted.
 La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.	Same AIOStreams address: nothing to reinstall. A backup is saved first.
 Recordar mis claves en este navegador	Remember my keys in this browser
-Guarda cifradas las claves Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini y Easynews para la próxima vez. Quedan sólo en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini and Easynews keys encrypted for next time. They stay only in this browser, never on the server. Use it only on a personal device: anyone using this browser will be able to reuse them.
+Guarda cifradas las claves Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini, Easynews, SubDL y SubSource para la próxima vez. Quedan sólo en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini, Easynews, SubDL and SubSource keys encrypted for next time. They stay only in this browser, never on the server. Use it only on a personal device: anyone using this browser will be able to reuse them.
 Olvidar claves guardadas	Forget saved keys
 Claves guardadas en este navegador.	Keys saved in this browser.
 Este navegador no permitió guardar las claves cifradas.	This browser did not allow saving the encrypted keys.
