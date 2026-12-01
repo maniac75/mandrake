@@ -110,12 +110,12 @@ Configuración → API ↗	Settings → API ↗
 y pide una clave de tipo «Developer» (uso personal).	and request a “Developer” key (personal use).
 Acepta las condiciones y completa el formulario; en la descripción basta decir que es para uso personal.	Accept the terms and fill in the form; in the description it is enough to say it is for personal use.
 Copia «API Key» y «API Read Access Token» y pégalos aquí arriba.	Copy “API Key” and “API Read Access Token” and paste them above.
-¿Prefieres no hacerlo ahora? Deja los dos campos vacíos y continúa. Todo funciona igual, salvo que AIOStreams no podrá comprobar que cada resultado sea el título correcto. Puedes agregarlos después con «Revisar y actualizar».	Rather not do it now? Leave both fields empty and continue. Everything works the same, except AIOStreams will not be able to check that each result is the right title. You can add them later with “Check & update”.
+¿Prefieres no hacerlo ahora? Déjalos vacíos y continúa: todo funciona, salvo que AIOStreams no comprobará que cada resultado sea el título correcto. Puedes agregarlos después con «Revisar y actualizar».	Rather not do it now? Leave them empty and continue: everything works, except AIOStreams will not check that each result is the right title. You can add them later with “Check & update”.
 Este sitio usa TMDB y las API de TMDB, pero no está avalado, certificado ni aprobado de otro modo por TMDB.	This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 Verás todas las opciones, ordenadas por tema.	You'll see every option, grouped by topic.
 Más subtítulos de otras fuentes, con español latino aparte. Al marcarlo, aquí abajo puedes agregar una clave de Gemini para que además traduzca con IA.	More subtitles from other sources, with Latin American Spanish listed separately. When you tick it, you can add a Gemini key right below so it also translates with AI.
 Traducción con IA para SubMaker (Gemini)	AI translation for SubMaker (Gemini)
-Con una clave gratuita de Google AI Studio, SubMaker agrega «Make …» para traducir con IA cuando no hay subtítulos en tu idioma (tarda 1 a 3 minutos). Sin clave, SubMaker sólo busca subtítulos. Es la misma clave de «Búsqueda con IA» de la pantalla siguiente: basta escribirla una vez.	With a free Google AI Studio key, SubMaker adds “Make …” to translate with AI when there are no subtitles in your language (takes 1 to 3 minutes). Without a key, SubMaker only searches for subtitles. It is the same key as “AI search” on the next screen: you only need to enter it once.
+Con una clave gratuita de Google AI Studio, SubMaker traduce con IA («Make …») cuando no hay subtítulos en tu idioma; tarda 1 a 3 minutos. Sin clave, sólo busca. Es la misma clave de «Búsqueda con IA»: basta escribirla una vez.	With a free Google AI Studio key, SubMaker translates with AI (“Make …”) when there are no subtitles in your language; it takes 1 to 3 minutes. Without a key it only searches. It is the same key as “AI search”: enter it once.
 Más fuentes para SubSense: SubDL y SubSource	More sources for SubSense: SubDL and SubSource
 Claves gratuitas que suman muchos subtítulos en español latino. Créalas en	Free keys that add many more subtitles, including Latin American Spanish. Create them at
 y	and
@@ -167,7 +167,7 @@ Quedó cifrado en este navegador. Para actualizar AIOStreams después, conecta t
 Este navegador no permitió guardarlo cifrado.	This browser didn't allow saving it encrypted.
 La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.	Same AIOStreams address: nothing to reinstall. A backup is saved first.
 Recordar mis claves en este navegador	Remember my keys in this browser
-Guarda cifradas las claves Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini, Easynews, SubDL y SubSource para la próxima vez. Quedan sólo en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your Debrid, Debridio, TMDB, TVDB, RPDB, MDBList, Gemini, Easynews, SubDL and SubSource keys encrypted for next time. They stay only in this browser, never on the server. Use it only on a personal device: anyone using this browser will be able to reuse them.
+Guarda tus claves cifradas en este navegador, nunca en el servidor, para no escribirlas de nuevo. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your keys encrypted in this browser, never on the server, so you do not have to type them again. Use it only on a personal device: anyone using this browser can reuse them.
 Olvidar claves guardadas	Forget saved keys
 Claves guardadas en este navegador.	Keys saved in this browser.
 Este navegador no permitió guardar las claves cifradas.	This browser did not allow saving the encrypted keys.
@@ -186,7 +186,7 @@ Todo lo recomendado más anime, fuentes adicionales y más filas en el inicio.	E
 Sin torrents: sólo fuentes HTTP gratuitas. No necesitas Debrid y nadie ve tu IP, pero hay menos resultados.	No torrents: free HTTP sources only. No Debrid needed and nobody sees your IP, but there are fewer results.
 Cambiaste el punto de partida: revisa nuevamente el plan.	You changed the starting point: review the plan again.
 Búsqueda con IA (Gemini)	AI search (Gemini)
-Permite buscar escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio. Si elegiste SubMaker, la misma clave sirve para traducir subtítulos.	Lets you search by describing what you want, like “horror movie on a ship”. It needs a free Google AI Studio key. If you chose SubMaker, the same key is used to translate subtitles.
+Busca escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio, que también sirve para SubMaker.	Search by describing what you want, like “horror movie on a ship”. It needs a free Google AI Studio key, which also works for SubMaker.
 Clave de Gemini (opcional)	Gemini key (optional)
 Google rechazó la clave de Gemini.	Google rejected the Gemini key.
 Clave de Gemini verificada.	Gemini key verified.
@@ -265,7 +265,7 @@ y copia el enlace.	and copy the link.
 En Nuvio, abre Perfil › Diseño › Fuentes.	In Nuvio, open Profile › Layout › Streams.
 Pega el enlace en «Fusion badge URLs» y borra la caché.	Paste the link into “Fusion badge URLs” and clear the cache.
 Idiomas de audio y subtítulos (avanzado)	Audio and subtitle languages (advanced)
-Por defecto se usan los del idioma principal. Aquí puedes sumar otros idiomas y ordenarlos: el primero es el preferido. Los resultados en versión original, multi o dual se siguen mostrando.	By default, the main language's settings are used. Here you can add other languages and order them: the first one is preferred. Original, multi and dual-audio results are still shown.
+Por defecto se usan los del idioma principal. Suma otros idiomas y ordénalos: el primero es el preferido. La versión original, multi y dual se siguen mostrando.	By default the main language is used. Add other languages and order them: the first is preferred. Original, multi and dual versions are still shown.
 Audio, en orden de preferencia	Audio, in order of preference
 Subtítulos, en orden de preferencia	Subtitles, in order of preference
 Agregar idioma de audio	Add audio language
@@ -278,7 +278,7 @@ Quitar	Remove
 ↑ Subir	↑ Move up
 ↓ Bajar	↓ Move down
 Recomendaciones personalizadas (opcional)	Personalized recommendations (optional)
-Agrega filas al inicio con recomendaciones según lo que ves, como «Porque viste…», en el idioma elegido. Al marcarlo, Watchly (servidor de ElfHosted, código abierto) recibe un acceso de sólo lectura a tu historial: la sesión de tu cuenta, nunca tu contraseña. Si tu cuenta es nueva, las filas aparecen cuando tengas historial.	Adds home rows with recommendations based on what you watch, like “Because you watched…”, in your chosen language. When checked, Watchly (open source, hosted by ElfHosted) gets read access to your history: your account session, never your password. If your account is new, the rows appear once you have some history.
+Agrega filas con recomendaciones según lo que ves, como «Porque viste…». Watchly (ElfHosted, código abierto) recibe acceso de sólo lectura a tu historial, nunca tu contraseña. En cuentas nuevas, las filas aparecen cuando haya historial.	Adds rows with recommendations based on what you watch, like “Because you watched…”. Watchly (ElfHosted, open source) gets read-only access to your history, never your password. On new accounts the rows appear once there is history.
 ¿Usas Trakt? Al terminar te mostramos cómo conectarlo para sincronizar lo que ves entre apps y mejorar las recomendaciones.	Use Trakt? When you finish, we show you how to connect it to sync what you watch across apps and improve recommendations.
 Cambiaste los idiomas: revisa nuevamente el plan.	You changed the languages: review the plan again.
 Cambiaste las recomendaciones: revisa nuevamente el plan.	You changed the recommendations: review the plan again.
@@ -461,7 +461,7 @@ Oscuro	Dark
 Deja tus cuentas de Stremio y Nuvio con los mismos complementos sin configurar todo dos veces. Antes de cambiar nada, el wizard respalda la cuenta que se va a configurar, y ambas apps usan el mismo AIOStreams.	Give your Stremio and Nuvio accounts the same addons without setting everything up twice. Before changing anything, the wizard backs up the account being set up, and both apps use the same AIOStreams.
 Completa lo que falta en este paso para continuar.	Complete what's missing in this step to continue.
 Trakt en AIOMetadata	Trakt in AIOMetadata
-Agrega a tu inicio «Trakt Up Next» (el siguiente episodio de lo que estás viendo) y tu lista de pendientes de Trakt. Abre la conexión, autoriza en Trakt, copia el Token ID que te muestra AIOMetadata y pégalo aquí. No se guarda tu contraseña de Trakt.	Adds “Trakt Up Next” (the next episode of what you are watching) and your Trakt watchlist to your home screen. Open the connection, authorize on Trakt, copy the Token ID AIOMetadata shows you and paste it here. Your Trakt password is never stored.
+Agrega al inicio «Trakt Up Next» (tu siguiente episodio) y tu lista de pendientes. Abre la conexión, autoriza en Trakt, copia el Token ID que muestra AIOMetadata y pégalo aquí. No se guarda tu contraseña.	Adds “Trakt Up Next” (your next episode) and your watchlist to the home screen. Open the connection, authorize in Trakt, copy the Token ID that AIOMetadata shows and paste it here. Your password is not stored.
 Conectar Trakt ↗	Connect Trakt ↗
 Pegar Token ID	Paste Token ID
 Agregar «Trakt Up Next»	Add “Trakt Up Next”
@@ -478,12 +478,12 @@ Usar en Stremio y Nuvio	Use in Stremio and Nuvio
 Entrar con Stremio, sin escribir tu contraseña aquí	Sign in with Stremio, without typing your password here
 Entrar con Stremio	Sign in with Stremio
 Cambiar de cuenta	Switch account
-Agrega subtítulos ya corregidos cuando fueron hechos para otra velocidad de video (23,976 o 25 cuadros por segundo), el desfase que va creciendo durante la película. No pide cuentas ni claves. Es un complemento nuevo: si no te convence, desactívalo.	Adds subtitles already corrected when they were made for another video speed (23.976 or 25 frames per second), the drift that grows during the movie. No accounts or keys needed. It's a new addon: if you don't like it, turn it off.
+Corrige el desfase que va creciendo durante la película, cuando el subtítulo fue hecho para otra velocidad de video. No pide cuentas ni claves. Es un complemento nuevo: si no te convence, desactívalo.	Fixes the drift that grows during the movie, when the subtitle was made for a different video speed. No accounts or keys needed. It is a new addon: if you do not like it, turn it off.
 Corrige subtítulos desfasados por la velocidad del video.	Fixes subtitles that drift because of the video speed.
 Clave de API corta (32 caracteres)	Short API key (32 characters)
 Ese es el «Token de acceso de lectura» (el largo). Pega la «Clave de API» corta, de 32 caracteres, que aparece en la misma página de TMDB.	That's the long “API Read Access Token”. Paste the short 32-character “API Key” shown on the same TMDB page.
 Simkl y MyAnimeList	Simkl and MyAnimeList
-Si llevas tu historial en Simkl o MyAnimeList (anime), agrega tus listas como filas del inicio. Funciona igual que Trakt: conecta, autoriza, copia el Token ID que muestra AIOMetadata y pégalo.	If you track your history on Simkl or MyAnimeList (anime), add your lists as home rows. It works like Trakt: connect, authorize, copy the Token ID AIOMetadata shows and paste it.
+¿Llevas tu historial en Simkl o MyAnimeList? Agrega tus listas al inicio igual que con Trakt: conecta, autoriza, copia el Token ID y pégalo.	Do you track on Simkl or MyAnimeList? Add your lists to the home screen the same way as Trakt: connect, authorize, copy the Token ID and paste it.
 Conectar Simkl ↗	Connect Simkl ↗
 Conectar MyAnimeList ↗	Connect MyAnimeList ↗
 Token ID de Simkl (opcional)	Simkl Token ID (optional)
@@ -498,7 +498,7 @@ Marca las colecciones que quieres, ordénalas con las flechas y abre cada una pa
 Abriendo la lista…	Loading the list…
 Restablecer orden y selección	Reset order and selection
 Carpetas	Folders
-Solo se instala con tu propia clave de TMDB (paso 4).	Only installed with your own TMDB key (step 4).
+Solo se instala con tu propia clave de TMDB (en «Fichas y pósteres»).	Only installed with your own TMDB key (under “Titles and posters”).
 Sesión iniciada en el sitio de Stremio	Signed in on Stremio's site
 Elige cómo conectar tu cuenta.	Choose how to connect your account.
 Inicias sesión en el sitio oficial de Stremio y vuelves aquí solo. Tu contraseña nunca pasa por el wizard.	You sign in on Stremio's official site and come back here automatically. Your password never goes through the wizard.
@@ -548,7 +548,7 @@ Restaurar una configuración anterior (opcional)	Restore a previous setup (optio
 Qué vas a obtener:	What you will get:
 un AIOStreams nuevo que reúne las mejores fuentes en una sola lista, fichas y pósteres en tu idioma (AIOMetadata), subtítulos y, si lo eliges, complementos en español. Tu configuración anterior queda guardada en el respaldo.	a new AIOStreams that gathers the best sources into one list, titles and posters in your language (AIOMetadata), subtitles and, if you choose, Spanish addons. Your previous setup stays saved in the backup.
 Colecciones de inicio en Nuvio	Nuvio home collections
-Agrega filas a la pantalla de inicio de Nuvio: Ver ahora, Géneros, Décadas, Temáticas e Internacional. Con tu propia clave de TMDB (paso 4) suma también Franquicias. Reemplaza las colecciones actuales del perfil; quedan guardadas en el respaldo.	Adds rows to the Nuvio home screen: Watch now, Genres, Decades, Themed and International. With your own TMDB key (step 4) it also adds Franchises. Replaces the profile's current collections; they stay saved in the backup.
+Agrega filas al inicio de Nuvio: Ver ahora, Géneros, Décadas, Temáticas e Internacional; con tu clave de TMDB, también Franquicias. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.	Adds rows to the Nuvio home screen: Watch now, Genres, Decades, Themed and International; with your TMDB key, Franchises too. It replaces the profile's current collections, which stay in the backup.
 Opciones avanzadas de AIOStreams	Advanced AIOStreams options
 El AIOStreams nuevo se crea en un servidor público y gratuito de AIOStreams. La dirección del anterior queda guardada en el respaldo.	The new AIOStreams is created on a free public AIOStreams server. The previous address stays saved in the backup.
 4 · Complementos: fichas y pósteres	4 · Addons: titles and posters
@@ -583,7 +583,7 @@ Colecciones de inicio	Home collections
 Filas Ver ahora, Géneros, Décadas, Temáticas e Internacional. Reemplaza las colecciones actuales del perfil; quedan en el respaldo.	Watch now, Genres, Decades, Themed and International rows. Replaces the profile's current collections; they stay in the backup.
 Franquicias	Franchises
 Fila con sagas como Star Wars o Marvel, usando tu clave de TMDB.	A row with sagas like Star Wars or Marvel, using your TMDB key.
-Una cuenta gratuita de MDBList guarda el historial de lo que ves y tus listas de pendientes. Si pegas tu clave, AIOMetadata registrará ahí lo que ves y podrás buscar en MDBList. En Nuvio, la misma clave muestra notas de IMDb y Rotten Tomatoes (Ajustes → Integraciones → MDBList). Si no te interesa, déjalo vacío.	A free MDBList account keeps your watch history and watchlists. If you paste your key, AIOMetadata will record what you watch there and you can search MDBList. In Nuvio, the same key shows IMDb and Rotten Tomatoes ratings (Settings → Integrations → MDBList). If you're not interested, leave it empty.
+Con tu clave gratuita de MDBList, AIOMetadata registra ahí lo que ves y tus pendientes. En Nuvio, la misma clave muestra notas de IMDb y Rotten Tomatoes (Ajustes → Integraciones → MDBList). Opcional.	With your free MDBList key, AIOMetadata logs what you watch and your watchlist there. In Nuvio the same key shows IMDb and Rotten Tomatoes ratings (Settings → Integrations → MDBList). Optional.
 Clave API de MDBList (opcional)	MDBList API key (optional)
 Obtener clave gratis ↗	Get a free key ↗
 Prefs.	Prefs.
@@ -591,7 +591,7 @@ Complem.	Addons
 Crea un respaldo antes de continuar.	Create a backup before continuing.
 El wizard verificará la lista actual de complementos. Al terminar, podrás pasar a preferencias.	The wizard will verify your current addon list. When it finishes, you can move on to preferences.
 Un	A
-es un servicio pagado (por ejemplo TorBox o Real-Debrid) que descarga el video por ti y lo entrega rápido y sin cortes. Es opcional: sin Debrid también funciona, pero con menos resultados y más esperas.	is a paid service (for example TorBox or Real-Debrid) that downloads the video for you and delivers it fast and without buffering. It is optional: it also works without Debrid, but with fewer results and more waiting.
+es un servicio pagado (como TorBox o Real-Debrid) que entrega el video rápido y sin cortes. Sin Debrid también funciona, con menos resultados y más esperas.	is a paid service (such as TorBox or Real-Debrid) that delivers the video fast and without stutter. It also works without Debrid, with fewer results and more waiting.
 También se agregaron las colecciones de inicio de Nuvio.	Nuvio home collections were added too.
 `;
   var exact = new Map(entries.trim().split('\n').map(function(line){

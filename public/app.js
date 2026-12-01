@@ -2497,7 +2497,7 @@ function renderCollectionLayout(){
       ' <span class="colCount">'+onCount+'/'+c.folders.length+'</span></label>'+
       '<button class="secondary" type="button" data-col-move="'+i+'" data-dir="-1" '+(i===0?'disabled':'')+' aria-label="Subir">↑</button>'+
       '<button class="secondary" type="button" data-col-move="'+i+'" data-dir="1" '+(i===collectionLayout.length-1?'disabled':'')+' aria-label="Bajar">↓</button></div>'+
-      (c.requiresTmdb&&!personalTmdb?'<div class="small">Solo se instala con tu propia clave de TMDB (paso 4).</div>':'')+
+      (c.requiresTmdb&&!personalTmdb?'<div class="small">Solo se instala con tu propia clave de TMDB (en «Fichas y pósteres»).</div>':'')+
       '<details><summary class="small">Carpetas</summary><div class="folderGrid">'+c.folders.map(function(f,j){
         return '<label><input type="checkbox" data-col="'+i+'" data-folder="'+j+'" '+(f.on?'checked':'')+'> '+esc(f.title)+'</label>';}).join('')+'</div></details></li>';
   }).join('');
