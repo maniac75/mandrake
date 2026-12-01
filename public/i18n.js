@@ -290,9 +290,13 @@ Watchly no respondió	Watchly did not respond
 , así que se conservó el Watchly que ya tenías. Puedes volver a intentarlo más tarde.	, so the Watchly you already had was kept. You can try again later.
 Watchly no respondió y no se instaló.	Watchly did not respond and was not installed.
 El resto quedó configurado. Puedes intentarlo más tarde repitiendo el wizard con Watchly marcado.	Everything else was set up. You can try again later by running the wizard with Watchly checked.
-Personaliza tu inicio: orden y catálogos	Customize your home: order and catalogs
+Cambiar el orden de las filas del inicio (opcional)	Change the order of your home rows (optional)
 Sube o baja complementos: el orden define qué filas y fuentes aparecen primero. En Nuvio, los catálogos de cada complemento se eligen dentro de la app. Antes de guardar se crea un respaldo de seguridad.	Move addons up or down: the order decides which rows and sources come first. In Nuvio, each addon's catalogs are chosen inside the app. A safety backup is created before saving.
-Sube o baja complementos para cambiar el orden de las filas del inicio. Desmarca los catálogos que no quieras ver o cámbiales el nombre. Antes de guardar se crea un respaldo de seguridad.	Move addons up or down to change the order of your home rows. Uncheck catalogs you don't want or rename them. A safety backup is created before saving.
+El wizard ya dejó un orden recomendado: no necesitas cambiar nada. Antes de guardar se crea un respaldo de seguridad.	The wizard already left a recommended order: you do not need to change anything. A safety backup is created before saving.
+En Stremio, las filas del inicio salen agrupadas por complemento, en el orden de esta lista. «Subir» o «Bajar» mueve juntas todas las filas de ese complemento.	In Stremio, home rows are grouped by addon, in the order of this list. “Move up” or “Move down” moves all of that addon's rows together.
+«Ver sus filas» muestra las filas de cada complemento: desmarca las que no quieras ver o cámbiales el nombre.	“View its rows” shows each addon's rows: uncheck the ones you do not want or rename them.
+El orden de las filas dentro de un mismo complemento no se cambia aquí: lo define ese complemento.	The order of rows inside one addon is not changed here: that addon defines it.
+No agrega filas al inicio.	It adds no rows to the home screen.
 Guardar orden y catálogos	Save order and catalogs
 Mostrar catálogo	Show catalog
 Nombre del catálogo	Catalog name
@@ -933,6 +937,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^✓ (Stremio|Nuvio) quedó con (\d+) complementos oficiales\. Para volver atrás, usa «Restaurar respaldo anterior»\. Para configurar de nuevo, crea otro respaldo\.$/,'✓ $1 now has $2 official addons. To go back, use “Restore previous backup”. To set it up again, create another backup.'],
     [/^No se pudo restablecer: ([\s\S]*)$/,function(m,a){return 'Could not reset: '+translate(a);}],
     [/^Catálogos \((\d+)\)$/,'Catalogs ($1)'],
+    [/^Ver sus filas \((\d+)\): ocultar o renombrar$/,'View its rows ($1): hide or rename'],
     [/^Tus filas de recomendaciones aparecerán en el inicio a medida que (Stremio|Nuvio) tenga historial\. La primera carga puede tardar un par de minutos\.$/,'Your recommendation rows will appear on the home screen as $1 builds up history. The first load can take a couple of minutes.'],
     [/^¿Guardar el nuevo orden y los catálogos en (Stremio|Nuvio)\? Antes se guarda un respaldo para poder volver atrás\.$/,'Save the new order and catalogs in $1? A backup is saved first so you can go back.'],
     [/^✓ Guardado\. Cierra y vuelve a abrir (Stremio|Nuvio) para ver el nuevo orden\. El respaldo previo quedó guardado en este navegador\.$/,'✓ Saved. Close and reopen $1 to see the new order. The previous backup was saved in this browser.'],

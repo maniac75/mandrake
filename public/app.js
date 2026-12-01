@@ -1631,11 +1631,12 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         }).join('')+'</div>'+
         '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus"></div></div>':'')+
       watchlyResultHtml(d)+
-      '<details class="fold customize" id="customizeFold"><summary>Personaliza tu inicio: orden y catálogos</summary>'+
+      '<details class="fold customize" id="customizeFold"><summary>Cambiar el orden de las filas del inicio (opcional)</summary>'+
         '<div class="small" style="margin:8px 0">'+(d.platform==='nuvio'
           ?'Sube o baja complementos: el orden define qué filas y fuentes aparecen primero. En Nuvio, los catálogos de cada complemento se eligen dentro de la app.'
-          :'Sube o baja complementos para cambiar el orden de las filas del inicio. Desmarca los catálogos que no quieras ver o cámbiales el nombre.')+
+          :'El wizard ya dejó un orden recomendado: no necesitas cambiar nada.')+
         ' Antes de guardar se crea un respaldo de seguridad.</div>'+
+        (d.platform==='nuvio'?'':'<ul class="small customizeHow"><li>En Stremio, las filas del inicio salen agrupadas por complemento, en el orden de esta lista. «Subir» o «Bajar» mueve juntas todas las filas de ese complemento.</li><li>«Ver sus filas» muestra las filas de cada complemento: desmarca las que no quieras ver o cámbiales el nombre.</li><li>El orden de las filas dentro de un mismo complemento no se cambia aquí: lo define ese complemento.</li></ul>')+
         '<div id="customizeList"></div>'+
         '<div class="actions"><button class="primary" id="customizeSave" type="button">Guardar orden y catálogos</button></div>'+
         '<div class="small" id="customizeResult"></div></details>'+
@@ -1962,7 +1963,7 @@ function floatingAction(){
   else if(currentWizardStep===3)id='nextPreferences';
   else if(currentWizardStep===4)id='nextAddons';
   else if(currentWizardStep===5){
-    if(installationComplete)id=lastRecovery?'downloadRecovery':'downloadInstalledAfter';
+    if(installationComplete)id='';
     else if(!analysisDone)id='reviewBtn';
     else if(!document.getElementById('confirmPlanCheck').checked)id='confirmPlanCheck';
     else id='configureBtn';
@@ -2155,7 +2156,7 @@ function renderCustomizer(){
       '<div class="actions"><button class="secondary customizeMove" type="button" data-position="'+position+'" data-dir="-1" '+(position===0?'disabled':'')+'>↑ Subir</button>'+
       '<button class="secondary customizeMove" type="button" data-position="'+position+'" data-dir="1" '+(position===customize.order.length-1?'disabled':'')+'>↓ Bajar</button></div>';
     if(customize.platform!=='nuvio'&&a.catalogs&&a.catalogs.length){
-      html+='<details data-index="'+index+'"'+(open[index]?' open':'')+'><summary class="small">Catálogos ('+a.catalogs.length+')</summary>';
+      html+='<details data-index="'+index+'"'+(open[index]?' open':'')+'><summary class="small">Ver sus filas ('+a.catalogs.length+'): ocultar o renombrar</summary>';
       a.catalogs.forEach(function(c){
         var key=catalogKey(c),checked=(customize.catalogs[index]||[]).indexOf(key)>=0;
         var name=(customize.names[index]&&customize.names[index][key]!==undefined)?customize.names[index][key]:c.name;
@@ -2164,6 +2165,8 @@ function renderCustomizer(){
           '<span class="small">'+esc(c.type==='movie'?'Películas':c.type==='series'?'Series':c.type)+'</span></div>';
       });
       html+='</details>';
+    }else if(customize.platform!=='nuvio'){
+      html+='<div class="small">No agrega filas al inicio.</div>';
     }
     html+='</div>';
   });
