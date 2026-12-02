@@ -2487,7 +2487,12 @@ async function validateRestoredKeys(){
     if(!input||!input.value.trim())continue;
     if(['tvdb','rpdb'].indexOf(service)>=0&&document.getElementById(service+'Mode').value!=='personal')continue;
     if(service==='easynews'&&!input.closest('.debrid').querySelector('.secret').value)continue;
-    try{await validateKeyInput(input,service);}catch(_){}
+    try{
+      var r=await validateKeyInput(input,service);
+      // Si el servicio o el límite de solicitudes no dejó comprobarla, se reintenta una vez un poco después.
+      if(r==='unknown'){await new Promise(function(ok){setTimeout(ok,4000);});input.dataset.checkedValue='';await validateKeyInput(input,service);}
+    }catch(_){}
+    await new Promise(function(ok){setTimeout(ok,250);});
   }
 }
 async function restoreRememberedKeys(){

@@ -11,7 +11,10 @@ const SECURITY_HEADERS = {
 };
 
 const MAX_BODY = 3_000_000;
-const LOGIN_PATHS = new Set(['/api/connect', '/api/validate-key', '/api/check-setup']);
+// La validación de claves tiene su propio límite (02-dic-2026): al recuperar las claves guardadas se revisan
+// 10 o más de una vez, y con el límite de inicio de sesión (10/min) las últimas fallaban.
+const LOGIN_PATHS = new Set(['/api/connect', '/api/check-setup']);
+const KEY_PATHS = new Set(['/api/validate-key']);
 let configured = false;
 
 function reply(status, body, extra) {
@@ -80,7 +83,8 @@ export default {
 
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!(await allowed(env.API_LIMITER, ip)) ||
-        (LOGIN_PATHS.has(url.pathname) && !(await allowed(env.LOGIN_LIMITER, ip)))) {
+        (LOGIN_PATHS.has(url.pathname) && !(await allowed(env.LOGIN_LIMITER, ip))) ||
+        (KEY_PATHS.has(url.pathname) && !(await allowed(env.KEY_LIMITER || env.LOGIN_LIMITER, ip)))) {
       return reply(429, { error: 'Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.' }, { 'Retry-After': '60' });
     }
 

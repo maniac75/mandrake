@@ -14,7 +14,8 @@
   },
   "ratelimits": [
     { "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
-    { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+    { "name": "KEY_LIMITER", "namespace_id": "1003", "simple": { "limit": 40, "period": 60 } }
   ],
   "observability": { "enabled": true }
   // Secreto requerido:  npx wrangler secret put BACKUP_KEY   (32 bytes en base64)

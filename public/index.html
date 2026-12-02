@@ -464,6 +464,8 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
     <div><b>Para qué sirve:</b> Con Debrid los videos parten al instante y en mejor calidad. Sin Debrid se usan fuentes gratuitas.</div>
     <div><b>Qué necesitas:</b> La clave (API key) de tu servicio, o elegir «No tengo Debrid».</div>
   </div>
+  <div class="check rememberKeys" style="margin:0 0 4px"><input id="rememberKeys" type="checkbox"><label for="rememberKeys"><b>Recordar mis claves en este navegador</b><div class="small">Guarda tus claves cifradas en este navegador, nunca en el servidor, para no escribirlas de nuevo. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.</div></label></div>
+  <div class="actions" style="margin:6px 0 18px"><button class="secondary" id="forgetKeys" type="button" hidden>Olvidar claves guardadas</button><span class="small" id="rememberKeysHint" role="status"></span></div>
   <div class="small" style="margin-bottom:12px">Un <b>Debrid</b> es un servicio pagado (como TorBox o Real-Debrid) que entrega el video rápido y sin cortes. Sin Debrid también funciona, con menos resultados y más esperas.</div>
   <div class="debridModeSwitch" role="group" aria-label="Modo de streaming">
     <button class="active" type="button" id="withDebridBtn">Tengo Debrid</button>
@@ -479,8 +481,6 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
     <div class="field" style="margin-top:18px" id="debridioField"><label for="debridioKey">Debridio en AIOStreams <span class="rec-tag tag-opt">OPCIONAL</span></label><input id="debridioKey" type="password" autocomplete="off" placeholder="API key de Debridio"><div class="small">Sólo si tienes una cuenta de Debridio, que es un servicio aparte. Si no sabes qué es, déjalo vacío: no hace falta.</div><div class="linkrow"><a class="link" href="https://debridio.com" target="_blank" rel="noreferrer noopener">Obtener API key de Debridio</a></div><div class="small keyStatus" id="debridioKeyStatus" role="status"></div></div>
     </div>
   </div>
-  <div class="check rememberKeys" style="margin-top:16px"><input id="rememberKeys" type="checkbox"><label for="rememberKeys"><b>Recordar mis claves en este navegador</b><div class="small">Guarda tus claves cifradas en este navegador, nunca en el servidor, para no escribirlas de nuevo. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.</div></label></div>
-  <div class="actions" style="margin-top:6px"><button class="secondary" id="forgetKeys" type="button" hidden>Olvidar claves guardadas</button><span class="small" id="rememberKeysHint" role="status"></span></div>
   <div class="note quickOnly" id="quickTmdbNote" style="margin-top:16px"><b>Sin TMDB.</b> La instalación rápida no pide la clave gratuita de TMDB. Sin ella, AIOStreams no comprueba que cada video sea de la película o serie que buscas, así que a veces puede aparecer un resultado equivocado. Si te pasa, agrégala después desde «Revisar y actualizar» o elige «Paso a paso».</div>
 </section>
 
