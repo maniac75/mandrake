@@ -640,6 +640,7 @@ async function validateKeyInput(input, service) {
     var result=await post('/api/validate-key',{service:service,key:key,secret:secret});
     if(input.dataset.keyRequest!==request||input.value.trim()!==key||(secretInput&&secretInput.value!==secret))return 'changed';
     input.dataset.keyCheck=result.status;
+    if(result.expires)input.dataset.keyExpires=result.expires;else delete input.dataset.keyExpires;
     input.dataset.checkedValue=service+':'+key+':'+secret;
     status.textContent=(result.status==='valid'?'✓ ':result.status==='invalid'?'✗ ':'ⓘ ')+result.message;
     status.style.color=result.status==='invalid'?'var(--bad)':result.status==='valid'?'var(--good)':'var(--warn)';
@@ -1891,6 +1892,146 @@ async function leaveAccountStep(btn){
 }
 
 // Revisar mi configuración: detecta complementos caídos o retirados y permite quitarlos con respaldo.
+// ---- «Revisar y actualizar» ampliado (02-dic-2026): ¿está todo funcionando? ----
+function reviewLine(mark,html){return '<div class="reviewLine">'+mark+' '+html+'</div>';}
+function reviewDate(iso){
+  var dt=new Date(iso);if(!isFinite(dt))return '';
+  return dt.toLocaleDateString(document.documentElement.lang==='en'?'en-US':'es-CL',{day:'numeric',month:'short',year:'numeric'});
+}
+function reviewDiagnosticsHtml(d){
+  var h='<div class="reviewDiag"><h3>¿Está todo funcionando?</h3>';
+  h+='<div class="reviewBlock"><b>Prueba con una película</b><div id="reviewTest" class="small">Buscando una película conocida en tu configuración… (puede tardar hasta medio minuto)</div></div>';
+  if(d.watchly&&d.watchly.installed){
+    var w=d.watchly.status,wl;
+    if(w==='ok')wl=reviewLine('✓','Watchly funciona: sus recomendaciones cargan.');
+    else if(w==='auth')wl=reviewLine('✗','Watchly perdió el acceso a tu historial: sus filas salen con error 401.');
+    else if(w==='empty')wl=reviewLine('ⓘ','Watchly responde, pero su primera fila vino vacía. Si sigue así, reconéctalo.');
+    else wl=reviewLine('⚠','Watchly no respondió ahora. Si sus filas fallan en la app, reconéctalo.');
+    h+='<div class="reviewBlock" id="watchlyBlock"><b>Watchly (recomendaciones)</b><div class="small" id="watchlyState">'+wl+'</div>'+
+      (w!=='ok'?'<div class="actions"><button class="'+(w==='auth'?'primary':'secondary')+'" type="button" id="watchlyReconnectBtn">Reconectar Watchly (con respaldo)</button></div>':'')+'</div>';
+  }
+  h+='<div class="reviewBlock"><b>Tus claves y conexiones</b><div id="reviewKeys" class="small"></div></div>';
+  if(d.duplicates&&d.duplicates.length){
+    h+='<div class="reviewBlock" id="dupBlock"><b>Complementos repetidos</b><div class="small">Están instalados más de una vez. Se conserva la primera copia de cada uno.</div>'+
+      '<div class="checks" style="margin-top:6px">'+d.duplicates.map(function(x,i){
+        return '<div class="check"><input class="dupAddon" type="checkbox" checked id="dupA'+i+'" value="'+esc(x.id)+'"><label for="dupA'+i+'"><b>'+esc(x.name)+'</b><div class="small">'+x.count+' copias</div></label></div>';
+      }).join('')+'</div><div class="actions"><button class="primary" type="button" id="removeDupBtn">Quitar las copias repetidas (con respaldo)</button></div></div>';
+  }
+  if(d.hasAioMetadata){
+    h+='<div class="reviewBlock" id="metaBlock"><b>AIOMetadata: actualizar</b><div class="small">Vuelve a crear AIOMetadata con lo que tienes elegido en el wizard (idioma, catálogos, Trakt, Simkl, MyAnimeList y su seguimiento) y lo cambia en el mismo lugar. No toca AIOStreams ni el resto.</div>'+
+      '<div class="small" id="metaSummary" style="margin-top:6px"></div>'+
+      '<div class="actions"><button class="secondary" type="button" id="metaUpdateBtn">Actualizar AIOMetadata (con respaldo)</button></div><div class="small" id="metaResult"></div></div>';
+  }
+  if(d.platform!=='nuvio')h+='<div class="reviewBlock"><b>¿Usas también Nuvio?</b><div class="small">Comprueba si Nuvio tiene los mismos complementos que Stremio.</div><div class="actions"><button class="linkButton" type="button" id="reviewNuvioBtn">Comparar con Nuvio →</button></div></div>';
+  return h+'</div>';
+}
+function reviewKeyFields(){
+  var list=Array.from(document.querySelectorAll('.debrid')).map(function(row){var sv=row.querySelector('.service').value;return [row.querySelector('.key'),sv,serviceNames[sv]||sv];});
+  [['traktTokenKey','trakttoken','Trakt'],['simklTokenKey','simkltoken','Simkl'],['malTokenKey','maltoken','MyAnimeList'],['tmdbKey','tmdb','TMDB (clave)'],['tmdbToken','tmdbtoken','TMDB (token)'],
+   ['mdblistKey','mdblist','MDBList'],['geminiKey','gemini','Gemini'],['subdlKey','subdl','SubDL'],['subsourceKey','subsource','SubSource'],['debridioKey','debridio','Debridio'],['rpdbKey','rpdb','RPDB'],['tvdbKey','tvdb','TVDB']]
+    .forEach(function(x){list.push([document.getElementById(x[0]),x[1],x[2]]);});
+  return list.filter(function(x){
+    if(!x[0]||!x[0].value.trim())return false;
+    if(['tvdb','rpdb'].indexOf(x[1])>=0&&document.getElementById(x[1]+'Mode')&&document.getElementById(x[1]+'Mode').value!=='personal')return false;
+    if(x[1]==='easynews'&&!x[0].closest('.debrid').querySelector('.secret').value)return false;
+    return true;
+  });
+}
+async function reviewKeys(){
+  var box=document.getElementById('reviewKeys');if(!box)return;
+  var fields=reviewKeyFields();
+  if(!fields.length){box.innerHTML=reviewLine('ⓘ','No hay claves guardadas en este navegador para revisar. Si marcas «Recordar mis claves» al configurar, aquí verás si alguna dejó de servir y cuándo vence tu Debrid.');return;}
+  box.textContent='Comprobando '+fields.length+' claves…';
+  var rows=[];
+  for(var i=0;i<fields.length;i++){
+    var f=fields[i],r;
+    try{r=await validateKeyInput(f[0],f[1]);if(r==='unknown'){await new Promise(function(ok){setTimeout(ok,4000);});f[0].dataset.checkedValue='';r=await validateKeyInput(f[0],f[1]);}}catch(_){r='unknown';}
+    var exp=f[0].dataset.keyExpires,name=esc(f[2]),line;
+    if(r==='valid'&&exp){
+      var days=Math.ceil((new Date(exp)-Date.now())/86400000),date=esc(reviewDate(exp));
+      line=days<0?reviewLine('✗',name+': la suscripción venció el '+date+'.')
+        :days<=7?reviewLine('⚠',name+' funciona, pero la suscripción vence el '+date+' (en '+days+' días).')
+        :reviewLine('✓',name+' funciona · vence el '+date+' ('+days+' días).');
+    }else if(r==='valid')line=reviewLine('✓',name+' funciona.');
+    else if(r==='invalid')line=reviewLine('✗',name+': dejó de funcionar. Cámbiala en «Paso a paso» y vuelve a aplicar.');
+    else line=reviewLine('⚠',name+': no se pudo comprobar ahora.');
+    rows.push(line);
+    box.innerHTML=rows.join('')+(i<fields.length-1?'<div>Comprobando…</div>':'');
+    await new Promise(function(ok){setTimeout(ok,250);});
+  }
+}
+async function reviewTest(){
+  var box=document.getElementById('reviewTest');if(!box)return;
+  try{
+    var d=await postRaw('/api/test-setup',authPayload()),a=d.aio||{},s=d.subtitles||{},h='';
+    if(!a.found)h+=reviewLine('ⓘ','No hay AIOStreams entre tus complementos.');
+    else if(!a.ok)h+=reviewLine('⚠',a.reason==='timeout'?'AIOStreams tardó demasiado en responder. Prueba de nuevo en un minuto.':'AIOStreams no respondió a la prueba.');
+    else if(a.count>0)h+=reviewLine('✓','AIOStreams encontró '+a.count+' fuentes para «'+esc(d.title)+'» en '+Math.max(1,Math.round(a.ms/1000))+' s.');
+    else h+=reviewLine('✗','AIOStreams respondió sin fuentes para «'+esc(d.title)+'». Revisa tu clave Debrid (abajo) o que tu suscripción siga activa.');
+    if(s.found){
+      if(!s.ok)h+=reviewLine('ⓘ','Subtítulos: '+esc(s.name)+' no respondió a la prueba.');
+      else if(s.count>0)h+=reviewLine('✓','Subtítulos: '+esc(s.name)+' encontró '+s.count+(s.langs&&s.langs.length?' ('+esc(s.langs.join(', '))+')':'')+'.');
+      else h+=reviewLine('ⓘ','Subtítulos: '+esc(s.name)+' respondió sin resultados para esta película.');
+    }
+    box.innerHTML=h;
+  }catch(e){box.textContent='No se pudo hacer la prueba ahora: '+e.message;}
+}
+function metaSummary(){
+  var el=document.getElementById('metaSummary');if(!el)return;
+  var on=function(id){var x=document.getElementById(id);return !!(x&&x.value.trim());};
+  var chk=function(id){var x=document.getElementById(id);return !!(x&&x.checked);};
+  var parts=[];
+  parts.push(on('traktTokenKey')?'Trakt conectado':'sin Trakt');
+  parts.push(on('simklTokenKey')?'Simkl conectado'+(chk('simklTrack')?', con seguimiento':''):'sin Simkl');
+  parts.push(on('malTokenKey')?'MyAnimeList conectado'+(chk('malTrack')?', con seguimiento':''):'sin MyAnimeList');
+  el.textContent='Se aplicará: '+parts.join(' · ')+'. Para cambiarlo, ajústalo en «Paso a paso» → Seguimiento y vuelve aquí.';
+}
+function setupReviewDiagnostics(d){
+  reviewTest();
+  reviewKeys();
+  metaSummary();
+  var wb=document.getElementById('watchlyReconnectBtn');
+  if(wb)wb.addEventListener('click',async function(){
+    setBusy(wb,true,'Reconectando…');
+    try{
+      var r=await post('/api/watchly-reconnect',collect());
+      if(r.backupId)backupVaultAdd(r.backupId);
+      var st=r.watchly&&r.watchly.status;
+      document.getElementById('watchlyState').innerHTML=st==='ok'?reviewLine('✓','Watchly reconectado: sus recomendaciones ya cargan. Cierra y vuelve a abrir '+esc(platformName())+'.')
+        :reviewLine('✓','Watchly reconectado. Sus filas pueden tardar unos minutos en llenarse; cierra y vuelve a abrir '+esc(platformName())+'.');
+      wb.remove();
+    }catch(e){alert('No se pudo reconectar Watchly: '+e.message);setBusy(wb,false);}
+  });
+  var db=document.getElementById('removeDupBtn');
+  if(db)db.addEventListener('click',async function(){
+    var ids=Array.from(document.querySelectorAll('.dupAddon:checked')).map(function(x){return x.value;});
+    if(!ids.length){alert('Marca al menos uno.');return;}
+    setBusy(db,true,'Quitando…');
+    try{
+      var r=await post('/api/remove-duplicates',Object.assign({},authPayload(),{ids:ids,sourceFingerprint:d.sourceFingerprint}));
+      if(r.backupId)backupVaultAdd(r.backupId);
+      document.getElementById('dupBlock').innerHTML='<b>Complementos repetidos</b>'+reviewLine('✓',(r.removed===1?'Se quitó 1 copia repetida':'Se quitaron '+r.removed+' copias repetidas')+'. Tu cuenta queda con '+r.total+' complementos. Respaldo: '+esc(localBackupLabel(r.backupLabel)||'guardado en este navegador')+'.');
+    }catch(e){alert('No se pudieron quitar: '+e.message);setBusy(db,false);}
+  });
+  var mb=document.getElementById('metaUpdateBtn');
+  if(mb)mb.addEventListener('click',async function(){
+    var tmdbBad=['tmdbKey','traktTokenKey','simklTokenKey','malTokenKey'].some(function(id){var x=document.getElementById(id);return x&&x.value.trim()&&x.dataset.keyCheck==='invalid';});
+    if(tmdbBad){alert('Una de las claves que usa AIOMetadata está marcada con ✗ arriba. Corrígela antes de actualizar.');return;}
+    if(!confirm('¿Actualizar AIOMetadata? Se crea uno nuevo con lo elegido y reemplaza al actual. Antes se guarda un respaldo.'))return;
+    setBusy(mb,true,'Actualizando…');
+    var res=document.getElementById('metaResult');
+    try{
+      var r=await post('/api/aiometadata-update',collect());
+      if(r.backupId)backupVaultAdd(r.backupId);
+      var t=r.tracking||{},tr=[t.simkl?'Simkl':'',t.mal?'MyAnimeList':''].filter(Boolean);
+      res.innerHTML=reviewLine('✓','AIOMetadata actualizado'+(tr.length?'; el seguimiento en '+esc(tr.join(' y '))+' quedó activo':'')+'. Cierra y vuelve a abrir '+esc(platformName())+'. Respaldo: '+esc(localBackupLabel(r.backupLabel)||'guardado en este navegador')+'.');
+      mb.remove();
+    }catch(e){res.innerHTML=reviewLine('✗','No se pudo actualizar AIOMetadata: '+esc(e.message));setBusy(mb,false);}
+  });
+  var nb=document.getElementById('reviewNuvioBtn');
+  if(nb)nb.addEventListener('click',function(){openCopyAccounts();});
+}
+
 document.getElementById('checkSetupBtn').addEventListener('click',async function(){
   var btn=this, box=document.getElementById('checkSetupResult');
   setBusy(btn,true,'Revisando…');
@@ -1899,7 +2040,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     var d=await post('/api/check-setup',authPayload());
     var problems=d.results.filter(function(r){return r.status==='down'||r.status==='retired';});
     var okCount=d.counts.ok||0;
-    var html='<b>Revisión de '+d.total+' complementos:</b> '+okCount+' responden bien'+
+    var html=reviewDiagnosticsHtml(d)+'<b>Revisión de '+d.total+' complementos:</b> '+okCount+' responden bien'+
       (problems.length?', '+problems.length+' con problemas.':'.')+
       (d.checked<d.total?'<div class="small">Se revisaron los primeros '+d.checked+'.</div>':'');
     if(problems.length){
@@ -1965,6 +2106,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
       }catch(e){alert('No se pudo actualizar: '+e.message);setBusy(refreshBtn,false);}
     });
     if(d.aioManageable)setupAioUpdate(d);
+    setupReviewDiagnostics(d);
     var rm=document.getElementById('removeAddonsBtn');
     if(rm)rm.addEventListener('click',async function(){
       var urls=Array.from(box.querySelectorAll('.removeAddon:checked')).map(function(x){return x.value;});

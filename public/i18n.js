@@ -7,6 +7,9 @@ Trakt todavía no está conectado a tu cuenta de Stremio.	Trakt is not connected
 Conectar Trakt	Connect Trakt
 Ya lo autoricé, comprobar	I authorized it, check
 Comprobando…	Checking…
+Marca al menos uno.	Tick at least one.
+Una de las claves que usa AIOMetadata está marcada con ✗ arriba. Corrígela antes de actualizar.	One of the keys AIOMetadata uses is marked with ✗ above. Fix it before updating.
+¿Actualizar AIOMetadata? Se crea uno nuevo con lo elegido y reemplaza al actual. Antes se guarda un respaldo.	Update AIOMetadata? A new one is created with your choices and replaces the current one. A backup is saved first.
 Todavía no aparece conectado. Termina la autorización en la pestaña de Trakt y vuelve a comprobar.	It doesn't show as connected yet. Finish authorizing in the Trakt tab and check again.
 Trakt en Nuvio se conecta dentro de la app	In Nuvio, Trakt is connected inside the app
 Abre	Open
@@ -515,6 +518,31 @@ Usar esta configuración también en Stremio	Use this setup in Stremio too
 Usar esta configuración también en Nuvio	Use this setup in Nuvio too
 Primero conecta la cuenta de origen en el paso 1. Después podrás comprobar o copiar sus complementos sin repetir la instalación de AIOStreams.	First connect the source account in step 1. Then check or copy its addons without installing AIOStreams again.
 Usar en Stremio y Nuvio	Use in Stremio and Nuvio
+¿Está todo funcionando?	Is everything working?
+Prueba con una película	Test with a movie
+Buscando una película conocida en tu configuración… (puede tardar hasta medio minuto)	Looking up a well-known movie in your setup… (may take up to half a minute)
+Watchly (recomendaciones)	Watchly (recommendations)
+✓ Watchly funciona: sus recomendaciones cargan.	✓ Watchly works: its recommendations load.
+✗ Watchly perdió el acceso a tu historial: sus filas salen con error 401.	✗ Watchly lost access to your history: its rows show error 401.
+ⓘ Watchly responde, pero su primera fila vino vacía. Si sigue así, reconéctalo.	ⓘ Watchly answers, but its first row came back empty. If it stays that way, reconnect it.
+⚠ Watchly no respondió ahora. Si sus filas fallan en la app, reconéctalo.	⚠ Watchly did not answer now. If its rows fail in the app, reconnect it.
+Reconectar Watchly (con respaldo)	Reconnect Watchly (with backup)
+Reconectando…	Reconnecting…
+Tus claves y conexiones	Your keys and connections
+Complementos repetidos	Duplicate add-ons
+Están instalados más de una vez. Se conserva la primera copia de cada uno.	They are installed more than once. The first copy of each is kept.
+Quitar las copias repetidas (con respaldo)	Remove the duplicate copies (with backup)
+AIOMetadata: actualizar	AIOMetadata: update
+Vuelve a crear AIOMetadata con lo que tienes elegido en el wizard (idioma, catálogos, Trakt, Simkl, MyAnimeList y su seguimiento) y lo cambia en el mismo lugar. No toca AIOStreams ni el resto.	Recreates AIOMetadata with what you have chosen in the wizard (language, catalogs, Trakt, Simkl, MyAnimeList and their tracking) and swaps it in the same place. It does not touch AIOStreams or anything else.
+Actualizar AIOMetadata (con respaldo)	Update AIOMetadata (with backup)
+¿Usas también Nuvio?	Do you also use Nuvio?
+Comprueba si Nuvio tiene los mismos complementos que Stremio.	Check whether Nuvio has the same add-ons as Stremio.
+Comparar con Nuvio →	Compare with Nuvio →
+Comprobando…	Checking…
+ⓘ No hay claves guardadas en este navegador para revisar. Si marcas «Recordar mis claves» al configurar, aquí verás si alguna dejó de servir y cuándo vence tu Debrid.	ⓘ There are no keys saved in this browser to check. If you tick “Remember my keys” when setting up, you will see here if any stopped working and when your Debrid expires.
+ⓘ No hay AIOStreams entre tus complementos.	ⓘ There is no AIOStreams among your add-ons.
+⚠ AIOStreams tardó demasiado en responder. Prueba de nuevo en un minuto.	⚠ AIOStreams took too long to answer. Try again in a minute.
+⚠ AIOStreams no respondió a la prueba.	⚠ AIOStreams did not answer the test.
 ¿Usas Stremio y Nuvio?	Do you use Stremio and Nuvio?
 Entrar con Stremio, sin escribir tu contraseña aquí	Sign in with Stremio, without typing your password here
 Entrar con Stremio	Sign in with Stremio
@@ -562,6 +590,31 @@ Copia tu configuración de complementos entre Stremio y Nuvio sin volver a insta
 Copiar configuración entre Stremio y Nuvio	Copy setup between Stremio and Nuvio
 Misma configuración en Stremio y Nuvio	Same setup in Stremio and Nuvio
 Usar en Stremio y Nuvio	Use in Stremio and Nuvio
+¿Está todo funcionando?	Is everything working?
+Prueba con una película	Test with a movie
+Buscando una película conocida en tu configuración… (puede tardar hasta medio minuto)	Looking up a well-known movie in your setup… (may take up to half a minute)
+Watchly (recomendaciones)	Watchly (recommendations)
+✓ Watchly funciona: sus recomendaciones cargan.	✓ Watchly works: its recommendations load.
+✗ Watchly perdió el acceso a tu historial: sus filas salen con error 401.	✗ Watchly lost access to your history: its rows show error 401.
+ⓘ Watchly responde, pero su primera fila vino vacía. Si sigue así, reconéctalo.	ⓘ Watchly answers, but its first row came back empty. If it stays that way, reconnect it.
+⚠ Watchly no respondió ahora. Si sus filas fallan en la app, reconéctalo.	⚠ Watchly did not answer now. If its rows fail in the app, reconnect it.
+Reconectar Watchly (con respaldo)	Reconnect Watchly (with backup)
+Reconectando…	Reconnecting…
+Tus claves y conexiones	Your keys and connections
+Complementos repetidos	Duplicate add-ons
+Están instalados más de una vez. Se conserva la primera copia de cada uno.	They are installed more than once. The first copy of each is kept.
+Quitar las copias repetidas (con respaldo)	Remove the duplicate copies (with backup)
+AIOMetadata: actualizar	AIOMetadata: update
+Vuelve a crear AIOMetadata con lo que tienes elegido en el wizard (idioma, catálogos, Trakt, Simkl, MyAnimeList y su seguimiento) y lo cambia en el mismo lugar. No toca AIOStreams ni el resto.	Recreates AIOMetadata with what you have chosen in the wizard (language, catalogs, Trakt, Simkl, MyAnimeList and their tracking) and swaps it in the same place. It does not touch AIOStreams or anything else.
+Actualizar AIOMetadata (con respaldo)	Update AIOMetadata (with backup)
+¿Usas también Nuvio?	Do you also use Nuvio?
+Comprueba si Nuvio tiene los mismos complementos que Stremio.	Check whether Nuvio has the same add-ons as Stremio.
+Comparar con Nuvio →	Compare with Nuvio →
+Comprobando…	Checking…
+ⓘ No hay claves guardadas en este navegador para revisar. Si marcas «Recordar mis claves» al configurar, aquí verás si alguna dejó de servir y cuándo vence tu Debrid.	ⓘ There are no keys saved in this browser to check. If you tick “Remember my keys” when setting up, you will see here if any stopped working and when your Debrid expires.
+ⓘ No hay AIOStreams entre tus complementos.	ⓘ There is no AIOStreams among your add-ons.
+⚠ AIOStreams tardó demasiado en responder. Prueba de nuevo en un minuto.	⚠ AIOStreams took too long to answer. Try again in a minute.
+⚠ AIOStreams no respondió a la prueba.	⚠ AIOStreams did not answer the test.
 Deja Stremio y Nuvio con los mismos complementos sin configurar dos veces. La cuenta que conectaste en el paso 1 sirve de modelo y no se modifica.	Give Stremio and Nuvio the same add-ons without setting up twice. The account you connected in step 1 is the model and is not changed.
 Revisa qué se copiará	Review what will be copied
 Ver qué se copiará	See what will be copied
@@ -858,6 +911,25 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^✗ Siguen sin responder: (.+)\. Prueba de nuevo en unos minutos\.$/,'✗ Still not answering: $1. Try again in a few minutes.'],
     [/^No se pudo reintentar: ([\s\S]+)$/,function(m,a){return 'Could not retry: '+translate(a);}],
     [/^✓ AIOStreams encontró (\d+) fuentes para «(.+)» en (\d+) s\.$/,'✓ AIOStreams found $1 sources for “$2” in $3 s.'],
+    [/^✗ AIOStreams respondió sin fuentes para «(.+)»\. Revisa tu clave Debrid \(abajo\) o que tu suscripción siga activa\.$/,'✗ AIOStreams answered with no sources for “$1”. Check your Debrid key (below) or that your subscription is still active.'],
+    [/^(\d+) copias$/,'$1 copies'],
+    [/^Comprobando (\d+) claves…$/,'Checking $1 keys…'],
+    [/^✓ (.+) funciona\.$/,'✓ $1 works.'],
+    [/^✓ (.+) funciona · vence el (.+) \((-?\d+) días\)\.$/,'✓ $1 works · expires $2 ($3 days).'],
+    [/^⚠ (.+) funciona, pero la suscripción vence el (.+) \(en (-?\d+) días\)\.$/,'⚠ $1 works, but the subscription expires $2 (in $3 days).'],
+    [/^✗ (.+): la suscripción venció el (.+)\.$/,'✗ $1: the subscription expired on $2.'],
+    [/^✗ (.+): dejó de funcionar\. Cámbiala en «Paso a paso» y vuelve a aplicar\.$/,'✗ $1: stopped working. Change it in “Step by step” and apply again.'],
+    [/^⚠ (.+): no se pudo comprobar ahora\.$/,'⚠ $1: could not be checked right now.'],
+    [/^Se aplicará: (.+)\. Para cambiarlo, ajústalo en «Paso a paso» → Seguimiento y vuelve aquí\.$/,function(m,a){return 'Will apply: '+a.replace(/sin /g,'no ').replace(/ conectado/g,' connected').replace(/, con seguimiento/g,', with tracking')+'. To change it, adjust it in “Step by step” → Tracking and come back here.';}],
+    [/^✓ Watchly reconectado: sus recomendaciones ya cargan\. Cierra y vuelve a abrir (Stremio|Nuvio)\.$/,'✓ Watchly reconnected: its recommendations load now. Close and reopen $1.'],
+    [/^✓ Watchly reconectado\. Sus filas pueden tardar unos minutos en llenarse; cierra y vuelve a abrir (Stremio|Nuvio)\.$/,'✓ Watchly reconnected. Its rows may take a few minutes to fill; close and reopen $1.'],
+    [/^✓ Se quitó 1 copia repetida\. Tu cuenta queda con (\d+) complementos\. Respaldo: (.+)\.$/,function(m,b,c){return '✓ Removed 1 duplicate copy. Your account now has '+b+' add-ons. Backup: '+(c==='guardado en este navegador'?'saved in this browser':c)+'.';}],
+    [/^✓ Se quitaron (\d+) copias repetidas\. Tu cuenta queda con (\d+) complementos\. Respaldo: (.+)\.$/,function(m,a,b,c){return '✓ Removed '+a+' duplicate copies. Your account now has '+b+' add-ons. Backup: '+(c==='guardado en este navegador'?'saved in this browser':c)+'.';}],
+    [/^✓ AIOMetadata actualizado(; el seguimiento en (.+) quedó activo)?\. Cierra y vuelve a abrir (Stremio|Nuvio)\. Respaldo: (.+)\.$/,function(m,x,a,p,c){return '✓ AIOMetadata updated'+(x?'; tracking in '+a.replace(' y ',' and ')+' is on':'')+'. Close and reopen '+p+'. Backup: '+(c==='guardado en este navegador'?'saved in this browser':c)+'.';}],
+    [/^✗ No se pudo actualizar AIOMetadata: (.+)$/,'✗ Could not update AIOMetadata: $1'],
+    [/^No se pudo hacer la prueba ahora: (.+)$/,'The test could not run right now: $1'],
+    [/^No se pudo reconectar Watchly: (.+)$/,'Could not reconnect Watchly: $1'],
+    [/^No se pudieron quitar: (.+)$/,'Could not remove them: $1'],
     [/^ⓘ (\d+) de sus fuentes internas no respondieron esta vez; es normal que alguna falle\.$/,'ⓘ $1 of its internal sources did not answer this time; it is normal for one to fail.'],
     [/^ⓘ (\d+) de sus fuentes internas devolvieron error\.$/,'ⓘ $1 of its internal sources returned an error.'],
     [/^⚠ AIOStreams respondió, pero sin fuentes para «(.+)»\. En modo gratuito puede pasar: prueba con otra película en (.+)\.$/,'⚠ AIOStreams answered, but with no sources for “$1”. That can happen in free mode: try another movie in $2.'],

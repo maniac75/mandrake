@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.47.4';
+const WIZARD_VERSION = '0.48.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -1380,12 +1380,24 @@ async function handleValidateKey(body) {
     if (service === 'debridio') {
       return result?.id ? { status: 'valid', message: 'Clave y suscripción de Debridio activas.' } : unknown;
     }
-    return { status: 'valid', message: 'Clave verificada con ' + names[service] + '.' };
+    const expires = debridExpiry(service, result);
+    return { status: 'valid', message: 'Clave verificada con ' + names[service] + '.', ...(expires ? { expires } : {}) };
   } catch {
     return { status: 'unknown', message: 'No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.' };
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Fecha de término de la suscripción Debrid (ISO), si el servicio la informa. Se muestra en «Revisar y actualizar».
+function debridExpiry(service, result) {
+  const iso = v => { const d = new Date(v); return Number.isFinite(d.getTime()) && d.getTime() > 0 ? d.toISOString() : null; };
+  const unix = v => (Number(v) > 0 ? iso(Number(v) * 1000) : null);
+  if (service === 'torbox') return result?.data?.premium_expires_at ? iso(result.data.premium_expires_at) : null;
+  if (service === 'realdebrid') return result?.expiration ? iso(result.expiration) : null;
+  if (service === 'premiumize') return unix(result?.premium_until);
+  if (service === 'alldebrid') return unix(result?.data?.user?.premiumUntil);
+  return null;
 }
 
 async function configureAioMetadata(preset, options) {
@@ -3607,10 +3619,123 @@ async function handleCheckSetup(body) {
   const aio = findAioAddon(addons);
   console.log(JSON.stringify({ event: 'check_setup_result', platform: auth.platform || 'stremio', ok: true, down: counts.down || 0, retired: counts.retired || 0 }));
   const aioParsed = aio && parseAioManifest(aio.transportUrl);
+  const watchly = await checkWatchlyAccess(list.find(isWatchlyAddon));
+  const metadataAddon = list.find(isAioMetadataAddon);
   return { ok: true, platform: auth.platform || 'stremio', total: list.length, checked: toCheck.length, counts,
+    duplicates: auth.platform === 'nuvio' ? [] : findDuplicateAddons(addons), watchly, hasAioMetadata: !!metadataAddon,
     hasAio: !!aio, aioManageable: !!aioParsed, aioUuid: aioParsed ? aioParsed.uuid : '', results,
     updates: auth.platform === 'nuvio' ? 0 : results.filter(r => r.update).length,
     sourceFingerprint: collectionFingerprint(addons) };
+}
+
+function isAioMetadataAddon(addon) {
+  return /aiometadata/i.test(String(addon?.manifest?.name || '') + ' ' + String(addon?.manifest?.id || '') + ' ' + String(addon?.transportUrl || ''));
+}
+// Complementos repetidos: mismo id de manifiesto instalado más de una vez (se conserva el primero).
+function findDuplicateAddons(addons) {
+  const groups = new Map();
+  addons.forEach(a => {
+    if (isSystemAddon(a)) return;
+    const id = String(a?.manifest?.id || '').trim().toLowerCase();
+    if (!id) return;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(a);
+  });
+  return [...groups.entries()].filter(([, list]) => list.length > 1)
+    .map(([id, list]) => ({ id, name: String(list[0]?.manifest?.name || id).slice(0, 60), count: list.length }));
+}
+// Watchly guarda la sesión de Stremio del usuario; si vence, sus filas responden 401 en la app.
+async function checkWatchlyAccess(addon) {
+  if (!addon) return { installed: false };
+  const base = addonBaseUrl(addon);
+  const catalog = (addon?.manifest?.catalogs || []).find(c => c?.type && c?.id);
+  if (!base || !catalog) return { installed: true, status: 'unknown' };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const url = base + '/catalog/' + encodeURIComponent(catalog.type) + '/' + encodeURIComponent(catalog.id) + '.json';
+    await assertPublicUrl(url);
+    const response = await fetch(url, { signal: controller.signal });
+    if (response.status === 401 || response.status === 403) return { installed: true, status: 'auth' };
+    if (!response.ok) return { installed: true, status: 'down' };
+    const data = await response.json().catch(() => null);
+    const count = Array.isArray(data?.metas) ? data.metas.length : 0;
+    return { installed: true, status: count ? 'ok' : 'empty', count };
+  } catch {
+    return { installed: true, status: 'down' };
+  } finally { clearTimeout(timer); }
+}
+
+// Guarda una colección cambiada con respaldo previo y comprueba que quedó escrita.
+async function saveCollectionWithBackup(auth, current, next) {
+  const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
+  const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
+  let after;
+  try { await setAddonCollection(auth, next); after = await getAddonCollection(auth); }
+  catch (error) {
+    if (auth.platform !== 'nuvio') throw error;
+    after = await getAddonCollection(auth);
+  }
+  const backup = await readBackup(backupId);
+  return { after, backupId, backupLabel: backupLabel(backup) };
+}
+
+// «Revisar y actualizar» (02-dic-2026): reconectar Watchly con la sesión actual.
+async function handleWatchlyReconnect(body) {
+  const options = normalizeOptions(body);
+  const auth = await resolveStremioAuth(options);
+  const current = await getAddonCollection(auth);
+  const index = current.findIndex(isWatchlyAddon);
+  if (index < 0) throw new Error('Esta cuenta no tiene Watchly instalado.');
+  const fresh = await createWatchlyAddon(options, auth);
+  const next = current.slice(); next[index] = fresh;
+  const saved = await saveCollectionWithBackup(auth, current, next);
+  const check = await checkWatchlyAccess(saved.after.find(isWatchlyAddon));
+  console.log(JSON.stringify({ event: 'watchly_reconnect_result', platform: auth.platform || 'stremio', ok: true, status: check.status }));
+  return { ok: true, watchly: check, backupId: saved.backupId, backupLabel: saved.backupLabel };
+}
+
+// «Revisar y actualizar»: AIOMetadata con una configuración nueva (la contraseña de la anterior no se guarda),
+// en el mismo lugar de la lista. No toca AIOStreams ni el resto.
+async function handleAioMetadataUpdate(body) {
+  const options = normalizeOptions(body);
+  const auth = await resolveStremioAuth(options);
+  const current = await getAddonCollection(auth);
+  const index = current.findIndex(isAioMetadataAddon);
+  if (index < 0) throw new Error('Esta cuenta no tiene AIOMetadata instalado.');
+  const preset = await fetchJson(PRESET_URL);
+  const fresh = await configureAioMetadata(preset, options);
+  const next = current.slice(); next[index] = fresh;
+  const saved = await saveCollectionWithBackup(auth, current, next);
+  const ok = saved.after.some(a => normalizeManifestUrl(a.transportUrl) === normalizeManifestUrl(fresh.transportUrl));
+  if (!ok) throw new Error('No se pudo comprobar el cambio; tu respaldo quedó guardado.');
+  console.log(JSON.stringify({ event: 'aiometadata_update_result', platform: auth.platform || 'stremio', ok: true,
+    tracking: !!(options.simklTokenId && options.simklTrack) || !!(options.malTokenId && options.malTrack) }));
+  return { ok: true, backupId: saved.backupId, backupLabel: saved.backupLabel,
+    tracking: { simkl: !!(options.simklTokenId && options.simklTrack), mal: !!(options.malTokenId && options.malTrack) } };
+}
+
+// Quita las copias repetidas (mismo id) y conserva la primera de cada una.
+async function handleRemoveDuplicates(body) {
+  const auth = await resolveStremioAuth(body);
+  const current = await getAddonCollection(auth);
+  if (body.sourceFingerprint && !fingerprintMatches(body.sourceFingerprint, current)) {
+    throw new Error('Los complementos cambiaron desde la revisión. Vuelve a revisar antes de quitar.');
+  }
+  const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(x => String(x).trim().toLowerCase()));
+  if (!ids.size) throw new Error('Elige al menos un complemento repetido');
+  const seen = new Set();
+  const next = current.filter(a => {
+    const id = String(a?.manifest?.id || '').trim().toLowerCase();
+    if (!ids.has(id) || isSystemAddon(a)) return true;
+    if (seen.has(id)) return false;
+    seen.add(id); return true;
+  });
+  const removed = current.length - next.length;
+  if (!removed) return { ok: true, removed: 0, total: current.length };
+  const saved = await saveCollectionWithBackup(auth, current, next);
+  console.log(JSON.stringify({ event: 'remove_duplicates_result', platform: auth.platform || 'stremio', ok: true, removed }));
+  return { ok: true, removed, total: saved.after.length, backupId: saved.backupId, backupLabel: saved.backupLabel };
 }
 
 // Probar la configuración: pide a AIOStreams y a un complemento de subtítulos de la cuenta una película
@@ -3848,6 +3973,9 @@ const ROUTES = {
   'POST /api/nuvio-apply-profiles': handleNuvioApplyProfiles,
   'POST /api/check-setup': handleCheckSetup,
   'POST /api/test-setup': handleTestSetup,
+  'POST /api/watchly-reconnect': handleWatchlyReconnect,
+  'POST /api/aiometadata-update': handleAioMetadataUpdate,
+  'POST /api/remove-duplicates': handleRemoveDuplicates,
   'POST /api/retry-skipped': handleRetrySkipped,
   'POST /api/remove-addons': handleRemoveAddons,
   'POST /api/refresh-addons': handleRefreshAddons,
@@ -3924,4 +4052,5 @@ function recordStep(pathname, body, ok, started, error, context) {
 module.exports = { configure, handleApi, WIZARD_VERSION, buildAioConfig, buildStandaloneAddons, normalizeOptions,
   languageProfile, backupCollection, readBackup, parseAioManifest, handleAioPush, createOrUpdateAio,
   handleTransferPreview, handleTransferApply, transferDesired, createWatchlyAddon, addonPlan,
+  debridExpiry, findDuplicateAddons, checkWatchlyAccess,
   _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon, _aioKeysFromConfig: aioKeysFromConfig, _normalizeOptions: normalizeOptions, _summarizeTestStreams: summarizeTestStreams, _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _buildAioConfig: buildAioConfig, _buildSubSenseAddon: buildSubSenseAddon, _buildSubMakerAddon: buildSubMakerAddon };
