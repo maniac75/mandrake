@@ -561,6 +561,12 @@ Código QR del enlace de Stremio	QR code for the Stremio link
 Copia tu configuración de complementos entre Stremio y Nuvio sin volver a instalar todo desde cero. El wizard respalda primero la cuenta de destino y reutiliza el mismo AIOStreams.	Copy your addon setup between Stremio and Nuvio without reinstalling everything from scratch. The wizard backs up the destination account first and reuses the same AIOStreams.
 Copiar configuración entre Stremio y Nuvio	Copy setup between Stremio and Nuvio
 Misma configuración en Stremio y Nuvio	Same setup in Stremio and Nuvio
+Usar en Stremio y Nuvio	Use in Stremio and Nuvio
+Deja Stremio y Nuvio con los mismos complementos sin configurar dos veces. La cuenta que conectaste en el paso 1 sirve de modelo y no se modifica.	Give Stremio and Nuvio the same add-ons without setting up twice. The account you connected in step 1 is the model and is not changed.
+Revisa qué se copiará	Review what will be copied
+Ver qué se copiará	See what will be copied
+Copia la configuración	Copy the setup
+Perfil de Nuvio donde copiar	Nuvio profile to copy into
 ¿Usas Stremio y Nuvio? Deja ambas apps con los mismos complementos sin configurar dos veces. Tu cuenta del paso 1 sirve de modelo y no se modifica; se configura tu cuenta de la otra app.	Use both Stremio and Nuvio? Give both apps the same addons without setting things up twice. Your step 1 account is the model and is not changed; your account in the other app is the one configured.
 Stremio → Nuvio	Stremio → Nuvio
 Nuvio → Stremio	Nuvio → Stremio
@@ -937,6 +943,16 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Configurar (Stremio|Nuvio) igual que (Stremio|Nuvio)$/,'Set up $1 the same as $2'],
     [/^Trakt conectado como @(.*?)\.$/,'Trakt connected as @$1.'],
     [/^Conectar cuenta de (Stremio|Nuvio)$/,'Connect $1 account'],
+    [/^Copiar a (Stremio|Nuvio)$/,'Copy to $1'],
+    [/^Entra a tu cuenta de (Stremio|Nuvio)$/,'Sign in to your $1 account'],
+    [/^Entrar a (Stremio|Nuvio)$/,'Sign in to $1'],
+    [/^Correo de (Stremio|Nuvio)$/,'$1 email'],
+    [/^Contraseña de (Stremio|Nuvio)$/,'$1 password'],
+    [/^¿Ya lo copiaste antes\? Comprobar si (Stremio|Nuvio) está igual$/,'Copied before? Check whether $1 matches'],
+    [/^✓ Entraste a (Stremio|Nuvio)\. Sigue con el paso 2: «Ver qué se copiará»\.$/,'✓ Signed in to $1. Continue with step 2: “See what will be copied”.'],
+    [/^(Stremio|Nuvio) no se modifica\. Antes de cambiar (Stremio|Nuvio), el wizard la respalda\. Cinemeta y Streailer no se copian porque Nuvio no los usa; AIOStreams y el resto quedan iguales\.$/,'$1 is not changed. Before changing $2, the wizard backs it up. Cinemeta and Streailer are not copied because Nuvio doesn\'t use them; AIOStreams and the rest stay the same.'],
+    [/^(Stremio|Nuvio) no se modifica\. Antes de cambiar (Stremio|Nuvio), el wizard la respalda\. Se conservan Cinemeta y Streailer si ya estaban en Stremio\.$/,'$1 is not changed. Before changing $2, the wizard backs it up. Cinemeta and Streailer are kept if Stremio already had them.'],
+    [/^✓ Listo\. Copia completada: (Stremio|Nuvio) → (Stremio|Nuvio)\. (Stremio|Nuvio) tiene (\d+) complementos verificados y utiliza el mismo AIOStreams\. (Stremio|Nuvio) quedó intacto\. Respaldo de (Stremio|Nuvio): (.*)\.$/,function(m,a,b,c,d,e,f,g){return '✓ Done. Copy complete: '+a+' → '+b+'. '+c+' has '+d+' verified addons and uses the same AIOStreams. '+e+' remained unchanged. '+f+' backup: '+(g==='guardado en este navegador'?'saved in this browser':g)+'.';}],
     [/^Comparar con (Stremio|Nuvio)$/,'Compare with $1'],
     [/^Respaldar (Stremio|Nuvio) y revisar$/,'Back up $1 and review'],
     [/^(Stremio|Nuvio) conectado\. Ahora respalda (Stremio|Nuvio) y revisa exactamente qué se copiará desde (Stremio|Nuvio)\.$/,'$1 connected. Now back up $2 and review exactly what will be copied from $3.'],

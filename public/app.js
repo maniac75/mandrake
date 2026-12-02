@@ -1456,32 +1456,33 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
   var panel=document.createElement('div');
   panel.className='note';
   panel.style.marginTop='18px';
-  panel.innerHTML='<h3>Configurar '+targetName+' igual que '+sourceName+'</h3>'+
-    '<p class="copyDirectionSummary"><b>Origen:</b> la cuenta de '+sourceName+' que ya conectaste. <b>Destino:</b> la cuenta de '+targetName+' que conectarás aquí. Al aplicar, la lista de complementos de '+targetName+' se reemplazará por una copia compatible de '+sourceName+'.</p>'+
-    (targetPlatform==='nuvio'
-      ?'<p class="small"><b>Adaptación para Nuvio:</b> Cinemeta y Streailer no se copian porque Nuvio no los utiliza. El resto, incluido AIOStreams, conserva sus mismas URL.</p>'
-      :'<p class="small"><b>Adaptación para Stremio:</b> se copian los complementos de Nuvio y se conservan Cinemeta y Streailer si ya estaban instalados en Stremio.</p>')+
-    '<div class="copySteps"><b>Cómo funciona</b><ol>'+
-      '<li>Conecta tu cuenta de '+targetName+'.</li>'+
-      '<li>El wizard crea y verifica un respaldo de '+targetName+' antes de modificarla.</li>'+
-      '<li>Revisa el plan: elige si conservas complementos que sólo tiene el destino y, en Nuvio, si agregas sus extras.</li>'+
-      '<li>Aplica la copia. '+sourceName+' permanece intacto y ambas apps usarán el mismo AIOStreams.</li>'+
-    '</ol></div>'+
-    '<button class="secondary" type="button" id="transferOpen">Configurar mi '+targetName+'</button>'+
-    '<div id="transferForm" hidden style="margin-top:14px">'+
-      '<div class="row"><div class="field"><label for="transferEmail">Correo de '+targetName+'</label><input id="transferEmail" type="email" autocomplete="username"></div>'+
-      '<div class="field"><label for="transferPassword">Contraseña de '+targetName+'</label><input id="transferPassword" type="password" autocomplete="current-password"></div></div>'+
-      (targetPlatform==='nuvio'?'<div class="field" id="transferProfileField" hidden><label for="transferProfile">Perfil de Nuvio</label><select id="transferProfile"></select></div>':'')+
-      '<div class="actions"><button class="secondary" type="button" id="transferConnect">Conectar cuenta de '+targetName+'</button>'+
-      '<button class="secondary" type="button" id="transferCheck" disabled>Comparar con '+targetName+'</button><button class="secondary" type="button" id="transferPreview" disabled>Respaldar '+targetName+' y revisar</button></div>'+
-      '<div id="transferStatus" class="small" role="status" style="margin-top:12px"></div>'+
-      '<div id="transferPlan" hidden style="margin-top:12px"></div></div>';
+  // Rediseño 02-dic-2026 (pedido del autor: no se entendía qué hacer ni qué botón apretar): tres pasos numerados,
+  // un solo botón principal a la vez y, al terminar, «Listo» con botón para cerrar.
+  panel.className='copyFlow';
+  panel.innerHTML='<h3>Copiar a '+targetName+'</h3>'+
+    '<p class="small">'+sourceName+' no se modifica. Antes de cambiar '+targetName+', el wizard la respalda.'+
+      (targetPlatform==='nuvio'?' Cinemeta y Streailer no se copian porque Nuvio no los usa; AIOStreams y el resto quedan iguales.':' Se conservan Cinemeta y Streailer si ya estaban en Stremio.')+'</p>'+
+    '<button class="secondary" type="button" id="transferOpen" hidden>Configurar mi '+targetName+'</button>'+
+    '<div id="transferForm">'+
+      '<div class="copyStep" id="copyStep1"><div class="copyStepHead"><span class="copyNum">1</span><b>Entra a tu cuenta de '+targetName+'</b></div>'+
+        '<div class="row"><div class="field"><label for="transferEmail">Correo de '+targetName+'</label><input id="transferEmail" type="email" autocomplete="username"></div>'+
+        '<div class="field"><label for="transferPassword">Contraseña de '+targetName+'</label><input id="transferPassword" type="password" autocomplete="current-password"></div></div>'+
+        (targetPlatform==='nuvio'?'<div class="field" id="transferProfileField" hidden><label for="transferProfile">Perfil de Nuvio donde copiar</label><select id="transferProfile"></select></div>':'')+
+        '<div class="actions"><button class="primary" type="button" id="transferConnect">Entrar a '+targetName+'</button></div></div>'+
+      '<div class="copyStep" id="copyStep2" aria-disabled="true"><div class="copyStepHead"><span class="copyNum">2</span><b>Revisa qué se copiará</b></div>'+
+        '<div class="actions"><button class="primary" type="button" id="transferPreview" disabled>Ver qué se copiará</button>'+
+        '<button class="linkButton" type="button" id="transferCheck" disabled>¿Ya lo copiaste antes? Comprobar si '+targetName+' está igual</button></div></div>'+
+      '<div class="copyStep" id="copyStep3" aria-disabled="true"><div class="copyStepHead"><span class="copyNum">3</span><b>Copia la configuración</b></div>'+
+        '<div id="transferPlan" hidden></div></div>'+
+      '<div id="transferStatus" class="small" role="status" style="margin-top:12px"></div></div>';
   box.appendChild(panel);
   panel.querySelector('#transferOpen').hidden=true;
   panel.querySelector('#transferForm').hidden=false;
   var form=panel.querySelector('#transferForm'),status=panel.querySelector('#transferStatus');
   var connect=panel.querySelector('#transferConnect'),preview=panel.querySelector('#transferPreview'),check=panel.querySelector('#transferCheck');
   var plan=panel.querySelector('#transferPlan'), connectedTarget=null, transferBackup='';
+  function stepState(n,state){var el=panel.querySelector('#copyStep'+n);if(!el)return;el.classList.toggle('done',state==='done');el.setAttribute('aria-disabled',state==='off'?'true':'false');}
+  function reveal(el){try{el.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(_){}}
   panel.querySelector('#transferOpen').addEventListener('click',function(){
     form.hidden=false;this.hidden=true;
   });
@@ -1492,7 +1493,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
       authKey:'',
       profileId:targetPlatform==='nuvio'?Number(panel.querySelector('#transferProfile')?.value||0):0};
   }
-  form.addEventListener('input',function(e){if(plan.contains(e.target))return;connectedTarget=null;transferBackup='';preview.disabled=true;check.disabled=true;plan.hidden=true;});
+  form.addEventListener('input',function(e){if(plan.contains(e.target))return;connectedTarget=null;transferBackup='';preview.disabled=true;check.disabled=true;plan.hidden=true;stepState(1,'on');stepState(2,'off');stepState(3,'off');connect.className='primary';});
   form.addEventListener('change',function(e){if(plan.contains(e.target))return;transferBackup='';plan.hidden=true;});
   connect.addEventListener('click',async function(){
     var auth=targetAuth();
@@ -1514,7 +1515,9 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
       }
       connectedTarget=targetAuth();
       preview.disabled=false;check.disabled=false;
-      status.textContent=targetName+' conectado. Ahora respalda '+targetName+' y revisa exactamente qué se copiará desde '+sourceName+'.';
+      stepState(1,'done');stepState(2,'on');connect.className='secondary';
+      status.textContent='✓ Entraste a '+targetName+'. Sigue con el paso 2: «Ver qué se copiará».';
+      reveal(panel.querySelector('#copyStep2'));
     }catch(error){status.textContent='No se pudo conectar: '+error.message;}
     finally{setBusy(connect,false);}
   });
@@ -1536,7 +1539,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
     try{
       var result=await post('/api/transfer-preview',{source:sourceAuth,sourceFingerprint:sourceFingerprint,target:target});
       transferBackup=result.backupId;
-      plan.hidden=false;
+      plan.hidden=false;stepState(2,'done');stepState(3,'on');
       var tmdbForm=document.getElementById('tmdbMode').value==='personal'?document.getElementById('tmdbKey').value.trim():'';
       var extras=(result.targetOnly||[]);
       plan.innerHTML='<div class="note"><b>Respaldo de '+targetName+' creado y verificado.</b><p>Al aplicar, '+targetName+' reemplazará su lista actual ('+
@@ -1549,8 +1552,9 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
           '<div class="check"><input id="transferCollections" type="checkbox" checked><label for="transferCollections"><b>Colecciones de inicio</b><div class="small">Filas Ver ahora, Géneros, Décadas, Temáticas e Internacional. Reemplaza las colecciones actuales del perfil; quedan en el respaldo.</div></label></div>'+
           (tmdbForm?'<div class="check"><input id="transferFranchises" type="checkbox" checked><label for="transferFranchises"><b>Franquicias</b><div class="small">Fila con sagas como Star Wars o Marvel, usando tu clave de TMDB.</div></label></div>':'')+
           '</div></div>':'')+
-        '<button class="primary" type="button" id="transferApply">Configurar '+targetName+' igual que '+sourceName+'</button></div>';
-      status.textContent='Revisa el cambio antes de aplicarlo. Sólo se modificará '+targetName+'; '+sourceName+' permanecerá intacto.';
+        '<button class="primary" type="button" id="transferApply">Copiar a '+targetName+'</button></div>';
+      status.textContent='';
+      reveal(plan);
       plan.querySelector('#transferApply').addEventListener('click',async function(){
         if(!confirm('¿Copiar la configuración de '+sourceName+' a '+targetName+'? Se reemplazará la lista de '+targetName+'; su respaldo ya está guardado y '+sourceName+' no se modificará.'))return;
         var button=this;
@@ -1563,11 +1567,10 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
             includeFranchises:!!(plan.querySelector('#transferFranchises')&&plan.querySelector('#transferFranchises').checked),
             tmdbKey:tmdbForm,
             language:document.getElementById('language').value});
-          form.querySelector('.row').hidden=true;
-          if(panel.querySelector('#transferProfileField'))panel.querySelector('#transferProfileField').hidden=true;
-          form.querySelector('.actions').hidden=true;
+          form.querySelectorAll('.copyStep').forEach(function(x){x.hidden=true;});
           plan.hidden=true;
-          status.textContent='Copia completada: '+sourceName+' → '+targetName+'. '+targetName+' tiene '+applied.total+
+          status.className='copyDone';
+          status.textContent='✓ Listo. Copia completada: '+sourceName+' → '+targetName+'. '+targetName+' tiene '+applied.total+
             ' complementos verificados y utiliza el mismo AIOStreams. '+sourceName+' quedó intacto. Respaldo de '+targetName+': '+(localBackupLabel(applied.backupLabel)||'guardado en este navegador')+'.';
           if(applied.collections&&applied.collections.applied){
             var collectionsNote=document.createElement('div');collectionsNote.className='small';
@@ -1580,7 +1583,11 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
           download.style.marginTop='10px';
           download.textContent='Descargar lista de '+targetName;
           download.addEventListener('click',function(){downloadJsonFile(targetName+'-complementos.json',applied.addons);});
-          panel.appendChild(download);
+          var finish=document.createElement('div');finish.className='actions';finish.style.marginTop='14px';
+          var closeBtn=document.createElement('button');closeBtn.className='primary';closeBtn.type='button';closeBtn.textContent='Cerrar';
+          closeBtn.addEventListener('click',function(){var d=document.getElementById('copyAccountsDialog');if(d&&d.open)d.close();});
+          download.style.marginTop='0';finish.appendChild(closeBtn);finish.appendChild(download);panel.appendChild(finish);
+          reveal(finish);
         }catch(error){status.textContent='No se completó la instalación en '+targetName+': '+error.message;}
         finally{setBusy(button,false);}
       });

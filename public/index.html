@@ -276,8 +276,8 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
 </style>
 <link rel="stylesheet" href="/polish.css" id="lightTheme">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/afiche.css?v=0467">
-<script src="/theme.js?v=0467"></script>
+<link rel="stylesheet" href="/afiche.css?v=0472">
+<script src="/theme.js?v=0472"></script>
 </head>
 <body>
 <div class="wrap">
@@ -305,13 +305,8 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
 </div>
 
 <dialog id="copyAccountsDialog" class="toolDialog" aria-labelledby="copyAccountsTitle">
-  <div class="dialogHeader"><h2 id="copyAccountsTitle">Misma configuración en Stremio y Nuvio</h2><button class="secondary" type="button" id="closeCopyAccounts">Cerrar ✕</button></div>
-  <p class="copyLead">¿Usas Stremio y Nuvio? Deja ambas apps con los mismos complementos sin configurar dos veces. Tu cuenta del paso 1 sirve de modelo y no se modifica; se configura tu cuenta de la otra app.</p>
-  <div class="copyRoutes">
-    <div class="copyRoute"><b>Stremio → Nuvio</b><span>Copia los complementos de Stremio a Nuvio y reutiliza exactamente el mismo AIOStreams. Cinemeta y Streailer se omiten porque Nuvio no los usa.</span></div>
-    <div class="copyRoute"><b>Nuvio → Stremio</b><span>Copia los complementos de Nuvio a Stremio y conserva Cinemeta y Streailer si ya estaban instalados en Stremio.</span></div>
-  </div>
-  <div class="copySafety"><b>Protección:</b> antes de cambiar la cuenta de destino, el wizard crea y verifica un respaldo de esa cuenta. La cuenta de origen nunca se modifica. Si la copia falla, intenta restaurar el destino.</div>
+  <div class="dialogHeader"><h2 id="copyAccountsTitle">Usar en Stremio y Nuvio</h2><button class="secondary" type="button" id="closeCopyAccounts">Cerrar ✕</button></div>
+  <p class="copyLead">Deja Stremio y Nuvio con los mismos complementos sin configurar dos veces. La cuenta que conectaste en el paso 1 sirve de modelo y no se modifica.</p>
   <div id="copyAccountsContent"></div>
 </dialog>
 <nav class="steps" aria-label="Progreso del asistente"><button type="button" data-goto="1" data-short="Cuenta" class="active"><span>1</span><b>Cuenta</b></button><button type="button" data-goto="2" data-short="Respaldo" disabled><span>·</span><b>Respaldo</b></button><button type="button" data-goto="3" data-short="Prefs." disabled><span>2</span><b>Preferencias</b></button><button type="button" data-goto="4" data-short="Complem." disabled><span>3</span><b>Complementos</b></button><button type="button" data-goto="5" data-short="Revisar" disabled><span>4</span><b>Revisar</b></button></nav>
