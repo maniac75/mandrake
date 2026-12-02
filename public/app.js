@@ -446,6 +446,7 @@ function collect(){
     simklWatching:document.getElementById('simklWatching').checked,simklPlan:document.getElementById('simklPlan').checked,simklUpNext:document.getElementById('simklUpNext').checked,
     malTokenId:document.getElementById('malTokenKey').value.trim(),
     malWatching:document.getElementById('malWatching').checked,malPlan:document.getElementById('malPlan').checked,
+    simklTrack:document.getElementById('simklTrack').checked,malTrack:document.getElementById('malTrack').checked,libraryToWatchlist:document.getElementById('libraryToWatchlist').checked,
     nuvioCollectionLayout:collectionLayoutPayload(),
     profileMode:document.getElementById('profileMode').value,
     instanceMode:document.getElementById('instanceMode').value,
@@ -793,6 +794,7 @@ function syncSimpleTmdb(){
 function syncTraktChoices(){
   document.getElementById('traktCatalogChoices').hidden=!document.getElementById('traktTokenKey').value.trim();
   ['simkl','mal'].forEach(function(p){document.getElementById(p+'TokenKeyChoices').hidden=!document.getElementById(p+'TokenKey').value.trim();});
+  document.getElementById('trackerSyncChoices').hidden=!(document.getElementById('simklTokenKey').value.trim()||document.getElementById('malTokenKey').value.trim());
 }
 document.querySelectorAll('.tokenPaste').forEach(function(button){
   button.addEventListener('click',async function(){

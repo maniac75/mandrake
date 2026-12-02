@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.46.7';
+const WIZARD_VERSION = '0.47.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -1462,6 +1462,22 @@ async function configureAioMetadata(preset, options) {
       }
     }
   }
+  // Seguimiento de lo que se ve (pedido del autor, 02-dic-2026): AIOMetadata recibe de Stremio los eventos del
+  // reproductor y de la biblioteca (recursos «player» y «library» del manifiesto) y los anota en Simkl / MyAnimeList.
+  // «Cuenta como visto» = al terminarlo (playbackReporting), pasado el 80 % del video.
+  const trackSimkl = !!options.simklTokenId && options.simklTrack;
+  const trackMal = !!options.malTokenId && options.malTrack;
+  config.simklWatchTracking = trackSimkl;
+  config.malWatchTracking = trackMal;
+  if (trackSimkl || trackMal) {
+    config.playbackReporting = true;
+    config.stremioScrobbling = true;
+    config.stremioScrobblingSince = config.stremioScrobblingSince || Date.now();
+    config.stremioLibraryWatchlist = !!options.libraryToWatchlist;
+  } else {
+    config.stremioScrobbling = false;
+    config.stremioLibraryWatchlist = false;
+  }
   config.search = config.search || {};
   config.search.ai_enabled = !!options.geminiKey;
   if (options.geminiKey) {
@@ -2457,6 +2473,7 @@ function normalizeOptions(body) {
     simklWatching: body.simklWatching !== false, simklPlan: body.simklPlan !== false, simklUpNext: body.simklUpNext !== false,
     malTokenId: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.malTokenId || '').trim()) ? String(body.malTokenId).trim() : '',
     malWatching: body.malWatching !== false, malPlan: body.malPlan !== false,
+    simklTrack: body.simklTrack !== false, malTrack: body.malTrack !== false, libraryToWatchlist: body.libraryToWatchlist !== false,
     traktWatchlist: body.traktWatchlist !== false,
     anime: body.anime === true,
     nuvioCollections: body.nuvioCollections !== false,
