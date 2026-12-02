@@ -1905,10 +1905,11 @@ function reviewDiagnosticsHtml(d){
     var w=d.watchly.status,wl;
     if(w==='ok')wl=reviewLine('✓','Watchly funciona: sus recomendaciones cargan.');
     else if(w==='auth')wl=reviewLine('✗','Watchly perdió el acceso a tu historial: sus filas salen con error 401.');
+    else if(w==='nocatalogs')wl=reviewLine('✗','Watchly está instalado pero sin filas: no aparece en el inicio. Reconéctalo para recuperarlas.');
     else if(w==='empty')wl=reviewLine('ⓘ','Watchly responde, pero su primera fila vino vacía. Si sigue así, reconéctalo.');
     else wl=reviewLine('⚠','Watchly no respondió ahora. Si sus filas fallan en la app, reconéctalo.');
     h+='<div class="reviewBlock" id="watchlyBlock"><b>Watchly (recomendaciones)</b><div class="small" id="watchlyState">'+wl+'</div>'+
-      (w!=='ok'?'<div class="actions"><button class="'+(w==='auth'?'primary':'secondary')+'" type="button" id="watchlyReconnectBtn">Reconectar Watchly (con respaldo)</button></div>':'')+'</div>';
+      (w!=='ok'?'<div class="actions"><button class="'+(w==='auth'||w==='nocatalogs'?'primary':'secondary')+'" type="button" id="watchlyReconnectBtn">Reconectar Watchly (con respaldo)</button></div>':'')+'</div>';
   }
   h+='<div class="reviewBlock"><b>Tus claves y conexiones</b><div id="reviewKeys" class="small"></div></div>';
   if(d.duplicates&&d.duplicates.length){

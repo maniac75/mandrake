@@ -527,6 +527,7 @@ Watchly (recomendaciones)	Watchly (recommendations)
 ⓘ Watchly responde, pero su primera fila vino vacía. Si sigue así, reconéctalo.	ⓘ Watchly answers, but its first row came back empty. If it stays that way, reconnect it.
 ⚠ Watchly no respondió ahora. Si sus filas fallan en la app, reconéctalo.	⚠ Watchly did not answer now. If its rows fail in the app, reconnect it.
 Reconectar Watchly (con respaldo)	Reconnect Watchly (with backup)
+✗ Watchly está instalado pero sin filas: no aparece en el inicio. Reconéctalo para recuperarlas.	✗ Watchly is installed but has no rows: it does not show on the home screen. Reconnect it to get them back.
 Reconectando…	Reconnecting…
 Tus claves y conexiones	Your keys and connections
 Complementos repetidos	Duplicate add-ons

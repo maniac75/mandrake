@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.48.0';
+const WIZARD_VERSION = '0.48.1';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -2297,8 +2297,14 @@ async function createWatchlyAddon(options, auth) {
   }, 30000);
   const url = String(data?.manifestUrl || '');
   if (!/^https:\/\/[^/]+\/.+\/manifest\.json$/i.test(url)) throw new Error('Watchly no devolvió una URL de instalación');
-  const manifest = await fetchJson(url, {}, 25000);
+  let manifest = await fetchJson(url, {}, 25000);
   if (!manifest?.id) throw new Error('El manifiesto de Watchly no es válido');
+  // Recién configurado, Watchly puede tardar unos segundos en armar sus filas: se espera y se vuelve a pedir una vez.
+  if (!(manifest.catalogs || []).length) {
+    await new Promise(r => setTimeout(r, 5000));
+    const again = await fetchJson(url, {}, 25000).catch(() => null);
+    if (again?.id && (again.catalogs || []).length) manifest = again;
+  }
   return { transportUrl: url, transportName: 'http', manifest };
 }
 
@@ -3459,6 +3465,9 @@ function manifestShape(m) {
 }
 function manifestUpdate(stored, live) {
   if (!stored || !live || String(stored.id || '') !== String(live.id || '')) return null;
+  // Un manifiesto que perdió todos sus catálogos suele ser un error temporal del servicio (Watchly lo entrega vacío
+  // si no pudo leer el historial): no se ofrece como «versión nueva» porque borraría las filas del inicio.
+  if ((stored.catalogs || []).length && !(live.catalogs || []).length) return null;
   const from = String(stored.version || ''), to = String(live.version || '');
   if (from !== to) return { from, to };
   if (manifestShape(stored) !== manifestShape(live)) return { from, to, contentOnly: true };
@@ -3649,7 +3658,8 @@ async function checkWatchlyAccess(addon) {
   if (!addon) return { installed: false };
   const base = addonBaseUrl(addon);
   const catalog = (addon?.manifest?.catalogs || []).find(c => c?.type && c?.id);
-  if (!base || !catalog) return { installed: true, status: 'unknown' };
+  if (!base) return { installed: true, status: 'unknown' };
+  if (!catalog) return { installed: true, status: 'nocatalogs' };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
