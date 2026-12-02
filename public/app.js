@@ -2735,8 +2735,12 @@ async function setupAioUpdate(d){
   mirror.addEventListener('input',function(){main.value=mirror.value;main.dispatchEvent(new Event('input'));});
   mirror.addEventListener('blur',function(){main.dispatchEvent(new Event('blur'));});
   main.addEventListener('input',function(){if(mirror.value!==main.value)mirror.value=main.value;});
-  var copyStatus=function(){mirrorStatus.textContent=status.textContent;mirrorStatus.className=status.className;};
-  if(window.MutationObserver)new MutationObserver(copyStatus).observe(status,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});
+  // Copia también el color del texto y el ✓/✗ del campo (antes sólo el texto: en el espejo no se veía en verde).
+  var copyStatus=function(){mirrorStatus.textContent=status.textContent;mirrorStatus.className=status.className;mirrorStatus.setAttribute('style',status.getAttribute('style')||'');
+    if(main.dataset.keyCheck)mirror.dataset.keyCheck=main.dataset.keyCheck;else delete mirror.dataset.keyCheck;};
+  if(window.MutationObserver){new MutationObserver(copyStatus).observe(status,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+    new MutationObserver(copyStatus).observe(main,{attributes:true,attributeFilter:['data-key-check']});}
+  copyStatus();
 })();
 
 // ---- Borrador: lo elegido (sin claves) se guarda en este navegador para no perderlo si la pestaña se recarga ----
