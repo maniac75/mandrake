@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.47.3';
+const WIZARD_VERSION = '0.47.4';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -2262,6 +2262,8 @@ async function createWatchlyAddon(options, auth) {
     popularity: 'balanced',
     sorting_order: 'default'
   };
+  // Clave TMDB propia (v3): sin ella Watchly usa la clave compartida del servidor y sus filas pueden salir vacías.
+  if (options.tmdbMode === 'personal' && options.tmdbKey && !options.tmdbKey.startsWith('eyJ')) payload.tmdb_api_key = options.tmdbKey;
   if (auth?.platform === 'nuvio') {
     if (!auth.nuvioSession?.refreshToken) throw new Error('Nuvio no entregó una sesión renovable para Watchly');
     Object.assign(payload, {
