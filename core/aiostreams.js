@@ -1,0 +1,625 @@
+// AIOStreams: plantilla Tamtaro, armado de la configuración y creación o actualización en la instancia.
+import BASELINE from '../data/aio-baseline.js';
+import { AIO_BASE, AIO_HOSTS, REMOVE, SUBTITLE_CODES, TAMTARO_URL, isOwnAioBase, logError } from './config.js';
+import { deepClone, deepMerge, fetchJson, randomSecret } from './accounts.js';
+import { findAioAddon } from './setup.js';
+
+function getNested(obj, key) {
+  let cur = obj;
+  for (const part of String(key).split('.')) {
+    if (cur === null || cur === undefined || typeof cur !== 'object') return undefined;
+    cur = cur[part];
+  }
+  return cur;
+}
+
+function jsString(value) {
+  if (value === null || value === undefined) return '';
+  if (Array.isArray(value)) return value.map(jsString).join(',');
+  if (typeof value === 'object') return '[object Object]';
+  return String(value);
+}
+
+function truthy(value) {
+  return value !== undefined &&
+    value !== null &&
+    value !== '' &&
+    value !== false &&
+    !(Array.isArray(value) && value.length === 0);
+}
+
+function evaluateCondition(condition, inputs, services) {
+  const trimmed = String(condition || '').trim();
+  const orParts = trimmed.split(/ or (?=!?(?:inputs|services)\b)/);
+  if (orParts.length > 1) return orParts.some(p => evaluateCondition(p.trim(), inputs, services));
+  const xorParts = trimmed.split(/ xor (?=!?(?:inputs|services)\b)/);
+  if (xorParts.length > 1) return xorParts.filter(p => evaluateCondition(p.trim(), inputs, services)).length % 2 === 1;
+  const andParts = trimmed.split(/ and (?=!?(?:inputs|services)\b)/);
+  if (andParts.length > 1) return andParts.every(p => evaluateCondition(p.trim(), inputs, services));
+
+  const negated = trimmed.startsWith('!');
+  const expr = negated ? trimmed.slice(1).trim() : trimmed;
+  let result = false;
+
+  const num = expr.match(/^(\w+)\.(.+?)\s+(>=|<=|>|<)\s+(-?\d+(?:\.\d+)?)$/);
+  if (num) {
+    const [, ns, key, op, rhsRaw] = num;
+    if (ns === 'inputs') {
+      const lhs = Number(getNested(inputs, key));
+      const rhs = Number(rhsRaw);
+      if (!Number.isNaN(lhs)) {
+        result = op === '>=' ? lhs >= rhs :
+          op === '<=' ? lhs <= rhs :
+          op === '>' ? lhs > rhs : lhs < rhs;
+      }
+    }
+    return negated ? !result : result;
+  }
+
+  const op = expr.match(/^(\w+)\.(.+?)\s+(==|!=|includes)\s+(.+)$/);
+  if (op) {
+    const [, ns, key, operator, rhsRaw] = op;
+    if (ns === 'inputs') {
+      const lhs = getNested(inputs, key);
+      const rhs = rhsRaw.trim();
+      if (operator === '==') result = jsString(lhs) === rhs;
+      else if (operator === '!=') result = jsString(lhs) !== rhs;
+      else if (Array.isArray(lhs)) result = lhs.includes(rhs);
+      else if (typeof lhs === 'string') result = lhs.includes(rhs);
+    }
+    return negated ? !result : result;
+  }
+
+  const dot = expr.indexOf('.');
+  if (dot === -1) {
+    result = expr === 'services' ? services.length > 0 : false;
+    return negated ? !result : result;
+  }
+
+  const ns = expr.slice(0, dot);
+  const key = expr.slice(dot + 1);
+  if (ns === 'inputs') result = truthy(getNested(inputs, key));
+  else if (ns === 'services') result = services.includes(key);
+  return negated ? !result : result;
+}
+
+function resolveRef(ref, inputs, services) {
+  const value = String(ref || '').trim();
+  if (value === 'services') return services.slice();
+  if (value.startsWith('inputs.')) return getNested(inputs, value.slice(7));
+  if (value.startsWith('services.')) return services.includes(value.slice(9));
+  return undefined;
+}
+
+function applyTemplate(value, inputs, services) {
+  if (Array.isArray(value)) {
+    const out = [];
+    for (const item of value) {
+      if (item && typeof item === 'object' && '__if' in item &&
+          !evaluateCondition(item.__if, inputs, services)) continue;
+
+      if (item && typeof item === 'object' && '__if' in item) {
+        const rest = { ...item };
+        delete rest.__if;
+        if ('__value' in rest) {
+          const v = applyTemplate(rest.__value, inputs, services);
+          if (Array.isArray(v)) out.push(...v); else out.push(v);
+          continue;
+        }
+        const v = applyTemplate(rest, inputs, services);
+        if (Array.isArray(v)) out.push(...v); else out.push(v);
+        continue;
+      }
+
+      if (item && typeof item === 'object' && '__value' in item) {
+        const v = applyTemplate(item.__value, inputs, services);
+        if (Array.isArray(v)) out.push(...v); else out.push(v);
+        continue;
+      }
+
+      const v = applyTemplate(item, inputs, services);
+      if (Array.isArray(v)) out.push(...v); else out.push(v);
+    }
+    return out;
+  }
+
+  if (value && typeof value === 'object') {
+    if ('__switch' in value) {
+      const resolved = resolveRef(value.__switch, inputs, services);
+      const key = resolved === undefined || resolved === null ? null : String(resolved);
+      const chosen = key !== null && value.cases && key in value.cases ?
+        value.cases[key] : (value.default ?? null);
+      return applyTemplate(chosen, inputs, services);
+    }
+    if ('__if' in value && '__value' in value) {
+      return evaluateCondition(value.__if, inputs, services) ?
+        applyTemplate(value.__value, inputs, services) : REMOVE;
+    }
+    if (value.__remove === true) return REMOVE;
+
+    const out = {};
+    for (const [key, child] of Object.entries(value)) {
+      const v = applyTemplate(child, inputs, services);
+      if (v !== REMOVE) out[key] = v;
+    }
+    return out;
+  }
+
+  if (typeof value === 'string') {
+    if (value === '{{services}}') return services.slice();
+    const single = value.match(/^\{\{(inputs|services)\.([^}]+)\}\}$/);
+    if (single) {
+      const [, ns, key] = single;
+      if (ns === 'inputs') {
+        const v = getNested(inputs, key);
+        return v === undefined || v === null ? '' : v;
+      }
+      if (key.includes('.')) return '{{services.' + key + '}}';
+      return services.includes(key);
+    }
+    return value
+      .replace(/\{\{services\}\}/g, services.join(','))
+      .replace(/\{\{(inputs|services)\.([^}]+)\}\}/g, (_, ns, key) => {
+        if (ns === 'inputs') {
+          const v = getNested(inputs, key);
+          return v === undefined || v === null ? '' : String(v);
+        }
+        if (key.includes('.')) return '{{services.' + key + '}}';
+        return String(services.includes(key));
+      });
+  }
+  return value;
+}
+
+function resolveCredentials(value, credentialValues) {
+  if (typeof value === 'string') {
+    return value.replace(
+      /\{\{services\.(\w[\w-]*)\.(\w[\w-]*)\}\}/g,
+      (_, serviceId, credKey) => credentialValues['service_' + serviceId + '_' + credKey] || ''
+    );
+  }
+  if (Array.isArray(value)) return value.map(v => resolveCredentials(v, credentialValues));
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [key, child] of Object.entries(value)) out[key] = resolveCredentials(child, credentialValues);
+    return out;
+  }
+  return value;
+}
+
+function defaultsFromInputs(options) {
+  const out = {};
+  for (const option of options || []) {
+    if (!option || typeof option !== 'object' || !option.id) continue;
+    if (option.type === 'alert' || option.type === 'socials') continue;
+    if (option.type === 'subsection') {
+      const sub = defaultsFromInputs(option.subOptions || []);
+      if (Object.keys(sub).length) out[option.id] = sub;
+      else if ('default' in option) out[option.id] = deepClone(option.default);
+    } else if ('default' in option) {
+      out[option.id] = deepClone(option.default);
+    }
+  }
+  return out;
+}
+
+function dedupeConfig(config) {
+  if (Array.isArray(config.preferredLanguages)) {
+    config.preferredLanguages = [...new Set(config.preferredLanguages)];
+  }
+  const sort = config.sortCriteria || {};
+  for (const bucket of Object.keys(sort)) {
+    if (!Array.isArray(sort[bucket])) continue;
+    const seen = new Set();
+    sort[bucket] = sort[bucket].filter(item => {
+      const key = item && item.key;
+      if (!key) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  return config;
+}
+
+function subtitleCodesFor(names) {
+  const codes = [];
+  for (const name of names) {
+    const code = SUBTITLE_CODES[name];
+    if (code && !codes.includes(code)) codes.push(code);
+    if (name === 'Spanish' && !codes.includes('sp')) codes.push('sp');
+  }
+  return codes.length ? codes : ['en'];
+}
+
+// Perfil de idioma para AIOStreams. options.audioLanguages / subtitleLanguages (avanzado) reemplazan
+// el orden por defecto del idioma principal.
+function languageProfile(language, options) {
+  const map = {
+    // Español: audio original primero (casi siempre inglés) y el doblaje después; subtítulos en español
+    // (pedido del autor, 01-dic-2026: la mayoría de las películas son en inglés y prefiere el audio original).
+    'es-MX': { required: ['English', 'Latino', 'Spanish'], subtitles: ['Latino', 'Spanish', 'English'] },
+    'es-ES': { required: ['English', 'Spanish'], subtitles: ['Spanish', 'English'] },
+    'en': { required: ['English'], subtitles: ['English'] },
+    'pt-BR': { required: ['Portuguese (Brazil)', 'Portuguese'], subtitles: ['Portuguese (Brazil)', 'Portuguese', 'English'] },
+    'pt-PT': { required: ['Portuguese', 'Portuguese (Brazil)'], subtitles: ['Portuguese', 'Portuguese (Brazil)', 'English'] },
+    'fr': { required: ['French'], subtitles: ['French', 'English'] },
+    'it': { required: ['Italian'], subtitles: ['Italian', 'English'] },
+    'de': { required: ['German'], subtitles: ['German', 'English'] },
+    'nl': { required: ['Dutch'], subtitles: ['Dutch', 'English'] }
+  };
+  const base = map[language] || map['es-MX'];
+  const audio = options?.audioLanguages?.length ? options.audioLanguages : base.required;
+  const subtitles = options?.subtitleLanguages?.length ? options.subtitleLanguages : base.subtitles;
+  const codes = subtitleCodesFor(subtitles);
+  // es-MX conserva su lista probada de códigos (incluye «sp»).
+  return {
+    required: [...audio],
+    subtitles: [...subtitles],
+    primary: audio[0],
+    subtitleCodes: language === 'es-MX' && !options?.subtitleLanguages?.length ? ['ea', 'es', 'sp', 'en'] : codes
+  };
+}
+
+function buildTamtaroInputs(template, options) {
+  const inputs = defaultsFromInputs(template?.metadata?.inputs || []);
+  const lang = languageProfile(options.language, options);
+  const hasDebrid = options.debrids.length > 0;
+
+  inputs.languages = lang.required;
+  inputs.strictLanguage = false;
+  inputs.subtitles = lang.subtitles;
+  inputs.addonPreset = 'default';
+  inputs.includeAddon = {
+    ...(inputs.includeAddon || {}),
+    timeout: 5000,
+    noAnime: options.anime === false,
+    httpAddons: true,
+    kdramaAddons: false,
+    debridio: Boolean(options.debridioKey),
+    p2pAddons: !hasDebrid,
+    subtitleLanguages: lang.subtitleCodes
+  };
+  inputs.formatterChoice = 'Tamtaro (Default)';
+  inputs.sorting = {
+    ...(inputs.sorting || {}),
+    '1080PRemuxBoost': 'default',
+    library: 'default',
+    selScore: 'default',
+    language: 'default',
+    subtitle: 'default',
+    subLevels: 'default'
+  };
+  inputs.torboxTier = 'nonPro';
+  inputs.coreFilterNonUsenet = 3;
+  inputs.coreFilterUsenet = 3;
+  inputs.coreFilterPriority = 'Merged';
+  inputs.variants = 'includeVariants';
+  inputs.deviceExclude = options.no4k ? ['4k'] : [];
+  inputs.LanguagePassthrough = {
+    ...(inputs.LanguagePassthrough || {}),
+    language: lang.primary,
+    languageAmount: 5,
+    languagePin: false,
+    languageAnimeOnly: false,
+    subLanguage: 'none',
+    subLanguageAmount: 5,
+    subLanguagePin: false,
+    subLanguageAnimeOnly: false
+  };
+  inputs.misc = {
+    ...(inputs.misc || {}),
+    keepScore: false,
+    ignoreRSE: false,
+    showStats: false,
+    digitalRelease: false,
+    addonName: 'AIOStreams',
+    addonLogo: 'https://raw.githubusercontent.com/Tam-Taro/SEL-Filtering-and-Sorting/refs/heads/main/logo/aios.png'
+  };
+  return inputs;
+}
+
+async function buildAioConfig(options) {
+  const hasDebrid = options.debrids.length > 0;
+  const document = await fetchJson(TAMTARO_URL);
+  const template = document.find(x => x?.metadata?.id === 'tamtaro.complete');
+  if (!template) throw new Error('No encontré el template Tamtaro Complete');
+
+  const services = [...options.debrids.map(x => x.service), ...(options.easynews ? ['easynews'] : [])];
+  const inputs = buildTamtaroInputs(template, options);
+  let config = applyTemplate(template.config, inputs, services);
+  const generatedEasynews = (config.presets || []).filter(p => /^easynews/i.test(String(p?.type || '')));
+
+  const credentialValues = {};
+  for (const entry of options.debrids) {
+    credentialValues['service_' + entry.service + '_apiKey'] = entry.key;
+  }
+  config = resolveCredentials(config, credentialValues);
+
+  if (options.profileMode !== 'tamtaro') {
+  const baseline = deepClone(BASELINE);
+  if (!baseline.sortCriteria || !baseline.formatter || !Array.isArray(baseline.services)) {
+    throw new Error('El perfil AIOStreams base no es válido');
+  }
+  const generated = config;
+  config = deepMerge(generated, baseline);
+  // El perfil base se armó para cuentas con Debrid (SeaDex, biblioteca, Torznab…). Sin Debrid, AIOStreams
+  // rechaza esos presets, así que se usan los que la plantilla genera para fuentes gratuitas.
+  if (!hasDebrid && Array.isArray(generated.presets)) config.presets = deepClone(generated.presets);
+  if (options.debridioKey) {
+    const additions = (generated.presets || []).filter(p => ['debridio', 'debridio-watchtower'].includes(p.type));
+    config.presets = config.presets || [];
+    for (const addon of additions) {
+      if (!config.presets.some(p => p.type === addon.type)) config.presets.push(deepClone(addon));
+    }
+  }
+  config.appliedTemplates = [
+    { id: 'tamtaro.complete', version: template.metadata.version },
+    { id: 'wizard.aiostreams.optimal.328', version: '1.0.0' },
+    { id: 'wizard.aiostreams.restore.lightgdrive', version: '1.0.0' }
+  ];
+  if (options.language !== 'es-MX' || options.audioLanguages?.length || options.subtitleLanguages?.length) {
+    for (const key of ['requiredLanguages', 'preferredLanguages', 'requiredSubtitles', 'preferredSubtitles']) {
+      if (key in generated) config[key] = deepClone(generated[key]);
+    }
+    config.sortCriteria = deepClone(generated.sortCriteria);
+  }
+  if (/^es-/.test(options.language) && !options.audioLanguages?.length) {
+    // «Original» (el idioma original según los datos de la película, cuando AIOStreams los tiene) va primero;
+    // sin esos datos manda el inglés. Las versiones dobladas siguen apareciendo, más abajo.
+    const order = ['Original', ...languageProfile(options.language, options).required, 'Dual Audio', 'Multi', 'Dubbed', 'Unknown'];
+    config.requiredLanguages = [...order];
+    config.preferredLanguages = [...order];
+  }
+  if (options.anime && 'presets' in generated) config.presets = deepClone(generated.presets);
+  if (options.no4k) {
+    config.excludedStreamExpressions = config.excludedStreamExpressions || [];
+    const existing = new Set(config.excludedStreamExpressions.map(x => JSON.stringify(x)));
+    for (const expr of generated.excludedStreamExpressions || []) {
+      const key = JSON.stringify(expr);
+      if (!existing.has(key)) { config.excludedStreamExpressions.push(deepClone(expr)); existing.add(key); }
+    }
+  }
+
+  }
+
+  if (options.debridioKey && !options.debrids.some(d => d.service !== 'offcloud')) {
+    throw new Error('Debridio no funciona sólo con Offcloud: agrega otro servicio Debrid o deja vacía la clave de Debridio.');
+  }
+  if (options.debridioKey) {
+    let configured = 0;
+    const visit = (value) => {
+      if (!value || typeof value !== 'object') return;
+      if (Array.isArray(value)) { value.forEach(visit); return; }
+      if (['debridio', 'debridio-watchtower'].includes(value.type) && value.options) {
+        value.options.debridioApiKey = options.debridioKey;
+        configured++;
+      }
+      Object.values(value).forEach(visit);
+    };
+    visit(config);
+    if (!configured) throw new Error('La plantilla AIOStreams no incluyó Debridio; no se aplicaron cambios.');
+  }
+
+  // Los subtítulos de OpenSubtitles V3+ dentro de AIOStreams siguen el idioma elegido
+  // (el perfil base trae los de español latino).
+  const subtitleCodes = languageProfile(options.language, options).subtitleCodes;
+  for (const preset of config.presets || []) {
+    if (preset?.type === 'opensubtitles-v3-plus' && preset.options) preset.options.language = [...subtitleCodes];
+  }
+
+  // Portugués de Brasil: Brazuca Torrents suma fuentes locales (igual que el Bootstrapper).
+  if (options.language === 'pt-BR') {
+    config.presets = config.presets || [];
+    if (!config.presets.some(p => p?.type === 'brazuca-torrents')) {
+      config.presets.push({ type: 'brazuca-torrents', instanceId: 'b7a', enabled: true,
+        options: { name: 'Brazuca Torrents', timeout: 5000, resources: ['stream'] } });
+    }
+  }
+
+  config.services = options.debrids.map(entry => ({
+    id: entry.service,
+    enabled: true,
+    credentials: { apiKey: entry.key }
+  }));
+  if (options.easynews) {
+    config.services.push({ id: 'easynews', enabled: true,
+      credentials: { username: options.easynews.username, password: options.easynews.password } });
+    // El perfil recomendado no trae la búsqueda de Easynews: se toma de la plantilla Tamtaro.
+    config.presets = config.presets || [];
+    for (const preset of generatedEasynews) {
+      if (!config.presets.some(p => p?.type === preset.type)) config.presets.push(deepClone(preset));
+    }
+  }
+  config.formatter = { id: 'lightgdrive' };
+  // Keep the tested quality/language/audio order, but do not prioritize Debrid when none exists.
+  config.preferredStreamTypes = hasDebrid ? ['debrid', 'http', 'live', 'p2p'] : ['http', 'p2p', 'live'];
+  config.preferredAudioChannels = ['7.1', '5.1'];
+  if (!hasDebrid) {
+    config.presets = (config.presets || []).filter(preset => preset?.type !== 'hdhub');
+    for (const preset of config.presets || []) {
+      if (preset?.options && Object.prototype.hasOwnProperty.call(preset.options, 'includeP2P')) {
+        preset.options.includeP2P = true;
+      }
+    }
+    config.excludeUncached = false;
+    config.excludeUncachedFromAddons = [];
+    config.excludeUncachedFromServices = [];
+    config.excludeUncachedFromStreamTypes = [];
+  }
+  config.sortCriteria = config.sortCriteria || {};
+  const globalSort = hasDebrid
+    ? ['resolution', 'cached', 'streamType', 'quality', 'language', 'audioChannel', 'audioTag']
+    : ['resolution', 'streamType', 'quality', 'language', 'audioChannel', 'audioTag'];
+  config.sortCriteria.global = globalSort.map(key => ({ key, direction: 'desc' }));
+  for (const bucket of ['cached', 'uncached']) {
+    const criteria = config.sortCriteria[bucket];
+    if (Array.isArray(criteria)) {
+      config.sortCriteria[bucket] = [{ key: 'resolution', direction: 'desc' },
+        ...criteria.filter(item => item.key !== 'resolution')];
+    }
+  }
+
+  // AIOStreams separa la clave corta (v3) del token de lectura (v4); por si llegara un token, va en su campo.
+  delete config.tmdbApiKey; delete config.tmdbAccessToken;
+  if (options.tmdbMode === 'personal' && options.tmdbKey) {
+    if (options.tmdbKey.startsWith('eyJ')) config.tmdbAccessToken = options.tmdbKey;
+    else config.tmdbApiKey = options.tmdbKey;
+  }
+  // Token de lectura (v4) opcional: AIOStreams lo usa además de la clave corta.
+  if (options.tmdbMode === 'personal' && options.tmdbToken) config.tmdbAccessToken = options.tmdbToken;
+  if (options.tvdbMode === 'personal' && options.tvdbKey) config.tvdbApiKey = options.tvdbKey;
+  else delete config.tvdbApiKey;
+  if (!config.tmdbApiKey && !config.tmdbAccessToken) {
+    if (config.yearMatching) config.yearMatching.enabled = false;
+    if (config.titleMatching) config.titleMatching.enabled = false;
+    config.bitrate = { ...(config.bitrate || {}), useMetadataRuntime: false };
+  }
+  if (options.httpOnly) {
+    config.excludedStreamTypes = ['p2p'];
+    config.preferredStreamTypes = ['http', 'live'];
+  }
+  if (options.cachedOnly && hasDebrid) config.excludeUncached = true;
+  else if (!hasDebrid) config.excludeUncached = false;
+
+  return {
+    config: dedupeConfig(config),
+    templateVersion: template.metadata.version
+  };
+}
+
+// Traduce los rechazos de AIOStreams más comunes a un mensaje que el usuario pueda resolver.
+function friendlyAioError(error) {
+  const m = String(error?.message || error || '');
+  if (/TMDB/i.test(m) && /(401|unauthori[sz]ed|invalid|validate)/i.test(m)) {
+    return 'AIOStreams rechazó tu clave de TMDB. Revísala en el paso 4 o elige la clave integrada.';
+  }
+  if (/TVDB/i.test(m) && /(401|unauthori[sz]ed|invalid|validate)/i.test(m)) {
+    return 'AIOStreams rechazó tu clave de TVDB. Revísala en el paso 4 o elige la clave integrada.';
+  }
+  if (/debridio/i.test(m)) return 'Falta la clave de Debridio o no es válida. Revisa el campo Debridio en el paso 3, o déjalo vacío.';
+  if (/requires at least one usable service/i.test(m)) {
+    return 'AIOStreams pidió un servicio Debrid para una de las fuentes. Vuelve a intentarlo; si se repite, avísanos en GitHub.';
+  }
+  if (/(torbox|real.?debrid|alldebrid|premiumize|debrid.?link|offcloud|easydebrid).*(invalid|unauthori|401|403)/i.test(m)) {
+    return 'AIOStreams no aceptó tu clave de Debrid. Revísala en el paso 3.';
+  }
+  return 'El servidor de AIOStreams rechazó la configuración: ' + m;
+}
+
+function parseAioManifest(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || u.port || !AIO_HOSTS.has(u.hostname)) return null;
+    const match = u.pathname.match(/^\/stremio\/([^/]+)\/([^/]+)(?:\/v\/[^/]+)?\/manifest\.json$/);
+    if (!match) return null;
+    return { uuid: match[1], token: match[2], url, base: u.origin };
+  } catch {
+    return null;
+  }
+}
+
+function basicAuth(user, pass) {
+  return 'Basic ' + Buffer.from(user + ':' + pass).toString('base64');
+}
+
+async function rollbackAioChange(rollback) {
+  if (!rollback) return;
+  if (rollback.kind === 'updated') {
+    await fetchJson(rollback.base + '/api/v1/user', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': basicAuth(rollback.uuid, rollback.token)
+      },
+      body: JSON.stringify({ config: rollback.previousConfig })
+    }, 30000);
+    return;
+  }
+  if (rollback.kind === 'created') {
+    await fetchJson(AIO_BASE + '/api/v1/user', {
+      method: 'DELETE',
+      headers: { 'Authorization': basicAuth(rollback.uuid, rollback.password) }
+    }, 30000);
+  }
+}
+
+async function createOrUpdateAio(options, currentAddons) {
+  const built = await buildAioConfig(options);
+  const installed = findAioAddon(currentAddons);
+  const parsed = installed && parseAioManifest(installed.transportUrl);
+  const existing = options.aioInstallMode === 'update' && parsed &&
+    (options.instanceMode === 'keep' || isOwnAioBase(parsed.base))
+    ? { addon: installed, parsed } : null;
+  if (installed && options.aioInstallMode === 'update' && options.instanceMode === 'keep' && !parsed) {
+    throw new Error('No se puede conservar AIOStreams: su instancia no permite una actualización verificada. Elige instalar uno nuevo.');
+  }
+
+  let manifestUrl;
+  let recovery = null;
+  let mode = 'created';
+  let rollback = null;
+
+  try {
+    if (existing) {
+      const { uuid, token, url, base } = existing.parsed;
+      const adminPassword = options.aioPassword || token;
+      const previous = await fetchJson(base + '/api/v1/user?raw=true', {
+        headers: { 'Authorization': basicAuth(uuid, adminPassword) }
+      }, 30000);
+      const previousConfig = previous?.data?.userData;
+      if (!previousConfig) throw new Error('No pude respaldar la configuración AIOStreams actual');
+
+      rollback = { kind: 'updated', base, uuid, token: adminPassword, previousConfig };
+      await fetchJson(base + '/api/v1/user', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': basicAuth(uuid, adminPassword)
+        },
+        body: JSON.stringify({ config: built.config })
+      }, 30000);
+      manifestUrl = url;
+      mode = 'updated';
+    } else {
+      if (installed) mode = 'migrated';
+      const password = randomSecret(24);
+      let created;
+      try {
+        created = await fetchJson(AIO_BASE + '/api/v1/user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ config: built.config, password })
+        }, 30000);
+      } catch (error) {
+        throw new Error(friendlyAioError(error));
+      }
+      const uuid = created?.data?.uuid;
+      const encrypted = created?.data?.encryptedPassword;
+      if (!uuid || !encrypted) throw new Error('AIOStreams no devolvió UUID/token');
+      manifestUrl = AIO_BASE + '/stremio/' + uuid + '/' + encrypted + '/manifest.json';
+      recovery = { uuid, password, manifestUrl };
+      rollback = { kind: 'created', uuid, password };
+    }
+
+    const manifest = await fetchJson(manifestUrl, {}, 30000);
+    return {
+      addon: { transportUrl: manifestUrl, transportName: 'http', manifest },
+      recovery,
+      rollback,
+      mode,
+      templateVersion: built.templateVersion
+    };
+  } catch (error) {
+    if (rollback) {
+      try { await rollbackAioChange(rollback); }
+      catch (rollbackError) { logError('Falló rollback AIOStreams:', rollbackError.message); }
+    }
+    throw error;
+  }
+}
+
+export {
+  basicAuth, buildAioConfig, createOrUpdateAio, friendlyAioError, languageProfile, parseAioManifest,
+  rollbackAioChange
+};

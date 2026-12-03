@@ -1,7 +1,8 @@
 {
   "name": "stremio-nuvio-wizard",
-  "version": "0.50.4",
+  "version": "0.51.0",
   "private": true,
+  "type": "module",
   "description": "Step-by-step setup wizard for Stremio and Nuvio: connect your account, take a verified backup, choose add-ons and review before applying.",
   "main": "server.js",
   "scripts": {
@@ -12,7 +13,7 @@
     "test": "node --test test/*.test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.11"
   },
   "license": "MIT",
   "devDependencies": {

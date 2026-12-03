@@ -1,9 +1,12 @@
 // Pruebas básicas sin red: opciones, extracción de claves y comparación de manifiestos.
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const core = require('../core.js');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import core from '../core.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test('normalizeOptions: valores por defecto seguros', () => {
   const o = core._normalizeOptions({ language: 'es-MX', noDebrid: true });

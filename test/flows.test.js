@@ -1,9 +1,9 @@
 // Flujos completos del servidor con Stremio y los servicios simulados (sin red):
 // perfiles de Stremio Pro, copia entre perfiles y las acciones de «Revisar y actualizar».
-const test = require('node:test');
-const assert = require('node:assert');
-const crypto = require('node:crypto');
-const core = require('../core.js');
+import test from 'node:test';
+import assert from 'node:assert';
+import crypto from 'node:crypto';
+import core from '../core.js';
 
 core.configure({ backupKey: crypto.randomBytes(32).toString('base64') });
 

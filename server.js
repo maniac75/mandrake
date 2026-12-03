@@ -1,13 +1,13 @@
-'use strict';
 // Servidor Node opcional (auto-alojamiento). La versión pública corre en Cloudflare Workers (worker.js).
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const crypto = require('node:crypto');
-const dns = require('node:dns').promises;
-const core = require('./core.js');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { promises as dns } from 'node:dns';
+import { fileURLToPath } from 'node:url';
+import core from './core.js';
 
-const ROOT = __dirname;
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1';

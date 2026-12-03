@@ -1,4 +1,5 @@
-{
+// Configuración base de AIOStreams (datos). Antes era aio-baseline.json.
+export default {
   "trusted": false,
   "showChanges": false,
   "addonName": "AIOStreams",
@@ -1192,4 +1193,4 @@
       "when": "health('realdebrid-down')"
     }
   ]
-}
+};

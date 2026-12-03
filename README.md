@@ -40,7 +40,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 ## How it works
 
 - `public/` is the static front end (served by Cloudflare Workers Static Assets).
-- `core.js` holds all wizard logic; `worker.js` exposes it as a Cloudflare Worker and `server.js` as a plain Node server.
+- `core.js` is the API entry point and `core/*.js` hold the wizard logic by topic (accounts, AIOStreams, services, plan, setup, transfer, review); `worker.js` exposes it as a Cloudflare Worker and `server.js` as a plain Node server (Node 20.11 or later).
 - **Stateless:** the server keeps no data. Each backup is encrypted (AES-256-GCM) with a server-side key and handed back to *your* browser, which sends it back when you apply or restore. Backups expire after 30 days.
 - Per-IP rate limiting protects the sign-in endpoints.
 

@@ -1,11 +1,11 @@
 // Genera public/_headers (cabeceras de seguridad y CSP con hashes de los scripts inline).
 // Ejecutar después de editar index.html o guia.html:  node scripts/build-headers.js
-'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const crypto = require('node:crypto');
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
-const PUBLIC = path.join(__dirname, '..', 'public');
+const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const hashes = new Set();
 for (const file of fs.readdirSync(PUBLIC).filter(f => f.endsWith('.html'))) {
   const html = fs.readFileSync(path.join(PUBLIC, file), 'utf8');

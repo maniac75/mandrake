@@ -1,0 +1,563 @@
+// Complementos opcionales, Watchly, lista final de complementos, opciones del formulario y plan de cambios.
+import {
+  AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, MANAGED_IDS,
+  POSTERSPLUS_STYLES, PRESET_URL, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
+} from './config.js';
+import { deepClone, fetchJson, isArgentinaTvAddon, normalizeCollectionLayout } from './accounts.js';
+import { createOrUpdateAio } from './aiostreams.js';
+import {
+  buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
+  customAddonFromUrl, decodeTransportData, encodeTransportData, manifestAddon, normalizeManifestUrl,
+  presetAddon
+} from './services.js';
+
+async function buildStandaloneAddons(preset, options) {
+  const selected = new Set(options.standaloneAddons || []);
+  const out = [];
+  const skipped = [];
+  if (options.simulateSkipped) { const none = []; none.skipped = [...selected]; return none; }
+  // Un complemento opcional caído o retirado no debe impedir toda la configuración.
+  const optional = async (addon, url) => {
+    try { return await manifestAddon(addon, url); }
+    catch (firstError) {
+      // Un segundo intento: muchas fallas son un tiempo de espera pasajero.
+      try { return await manifestAddon(addon, url); } catch {}
+      const error = firstError;
+      let host = 'complemento';
+      try { host = new URL(url || addon.transportUrl).hostname; } catch {}
+      skipped.push(host);
+      logError('Complemento opcional omitido:', host, error);
+      return null;
+    }
+  };
+  // Jackettio sólo conoce los Debrid clásicos.
+  const classic = options.debrids.filter(d => CLASSIC_DEBRIDS.has(d.service));
+  const primary = classic[0];
+
+  if (selected.has('jackettio')) {
+    try {
+      if (!primary) throw new Error('Jackettio standalone requiere al menos un Debrid');
+      const base = presetAddon(preset, 'jackettio', options.language);
+      const decoded = decodeTransportData(base.transportUrl);
+      const data = {
+        ...decoded.data,
+        debridEntries: [primary],
+        debridApiKey: primary.key,
+        debridId: primary.service,
+        hideUncached: options.cachedOnly,
+        qualities: options.no4k
+          ? (decoded.data.qualities || []).filter(q => Number(q) !== 2160)
+          : (decoded.data.qualities || [])
+      };
+      out.push(await optional(base, encodeTransportData(decoded, data)));
+    } catch (error) {
+      skipped.push('jackettio' + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', 'jackettio', error);
+    }
+  }
+
+  if (selected.has('torrentsdb')) {
+    try {
+      const base = presetAddon(preset, 'torrentsdb', options.language);
+      const decoded = decodeTransportData(base.transportUrl);
+      const data = {
+        ...decoded.data,
+        sort: options.debrids.length ? 'qualitysize' : decoded.data.sort
+      };
+      for (const entry of options.debrids) data[entry.service] = entry.key;
+      // Sin filas propias (02-dic-2026): sus catálogos de la nube TorBox responden error 500 y los «Store» de
+      // StremThru ya muestran la nube Debrid. Las fuentes no cambian.
+      if (options.debrids.length) data.debridoptions = [...new Set([...(decoded.data.debridoptions || []), 'nocatalog'])];
+      if (options.no4k) {
+        data.qualityfilter = [
+          ...(decoded.data.qualityfilter || []),
+          '4k','brremux','hdrall','dolbyvisionwithhdr','dolbyvision'
+        ];
+      }
+      out.push(await optional(base, encodeTransportData(decoded, data)));
+    } catch (error) {
+      skipped.push('torrentsdb' + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', 'torrentsdb', error);
+    }
+  }
+
+  if (selected.has('cometa')) {
+    try {
+      const base = presetAddon(preset, 'comet', options.language);
+      const decoded = decodeTransportData(base.transportUrl);
+      const data = {
+        ...decoded.data,
+        debridServices: classic.map(d => ({ service: d.service, apiKey: d.key })),
+        cachedOnly: options.cachedOnly,
+        enableTorrent: classic.length === 0,
+        maxResultsPerResolution: 10,
+        languages: {
+          ...(decoded.data.languages || {}),
+          required: ['es'],
+          preferred: ['es']
+        }
+      };
+      const url =
+        'https://cometa.stremx.net/' +
+        Buffer.from(JSON.stringify(data)).toString('base64') +
+        '/manifest.json';
+      out.push(await optional(base, url));
+    } catch (error) {
+      skipped.push('cometa' + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', 'cometa', error);
+    }
+  }
+
+  if (selected.has('latinobrid')) {
+    try {
+      // Latinobrid (stremx): español latino con TorBox, Premiumize u Offcloud.
+      const lbDebrid = options.debrids.find(d => ['torbox', 'premiumize', 'offcloud'].includes(d.service));
+      if (lbDebrid) {
+        const config = { service: lbDebrid.service, apiKey: lbDebrid.key, uncached: !options.cachedOnly, extraCatalogs: false };
+        const url = 'https://latinobrid.stremx.net/' + Buffer.from(JSON.stringify(config)).toString('base64') + '/manifest.json';
+        out.push(await optional({ transportUrl: url }, url));
+      } else {
+        skipped.push('Latinobrid (requiere TorBox o Premiumize)');
+      }
+    } catch (error) {
+      skipped.push('latinobrid' + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', 'latinobrid', error);
+    }
+  }
+
+  if (selected.has('peerflix')) {
+    try {
+      const supportedPeerflix = new Set([
+        'torbox','alldebrid','realdebrid','premiumize','debridlink','offcloud'
+      ]);
+      const peerDebrid = options.debrids.find(d => supportedPeerflix.has(d.service));
+      if (!peerDebrid) throw new Error('Peerflix necesita un Debrid compatible');
+      const parts = [
+        'language=es',
+        'qualityfilter=threed,vhs,screener',
+        'limitpq=4',
+        'sort=language,quality,size',
+        'debridoptions=' + (options.cachedOnly ? 'nodownloadlinks,' : '') + 'nocatalog',
+        peerDebrid.service + '=' + peerDebrid.key
+      ];
+      const url = 'https://addon.peerflix.mov/' + parts.join('%7C') + '/manifest.json';
+      out.push(await optional({ transportUrl: url }, url));
+    } catch (error) {
+      skipped.push('peerflix' + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', 'peerflix', error);
+    }
+  }
+
+  if (selected.has('animes')) {
+    try {
+      const url = 'https://pigamer37.alwaysdata.net/onAirCatalogs=animeav1/manifest.json';
+      out.push(await optional({ transportUrl: url }, url));
+    } catch (error) {
+      skipped.push('animes' + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', 'animes', error);
+    }
+  }
+
+  if (selected.has('linkanol')) {
+    try {
+      const linkDebrid =
+        options.debrids.find(d => d.service === 'torbox') ||
+        options.debrids.find(d => d.service === 'alldebrid');
+      if (!linkDebrid) {
+        throw new Error('Linkañol automático requiere TorBox o AllDebrid');
+      }
+      const body = {
+        host: '8bcec99c5d97-spanish-links-addon.baby-beamup.club'
+      };
+      body[linkDebrid.service + '_token'] = linkDebrid.key;
+      const built = await fetchJson(
+        'https://8bcec99c5d97-spanish-links-addon.baby-beamup.club/build-install-url',
+        {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(body)
+        },
+        30000
+      );
+      if (!built?.url) throw new Error('Linkañol no devolvió una URL de instalación');
+      const url = String(built.url).replace(/^stremio:\/\//i, 'https://');
+      out.push(await optional({ transportUrl: url }, url));
+    } catch (error) {
+      skipped.push('linkanol' + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', 'linkanol', error);
+    }
+  }
+
+  const result = out.filter(Boolean);
+  result.skipped = skipped;
+  return result;
+}
+
+function isManagedAddon(addon) {
+  const id = addon?.manifest?.id || '';
+  const name = String(addon?.manifest?.name || '').toLowerCase();
+  const url = String(addon?.transportUrl || '').toLowerCase();
+  if (MANAGED_IDS.has(id) || isArgentinaTvAddon(addon)) return true;
+  if (name.startsWith('aiostreams') || url.includes('aiostreams')) return true;
+  if (name.startsWith('aiometadata') || url.includes('aiometadata')) return true;
+  if (name.startsWith('store |') || (id.includes('stremthru') && name.includes('store'))) return true;
+  return false;
+}
+
+function addonPlan(addon, options) {
+  const id = String(addon?.manifest?.id || '');
+  const name = String(addon?.manifest?.name || '');
+  const low = name.toLowerCase();
+  const url = String(addon?.transportUrl || '').toLowerCase();
+
+  if (low.startsWith('aiostreams') || url.includes('aiostreams')) {
+    return { action: 'replace', reason: options.aioInstallMode === 'new'
+      ? 'Se instalará otro AIOStreams en el servidor recomendado; el anterior no se modificará y su URL está en el respaldo.'
+      : options.instanceMode === 'keep'
+        ? 'Se actualiza el AIOStreams en su instancia actual.'
+        : 'Se cambiará a Midnight nightly si está en otra instancia.' };
+  }
+  if (low.startsWith('aiometadata') || url.includes('aiometadata')) {
+    return { action: 'replace', reason: 'Se configurará AIOMetadata; si su clave TMDB compartida falla, se conservará la instalación actual.' };
+  }
+  if (id === 'com.linvo.cinemeta') {
+    return { action: 'replace', reason: 'Se conserva Cinemeta en la versión base del wizard.' };
+  }
+  if (id === 'org.streailer.trailer') {
+    return options.trailers
+      ? { action: 'replace', reason: 'Se reinstala con el idioma elegido.' }
+      : { action: 'remove', reason: 'Streailer está desactivado en el formulario.' };
+  }
+  if (id === 'com.subsense.nepiraw') {
+    return options.subtitles
+      ? { action: 'replace', reason: 'Se reinstala con el idioma elegido.' }
+      : { action: 'remove', reason: 'SubSense está desactivado en el formulario.' };
+  }
+  if (id === 'com.stremio.submaker') {
+    return options.subMaker
+      ? { action: 'replace', reason: 'Se reinstala con los idiomas elegidos.' }
+      : { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
+  }
+  if (id === 'community.subsync') {
+    return options.subSync
+      ? { action: 'replace', reason: 'Se reinstala con los idiomas elegidos.' }
+      : { action: 'remove', reason: 'SubSync está desactivado en el formulario.' };
+  }
+  if (id === 'community.opensubtitlesv3.pro') {
+    return options.openSubtitles
+      ? { action: 'replace', reason: 'Se reinstala con la configuración elegida.' }
+      : { action: 'remove', reason: 'OpenSubtitles PRO está desactivado.' };
+  }
+  if (id === 'community.anime.kitsu') {
+    return options.anime
+      ? { action: 'replace', reason: 'Anime Kitsu seguirá instalado.' }
+      : { action: 'remove', reason: 'Anime está desactivado.' };
+  }
+  if (isArgentinaTvAddon(addon)) {
+    return { action: 'remove', reason: 'Argentina TV fue retirado.' };
+  }
+  if (low.startsWith('store |') || (id.includes('stremthru') && low.includes('store'))) {
+    return options.stores
+      ? { action: 'replace', reason: 'Se recrea según los Debrid seleccionados.' }
+      : { action: 'remove', reason: 'Stores están desactivados.' };
+  }
+
+  const optionalMatchers = [
+    ['jackettio', id === 'jackettio.elfhosted.com', 'Jackettio'],
+    ['torrentsdb', id === 'com.torrentsdb.addon', 'TorrentsDB'],
+    ['peerflix', id === 'com.keopps.peerflix', 'Peerflix'],
+    ['cometa', id === 'stremio.cometa.fast' || low.startsWith('cometa'), 'Cometa'],
+    ['animes', id === 'com.animeflv.stremio.addon' || low === 'animes', 'AnimES'],
+    ['linkanol', id === 'org.spanish.links' || low.includes('linkañol') || low.includes('linkanol'), 'Linkañol'],
+    ['latinobrid', id === 'community.latinobrid', 'Latinobrid']
+  ];
+  const selectedOptional = optionalMatchers.find(
+    ([key, match]) => match && (options.standaloneAddons || []).includes(key)
+  );
+  if (selectedOptional) {
+    return {
+      action: 'replace',
+      reason: selectedOptional[2] + ' está seleccionado y se actualizará con la configuración del wizard.'
+    };
+  }
+
+  if (isWatchlyAddon(addon)) {
+    return options.watchly
+      ? { action: 'replace', reason: 'Watchly se vuelve a conectar con tu cuenta y el idioma elegido.' }
+      : { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
+  }
+  if (id === 'com.stremio.watchhub' && options.removeWatchHub) {
+    return { action: 'remove', reason: 'WatchHub está marcado para eliminar.' };
+  }
+  return { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
+}
+
+// Crea (o actualiza) la cuenta de Watchly de este usuario y devuelve su complemento.
+// Stremio: Watchly lee la biblioteca con la AuthKey. Nuvio: con la sesión de Nuvio del perfil elegido.
+async function createWatchlyAddon(options, auth) {
+  const payload = {
+    language: WATCHLY_LOCALES[options.language] || 'en-US',
+    popularity: 'balanced',
+    sorting_order: 'default'
+  };
+  // Clave TMDB propia (v3): sin ella Watchly usa la clave compartida del servidor y sus filas pueden salir vacías.
+  if (options.tmdbMode === 'personal' && options.tmdbKey && !options.tmdbKey.startsWith('eyJ')) payload.tmdb_api_key = options.tmdbKey;
+  if (auth?.platform === 'nuvio') {
+    if (!auth.nuvioSession?.refreshToken) throw new Error('Nuvio no entregó una sesión renovable para Watchly');
+    Object.assign(payload, {
+      watch_history_source: 'nuvio',
+      nuvio_access_token: auth.authKey,
+      nuvio_refresh_token: auth.nuvioSession.refreshToken,
+      nuvio_expires_at: auth.nuvioSession.expiresAt || null,
+      nuvio_profile_id: auth.profileId || 1,
+      nuvio_profile_name: auth.nuvioSession.profileName || null
+    });
+  } else {
+    if (!auth?.authKey) throw new Error('Falta la sesión de Stremio para Watchly');
+    Object.assign(payload, { watch_history_source: 'stremio', authKey: auth.authKey });
+  }
+  const data = await fetchJson(WATCHLY_BASE + '/tokens/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }, 30000);
+  const url = String(data?.manifestUrl || '');
+  if (!/^https:\/\/[^/]+\/.+\/manifest\.json$/i.test(url)) throw new Error('Watchly no devolvió una URL de instalación');
+  let manifest = await fetchJson(url, {}, 25000);
+  if (!manifest?.id) throw new Error('El manifiesto de Watchly no es válido');
+  // Recién configurado, Watchly puede tardar unos segundos en armar sus filas: se espera y se vuelve a pedir una vez.
+  if (!(manifest.catalogs || []).length) {
+    await new Promise(r => setTimeout(r, 5000));
+    const again = await fetchJson(url, {}, 25000).catch(() => null);
+    if (again?.id && (again.catalogs || []).length) manifest = again;
+  }
+  return { transportUrl: url, transportName: 'http', manifest };
+}
+
+function isWatchlyAddon(addon) {
+  const id = String(addon?.manifest?.id || '').toLowerCase();
+  const url = String(addon?.transportUrl || '').toLowerCase();
+  return id.includes('watchly') || /\/\/watchly[.-]/.test(url);
+}
+
+async function buildDesiredAddons(options, currentAddons, auth) {
+  const preset = await fetchJson(PRESET_URL);
+  const custom = [];
+  const stores = [];
+
+  for (const url of options.customAddons) {
+    custom.push(await customAddonFromUrl(url));
+  }
+
+  if (options.stores) {
+    for (const entry of options.debrids) {
+      try { stores.push(await buildStoreAddon(preset, entry)); }
+      catch (error) { logError('Store omitido:', error.message); }
+    }
+  }
+
+  const staticDesired = [presetAddon(preset, 'cinemeta', options.language)];
+  if (options.trailers) staticDesired.push(presetAddon(preset, 'streailer', options.language));
+  let subsenseFallback = '';
+  const earlySkipped = [];
+  if (options.subtitles) {
+    // SubSense a veces tarda: se intenta dos veces antes de usar el del preset (que no lleva las claves del usuario).
+    let own = null, lastError = null;
+    for (let attempt = 0; attempt < 2 && !own && !options.simulateSkipped; attempt++) {
+      try { own = await buildSubSenseAddon(options); } catch (error) { lastError = error; }
+    }
+    if (own) staticDesired.push(own);
+    else {
+      logError('SubSense propio omitido, se usa el del preset:', lastError?.message);
+      staticDesired.push(presetAddon(preset, 'subsense', options.language));
+      subsenseFallback = options.subdlKey || options.subsourceKey
+        ? 'SubSense con tus claves de SubDL/SubSource (quedó la versión básica, sin ellas)'
+        : 'SubSense con inglés de respaldo (quedó la versión básica)';
+    }
+  }
+  if (options.openSubtitles) staticDesired.push(presetAddon(preset, 'opensubtitlespro', options.language));
+  if (options.subSync) {
+    try { staticDesired.push(await buildSubSyncAddon(options)); }
+    catch (error) { logError('SubSync omitido:', error.message); earlySkipped.push('SubSync'); }
+  }
+  if (options.subMaker) {
+    try { staticDesired.push(await buildSubMakerAddon(options)); }
+    catch (error) { logError('SubMaker omitido:', error.message); earlySkipped.push('SubMaker'); }
+  }
+  if (options.anime && preset.extras?.kitsu) staticDesired.push(deepClone(preset.extras.kitsu));
+
+  const standalone = await buildStandaloneAddons(preset, options);
+  let metadata, metadataReused = false;
+  try {
+    metadata = await configureAioMetadata(preset, options);
+  } catch (error) {
+    const old = currentAddons.find(a => /aiometadata/i.test(String(a?.manifest?.name || '') + ' ' + String(a?.transportUrl || '')));
+    if (!old || options.tmdbMode !== 'instance' || !/TMDB API Key\/Access Token.*401|401.*Unauthorized/i.test(error.message)) {
+      throw new Error('AIOMetadata no pudo configurarse: ' + error.message + '. Si falla la clave compartida, usa una clave TMDB propia.');
+    }
+    metadata = deepClone(old);
+    metadataReused = true;
+    console.warn('AIOMetadata conservado: la instancia rechazó su clave TMDB compartida.');
+  }
+  // Watchly es opcional: si su servidor falla, se instala todo lo demás y se avisa.
+  let watchly = null, watchlyReused = false;
+  const skipped = [...(standalone.skipped || [])];
+  if (subsenseFallback) skipped.push(subsenseFallback);
+  skipped.push(...earlySkipped);
+  if (options.watchly) {
+    try { watchly = await createWatchlyAddon(options, auth); }
+    catch (error) {
+      logError('Watchly omitido:', error);
+      // Si ya tenía Watchly, se conserva el anterior en vez de perderlo.
+      const old = currentAddons.find(isWatchlyAddon);
+      if (old) { watchly = deepClone(old); watchlyReused = true; }
+      else skipped.push('Watchly');
+    }
+  }
+  const aio = await createOrUpdateAio(options, currentAddons);
+  // Orden recomendado por las guías: las filas de Watchly antes que los catálogos de AIOMetadata.
+  const desired = [
+    ...(options.trailers ? [staticDesired[1]] : []),
+    staticDesired[0],
+    ...(watchly ? [watchly] : []),
+    metadata,
+    aio.addon,
+    ...staticDesired.slice(options.trailers ? 2 : 1),
+    ...standalone,
+    ...stores,
+    ...custom
+  ];
+
+  const seen = new Set();
+  const unique = desired.filter(addon => {
+    const key = String(addon?.manifest?.id || addon?.transportUrl || '').trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  const platformAddons = options.platform === 'nuvio'
+    ? unique.filter(addon => !['com.linvo.cinemeta', 'org.streailer.trailer'].includes(addon?.manifest?.id))
+    : unique;
+  return { desired: platformAddons, aio, metadataReused, skippedAddons: skipped, watchlyInstalled: !!watchly && !watchlyReused, watchlyReused };
+}
+
+// Lista ordenada de idiomas válidos (sin repetidos, máximo 8). Vacía = usar los del idioma principal.
+function languageList(value, allowed) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.map(String).filter(name => allowed.has(name)))].slice(0, 8);
+}
+
+function normalizeOptions(body) {
+  const noDebrid = body.noDebrid === true;
+  const supported = new Set(['torbox', 'realdebrid', 'premiumize', 'alldebrid', 'debridlink', 'easydebrid', 'offcloud', 'debrider']);
+  const rawDebrids = !noDebrid && Array.isArray(body.debrids) ? body.debrids
+    .map(x => ({
+      service: String(x.service || '').trim(),
+      key: String(x.key || '').trim()
+    }))
+    .filter(x => supported.has(x.service) && x.key) : [];
+  const debrids = [];
+  const seenServices = new Set();
+  for (const entry of rawDebrids) {
+    if (seenServices.has(entry.service)) continue;
+    seenServices.add(entry.service);
+    debrids.push(entry);
+  }
+
+  // Easynews (Usenet) va aparte: usuario y contraseña, y se suma a un Debrid de torrents.
+  const easynewsRow = !noDebrid && Array.isArray(body.debrids)
+    ? body.debrids.find(x => String(x?.service || '') === 'easynews') : null;
+  const easynews = easynewsRow && String(easynewsRow.key || '').trim() && String(easynewsRow.password || '')
+    ? { username: String(easynewsRow.key).trim().slice(0, 200), password: String(easynewsRow.password).slice(0, 200) } : null;
+
+  const custom = Array.isArray(body.customAddons) ? body.customAddons :
+    String(body.customAddons || '').split(/\r?\n/);
+
+  return {
+    email: String(body.email || '').trim(),
+    password: String(body.password || ''),
+    authKey: String(body.authKey || '').replaceAll('"', '').trim(),
+    platform: body.platform === 'nuvio' ? 'nuvio' : 'stremio',
+    profileId: Number(body.profileId || 1),
+    noDebrid,
+    language: CONTENT_LANGUAGES.includes(body.language) ? body.language : 'es-MX',
+    audioLanguages: languageList(body.audioLanguages, AIO_AUDIO_LANGUAGES),
+    subtitleLanguages: languageList(body.subtitleLanguages, new Set(Object.keys(SUBTITLE_CODES))),
+    watchly: body.watchly === true,
+    catalogGroups: body.catalogGroups && typeof body.catalogGroups === 'object'
+      ? Object.fromEntries(CATALOG_GROUPS.filter(g => g in body.catalogGroups).map(g => [g, body.catalogGroups[g] === true]))
+      : null,
+    // «Solo HTTP»: modo gratuito sin torrents P2P (no expone la IP a otros usuarios).
+    httpOnly: body.startPreset === 'http' && body.noDebrid === true,
+    profileMode: body.profileMode === 'tamtaro' ? 'tamtaro' : 'recommended',
+    instanceMode: 'recommended',
+    aioInstallMode: 'new',
+    debrids,
+    easynews,
+    debridioKey: noDebrid ? '' : String(body.debridioKey || '').trim(),
+    tmdbMode: body.tmdbMode === 'personal' ? 'personal' : (body.tmdbMode === 'instance' ? 'instance' : (body.tmdbKey ? 'personal' : 'instance')),
+    tvdbMode: body.tvdbMode === 'personal' ? 'personal' : (body.tvdbMode === 'instance' ? 'instance' : (body.tvdbKey ? 'personal' : 'instance')),
+    rpdbMode: ['personal', 'postersplus', 'custom', 'none'].includes(body.rpdbMode) ? body.rpdbMode
+      : (body.rpdbKey ? 'personal' : 'none'),
+    posterPattern: body.rpdbMode === 'custom' ? String(body.posterPattern || '').trim().slice(0, 2000) : '',
+    postersPlusStyle: POSTERSPLUS_STYLES.has(String(body.postersPlusStyle)) ? String(body.postersPlusStyle) : 'bar_sash',
+    tmdbKey: body.tmdbMode === 'instance' ? '' : String(body.tmdbKey || '').trim(),
+    tmdbToken: body.tmdbMode === 'instance' ? '' : (/^eyJ[A-Za-z0-9._-]{20,1000}$/.test(String(body.tmdbToken || '').trim()) ? String(body.tmdbToken).trim() : ''),
+    tvdbKey: body.tvdbMode === 'instance' ? '' : String(body.tvdbKey || '').trim(),
+    rpdbKey: body.rpdbMode === 'personal' || (!body.rpdbMode && body.rpdbKey) ? String(body.rpdbKey || '').trim() : '',
+    mdblistKey: String(body.mdblistKey || '').trim().slice(0, 128),
+    geminiKey: String(body.geminiKey || '').trim().slice(0, 128),
+    traktTokenId: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.traktTokenId || '').trim()) ? String(body.traktTokenId).trim() : '',
+    traktUpNext: body.traktUpNext !== false,
+    simklTokenId: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.simklTokenId || '').trim()) ? String(body.simklTokenId).trim() : '',
+    simklWatching: body.simklWatching !== false, simklPlan: body.simklPlan !== false, simklUpNext: body.simklUpNext !== false,
+    malTokenId: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.malTokenId || '').trim()) ? String(body.malTokenId).trim() : '',
+    malWatching: body.malWatching !== false, malPlan: body.malPlan !== false,
+    simklTrack: body.simklTrack !== false, malTrack: body.malTrack !== false, libraryToWatchlist: body.libraryToWatchlist !== false,
+    traktWatchlist: body.traktWatchlist !== false,
+    anime: body.anime === true,
+    nuvioCollections: body.nuvioCollections !== false,
+    nuvioCollectionLayout: normalizeCollectionLayout(body.nuvioCollectionLayout),
+    stores: noDebrid ? false : body.stores !== false,
+    trailers: body.trailers !== false,
+    subtitles: body.subtitles !== false,
+    openSubtitles: body.openSubtitles !== false,
+    subSync: body.subSync === true,
+    subMaker: body.subMaker === true,
+    simulateSkipped: body.simulateSkipped === true,
+    subdlKey: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.subdlKey || '').trim()) ? String(body.subdlKey).trim() : '',
+    subsourceKey: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.subsourceKey || '').trim()) ? String(body.subsourceKey).trim() : '',
+    kids: body.kids === true,
+    no4k: body.no4k === true,
+    cachedOnly: noDebrid ? false : body.cachedOnly === true,
+    removeWatchHub: body.removeWatchHub !== false,
+    customAddons: custom.map(normalizeManifestUrl).filter(Boolean),
+    standaloneAddons: Array.isArray(body.standaloneAddons)
+      ? [...new Set(body.standaloneAddons.map(String).filter(Boolean))]
+          .filter(key => !noDebrid || FREE_STANDALONE_ADDONS.has(key))
+      : [],
+    keepIndices: Array.isArray(body.keepIndices)
+      ? body.keepIndices.filter(x => Number.isInteger(x) && x >= 0)
+      : null
+  };
+}
+
+function configChangePaths(before, after, prefix = '', out = []) {
+  if (out.length >= 40) return out;
+  if (prefix && /(?:credentials|password|apiKey|token|secret)/i.test(prefix)) return out;
+  if (JSON.stringify(before) === JSON.stringify(after)) return out;
+  if (before && after && !Array.isArray(before) && !Array.isArray(after) &&
+      typeof before === 'object' && typeof after === 'object') {
+    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      configChangePaths(before[key], after[key], prefix ? prefix + '.' + key : key, out);
+      if (out.length >= 40) break;
+    }
+  } else if (prefix) out.push(prefix);
+  return out;
+}
+
+export {
+  addonPlan, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
+  isWatchlyAddon, normalizeOptions
+};
