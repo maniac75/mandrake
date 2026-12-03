@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.48.1';
+const WIZARD_VERSION = '0.48.2';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -1869,6 +1869,9 @@ async function buildStandaloneAddons(preset, options) {
         sort: options.debrids.length ? 'qualitysize' : decoded.data.sort
       };
       for (const entry of options.debrids) data[entry.service] = entry.key;
+      // Sin filas propias (02-dic-2026): sus catálogos de la nube TorBox responden error 500 y los «Store» de
+      // StremThru ya muestran la nube Debrid. Las fuentes no cambian.
+      if (options.debrids.length) data.debridoptions = [...new Set([...(decoded.data.debridoptions || []), 'nocatalog'])];
       if (options.no4k) {
         data.qualityfilter = [
           ...(decoded.data.qualityfilter || []),
