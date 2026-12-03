@@ -798,7 +798,6 @@ Quitar	Remove
 Servicio	Service
 Esperando para comprobar…	Waiting to check…
 Cambiaste opciones: revisa nuevamente el plan.	Options changed: review the plan again.
-Cambiaste la autenticación. Conecta nuevamente la cuenta.	Authentication changed. Connect the account again.
 Ingresa tu correo y contraseña de Nuvio.	Enter your Nuvio email and password.
 La instancia no ofrece todas las claves compartidas ahora. Para los servicios no disponibles, usa una clave propia.	The instance does not offer all shared keys right now. Use your own key for unavailable services.
 Agrega al menos un Debrid con su API key o elige «No tengo Debrid».	Add at least one Debrid service and its API key, or choose “I don't have Debrid”.

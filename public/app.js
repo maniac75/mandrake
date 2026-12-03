@@ -360,15 +360,21 @@ function profileAuthFields(id){
   var p=profileById(id);
   return p&&!p.isMaster?{stremioProfileId:p.id,stremioPin:profilePins[p.id]||''}:{};
 }
+// Mientras la cuenta está conectada se usan las credenciales con las que se conectó, no lo que haya en los campos:
+// están ocultos y el autocompletado del navegador puede cambiarlos o vaciarlos sin que el usuario haga nada.
+var sessionCreds=null;
 function authPayload(){
   var isStremio=document.getElementById('platform').value!=='nuvio';
+  var creds=connected&&sessionCreds?sessionCreds:{
+    email:document.getElementById('email').value.trim(),
+    password:document.getElementById('password').value,
+    authKey:document.getElementById('authKey').value.trim()
+  };
   return Object.assign(isStremio?profileAuthFields(currentProfileId):{},{
     nuvioToken:document.getElementById('platform').value==='nuvio'?nuvioToken:'',
     platform:document.getElementById('platform').value,
     profileId:Number(document.getElementById('profileId').value)||0,
-    email:document.getElementById('email').value.trim(),
-    password:document.getElementById('password').value,
-    authKey:document.getElementById('authKey').value.trim()
+    email:creds.email,password:creds.password,authKey:creds.authKey
   });
 }
 function renderProfilePick(){
@@ -630,7 +636,7 @@ function disconnectState(message){
   nuvioToken='';
   latestSourceFingerprint='';
   document.getElementById('copyAccountsDialog').close();
-  connected=false;
+  connected=false;sessionCreds=null;
   installationComplete=false;
   aioPushPlan=null;
   aioInstancePlan=null;
@@ -1004,6 +1010,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     if(remember){
       try{await saveRememberedAccount(d.authKey,auth.email);}catch(_){rememberNotice='No se pudo guardar la cuenta en este navegador.';}
     }else if(auth.platform==='stremio')forgetRememberedAccount();
+    sessionCreds={email:auth.email,password:auth.password,authKey:auth.authKey};
     connected=true;
     nuvioToken=d.nuvioToken||'';
     stremioProfilesList=auth.platform==='nuvio'?[]:(d.stremioProfiles||[]);
@@ -1301,8 +1308,10 @@ document.querySelectorAll('.setupCard[data-step="3"], .setupCard[data-step="4"]'
 
 ['email','password','authKey'].forEach(function(id){
   document.getElementById(id).addEventListener('input',function(){
+    // Conectado, estos campos están ocultos: un cambio aquí viene del autocompletado del navegador, no del usuario.
+    // Para usar otra cuenta está «Cambiar de cuenta».
+    if(connected)return;
     if(id!=='authKey')document.getElementById('authKey').value='';
-    if(connected)disconnectState('Cambiaste la autenticación. Conecta nuevamente la cuenta.');
   });
 });
 
