@@ -2,6 +2,7 @@
 (function(){
   'use strict';
   var entries = `
+1 es propio de Stremio y no se revisa.	1 belongs to Stremio itself and is not checked.
 Este navegador no permite guardar la cuenta de forma cifrada.	This browser does not allow saving the account encrypted.
 Falta la AuthKey	The AuthKey is missing
 Conecta el perfil de Nuvio seleccionado para crear su respaldo.	Connect the selected Nuvio profile to create its backup.
@@ -946,6 +947,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo comprobar: ([\s\S]+)$/,function(m,a){return 'Could not check: '+translate(a);}],
   ];
   var patterns = [
+    [/^(\d+) son propios de Stremio y no se revisan\.$/,'$1 belong to Stremio itself and are not checked.'],
+    [/^Se reemplaza lo que ese perfil ya tenía de: (.*)\.$/,'Replaces what that profile already had of: $1.'],
     [/^Colecciones de inicio de Nuvio: (\d+) agregadas$/,'Nuvio home collections: $1 added'],
     [/^AIOStreams: (configuración predeterminada de Tamtaro|configuración recomendada) · Tamtaro (.*)$/,function(m,a,b){return 'AIOStreams: '+translate(a)+' · Tamtaro '+b;}],
     [/^(AIOStreams|AIOMetadata): (en línea|sin respuesta)$/,function(m,a,b){return a+': '+translate(b);}],

@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.50.1';
+const WIZARD_VERSION = '0.50.2';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -2716,6 +2716,11 @@ function recordTransferActivity(activity) {
 }
 
 // Complementos que sólo existen en el destino (no vienen del origen ni son los integrados que se omiten).
+function wizardCoreKind(addon) {
+  if (findAioAddon([addon])) return 'aiostreams';
+  if (isAioMetadataAddon(addon)) return 'aiometadata';
+  return isWatchlyAddon(addon) ? 'watchly' : '';
+}
 function transferTargetOnly(source, targetCurrent) {
   const sourceKeys = new Set(source.map(nuvioUrlKey));
   const sourceIds = new Set(source.map(a => String(a?.manifest?.id || '').toLowerCase()).filter(Boolean));
@@ -2775,12 +2780,19 @@ async function transferContext(body) {
   const include = profileCopy && Array.isArray(body.includeUrls) ? new Set(body.includeUrls.map(u => nuvioUrlKey({ transportUrl: String(u) }))) : null;
   const chosen = include ? source.filter(a => include.has(nuvioUrlKey(a))) : source;
   if (include && !chosen.length) throw new Error('Elige al menos un complemento para copiar');
-  // Con selección parcial, lo que ya tiene el otro perfil y no se reemplaza se conserva siempre.
-  const keepUrls = include ? transferTargetOnly(chosen, targetCurrent).map(a => a.transportUrl) : body.keepTargetUrls;
-  const desired = transferDesired(chosen, targetCurrent, targetPlatform, keepUrls);
+  // Entre perfiles, un AIOStreams, AIOMetadata o Watchly que el destino ya tenía se reemplaza por el que se copia:
+  // sus ids incluyen la configuración, así que sin esto el perfil quedaría con dos (y resultados duplicados).
+  const replaced = profileCopy ? targetCurrent.filter(a => {
+    const kind = wizardCoreKind(a);
+    return kind && chosen.some(c => wizardCoreKind(c) === kind && nuvioUrlKey(c) !== nuvioUrlKey(a));
+  }) : [];
+  const targetBase = replaced.length ? targetCurrent.filter(a => !replaced.includes(a)) : targetCurrent;
+  // Con selección parcial, lo demás que ya tiene el otro perfil se conserva siempre.
+  const keepUrls = include ? transferTargetOnly(chosen, targetBase).map(a => a.transportUrl) : body.keepTargetUrls;
+  const desired = transferDesired(chosen, targetBase, targetPlatform, keepUrls);
   if (!include && !findAioAddon(desired)) throw new Error('El origen no contiene AIOStreams; no se copiará una lista incompleta.');
   return { source: chosen, targetAuth, targetCurrent, desired, targetPlatform, profileCopy, partial: !!include,
-    targetOnly: transferTargetOnly(chosen, targetCurrent) };
+    targetOnly: transferTargetOnly(chosen, targetBase), replaced };
 }
 
 async function handleTransferCheck(body) {
@@ -2812,6 +2824,7 @@ async function handleTransferPreview(body) {
     previous: addonSummary(targetCurrent),
     desired: addonSummary(desired),
     targetOnly: addonSummary(context.targetOnly),
+    replaced: addonSummary(context.replaced || []).map(a => a.name),
     count: desired.length,
     aioUrlReused: findAioAddon(desired)?.transportUrl
   };

@@ -30,7 +30,9 @@ function stremioWithProfiles() {
       mk('aiometadata', 'https://aiometadata.elfhosted.com/stremio/M/manifest.json'),
       mk('com.bimal.watchly', 'https://watchly.elfhosted.com/MASTER/manifest.json', { catalogs: [{ type: 'movie', id: 'w' }] }),
       mk('tpb', 'https://tpb.example.com/manifest.json')],
-    PK_kids: [mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json'), mk('kidsonly', 'https://kids.example.com/manifest.json')],
+    // «Niños» ya tenía un AIOStreams propio (otro id, porque el id incluye su configuración).
+    PK_kids: [mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json'), mk('kidsonly', 'https://kids.example.com/manifest.json'),
+      mk('aiostreams.old', 'https://aio.example.com/stremio/OLD/E/manifest.json', { name: 'AIOStreams' })],
     PK_ana: [mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json')]
   };
   const watchlySessions = [];
@@ -64,7 +66,7 @@ test('perfiles: se listan, el PIN se valida y cada perfil tiene su propia lista'
     const bad = await api('/api/connect', { platform: 'stremio', authKey: 'K', stremioProfileId: 'kids', stremioPin: '0000' });
     assert.match(bad.error, /PIN/);
     const kids = await api('/api/connect', { platform: 'stremio', authKey: 'K', stremioProfileId: 'kids', stremioPin: '1234' });
-    assert.deepStrictEqual(kids.addons.map(a => a.id), ['com.linvo.cinemeta', 'kidsonly']);
+    assert.deepStrictEqual(kids.addons.map(a => a.id), ['com.linvo.cinemeta', 'kidsonly', 'aiostreams.old']);
   });
 });
 
@@ -87,6 +89,7 @@ test('perfiles: copia completa con Watchly propio, copia parcial y copia sin AIO
     const some = ['https://aio.example.com/stremio/U/E/manifest.json', 'https://aiometadata.elfhosted.com/stremio/M/manifest.json'];
     pre = await api('/api/transfer-preview', { source: src, target: kids, sourceFingerprint: fp, includeUrls: some });
     assert.deepStrictEqual(pre.targetOnly.map(a => a.name), ['kidsonly']);
+    assert.deepStrictEqual(pre.replaced, ['AIOStreams'], 'el AIOStreams que tenía el perfil se reemplaza, no se duplica');
     done = await api('/api/transfer-apply', { source: src, target: kids, sourceFingerprint: fp, backupId: pre.backupId, includeUrls: some });
     assert.deepStrictEqual(s.colls.PK_kids.map(a => a.manifest.id).sort(), ['aiometadata', 'aiostreams', 'com.linvo.cinemeta', 'kidsonly']);
     // Parcial sin AIOStreams entre los elegidos (antes fallaba con un error interno).

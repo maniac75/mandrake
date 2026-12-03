@@ -1584,6 +1584,7 @@ function openProfileCopy(){
       content.querySelector('#pcStep3').setAttribute('aria-disabled','false');
       plan.innerHTML='<div class="small">Respaldo de «'+esc(target.name)+'»: '+esc(localBackupLabel(pre.backupLabel)||'guardado en este navegador')+'.</div>'+
         '<div class="small">Se copiarán '+urls.length+' complemento(s)'+(all?' (todos)':'')+'. «'+esc(target.name)+'» quedará con '+pre.count+' en total'+(keep.length?', incluidos '+keep.length+' que ya tenía':'')+'.</div>'+
+        (pre.replaced&&pre.replaced.length?'<div class="small">Se reemplaza lo que ese perfil ya tenía de: '+esc(pre.replaced.join(', '))+'.</div>':'')+
         '<div class="actions"><button class="primary" type="button" id="pcApply">Copiar a «'+esc(target.name)+'»</button></div>';
       plan.querySelector('#pcApply').addEventListener('click',async function(){
         var ab=this;setBusy(ab,true,'Copiando…');
@@ -2216,6 +2217,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     var okCount=d.counts.ok||0;
     var html=reviewDiagnosticsHtml(d)+'<b>Revisión de '+d.total+' complementos:</b> '+okCount+' responden bien'+
       (problems.length?', '+problems.length+' con problemas.':'.')+
+      (d.counts.system?' <span class="small">'+(d.counts.system===1?'1 es propio de Stremio y no se revisa.':d.counts.system+' son propios de Stremio y no se revisan.')+'</span>':'')+
       (d.checked<d.total?'<div class="small">Se revisaron los primeros '+d.checked+'.</div>':'');
     if(problems.length){
       html+='<div class="checks" style="margin-top:10px">'+problems.map(function(r,i){
