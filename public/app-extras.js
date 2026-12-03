@@ -1,0 +1,623 @@
+// Mandrake · funciones de navegación, idiomas, personalización, claves recordadas, borrador, reintentos y pruebas.
+// Sólo declara funciones: el estado y los eventos están en app.js, que se carga después de estos archivos.
+function afterPreferences(){
+  if(!isQuickMode()){advanceWizardStep(4);return;}
+  advanceWizardStep(5);
+  document.getElementById('reviewBtn').click();
+}
+function floatingAction(){
+  var id;
+  if(currentWizardStep===1)id=connected?'quickInstallBtn':(document.getElementById('platform').value==='stremio'&&!passwordLoginMode?'stremioLoginBtn':'connectBtn');
+  else if(currentWizardStep===2)id=backupReady?'nextBackup':'backupBtn';
+  else if(currentWizardStep===3)id='nextPreferences';
+  else if(currentWizardStep===4)id='nextAddons';
+  else if(currentWizardStep===5){
+    if(installationComplete)id='';
+    else if(!analysisDone)id='reviewBtn';
+    else if(!document.getElementById('confirmPlanCheck').checked)id='confirmPlanCheck';
+    else id='configureBtn';
+  }
+  return id?document.getElementById(id):null;
+}
+// El botón real ya se ve en pantalla: no hace falta repetirlo flotando.
+function targetOnScreen(target){
+  var rects=target.getClientRects();if(!rects.length)return false;
+  // visualViewport descuenta las barras de Safari; basta con que asome parte del botón real.
+  var r=rects[0],vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
+  return r.bottom>0&&r.top<vh-40;
+}
+function syncFloatingNext(){
+  var floating=document.getElementById('floatingNext'),target=floatingAction();
+  if(!target||targetOnScreen(target)){floating.hidden=true;return;}
+  floating.hidden=false;
+  var busy=target.disabled&&!!target.querySelector('.spinner');
+  floating.disabled=busy;
+  floating.classList.toggle('isDisabled',target.disabled&&!busy);
+  floating.setAttribute('aria-disabled',target.disabled?'true':'false');
+  var label=target.id==='confirmPlanCheck'?'Confirmar plan para aplicar':target.textContent.trim();
+  floating.innerHTML='<span class="fnStep">Paso '+({1:1,2:1,3:2,4:3,5:4})[currentWizardStep]+'/4</span><span class="fnLabel">'+esc(label)+'</span>';
+  floating.setAttribute('aria-label',label);
+}
+function languageLabel(name){var l=LANGUAGE_LABELS[name];return l?l[document.documentElement.lang==='en'?1:0]:name;}
+function languageDefaults(){return LANGUAGE_DEFAULTS[document.getElementById('language').value]||LANGUAGE_DEFAULTS['es-MX'];}
+function renderLanguageOrder(){
+  ['audio','subtitle'].forEach(function(kind){
+    var list=document.getElementById(kind+'LanguageList'),items=languageOrder[kind];
+    list.innerHTML=items.map(function(name,i){
+      return '<li><b>'+(i+1)+'</b><span>'+esc(languageLabel(name))+'</span>'+
+        '<button class="secondary" type="button" data-lang-move="'+kind+'" data-index="'+i+'" data-dir="-1" '+(i===0?'disabled':'')+' aria-label="Subir">↑</button>'+
+        '<button class="secondary" type="button" data-lang-move="'+kind+'" data-index="'+i+'" data-dir="1" '+(i===items.length-1?'disabled':'')+' aria-label="Bajar">↓</button>'+
+        '<button class="secondary" type="button" data-lang-remove="'+kind+'" data-index="'+i+'" '+(items.length===1?'disabled':'')+' aria-label="Quitar">✕</button></li>';
+    }).join('');
+    var add=document.getElementById(kind+'LanguageAdd');
+    var options=Object.keys(LANGUAGE_LABELS).filter(function(name){return items.indexOf(name)<0;})
+      .sort(function(a,b){return languageLabel(a).localeCompare(languageLabel(b));});
+    add.innerHTML=options.map(function(name){return '<option value="'+esc(name)+'">'+esc(languageLabel(name))+'</option>';}).join('');
+    var addButton=document.querySelector('[data-lang-add="'+kind+'"]');
+    if(addButton)addButton.disabled=!options.length||items.length>=8;
+  });
+}
+function resetLanguageOrder(){
+  var d=languageDefaults();
+  languageOrder={audio:d.audio.slice(),subtitle:d.subtitle.slice()};
+  languageOrderCustomized=false;
+  renderLanguageOrder();
+}
+function setLanguageOrder(audio,subtitle){
+  var valid=function(list){return Array.isArray(list)?list.filter(function(x){return !!LANGUAGE_LABELS[x];}).slice(0,8):[];};
+  var a=valid(audio),s=valid(subtitle);
+  if(!a.length&&!s.length){resetLanguageOrder();return;}
+  var d=languageDefaults();
+  languageOrder={audio:a.length?a:d.audio.slice(),subtitle:s.length?s:d.subtitle.slice()};
+  languageOrderCustomized=true;
+  renderLanguageOrder();
+}
+function languageOrderChanged(){
+  languageOrderCustomized=true;
+  renderLanguageOrder();
+  if(backupReady)clearReview('Cambiaste los idiomas: revisa nuevamente el plan.');
+}
+// ---- Después de instalar: Watchly, Trakt y personalización del inicio ----
+function watchlyResultHtml(d){
+  if(!d.watchly)return '';
+  if(d.watchly.installed)return '<div class="note good"><b>Watchly instalado.</b> Tus filas de recomendaciones aparecerán en el inicio a medida que '+platformName()+' tenga historial. La primera carga puede tardar un par de minutos.</div>';
+  if(d.watchly.reused)return '<div class="note"><b>Watchly no respondió</b>, así que se conservó el Watchly que ya tenías. Puedes volver a intentarlo más tarde.</div>';
+  return '<div class="note bad"><b>Watchly no respondió y no se instaló.</b> El resto quedó configurado. Puedes intentarlo más tarde repitiendo el wizard con Watchly marcado.</div>';
+}
+function traktGuideHtml(platform,watchly,trakt){
+  var watchlyStep=watchly?'<li>Watchly no necesita Trakt: arma sus recomendaciones con tu historial de '+(platform==='nuvio'?'Nuvio':'Stremio')+', que ya quedó conectado.</li>':'';
+  if(platform==='nuvio'){
+    return '<details class="fold"><summary>Conectar Trakt (opcional)</summary>'+
+      '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps y dispositivos. La autorización la das tú directamente en Trakt; el wizard nunca ve esa cuenta.</div>'+
+      '<ol class="small"><li>En Nuvio, abre Ajustes › Integraciones, elige Trakt e inicia sesión.</li>'+watchlyStep+'</ol></details>';
+  }
+  var connected=trakt&&trakt.connected;
+  return '<details class="fold" id="traktFold"'+(connected?'':' open')+'><summary>Conectar Trakt (opcional)</summary>'+
+    '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps y dispositivos. La autorización la das tú directamente en Trakt; el wizard nunca ve esa cuenta.</div>'+
+    '<div class="small" id="traktState">'+(connected?'✓ Trakt ya está conectado a tu cuenta de Stremio.':'Trakt todavía no está conectado a tu cuenta de Stremio.')+'</div>'+
+    (connected?'':(trakt&&trakt.authUrl?'<div class="actions"><a class="button primary" id="traktConnect" href="'+esc(trakt.authUrl)+'" target="_blank" rel="noopener noreferrer">Conectar Trakt</a><button class="secondary" id="traktCheck" type="button">Ya lo autoricé, comprobar</button></div>':''))+
+    (watchlyStep?'<ol class="small">'+watchlyStep+'</ol>':'')+'</details>';
+}
+function fusionBadgesHtml(){
+  return '<details class="fold"><summary>Sellos de calidad en la lista de fuentes (opcional)</summary>'+
+    '<div class="small" style="margin:8px 0">Nuvio puede mostrar sellos de imagen, como 4K, Dolby Vision, Atmos o el idioma, en cada fuente. Se activan dentro de la app con un paquete de sellos de la comunidad.</div>'+
+    '<ol class="small"><li>Arma tu paquete en <a class="link" href="https://farizmohd70.github.io/FR-Badges/" target="_blank" rel="noopener noreferrer">FR-Badges ↗</a> y copia el enlace.</li>'+
+    '<li>En Nuvio, abre Perfil › Diseño › Fuentes.</li>'+
+    '<li>Pega el enlace en «Fusion badge URLs» y borra la caché.</li></ol></details>';
+}
+function startCustomizer(addons,platform){
+  customize={addons:Array.isArray(addons)?addons:[],order:[],catalogs:{},names:{},platform:platform==='nuvio'?'nuvio':'stremio'};
+  customize.order=customize.addons.map(function(_,i){return i;});
+  customize.addons.forEach(function(a,i){customize.catalogs[i]=(a.catalogs||[]).map(catalogKey);});
+  renderCustomizer();
+}
+function renderCustomizer(){
+  var box=document.getElementById('customizeList');if(!box)return;
+  var open={};box.querySelectorAll('details[data-index]').forEach(function(d){if(d.open)open[d.dataset.index]=true;});
+  var html='';
+  customize.order.forEach(function(index,position){
+    var a=customize.addons[index];
+    html+='<div class="check orderRow"><b>'+(position+1)+'. '+esc(a.name)+'</b>'+
+      '<div class="actions"><button class="secondary customizeMove" type="button" data-position="'+position+'" data-dir="-1" '+(position===0?'disabled':'')+'>↑ Subir</button>'+
+      '<button class="secondary customizeMove" type="button" data-position="'+position+'" data-dir="1" '+(position===customize.order.length-1?'disabled':'')+'>↓ Bajar</button></div>';
+    if(customize.platform!=='nuvio'&&a.catalogs&&a.catalogs.length){
+      html+='<details data-index="'+index+'"'+(open[index]?' open':'')+'><summary class="small">Ver sus filas ('+a.catalogs.length+'): ocultar o renombrar</summary>';
+      a.catalogs.forEach(function(c){
+        var key=catalogKey(c),checked=(customize.catalogs[index]||[]).indexOf(key)>=0;
+        var name=(customize.names[index]&&customize.names[index][key]!==undefined)?customize.names[index][key]:c.name;
+        html+='<div class="catalogRow"><input class="customizeCatalog" type="checkbox" aria-label="Mostrar catálogo" data-index="'+index+'" data-key="'+esc(key)+'" '+(checked?'checked':'')+'>'+
+          '<input class="customizeName" type="text" maxlength="60" aria-label="Nombre del catálogo" data-index="'+index+'" data-key="'+esc(key)+'" value="'+esc(name)+'">'+
+          '<span class="small">'+esc(c.type==='movie'?'Películas':c.type==='series'?'Series':c.type)+'</span></div>';
+      });
+      html+='</details>';
+    }else if(customize.platform!=='nuvio'){
+      html+='<div class="small">No agrega filas al inicio.</div>';
+    }
+    html+='</div>';
+  });
+  box.innerHTML=html;
+}
+function traktConnectedUi(){
+  var state=document.getElementById('traktState');if(state)state.textContent='✓ Trakt ya está conectado a tu cuenta de Stremio.';
+  ['traktConnect','traktCheck'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove();});
+  clearInterval(traktPoll);traktPoll=null;
+}
+function markPreset(name){
+  document.getElementById('startPreset').value=name;
+  document.querySelectorAll('.presetBtn').forEach(function(b){b.classList.toggle('active',b.dataset.preset===name);b.setAttribute('aria-pressed',b.dataset.preset===name?'true':'false');});
+  document.getElementById('presetHint').textContent=PRESET_HINTS[name]||'';
+}
+function setChecked(id,value){var el=document.getElementById(id);if(el&&!el.disabled)el.checked=value;}
+function applyPreset(name){
+  var groups={recommended:['trending','streaming','genres'],minimal:['trending','streaming'],
+    full:['trending','streaming','genres','decades','studios','themes','anime'],http:['trending','streaming','genres']}[name];
+  if(name==='http'){document.getElementById('debridMode').value='free';syncDebridMode(true);}
+  else if(isFreeMode()&&document.getElementById('startPreset').value==='http'){document.getElementById('debridMode').value='debrid';syncDebridMode(true);}
+  setChecked('kids',false);setChecked('no4k',false);setChecked('cachedOnly',false);setChecked('removeWatchHub',true);
+  setChecked('anime',name==='full');
+  setChecked('trailers',name!=='minimal');setChecked('subtitles',true);setChecked('openSubtitles',name!=='minimal');
+  setChecked('stores',name!=='minimal'&&name!=='http');
+  document.querySelectorAll('.standaloneAddon').forEach(function(x){
+    if(x.disabled)return;
+    x.checked=name==='full'&&(x.value==='jackettio'||x.value==='torrentsdb');
+  });
+  document.querySelectorAll('.catalogGroup').forEach(function(x){x.checked=groups.indexOf(x.value)>=0;});
+  markPreset(name);
+  syncCatalogGroupsHint();
+  if(backupReady)clearReview('Cambiaste el punto de partida: revisa nuevamente el plan.');
+}
+function catalogGroupsState(){
+  var out={};document.querySelectorAll('.catalogGroup').forEach(function(x){out[x.value]=x.checked;});return out;
+}
+function syncCatalogGroupsHint(){
+  var kids=document.getElementById('kids').checked;
+  document.getElementById('catalogGroupsFold').hidden=kids;
+  var total=0;document.querySelectorAll('.catalogGroup:checked').forEach(function(x){total+=CATALOG_GROUP_SIZE[x.value]||0;});
+  var hint=document.getElementById('catalogGroupsHint');
+  hint.textContent='Unas '+total+' filas.'+(total>110&&platformName()==='Stremio'?' Stremio puede ocultar filas si hay demasiadas; conviene dejar menos de 110.':'');
+  hint.style.color=total>110&&platformName()==='Stremio'?'var(--warn)':'';
+}
+async function readRememberedAioMap(){
+  var saved=localStorage.getItem(rememberedAioStorage);if(!saved)return {};
+  try{
+    var r=JSON.parse(saved);if(r.v!==1)return {};
+    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(r.iv)},await rememberedCryptoKey(),base64ToBytes(r.data));
+    return JSON.parse(new TextDecoder().decode(plain))||{};
+  }catch(_){return {};}
+}
+async function writeRememberedAioMap(map){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var enc=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await rememberedCryptoKey(),new TextEncoder().encode(JSON.stringify(map)));
+  localStorage.setItem(rememberedAioStorage,JSON.stringify({v:1,iv:bytesToBase64(iv),data:bytesToBase64(new Uint8Array(enc))}));
+}
+async function saveRememberedAio(uuid,password,prefs){
+  var map=await readRememberedAioMap();
+  map[uuid]={password:password,prefs:prefs||null,savedAt:new Date().toISOString()};
+  await writeRememberedAioMap(map);
+}
+async function getRememberedAio(uuid){var map=await readRememberedAioMap();return uuid&&map[uuid]?map[uuid]:null;}
+async function forgetRememberedAio(uuid){var map=await readRememberedAioMap();delete map[uuid];await writeRememberedAioMap(map);}
+function aioPrefsFromForm(){
+  var c=collect(),out={};
+  ['language','audioLanguages','subtitleLanguages','startPreset','profileMode','anime','no4k','cachedOnly'].forEach(function(k){if(k in c)out[k]=c[k];});
+  return out;
+}
+async function aioPasswordFromBrowser(uuid){
+  if(!window.PasswordCredential||!navigator.credentials)return '';
+  try{
+    var cred=await navigator.credentials.get({password:true,mediation:'optional'});
+    if(cred&&cred.password&&(!uuid||cred.id===uuid))return cred.password;
+  }catch(_){}
+  return '';
+}
+function collectKeysForStorage(){
+  var debrids=Array.from(document.querySelectorAll('.debrid')).map(function(row){
+    var service=row.querySelector('.service').value,entry={service:service,key:row.querySelector('.key').value.trim()};
+    if(service==='easynews')entry.password=row.querySelector('.secret').value;
+    return entry;
+  }).filter(function(x){return x.key;});
+  var keys={debrids:debrids,debridio:document.getElementById('debridioKey').value.trim(),
+    mdblist:document.getElementById('mdblistKey').value.trim(),gemini:document.getElementById('geminiKey').value.trim(),
+    subdl:document.getElementById('subdlKey').value.trim(),subsource:document.getElementById('subsourceKey').value.trim(),
+    trakt:document.getElementById('traktTokenKey').value.trim(),
+    simkl:document.getElementById('simklTokenKey').value.trim(),mal:document.getElementById('malTokenKey').value.trim()};
+  ['tmdb','tvdb','rpdb'].forEach(function(s){
+    if(document.getElementById(s+'Mode').value==='personal'){var v=document.getElementById(s+'Key').value.trim();if(v)keys[s]=v;}
+  });
+  if(document.getElementById('tmdbMode').value==='personal'){var tk=document.getElementById('tmdbToken').value.trim();if(tk)keys.tmdbToken=tk;}
+  return keys;
+}
+function hasStoredKeys(){return !!localStorage.getItem(rememberedKeysStorage);}
+function syncForgetKeys(){document.getElementById('forgetKeys').hidden=!hasStoredKeys();}
+async function saveRememberedKeys(){
+  if(!document.getElementById('rememberKeys').checked)return;
+  try{
+    var keys=collectKeysForStorage();
+    var empty=!keys.debrids.length&&!keys.debridio&&!keys.mdblist&&!keys.gemini&&!keys.trakt&&!keys.simkl&&!keys.mal&&!keys.tmdb&&!keys.tmdbToken&&!keys.tvdb&&!keys.rpdb&&!keys.subdl&&!keys.subsource;
+    if(empty)return;
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    var data=new TextEncoder().encode(JSON.stringify(keys));
+    var encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await rememberedCryptoKey(),data);
+    localStorage.setItem(rememberedKeysStorage,JSON.stringify({v:1,iv:bytesToBase64(iv),data:bytesToBase64(new Uint8Array(encrypted))}));
+    document.getElementById('rememberKeysHint').textContent='Claves guardadas en este navegador.';
+  }catch(_){document.getElementById('rememberKeysHint').textContent='Este navegador no permitió guardar las claves cifradas.';}
+  syncForgetKeys();
+}
+function forgetRememberedKeys(){
+  localStorage.removeItem(rememberedKeysStorage);
+  document.getElementById('rememberKeys').checked=false;
+  document.getElementById('rememberKeysHint').textContent='Claves olvidadas en este navegador.';
+  syncForgetKeys();
+}
+// Las claves recuperadas del navegador se comprueban igual que las escritas (pueden haber vencido o cambiado),
+// de a una para no saturar la validación.
+async function validateRestoredKeys(){
+  var list=Array.from(document.querySelectorAll('.debrid')).map(function(row){return [row.querySelector('.key'),row.querySelector('.service').value];});
+  [['debridioKey','debridio'],['mdblistKey','mdblist'],['geminiKey','gemini'],['traktTokenKey','trakttoken'],['simklTokenKey','simkltoken'],['malTokenKey','maltoken'],['subdlKey','subdl'],['subsourceKey','subsource'],['tvdbKey','tvdb'],['rpdbKey','rpdb'],['tmdbKey','tmdb'],['tmdbToken','tmdbtoken']]
+    .forEach(function(x){list.push([document.getElementById(x[0]),x[1]]);});
+  for(var i=0;i<list.length;i++){
+    var input=list[i][0],service=list[i][1];
+    if(!input||!input.value.trim())continue;
+    if(['tvdb','rpdb'].indexOf(service)>=0&&document.getElementById(service+'Mode').value!=='personal')continue;
+    if(service==='easynews'&&!input.closest('.debrid').querySelector('.secret').value)continue;
+    try{
+      var r=await validateKeyInput(input,service);
+      // Si el servicio o el límite de solicitudes no dejó comprobarla, se reintenta una vez un poco después.
+      if(r==='unknown'){await new Promise(function(ok){setTimeout(ok,4000);});input.dataset.checkedValue='';await validateKeyInput(input,service);}
+    }catch(_){}
+    await new Promise(function(ok){setTimeout(ok,250);});
+  }
+}
+async function restoreRememberedKeys(){
+  var saved=localStorage.getItem(rememberedKeysStorage);
+  if(!saved)return;
+  try{
+    var record=JSON.parse(saved);
+    if(record.v!==1)throw new Error('formato');
+    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(record.iv)},await rememberedCryptoKey(),base64ToBytes(record.data));
+    var keys=JSON.parse(new TextDecoder().decode(plain));
+    var debrids=Array.isArray(keys.debrids)?keys.debrids.filter(function(d){return d&&serviceNames[d.service]&&d.key;}):[];
+    if(debrids.length){
+      document.getElementById('debridList').textContent='';
+      debrids.forEach(function(d){
+        addDebrid(d.service);
+        var row=Array.from(document.querySelectorAll('.debrid')).pop();
+        row.querySelector('.key').value=d.key;
+        if(d.service==='easynews')row.querySelector('.secret').value=d.password||'';
+      });
+    }
+    if(keys.debridio)document.getElementById('debridioKey').value=keys.debridio;
+    if(keys.mdblist)document.getElementById('mdblistKey').value=keys.mdblist;
+    if(keys.gemini){document.getElementById('geminiKey').value=keys.gemini;document.getElementById('geminiKeySub').value=keys.gemini;}
+    if(keys.trakt){document.getElementById('traktTokenKey').value=keys.trakt;}
+    if(keys.simkl)document.getElementById('simklTokenKey').value=keys.simkl;
+    if(keys.mal)document.getElementById('malTokenKey').value=keys.mal;
+    if(keys.simkl||keys.mal)document.getElementById('otherTrackers').open=true;
+    syncTraktChoices();
+    ['tmdb','tvdb','rpdb'].forEach(function(s){
+      if(keys[s]){document.getElementById(s+'Mode').value='personal';document.getElementById(s+'Key').value=keys[s];}
+    });
+    if(keys.subdl)document.getElementById('subdlKey').value=keys.subdl;
+    if(keys.subsource)document.getElementById('subsourceKey').value=keys.subsource;
+    if(keys.subdl||keys.subsource)document.getElementById('subsenseKeysFold').open=true;
+    if(keys.tmdbToken){document.getElementById('tmdbMode').value='personal';document.getElementById('tmdbToken').value=keys.tmdbToken;}
+    syncMetadataModes();
+    document.getElementById('rememberKeys').checked=true;
+    document.getElementById('rememberKeysHint').textContent='Se cargaron tus claves guardadas en este navegador.';
+    validateRestoredKeys();
+  }catch(_){
+    localStorage.removeItem(rememberedKeysStorage);
+    document.getElementById('rememberKeysHint').textContent='No se pudieron recuperar las claves guardadas. Ingrésalas de nuevo.';
+  }
+  syncForgetKeys();
+}
+async function loadCollectionCatalog(){
+  var lang=document.getElementById('language').value;
+  if(collectionLayout&&collectionCatalogLang===lang)return;
+  var list=document.getElementById('collectionLayoutList');
+  try{
+    var r=await post('/api/nuvio-collections-catalog',{language:lang});
+    var prev=collectionLayout;collectionCatalogLang=lang;
+    var fresh=r.collections.map(function(c){return {id:c.id,title:c.title,requiresTmdb:c.requiresTmdb,on:true,
+      folders:c.folders.map(function(f){return {id:f.id,title:f.title,on:true};})};});
+    if(prev){ // conservar selección y orden al cambiar de idioma
+      var byId={};fresh.forEach(function(c){byId[c.id]=c;});
+      fresh=prev.map(function(p){var c=byId[p.id];if(!c)return null;c.on=p.on;
+        var fon={};p.folders.forEach(function(f){fon[f.id]=f.on;});c.folders.forEach(function(f){if(f.id in fon)f.on=fon[f.id];});return c;}).filter(Boolean)
+        .concat(fresh.filter(function(c){return !prev.some(function(p){return p.id===c.id;});}));
+    }
+    collectionLayout=fresh;renderCollectionLayout();
+  }catch(e){list.innerHTML='<li class="small">No se pudo cargar la lista: '+esc(e.message)+'</li>';}
+}
+function renderCollectionLayout(){
+  var list=document.getElementById('collectionLayoutList');if(!collectionLayout)return;
+  var personalTmdb=document.getElementById('tmdbMode')&&document.getElementById('tmdbMode').value==='personal';
+  list.innerHTML=collectionLayout.map(function(c,i){
+    var onCount=c.folders.filter(function(f){return f.on;}).length;
+    return '<li class="'+(c.on?'':'off')+'"><div class="colHead"><label><input type="checkbox" data-col="'+i+'" '+(c.on?'checked':'')+'> '+esc(c.title)+
+      ' <span class="colCount">'+onCount+'/'+c.folders.length+'</span></label>'+
+      '<button class="secondary" type="button" data-col-move="'+i+'" data-dir="-1" '+(i===0?'disabled':'')+' aria-label="Subir">↑</button>'+
+      '<button class="secondary" type="button" data-col-move="'+i+'" data-dir="1" '+(i===collectionLayout.length-1?'disabled':'')+' aria-label="Bajar">↓</button></div>'+
+      (c.requiresTmdb&&!personalTmdb?'<div class="small">Solo se instala con tu propia clave de TMDB (en «Fichas y pósteres»).</div>':'')+
+      '<details><summary class="small">Carpetas</summary><div class="folderGrid">'+c.folders.map(function(f,j){
+        return '<label><input type="checkbox" data-col="'+i+'" data-folder="'+j+'" '+(f.on?'checked':'')+'> '+esc(f.title)+'</label>';}).join('')+'</div></details></li>';
+  }).join('');
+}
+function collectionLayoutPayload(){
+  if(!collectionLayout||!collectionLayoutTouched)return null;
+  return collectionLayout.filter(function(c){return c.on;}).map(function(c){
+    return {id:c.id,folders:c.folders.filter(function(f){return f.on;}).map(function(f){return f.id;})};});
+}
+function localBackupLabel(label){
+  var m=String(label||'').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC$/);
+  if(!m)return label;
+  var t=new Date(m[1]+'T'+m[2]+':00Z');
+  if(isNaN(t))return label;
+  try{return t.toLocaleString(document.documentElement.lang==='en'?'en':'es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});}catch(_){return label;}
+}
+async function setupAioUpdate(d){
+  var state=document.getElementById('aioCredState'),fields=document.getElementById('aioCredFields'),
+      remRow=document.getElementById('aioRememberRow'),fromBrowser=document.getElementById('aioFromBrowser'),
+      previewBtn=document.getElementById('aioPreviewBtn'),applyBtn=document.getElementById('aioApplyBtn'),
+      result=document.getElementById('aioUpdateResult'),pass=document.getElementById('aioUpdPass');
+  var remembered=null;
+  try{remembered=await getRememberedAio(d.aioUuid);}catch(_){}
+  var showManual=function(){fields.hidden=false;remRow.hidden=false;if(window.PasswordCredential&&navigator.credentials)fromBrowser.hidden=false;};
+  if(remembered){
+    state.innerHTML='✓ Clave recordada en este navegador. <button class="linkButton" type="button" id="aioForget">Olvidarla</button>';
+    document.getElementById('aioForget').addEventListener('click',async function(){await forgetRememberedAio(d.aioUuid);remembered=null;state.textContent='Clave olvidada en este navegador.';showManual();});
+  }else{
+    state.textContent='Escribe la clave de edición que Mandrake te mostró al crear tu AIOStreams (o usa la guardada en el navegador).';
+    showManual();
+  }
+  fromBrowser.addEventListener('click',async function(){
+    var p=await aioPasswordFromBrowser(d.aioUuid);
+    if(p){pass.value=p;result.textContent='✓ Clave tomada del navegador.';}
+    else result.textContent='El navegador no tiene una clave guardada para este AIOStreams.';
+  });
+  [['aioUpdTmdbKey','tmdb'],['aioUpdTmdbToken','tmdbtoken']].forEach(function(x){
+    var inp=document.getElementById(x[0]);
+    inp.addEventListener('input',function(){applyBtn.hidden=true;clearTimeout(inp.keyTimer);inp.dataset.keyCheck='';
+      document.getElementById(x[0]+'Status').textContent=inp.value.trim()?'Esperando para comprobar…':'';
+      if(inp.value.trim())inp.keyTimer=setTimeout(function(){validateKeyInput(inp,x[1]);},650);});
+  });
+  var request=function(apply){
+    var password=remembered?remembered.password:pass.value;
+    if(!password){result.textContent='Escribe la clave de edición de AIOStreams.';pass.focus();return null;}
+    var prefs=remembered&&remembered.prefs?remembered.prefs:aioPrefsFromForm();
+    return post('/api/aio-update',Object.assign({},authPayload(),{aioUuid:d.aioUuid,aioPassword:password,prefs:prefs,apply:apply,
+      tmdbKey:document.getElementById('aioUpdTmdbKey').value.trim(),tmdbToken:document.getElementById('aioUpdTmdbToken').value.trim()}))
+      .then(function(r){return {r:r,password:password,prefs:prefs};});
+  };
+  previewBtn.addEventListener('click',async function(){
+    setBusy(previewBtn,true,'Revisando…');
+    try{
+      var x=await request(false);if(!x)return;
+      var p=x.r.preview;
+      result.innerHTML='<ul style="margin:6px 0;padding-left:18px">'+
+        '<li>Configuración: '+(p.fromVersion?'Tamtaro '+esc(p.fromVersion):'versión actual')+' → <b>Tamtaro '+esc(p.toVersion)+'</b></li>'+
+        '<li>Se conservan: '+(p.services.length?esc(p.services.join(', ')):'modo gratuito (sin Debrid)')+(p.keptKeys.debridio?', Debridio':'')+(p.keptKeys.tmdb?', clave TMDB':'')+(p.keptKeys.tvdb?', clave TVDB':'')+'</li>'+
+        '<li>'+(p.tmdb&&(p.tmdb.apiKey||p.tmdb.token)?'TMDB: '+(p.tmdb.added?'se agregan tus claves':'se conservan tus claves')+' ('+[p.tmdb.apiKey?'clave':'',p.tmdb.token?'token':''].filter(Boolean).join(' y ')+')':'TMDB: falta. Sin TMDB, AIOStreams no comprueba que cada resultado sea el título correcto; agrégalas arriba en «Claves de TMDB»')+'</li>'+
+        '<li>Idioma: '+esc(p.language)+(remembered&&remembered.prefs?' (el que elegiste al crearlo)':' (el elegido en Preferencias; cámbialo ahí si quieres otro)')+'</li>'+
+        '<li>La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.</li></ul>';
+      applyBtn.hidden=false;
+      if(p.tmdb&&!p.tmdb.apiKey&&!p.tmdb.token)document.getElementById('aioTmdbFold').open=true;
+    }catch(e){result.textContent=e.message;applyBtn.hidden=true;}
+    finally{setBusy(previewBtn,false);}
+  });
+  applyBtn.addEventListener('click',async function(){
+    if(!confirm('¿Actualizar AIOStreams con la configuración más reciente? Tus servicios y claves se conservan, y antes se guarda un respaldo.'))return;
+    setBusy(applyBtn,true,'Actualizando…');
+    try{
+      var x=await request(true);if(!x)return;
+      if(x.r.backupId)backupVaultAdd(x.r.backupId);
+      if(!remembered&&document.getElementById('aioUpdRemember').checked){try{await saveRememberedAio(d.aioUuid,x.password,x.prefs);}catch(_){}}
+      result.innerHTML='<div class="note good">✓ AIOStreams actualizado a Tamtaro '+esc(x.r.preview.toVersion)+'. Respaldo: '+esc(localBackupLabel(x.r.backupLabel)||'guardado')+'. Cierra y vuelve a abrir '+esc(platformName())+' para verlo.</div>';
+      applyBtn.hidden=true;previewBtn.hidden=true;
+    }catch(e){result.textContent=e.message;}
+    finally{setBusy(applyBtn,false);}
+  });
+}
+function saveDraft(){
+  try{var p=buildWizardProfile();p.languageTouched=draftLangTouched;
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({t:Date.now(),profile:p}));}catch(_){}
+}
+function clearDraft(){clearTimeout(draftTimer);try{localStorage.removeItem(DRAFT_KEY);}catch(_){}}
+function restoreDraft(){
+  try{
+    var raw=localStorage.getItem(DRAFT_KEY);if(!raw)return;
+    var d=JSON.parse(raw);
+    if(!d||!d.profile||d.profile.format!=='stremio-wizard-profile-v1'||!(Date.now()-Number(d.t)<DRAFT_DAYS*864e5)){clearDraft();return;}
+    var p=d.profile;
+    if(p.languageTouched===true){draftLangTouched=true;window.contentLanguageRestored=true;}else delete p.language;
+    applyWizardProfile(p);
+    var note=document.getElementById('draftNotice');if(note)note.hidden=false;
+  }catch(_){clearDraft();}
+}
+// ---- Pantallas dentro de cada paso y modo Simple / Personalizado ----
+// Cada paso puede tener varias pantallas (section[data-page]). En modo Simple se ocultan las opciones
+// avanzadas ([data-adv]) y se saltan las pantallas avanzadas ([data-adv-page]); sus valores por defecto se aplican igual.
+function stepPages(step){
+  var simple=document.body.classList.contains('simpleMode');
+  return Array.from(document.querySelectorAll('section[data-step="'+step+'"][data-page]')).filter(function(sec){return !(simple&&sec.hasAttribute('data-adv-page'));});
+}
+function applyPages(){
+  var step=currentWizardStep,pages=stepPages(step);
+  if(!pages.length){lastPagedStep=step;trackCurrentScreen();return;}
+  if(lastPagedStep!==step){currentPage=pendingPage==='last'?pages.length:1;lastPagedStep=step;}
+  pendingPage=0;
+  if(step===3&&document.body.classList.contains('quickMode')){
+    // Instalación rápida: las pantallas del paso se muestran juntas, con un solo botón hacia el plan.
+    currentPage=pages.length;
+    document.querySelectorAll('section[data-step="3"][data-page]').forEach(function(sec){sec.hidden=pages.indexOf(sec)<0;});
+    var qnav=document.querySelector('.step-actions[data-step="3"]');
+    if(qnav){qnav.querySelector('button.primary').textContent='Ver el plan →';var qc=qnav.querySelector('.pageCount');if(qc)qc.textContent='';}
+    trackCurrentScreen();return;
+  }
+  currentPage=Math.min(Math.max(currentPage,1),pages.length);
+  document.querySelectorAll('section[data-step="'+step+'"][data-page]').forEach(function(sec){sec.hidden=sec!==pages[currentPage-1];});
+  var nav=document.querySelector('.step-actions[data-step="'+step+'"]');
+  if(nav){
+    var next=nav.querySelector('button.primary'),count=nav.querySelector('.pageCount');
+    next.textContent=currentPage===pages.length?FINAL_STEP_LABEL[step]:'Continuar →';
+    if(count)count.textContent=pages.length>1?'Parte '+currentPage+' de '+pages.length:'';
+  }
+  trackCurrentScreen();
+}
+// Pide al servidor que vuelva a consultar sólo lo que faltó. Devuelve {added, missing, total}.
+async function requestRetrySkipped(){
+  var d=await post('/api/retry-skipped',Object.assign({},lastConfigureOptions,authPayload(),{simulateSkipped:false}));
+  var total=document.getElementById('installedTotal');
+  if(total&&d.total&&d.added&&d.added.length)total.textContent=d.total;
+  var list=document.getElementById('skippedList');
+  if(list)list.innerHTML=(d.missing||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+  return d;
+}
+function skippedNoteDone(added){
+  var note=document.getElementById('skippedNote');if(!note)return;
+  note.className='note skippedNote isDone';
+  document.getElementById('skippedTitle').textContent='✓ Instalación completa';
+  document.getElementById('skippedIntro').textContent=added&&added.length?'Quedó instalado todo lo que elegiste.':'Todo lo que elegiste ya está instalado.';
+  document.getElementById('retrySkippedBtn').hidden=true;
+  document.getElementById('retrySkippedStatus').textContent='';
+}
+function skippedNoteFailed(){
+  var note=document.getElementById('skippedNote');if(!note)return;
+  note.className='note skippedNote isWarning';
+  document.getElementById('skippedTitle').textContent='Faltó instalar';
+  document.getElementById('skippedIntro').textContent='Estos servicios no están respondiendo ahora. Lo demás quedó instalado y funciona. Puedes reintentar más tarde sin cerrar esta página: sólo se agregan los que faltan, con respaldo previo.';
+  document.getElementById('retrySkippedBtn').hidden=false;
+}
+// Automático: hasta dos intentos (el segundo tras una pausa). El usuario sólo ve que la instalación termina.
+async function autoRetrySkipped(){
+  if(!lastConfigureOptions||!document.getElementById('skippedNote'))return;
+  var status=document.getElementById('retrySkippedStatus'),missing=null;
+  for(var attempt=0;attempt<2;attempt++){
+    if(attempt){
+      status.textContent='Esperando unos segundos para volver a intentar…';
+      await new Promise(function(r){setTimeout(r,15000);});
+      if(!document.getElementById('skippedNote'))return;
+    }
+    status.textContent='Instalando lo que faltaba…';
+    try{
+      var d=await requestRetrySkipped();
+      missing=d.missing||[];
+      if(!missing.length){skippedNoteDone(d.added);return;}
+    }catch(_){missing=missing||[];}
+  }
+  status.textContent='';
+  skippedNoteFailed();
+}
+async function retrySkipped(){
+  var btn=document.getElementById('retrySkippedBtn'),status=document.getElementById('retrySkippedStatus');
+  if(!btn||!lastConfigureOptions)return;
+  setBusy(btn,true,'Reintentando…');
+  status.textContent='Consultando otra vez los servicios que faltaron…';
+  try{
+    var d=await requestRetrySkipped();
+    if(!(d.missing&&d.missing.length)){skippedNoteDone(d.added);return;}
+    var html='';
+    if(d.added&&d.added.length)html+='<div>✓ Se agregaron: '+esc(d.added.join(', '))+'.</div>';
+    html+='<div>✗ Siguen sin responder: '+esc(d.missing.join(', '))+'. Prueba de nuevo en unos minutos.</div>';
+    status.innerHTML=html;
+  }catch(e){status.textContent='No se pudo reintentar: '+e.message;}
+  finally{setBusy(btn,false);}
+}
+function applyServiceHealth(){
+  var failing=(serviceHealth&&serviceHealth.failing)||[],unchecked=[];
+  Object.keys(HEALTH_INPUTS).forEach(function(key){
+    var input=document.querySelector(HEALTH_INPUTS[key]);if(!input)return;
+    var card=input.closest('.check'),label=card&&card.querySelector('label'),note=card&&card.querySelector('.downNote');
+    if(failing.indexOf(key)>=0){
+      if(input.checked){input.checked=false;unchecked.push(label&&label.querySelector('b')?label.querySelector('b').textContent:key);input.dispatchEvent(new Event('change',{bubbles:true}));}
+      input.disabled=true;input.dataset.down='1';
+      if(card)card.classList.add('serviceDown');
+      if(label&&!note){note=document.createElement('div');note.className='small downNote';note.textContent='⚠ No responde en este momento, así que no se puede instalar ahora. Prueba más tarde.';label.appendChild(note);}
+    }else if(input.dataset.down){
+      delete input.dataset.down;input.disabled=false;
+      if(card)card.classList.remove('serviceDown');
+      if(note)note.remove();
+      syncDebridMode(false);
+    }
+  });
+  return unchecked;
+}
+// Devuelve los nombres de lo que estaba marcado y se desmarcó por no responder.
+async function refreshServiceHealth(maxMs){
+  try{
+    var load=fetch('/api/addon-health',{cache:'no-store'}).then(function(r){return r.json();});
+    var d=await (maxMs?Promise.race([load,new Promise(function(r){setTimeout(function(){r(null);},maxMs);})]):load);
+    if(d&&Array.isArray(d.failing))serviceHealth=d;
+  }catch(_){}
+  return applyServiceHealth();
+}
+function setupTestLine(mark,text){return '<div>'+mark+' '+esc(text)+'</div>';}
+async function runSetupTest(){
+  var status=document.getElementById('setupTestStatus'),btn=document.getElementById('setupTestBtn');
+  if(!status)return;
+  var run=++setupTestRun;
+  btn.hidden=true;
+  status.textContent='Buscando una película conocida en tu configuración nueva… (puede tardar hasta medio minuto)';
+  try{
+    var d=await postRaw('/api/test-setup',authPayload());
+    if(run!==setupTestRun||!document.getElementById('setupTestStatus'))return;
+    var html='',a=d.aio||{},s=d.subtitles||{},free=isFreeMode();
+    if(!a.found)html+=setupTestLine('ⓘ','No se encontró AIOStreams entre tus complementos.');
+    else if(!a.ok)html+=setupTestLine('⚠',a.reason==='timeout'?'AIOStreams tardó demasiado en responder. Suele pasar la primera vez: prueba de nuevo en un minuto.':'AIOStreams no respondió a la prueba. Prueba de nuevo en un minuto.');
+    else if(a.count>0)html+=setupTestLine('✓','AIOStreams encontró '+a.count+' fuentes para «'+d.title+'» en '+Math.max(1,Math.round(a.ms/1000))+' s.')+
+      (a.failed?setupTestLine('ⓘ',a.failed+' de sus fuentes internas no respondieron esta vez; es normal que alguna falle.'):'');
+    else html+=setupTestLine('⚠',free
+      ?'AIOStreams respondió, pero sin fuentes para «'+d.title+'». En modo gratuito puede pasar: prueba con otra película en '+platformName()+'.'
+      :'AIOStreams respondió, pero sin fuentes para «'+d.title+'». Lo más probable es una clave Debrid mal copiada o una cuenta Debrid vencida: revísala y vuelve a aplicar.')+
+      (a.failed?setupTestLine('ⓘ',a.failed+' de sus fuentes internas devolvieron error.'):'');
+    if(s.found){
+      if(!s.ok)html+=setupTestLine('ⓘ','Subtítulos: '+s.name+' no respondió a la prueba.');
+      else if(s.count>0)html+=setupTestLine('✓','Subtítulos: '+s.name+' encontró '+s.count+(s.langs&&s.langs.length?' ('+s.langs.join(', ')+')':'')+'.');
+      else html+=setupTestLine('ⓘ','Subtítulos: '+s.name+' respondió sin resultados para esta película.');
+    }
+    status.innerHTML=html;
+  }catch(e){
+    if(run!==setupTestRun||!document.getElementById('setupTestStatus'))return;
+    status.textContent='No se pudo hacer la prueba ahora. Tu configuración ya quedó aplicada; puedes probarla abriendo '+platformName()+'.';
+  }
+  btn.hidden=false;
+}
+// Contador anónimo de pantallas: una vez por pantalla y por carga de la página, sin datos de la cuenta.
+function trackView(screen){
+  if(!screen||viewedScreens[screen])return;
+  viewedScreens[screen]=true;
+  try{fetch('/api/view',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+    body:JSON.stringify({screen:screen,mode:document.body.classList.contains('quickMode')?'quick':document.body.classList.contains('simpleMode')?'simple':'custom',platform:document.getElementById('platform').value})}).catch(function(){});}catch(_){}
+}
+function trackCurrentScreen(){
+  var sec=document.querySelector('section[data-step="'+currentWizardStep+'"][data-page]:not([hidden])');
+  var name=currentWizardStep===3&&document.body.classList.contains('quickMode')?'quick':SCREEN_NAMES[sec?currentWizardStep+'.'+sec.dataset.page:String(currentWizardStep)];
+  // Diferido: al iniciar, el modo Simple se aplica después de mostrar el primer paso.
+  setTimeout(function(){trackView(name);},0);
+}
+function goToPage(n){currentPage=n;applyPages();window.scrollTo({top:0,behavior:'smooth'});syncFloatingNext();}
+function setWizardMode(mode,save){
+  var simple=mode!=='custom';
+  document.body.classList.toggle('simpleMode',simple);
+  document.getElementById('modeSimple').classList.toggle('active',simple);
+  document.getElementById('modeCustom').classList.toggle('active',!simple);
+  document.getElementById('modeHint').textContent=simple
+    ?'Sólo lo esencial: idioma, Debrid y tu clave gratuita de TMDB. Lo demás queda con los valores recomendados.'
+    :'Verás todas las opciones, ordenadas por tema.';
+  if(save){try{localStorage.setItem('mandrake-mode',simple?'simple':'custom');}catch(_){}}
+  document.getElementById('tmdbHowTo').open=simple&&!document.getElementById('tmdbKey').value.trim();
+  syncSimpleTmdb();
+  applyPages();syncFloatingNext();
+}
+function revealField(el){
+  if(!el||!el.closest)return;
+  if(document.body.classList.contains('simpleMode')&&el.closest('[data-adv],[data-adv-page]'))setWizardMode('custom',false);
+  var sec=el.closest('section[data-page]');
+  if(sec){
+    var step=Number(sec.dataset.step);
+    if(step!==currentWizardStep)showWizardStep(step);
+    var i=stepPages(step).indexOf(sec);
+    if(step===currentWizardStep&&i>=0){currentPage=i+1;applyPages();}
+  }
+  for(var d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
+}
