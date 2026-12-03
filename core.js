@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.49.2';
+const WIZARD_VERSION = '0.49.3';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -3116,7 +3116,7 @@ async function handleTransferPreview(body) {
     desired: addonSummary(desired),
     targetOnly: addonSummary(context.targetOnly),
     count: desired.length,
-    aioUrlReused: findAioAddon(desired).transportUrl
+    aioUrlReused: findAioAddon(desired)?.transportUrl
   };
 }
 
