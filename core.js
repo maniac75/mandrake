@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.48.3';
+const WIZARD_VERSION = '0.49.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -188,6 +188,36 @@ async function stremioUser(authKey) {
   return user;
 }
 
+// Perfiles de Stremio Pro (02-dic-2026). Cada perfil tiene su propia lista de complementos; Stremio entrega una
+// AuthKey por perfil (con PIN si el perfil lo tiene). Mismo método que Watchly v1.18.
+function stremioProfiles(user) {
+  const prefs = user?.premiumPrefs || {};
+  let raw = prefs.userProfiles || [];
+  if (raw && !Array.isArray(raw) && typeof raw === 'object') raw = Object.entries(raw).map(([id, p]) => ({ _id: id, ...(p || {}) }));
+  const masterId = String(user?.parent_id || user?._id || '');
+  const out = [], seen = new Set();
+  for (const p of Array.isArray(raw) ? raw : []) {
+    const id = String(p?._id || p?.id || p?.profileId || '');
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, name: String(p?.name || 'Perfil').slice(0, 40), hasPin: !!p?.hasPin,
+      canManageAddons: p?.canManageAddons !== false, isMaster: !!p?.isMaster || id === masterId });
+  }
+  if (masterId && !seen.has(masterId)) out.unshift({ id: masterId, name: 'Principal', hasPin: false, canManageAddons: true, isMaster: true });
+  return out;
+}
+async function stremioProfileKey(authKey, profileId, pin) {
+  const data = await stremioPost('premiumPrefs/authenticateProfile', { type: 'AuthenticateProfile', authKey, profileId, ...(pin ? { pin: String(pin) } : {}) });
+  if (data?.error) {
+    const m = String(data.error.message || data.error || '');
+    throw new Error(/pin/i.test(m) ? 'El PIN de ese perfil no es correcto.' : 'Stremio no dio acceso a ese perfil: ' + m.slice(0, 120));
+  }
+  const r = data?.result ?? data;
+  const key = typeof r === 'string' ? r : (r?.authKey || r?.user?.authKey || '');
+  if (!key) throw new Error('Stremio no entregó acceso a ese perfil. Revisa el PIN o que el perfil pueda tener complementos.');
+  return String(key);
+}
+
 async function nuvioRequest(endpoint, options) {
   return fetchJson(NUVIO_API + endpoint, {
     ...options,
@@ -254,6 +284,22 @@ async function resolveStremioAuth(body) {
   const user = await stremioUser(authKey);
   const aliases = ['auth:' + hashText(authKey)];
   if (user.email || (!pasted && email)) aliases.push('email:' + String(user.email || email).toLowerCase());
+  const profiles = stremioProfiles(user);
+  const wanted = String(body?.stremioProfileId || '');
+  const profile = wanted ? profiles.find(p => p.id === wanted) : null;
+  if (wanted && !profile) throw new Error('Ese perfil de Stremio ya no existe. Vuelve a conectar la cuenta.');
+  if (profile && !profile.isMaster) {
+    if (!profile.canManageAddons) throw new Error('El perfil «' + profile.name + '» no tiene permiso para cambiar complementos en Stremio.');
+    const profileKey = await stremioProfileKey(authKey, profile.id, body?.stremioPin);
+    return {
+      authKey: profileKey, masterAuthKey: authKey,
+      stremioUserId: String(user._id), accountEmail: String(user.email || email || ''),
+      traktConnected: traktActive(user),
+      identity: 'user:' + String(user._id) + ':profile:' + profile.id,
+      legacyIdentities: [], mode: pasted ? 'authkey' : 'login',
+      stremioProfiles: profiles, stremioProfileId: profile.id, stremioProfileName: profile.name
+    };
+  }
   return {
     authKey,
     stremioUserId: String(user._id),
@@ -261,7 +307,9 @@ async function resolveStremioAuth(body) {
     traktConnected: traktActive(user),
     identity: 'user:' + String(user._id),
     legacyIdentities: aliases,
-    mode: pasted ? 'authkey' : 'login'
+    mode: pasted ? 'authkey' : 'login',
+    stremioProfiles: profiles, stremioProfileId: (profiles.find(p => p.isMaster) || {}).id || '',
+    stremioProfileName: (profiles.find(p => p.isMaster) || {}).name || ''
   };
 }
 
@@ -2735,7 +2783,8 @@ async function handleConnect(body) {
     platform: auth.platform || 'stremio',
     profileId: auth.profileId || 1,
     profiles: auth.profiles || [],
-    ...(body.rememberOnDevice === true && auth.platform !== 'nuvio' ? { authKey: auth.authKey } : {}),
+    stremioProfiles: auth.stremioProfiles || [], stremioProfileId: auth.stremioProfileId || '',
+    ...(body.rememberOnDevice === true && auth.platform !== 'nuvio' ? { authKey: auth.masterAuthKey || auth.authKey } : {}),
     account: maskEmail(auth.platform === 'nuvio' ? body.email : auth.accountEmail),
     // Sesión temporal de Nuvio (≈1 h) para no iniciar sesión en cada paso; queda sólo en la memoria de la página.
     ...(auth.platform === 'nuvio' ? { nuvioToken: auth.authKey } : {}),
@@ -3008,7 +3057,11 @@ function transferDesired(source, targetCurrent, targetPlatform, keepTargetUrls) 
 async function transferContext(body) {
   const sourcePlatform = body?.source?.platform === 'nuvio' ? 'nuvio' : 'stremio';
   const targetPlatform = body?.target?.platform === 'nuvio' ? 'nuvio' : 'stremio';
-  if (sourcePlatform === targetPlatform) throw new Error('Selecciona la otra plataforma');
+  const profileCopy = sourcePlatform === 'stremio' && targetPlatform === 'stremio';
+  if (profileCopy && String(body?.source?.stremioProfileId || '') === String(body?.target?.stremioProfileId || '')) {
+    throw new Error('Elige un perfil distinto al de origen');
+  }
+  if (sourcePlatform === targetPlatform && !profileCopy) throw new Error('Selecciona la otra plataforma');
   const sourceAuth = await resolveStremioAuth(body.source);
   const source = await getAddonCollection(sourceAuth);
   if (!body.sourceFingerprint || !fingerprintMatches(body.sourceFingerprint, source)) {
@@ -3019,11 +3072,18 @@ async function transferContext(body) {
     throw new Error('Nuvio contiene complementos cuyo manifiesto no responde. No se copiaran datos incompletos a Stremio.');
   }
   const targetAuth = await resolveStremioAuth(body.target);
+  if (profileCopy && targetAuth.identity === sourceAuth.identity) throw new Error('Elige un perfil distinto al de origen');
   const targetCurrent = await getAddonCollection(targetAuth);
-  const desired = transferDesired(source, targetCurrent, targetPlatform, body.keepTargetUrls);
-  if (!findAioAddon(desired)) throw new Error('El origen no contiene AIOStreams; no se copiará una lista incompleta.');
-  return { source, targetAuth, targetCurrent, desired, targetPlatform,
-    targetOnly: transferTargetOnly(source, targetCurrent) };
+  // Copia a otro perfil: el usuario puede elegir qué complementos copiar (por defecto, todos).
+  const include = profileCopy && Array.isArray(body.includeUrls) ? new Set(body.includeUrls.map(u => nuvioUrlKey({ transportUrl: String(u) }))) : null;
+  const chosen = include ? source.filter(a => include.has(nuvioUrlKey(a))) : source;
+  if (include && !chosen.length) throw new Error('Elige al menos un complemento para copiar');
+  // Con selección parcial, lo que ya tiene el otro perfil y no se reemplaza se conserva siempre.
+  const keepUrls = include ? transferTargetOnly(chosen, targetCurrent).map(a => a.transportUrl) : body.keepTargetUrls;
+  const desired = transferDesired(chosen, targetCurrent, targetPlatform, keepUrls);
+  if (!include && !findAioAddon(desired)) throw new Error('El origen no contiene AIOStreams; no se copiará una lista incompleta.');
+  return { source: chosen, targetAuth, targetCurrent, desired, targetPlatform, profileCopy, partial: !!include,
+    targetOnly: transferTargetOnly(chosen, targetCurrent) };
 }
 
 async function handleTransferCheck(body) {
@@ -3062,12 +3122,24 @@ async function handleTransferPreview(body) {
 
 async function handleTransferApply(body) {
   const context = await transferContext(body);
-  const { targetAuth, targetCurrent, desired, targetPlatform } = context;
+  const { targetAuth, targetCurrent, targetPlatform } = context;
+  let desired = context.desired;
   const backupId = String(body.backupId || '');
   const backup = await readBackup(backupId);
   if (!accountOwnsBackup(targetAuth, backup) ||
       !fingerprintMatches(backup.fingerprint, targetCurrent)) {
     throw new Error('La segunda cuenta cambió después del respaldo. Revisa el plan de nuevo.');
+  }
+  // Cada perfil de Stremio recibe su propio Watchly (Watchly separa los perfiles por la sesión del perfil), para que sus recomendaciones salgan de lo que ve ese perfil.
+  let watchlyNote = null;
+  if (context.profileCopy) {
+    const index = desired.findIndex(isWatchlyAddon);
+    if (index >= 0) {
+      try {
+        const own = await createWatchlyAddon(normalizeOptions({ language: body.language || 'es-MX', tmdbMode: body.tmdbKey ? 'personal' : 'instance', tmdbKey: body.tmdbKey || '' }), targetAuth);
+        desired = desired.slice(); desired[index] = own; watchlyNote = 'own';
+      } catch (error) { logError('Watchly del perfil:', error); watchlyNote = 'shared'; }
+    }
   }
   let attempted = false;
   try {
@@ -3098,7 +3170,7 @@ async function handleTransferApply(body) {
         collections = { applied: false };
       }
     }
-    return { ok: true, backupId, backupLabel: backupLabel(backup), platform: targetPlatform,
+    return { ok: true, backupId, backupLabel: backupLabel(backup), platform: targetPlatform, watchly: watchlyNote,
       total: installed.length, addons: addonSummary(installed), collections,
       aioUrlReused: findAioAddon(installed)?.transportUrl };
   } catch (error) {

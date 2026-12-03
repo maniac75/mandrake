@@ -2,6 +2,35 @@
 (function(){
   'use strict';
   var entries = `
+Stremio no entregó acceso a ese perfil. Revisa el PIN o que el perfil pueda tener complementos.	Stremio did not give access to that profile. Check the PIN and that the profile is allowed to have add-ons.
+Ese perfil de Stremio ya no existe. Vuelve a conectar la cuenta.	That Stremio profile no longer exists. Connect the account again.
+El PIN de ese perfil no es correcto.	That profile's PIN is not correct.
+Elige un perfil distinto al de origen	Choose a profile other than the source one
+¿En qué perfil de Stremio?	Which Stremio profile?
+Todos los perfiles	All profiles
+Usar este perfil	Use this profile
+Usar todos los perfiles	Use all profiles
+Escribe el PIN del perfil.	Type the profile PIN.
+Se configura el perfil principal y, al terminar, la misma configuración se copia a los demás perfiles (con respaldo de cada uno). Todos usan las mismas conexiones de Trakt, Simkl y MyAnimeList; cada perfil recibe su propio Watchly.	The main profile is set up and, when it finishes, the same setup is copied to the other profiles (each one backed up first). All of them use the same Trakt, Simkl and MyAnimeList connections; each profile gets its own Watchly.
+Los cambios se harán en este perfil. Al terminar podrás copiarlos a otro.	Changes will be made in this profile. When it finishes you can copy them to another one.
+Otros perfiles	Other profiles
+Copiando la configuración a los demás perfiles…	Copying the setup to the other profiles…
+¿Usas otros perfiles de Stremio?	Do you use other Stremio profiles?
+Copia esta configuración, completa o solo algunos complementos, a otro perfil. Antes se respalda ese perfil.	Copy this setup, whole or just some add-ons, to another profile. That profile is backed up first.
+Copiar a otro perfil	Copy to another profile
+Elige el perfil de destino	Choose the target profile
+Perfil	Profile
+PIN del perfil	Profile PIN
+Elige qué complementos copiar	Choose which add-ons to copy
+Todos	All
+Ninguno	None
+Cargando tus complementos…	Loading your add-ons…
+Ver qué se copiará	See what will be copied
+Copia	Copy
+Marca al menos un complemento.	Tick at least one add-on.
+Respaldando…	Backing up…
+Copiando…	Copying…
+Lo que ya tenían esos perfiles y no es parte de esta configuración se conservó. Cierra y vuelve a abrir Stremio en cada perfil.	Whatever those profiles already had that is not part of this setup was kept. Close and reopen Stremio in each profile.
 ✓ Trakt ya está conectado a tu cuenta de Stremio.	✓ Trakt is already connected to your Stremio account.
 Trakt todavía no está conectado a tu cuenta de Stremio.	Trakt is not connected to your Stremio account yet.
 Conectar Trakt	Connect Trakt
@@ -900,6 +929,23 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo comprobar: (.*)$/,'Could not check: $1']
   ];
   var patterns = [
+    [/^El perfil «(.+)» no tiene permiso para cambiar complementos en Stremio\.$/,'Profile “$1” is not allowed to change add-ons in Stremio.'],
+    [/^Stremio no dio acceso a ese perfil: (.*)$/,'Stremio did not give access to that profile: $1'],
+    [/^PIN de «(.+)»$/,'PIN for “$1”'],
+    [/^Copiando a «(.+)»…$/,'Copying to “$1”…'],
+    [/^Copiar a «(.+)»$/,'Copy to “$1”'],
+    [/^perfil «(.+)»$/,'profile “$1”'],
+    [/^ · perfil «(.+)»$/,' · profile “$1”'],
+    [/^✓ «(.+)»: (\d+) complementos(, con su propio Watchly)?\.$/,function(m,a,b,c){return '✓ “'+a+'”: '+b+' add-ons'+(c?', with its own Watchly':'')+'.';}],
+    [/^✗ «(.+)»: no se pudo copiar \((.*)\)\. Ese perfil quedó como estaba\.$/,'✗ “$1”: could not copy ($2). That profile was left as it was.'],
+    [/^Respaldo de «(.+)»: (.+)\.$/,function(m,a,b){return 'Backup of “'+a+'”: '+(b==='guardado en este navegador'?'saved in this browser':b)+'.';}],
+    [/^Se copiarán (\d+) complemento\(s\)( \(todos\))?\. «(.+)» quedará con (\d+) en total(, incluidos (\d+) que ya tenía)?\.$/,function(m,a,t,n,c,x,k){return a+' add-on(s) will be copied'+(t?' (all)':'')+'. “'+n+'” will end up with '+c+' in total'+(x?', including '+k+' it already had':'')+'.';}],
+    [/^✓ Listo\. «(.+)» quedó con (\d+) complementos( y su propio Watchly)?\. Cierra y vuelve a abrir Stremio en ese perfil\.$/,function(m,a,b,c){return '✓ Done. “'+a+'” now has '+b+' add-ons'+(c?' and its own Watchly':'')+'. Close and reopen Stremio in that profile.';}],
+    [/^No se pudo usar el perfil «(.+)»: ([\s\S]+) Se volvió al perfil principal\.$/,function(m,a,b){return 'Could not use profile “'+a+'”: '+translate(b)+' Switched back to the main profile.';}],
+    [/^Origen: perfil «(.+)», que no se modifica\. ([\s\S]+)$/,function(m,a){return 'Source: profile “'+a+'”, which is not changed. The target profile is backed up before it changes and keeps what it already has. All profiles use the same Trakt, Simkl and MyAnimeList connections; Watchly is created separately for each profile.';}],
+    [/^No se pudo leer tus complementos: (.*)$/,'Could not read your add-ons: $1'],
+    [/^No se pudo preparar la copia: (.*)$/,'Could not prepare the copy: $1'],
+    [/^No se pudo copiar: (.*)$/,'Could not copy: $1'],
     [/^1 · Conecta tu cuenta (.*)$/,'1 · Connect your $1 account'],
     [/^Complementos actuales: (.*)$/,'Current addons: $1'],
     [/^Clave verificada con (.*?)\.$/,'Key verified with $1.'],

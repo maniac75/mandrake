@@ -276,8 +276,8 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
 </style>
 <link rel="stylesheet" href="/polish.css" id="lightTheme">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/afiche.css?v=0483">
-<script src="/theme.js?v=0483"></script>
+<link rel="stylesheet" href="/afiche.css?v=0490">
+<script src="/theme.js?v=0490"></script>
 </head>
 <body>
 <div class="wrap">
@@ -318,6 +318,13 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
     <div class="connectedTitle">✓ <span id="connectedText">Conectado</span></div>
     <div class="small" id="connectedWho"></div>
     <div class="small" id="connectedBackup" aria-live="polite"></div>
+    <div id="profilePick" class="profilePick" hidden>
+      <label for="stremioProfileSel">¿En qué perfil de Stremio?</label>
+      <select id="stremioProfileSel"></select>
+      <div id="profilePins"></div>
+      <div class="small" id="profileNote"></div>
+      <div class="actions"><button class="secondary" id="profileApplyBtn" type="button" hidden>Usar este perfil</button></div>
+    </div>
     <div class="connectedAsk">¿Qué quieres hacer?</div>
     <div class="connectedChoices" id="connectedActions">
       <div class="connectedChoice" id="choiceQuick"><div class="small">Eliges idioma y Debrid en una sola pantalla; lo demás queda con lo recomendado. Antes de instalar ves el plan.</div></div>

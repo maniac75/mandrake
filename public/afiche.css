@@ -258,3 +258,7 @@ dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:v
 .reviewBlock{border-top:3px solid var(--rule);padding:12px 0 4px;margin-top:10px}
 .reviewBlock>b{font-size:17px}
 .reviewLine{margin:4px 0;line-height:1.45}
+
+/* v0.49.0: perfiles de Stremio Pro. */
+.profilePick{margin:12px 0 4px;border-top:2px solid var(--rule);padding-top:10px}
+.profilePick label{font-weight:700}

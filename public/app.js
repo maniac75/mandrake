@@ -353,16 +353,62 @@ function setBusy(btn,busy,label){
 }
 
 var nuvioToken='';
+// Perfiles de Stremio Pro (02-dic-2026): el perfil elegido viaja en cada solicitud; el PIN sólo queda en la memoria de la página.
+var stremioProfilesList=[],currentProfileId='',profileMode='one',profilePins={},profileError='';
+function masterProfile(){return stremioProfilesList.find(function(p){return p.isMaster;})||{};}
+function profileById(id){return stremioProfilesList.find(function(p){return p.id===id;});}
+function profileAuthFields(id){
+  var p=profileById(id);
+  return p&&!p.isMaster?{stremioProfileId:p.id,stremioPin:profilePins[p.id]||''}:{};
+}
 function authPayload(){
-  return {
+  var isStremio=document.getElementById('platform').value!=='nuvio';
+  return Object.assign(isStremio?profileAuthFields(currentProfileId):{},{
     nuvioToken:document.getElementById('platform').value==='nuvio'?nuvioToken:'',
     platform:document.getElementById('platform').value,
     profileId:Number(document.getElementById('profileId').value)||0,
     email:document.getElementById('email').value.trim(),
     password:document.getElementById('password').value,
     authKey:document.getElementById('authKey').value.trim()
-  };
+  });
 }
+function renderProfilePick(){
+  var box=document.getElementById('profilePick');
+  if(document.getElementById('platform').value==='nuvio'||stremioProfilesList.length<2){box.hidden=true;return;}
+  var sel=document.getElementById('stremioProfileSel');
+  sel.innerHTML=stremioProfilesList.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+(p.isMaster&&!/^principal$/i.test(p.name)?' (principal)':'')+(p.hasPin?' 🔒':'')+'</option>';}).join('')+
+    '<option value="__all">Todos los perfiles</option>';
+  sel.value=profileMode==='all'?'__all':currentProfileId;
+  box.hidden=false;
+  syncProfilePick();
+}
+function syncProfilePick(){
+  var sel=document.getElementById('stremioProfileSel'),v=sel.value,pins=document.getElementById('profilePins');
+  var note=document.getElementById('profileNote'),btn=document.getElementById('profileApplyBtn');
+  var needPin=v==='__all'?stremioProfilesList.filter(function(p){return p.hasPin&&!p.isMaster;}):(profileById(v)&&profileById(v).hasPin&&!profileById(v).isMaster?[profileById(v)]:[]);
+  pins.innerHTML=needPin.map(function(p){return '<div class="field"><label for="pin_'+esc(p.id)+'">PIN de «'+esc(p.name)+'»</label><input id="pin_'+esc(p.id)+'" data-profile="'+esc(p.id)+'" class="profilePinInput" type="password" inputmode="numeric" autocomplete="off" value="'+esc(profilePins[p.id]||'')+'"></div>';}).join('');
+  if(v==='__all'){
+    note.textContent='Se configura el perfil principal y, al terminar, la misma configuración se copia a los demás perfiles (con respaldo de cada uno). Todos usan las mismas conexiones de Trakt, Simkl y MyAnimeList; cada perfil recibe su propio Watchly.';
+    btn.hidden=profileMode==='all'&&currentProfileId===masterProfile().id;
+    btn.textContent='Usar todos los perfiles';
+  }else{
+    note.textContent=v===currentProfileId&&profileMode!=='all'?'Los cambios se harán en este perfil. Al terminar podrás copiarlos a otro.':'';
+    btn.hidden=v===currentProfileId&&profileMode!=='all';
+    btn.textContent='Usar este perfil';
+  }
+}
+document.getElementById('stremioProfileSel').addEventListener('change',syncProfilePick);
+document.getElementById('profilePins').addEventListener('input',function(e){if(e.target.dataset.profile)profilePins[e.target.dataset.profile]=e.target.value.trim();});
+document.getElementById('profileApplyBtn').addEventListener('click',function(){
+  var v=document.getElementById('stremioProfileSel').value;
+  var missing=Array.from(document.querySelectorAll('.profilePinInput')).filter(function(i){return !i.value.trim();});
+  if(missing.length){missing[0].focus();document.getElementById('profileNote').textContent='Escribe el PIN del perfil.';return;}
+  profileMode=v==='__all'?'all':'one';
+  var target=v==='__all'?masterProfile().id:v;
+  if(target===currentProfileId){syncProfilePick();return;}
+  currentProfileId=target;
+  document.getElementById('connectBtn').click();
+});
 
 function hasAuth(a){
   return a.platform==='nuvio' ? !!a.email && !!a.password : !!a.authKey || (!!a.email && !!a.password);
@@ -579,6 +625,8 @@ document.getElementById('changeAccount').addEventListener('click',function(){
 document.getElementById('connectedForget').addEventListener('click',function(){document.getElementById('forgetAccount').click();});
 function disconnectState(message){
   authGeneration++;autoBackupPromise=null;var cb=document.getElementById('connectedBackup');if(cb)cb.textContent='';
+  stremioProfilesList=[];currentProfileId='';profileMode='one';profilePins={};
+  document.getElementById('profilePick').hidden=true;
   hideConnectedCard();
   nuvioToken='';
   latestSourceFingerprint='';
@@ -970,6 +1018,8 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     }else if(auth.platform==='stremio')forgetRememberedAccount();
     connected=true;
     nuvioToken=d.nuvioToken||'';
+    stremioProfilesList=auth.platform==='nuvio'?[]:(d.stremioProfiles||[]);
+    currentProfileId=d.stremioProfileId||'';
     if(auth.platform==='nuvio'){
       var profileSelect=document.getElementById('profileId');
       profileSelect.innerHTML=(d.profiles||[]).map(function(p){
@@ -1000,7 +1050,12 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     if(!shown&&/^[^@\s]+@[^@\s]+$/.test(typed)){var at=typed.indexOf('@');shown=typed.slice(0,Math.min(2,Math.max(1,at-1)))+'•••'+typed.slice(at);}
     if(!shown&&viaStremioSite)shown='sesión iniciada en el sitio de Stremio';
     viaStremioSite=false;
+    var curProfile=profileById(currentProfileId);
+    if(curProfile&&stremioProfilesList.length>1)shown=(shown?shown+' · ':'')+'perfil «'+curProfile.name+'»';
     showConnectedCard(auth.platform,shown,rememberNotice);
+    renderProfilePick();
+    if(profileError){var pn=document.getElementById('profileNote');pn.textContent=profileError;pn.style.color='var(--bad)';profileError='';}
+    else document.getElementById('profileNote').style.color='';
     showInstalledAddons(d.addons);
     latestSourceFingerprint=d.sourceFingerprint||'';
     document.getElementById('nextAccount').hidden=false;
@@ -1016,6 +1071,14 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
       forgetRememberedAccount();
       document.getElementById('authKey').value='';
       restoringRemembered=false;
+    }
+    if(currentProfileId&&stremioProfilesList.length>1&&!(profileById(currentProfileId)||{}).isMaster){
+      // Falló el acceso al perfil (por ejemplo, PIN incorrecto): se vuelve al principal sin perder la sesión.
+      var failedId=currentProfileId,failedName=(profileById(currentProfileId)||{}).name||'';
+      currentProfileId=masterProfile().id;profileMode='one';delete profilePins[failedId];
+      profileError='No se pudo usar el perfil «'+failedName+'»: '+e.message+' Se volvió al perfil principal.';
+      setTimeout(function(){document.getElementById('connectBtn').click();},50);
+      return;
     }
     disconnectState('');
     box.className='result note bad show';
@@ -1438,9 +1501,115 @@ document.getElementById('aioPushBtn').addEventListener('click',async function(){
   finally{setBusy(btn,false);}
 });
 
+// ---- Copiar a otros perfiles de Stremio ----
+function otherProfiles(){return stremioProfilesList.filter(function(p){return p.id!==currentProfileId&&p.canManageAddons!==false;});}
+function afterInstallProfiles(box){
+  if(document.getElementById('platform').value==='nuvio'||stremioProfilesList.length<2)return;
+  var wrap=document.createElement('div');wrap.className='note';wrap.id='profilesAfter';wrap.style.marginTop='14px';
+  box.appendChild(wrap);
+  if(profileMode==='all'){
+    wrap.innerHTML='<b>Otros perfiles</b><div class="small" id="profilesAfterState">Copiando la configuración a los demás perfiles…</div>';
+    copyToAllProfiles(wrap.querySelector('#profilesAfterState'));
+  }else{
+    wrap.innerHTML='<b>¿Usas otros perfiles de Stremio?</b><div class="small">Copia esta configuración, completa o solo algunos complementos, a otro perfil. Antes se respalda ese perfil.</div>'+
+      '<div class="actions"><button class="primary" type="button" id="copyProfileAfter">Copiar a otro perfil</button></div>';
+    wrap.querySelector('#copyProfileAfter').addEventListener('click',function(){openProfileCopy();});
+  }
+}
+async function profileTransfer(path,target,extra){
+  var tmdb=document.getElementById('tmdbKey');
+  return post(path,Object.assign({source:authPayload(),target:Object.assign({},authPayload(),profileAuthFields(target.id)),sourceFingerprint:latestSourceFingerprint,
+    language:document.getElementById('language')?document.getElementById('language').value:'es-MX',tmdbKey:tmdb&&!/^eyJ/.test(tmdb.value.trim())?tmdb.value.trim():''},extra||{}));
+}
+async function copyToAllProfiles(state){
+  var list=otherProfiles(),lines=[];
+  for(var i=0;i<list.length;i++){
+    var p=list[i];
+    state.innerHTML=lines.join('')+'<div>Copiando a «'+esc(p.name)+'»…</div>';
+    try{
+      var pre=await profileTransfer('/api/transfer-preview',p);
+      if(pre.backupId)backupVaultAdd(pre.backupId);
+      var keep=(pre.targetOnly||[]).map(function(a){return a.url;});
+      var r=await profileTransfer('/api/transfer-apply',p,{backupId:pre.backupId,keepTargetUrls:keep});
+      lines.push(reviewLine('✓','«'+esc(p.name)+'»: '+r.total+' complementos'+(r.watchly==='own'?', con su propio Watchly':'')+'.'));
+    }catch(e){lines.push(reviewLine('✗','«'+esc(p.name)+'»: no se pudo copiar ('+esc(e.message)+'). Ese perfil quedó como estaba.'));}
+    state.innerHTML=lines.join('');
+  }
+  state.innerHTML=lines.join('')+'<div class="small">Lo que ya tenían esos perfiles y no es parte de esta configuración se conservó. Cierra y vuelve a abrir Stremio en cada perfil.</div>';
+}
+function openProfileCopy(){
+  var dialog=document.getElementById('copyAccountsDialog'),content=document.getElementById('copyAccountsContent');
+  document.getElementById('copyAccountsTitle').textContent='Copiar a otro perfil';
+  var lead=document.querySelector('#copyAccountsDialog .copyLead');if(lead)lead.hidden=true;
+  var others=otherProfiles(),cur=profileById(currentProfileId)||{};
+  content.innerHTML='<div class="copyFlow">'+
+    '<p class="small">Origen: perfil «'+esc(cur.name||'')+'», que no se modifica. El perfil de destino se respalda antes de cambiarlo y conserva lo que ya tiene. Todos los perfiles usan las mismas conexiones de Trakt, Simkl y MyAnimeList; Watchly se crea propio para cada perfil.</p>'+
+    '<div class="copyStep" id="pcStep1"><div class="copyStepHead"><span class="copyNum">1</span><b>Elige el perfil de destino</b></div>'+
+      '<div class="field"><label for="pcTarget">Perfil</label><select id="pcTarget">'+others.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+(p.hasPin?' 🔒':'')+'</option>';}).join('')+'</select></div>'+
+      '<div class="field" id="pcPinWrap" hidden><label for="pcPin">PIN del perfil</label><input id="pcPin" type="password" inputmode="numeric" autocomplete="off"></div></div>'+
+    '<div class="copyStep" id="pcStep2"><div class="copyStepHead"><span class="copyNum">2</span><b>Elige qué complementos copiar</b></div>'+
+      '<div class="actions"><button class="secondary" type="button" id="pcAll">Todos</button><button class="secondary" type="button" id="pcNone">Ninguno</button></div>'+
+      '<div class="checks" id="pcList"><div class="small">Cargando tus complementos…</div></div>'+
+      '<div class="actions"><button class="primary" type="button" id="pcPreview">Ver qué se copiará</button></div></div>'+
+    '<div class="copyStep" id="pcStep3" aria-disabled="true"><div class="copyStepHead"><span class="copyNum">3</span><b>Copia</b></div><div id="pcPlan"></div></div>'+
+    '<div id="pcStatus" class="small" role="status"></div></div>';
+  if(!dialog.open)dialog.showModal();
+  var sel=content.querySelector('#pcTarget'),pinWrap=content.querySelector('#pcPinWrap'),pin=content.querySelector('#pcPin');
+  var syncPin=function(){var p=profileById(sel.value);pinWrap.hidden=!(p&&p.hasPin);pin.value=profilePins[sel.value]||'';};
+  sel.addEventListener('change',syncPin);syncPin();
+  pin.addEventListener('input',function(){profilePins[sel.value]=pin.value.trim();});
+  var list=content.querySelector('#pcList');
+  post('/api/connect',authPayload()).then(function(d){
+    latestSourceFingerprint=d.sourceFingerprint||latestSourceFingerprint;
+    list.innerHTML=(d.addons||[]).filter(function(a){return a.url;}).map(function(a,i){
+      return '<div class="check"><input class="pcAddon" type="checkbox" checked id="pcA'+i+'" value="'+esc(a.url)+'"><label for="pcA'+i+'"><b>'+esc(a.name)+'</b><div class="small">'+esc(addonHost(a.url))+'</div></label></div>';
+    }).join('');
+  }).catch(function(e){list.innerHTML='<div class="small">No se pudo leer tus complementos: '+esc(e.message)+'</div>';});
+  content.querySelector('#pcAll').addEventListener('click',function(){list.querySelectorAll('.pcAddon').forEach(function(x){x.checked=true;});});
+  content.querySelector('#pcNone').addEventListener('click',function(){list.querySelectorAll('.pcAddon').forEach(function(x){x.checked=false;});});
+  var status=content.querySelector('#pcStatus'),plan=content.querySelector('#pcPlan');
+  content.querySelector('#pcPreview').addEventListener('click',async function(){
+    var btn=this,target=profileById(sel.value);
+    if(!target)return;
+    if(target.hasPin&&!pin.value.trim()){pin.focus();status.textContent='Escribe el PIN del perfil.';return;}
+    var boxes=Array.from(list.querySelectorAll('.pcAddon')),urls=boxes.filter(function(x){return x.checked;}).map(function(x){return x.value;});
+    if(!urls.length){status.textContent='Marca al menos un complemento.';return;}
+    var all=urls.length===boxes.length;
+    setBusy(btn,true,'Respaldando…');status.textContent='';
+    try{
+      var pre=await profileTransfer('/api/transfer-preview',target,all?{}:{includeUrls:urls});
+      if(pre.backupId)backupVaultAdd(pre.backupId);
+      var keep=(pre.targetOnly||[]).map(function(a){return a.url;});
+      content.querySelector('#pcStep1').classList.add('done');content.querySelector('#pcStep2').classList.add('done');
+      content.querySelector('#pcStep3').setAttribute('aria-disabled','false');
+      plan.innerHTML='<div class="small">Respaldo de «'+esc(target.name)+'»: '+esc(localBackupLabel(pre.backupLabel)||'guardado en este navegador')+'.</div>'+
+        '<div class="small">Se copiarán '+urls.length+' complemento(s)'+(all?' (todos)':'')+'. «'+esc(target.name)+'» quedará con '+pre.count+' en total'+(keep.length?', incluidos '+keep.length+' que ya tenía':'')+'.</div>'+
+        '<div class="actions"><button class="primary" type="button" id="pcApply">Copiar a «'+esc(target.name)+'»</button></div>';
+      plan.querySelector('#pcApply').addEventListener('click',async function(){
+        var ab=this;setBusy(ab,true,'Copiando…');
+        try{
+          var r=await profileTransfer('/api/transfer-apply',target,Object.assign({backupId:pre.backupId,keepTargetUrls:keep},all?{}:{includeUrls:urls}));
+          content.querySelectorAll('.copyStep').forEach(function(x){x.hidden=true;});
+          status.className='copyDone';
+          status.textContent='✓ Listo. «'+target.name+'» quedó con '+r.total+' complementos'+(r.watchly==='own'?' y su propio Watchly':'')+'. Cierra y vuelve a abrir Stremio en ese perfil.';
+          var fin=document.createElement('div');fin.className='actions';fin.style.marginTop='14px';
+          var c=document.createElement('button');c.className='primary';c.type='button';c.textContent='Cerrar';
+          c.addEventListener('click',function(){dialog.close();});
+          var again=document.createElement('button');again.className='secondary';again.type='button';again.textContent='Copiar a otro perfil';
+          again.addEventListener('click',function(){openProfileCopy();});
+          fin.appendChild(c);if(otherProfiles().length>1)fin.appendChild(again);content.appendChild(fin);
+        }catch(e){status.textContent='No se pudo copiar: '+e.message;setBusy(ab,false);}
+      });
+    }catch(e){status.textContent='No se pudo preparar la copia: '+e.message;}
+    finally{setBusy(btn,false);}
+  });
+}
+
 function openCopyAccounts(){
   var dialog=document.getElementById('copyAccountsDialog');
   var content=document.getElementById('copyAccountsContent');
+  document.getElementById('copyAccountsTitle').textContent='Usar en Stremio y Nuvio';
+  var lead=document.querySelector('#copyAccountsDialog .copyLead');if(lead)lead.hidden=false;
   content.textContent='';
   if(!connected||!latestSourceFingerprint){
     content.innerHTML='<div class="note"><b>Primero elige el origen.</b><p class="small">En el paso 1 conecta la cuenta de Stremio o Nuvio cuya configuración quieres copiar. Después vuelve aquí: el wizard detectará automáticamente el sentido de la copia y te pedirá la cuenta de destino.</p></div>';
@@ -1791,6 +1960,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     startCustomizer(d.addons,d.platform);
     var copyAfter=document.getElementById('copyAfterSuccess');
     if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
+    afterInstallProfiles(box);
     document.getElementById('showInstalledAfter').addEventListener('click',function(){showWizardStep(2);});
     backupReady=false;
     preparedBackupId='';
