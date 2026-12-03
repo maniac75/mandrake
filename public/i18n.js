@@ -2,6 +2,7 @@
 (function(){
   'use strict';
   var entries = `
+«Copiar a otro perfil» copia lo que ya tiene instalado este perfil, sin volver a instalar.	“Copy to another profile” copies what this profile already has installed, without installing again.
 Esta cuenta no tiene otros perfiles de Stremio.	This account has no other Stremio profiles.
 Stremio no entregó acceso a ese perfil. Revisa el PIN o que el perfil pueda tener complementos.	Stremio did not give access to that profile. Check the PIN and that the profile is allowed to have add-ons.
 Ese perfil de Stremio ya no existe. Vuelve a conectar la cuenta.	That Stremio profile no longer exists. Connect the account again.

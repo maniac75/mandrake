@@ -398,6 +398,7 @@ function syncProfilePick(){
   }
 }
 document.getElementById('stremioProfileSel').addEventListener('change',syncProfilePick);
+document.getElementById('profileCopyBtn').addEventListener('click',function(){openProfileCopy();});
 document.getElementById('profilePins').addEventListener('input',function(e){if(e.target.dataset.profile)profilePins[e.target.dataset.profile]=e.target.value.trim();});
 document.getElementById('profileApplyBtn').addEventListener('click',function(){
   var v=document.getElementById('stremioProfileSel').value;
