@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.49.3';
+const WIZARD_VERSION = '0.50.0';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -1751,10 +1751,6 @@ async function manifestAddon(addon, overrideUrl) {
   };
 }
 
-function renderItTemplate(template, vars) {
-  return String(template).replace(/\{\{it\.([^}]+)\}\}/g, (_, key) => String(vars[key] ?? ''));
-}
-
 async function buildStandaloneAddons(preset, options) {
   const selected = new Set(options.standaloneAddons || []);
   const out = [];
@@ -1774,117 +1770,9 @@ async function buildStandaloneAddons(preset, options) {
       return null;
     }
   };
-  // Torrentio, Comet, Meteor y Jackettio sólo conocen los Debrid clásicos.
+  // Jackettio sólo conoce los Debrid clásicos.
   const classic = options.debrids.filter(d => CLASSIC_DEBRIDS.has(d.service));
   const primary = classic[0];
-
-  if (selected.has('torrentio')) {
-    try {
-      if (!primary) throw new Error('Torrentio standalone requiere al menos un Debrid');
-      const base = presetAddon(preset, 'torrentio', options.language);
-      const transportUrl = renderItTemplate(base.transportUrl, {
-        no4k: options.no4k ? '4k,' : '',
-        maxSize: '',
-        limit: 10,
-        transportUrl:
-          '|sort=qualitysize|debridoptions=' +
-          (options.cachedOnly ? 'nodownloadlinks,' : '') +
-          'nocatalog|' + primary.service + '=' + primary.key
-      });
-      const addon = await manifestAddon(base, transportUrl);
-      addon.manifest.name = (addon.manifest.name || 'Torrentio') + ' | ' + primary.service;
-      out.push(addon);
-    } catch (error) {
-      skipped.push('torrentio' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'torrentio', error);
-    }
-  }
-
-  if (selected.has('comet')) {
-    try {
-      const base = presetAddon(preset, 'comet', options.language);
-      const decoded = decodeTransportData(base.transportUrl);
-      const data = {
-        ...decoded.data,
-        debridServices: classic.map(d => ({ service: d.service, apiKey: d.key })),
-        cachedOnly: options.cachedOnly,
-        enableTorrent: classic.length === 0,
-        maxResultsPerResolution: 10,
-        resolutions: {
-          ...(decoded.data.resolutions || {}),
-          r2160p: options.no4k ? false : (decoded.data.resolutions?.r2160p ?? true)
-        }
-      };
-      out.push(await optional(base, encodeTransportData(decoded, data)));
-    } catch (error) {
-      skipped.push('comet' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'comet', error);
-    }
-  }
-
-  if (selected.has('meteor')) {
-    try {
-      if (!primary) throw new Error('Meteor standalone requiere al menos un Debrid');
-      const base = presetAddon(preset, 'meteor', options.language);
-      const decoded = decodeTransportData(base.transportUrl);
-      const langCode = options.language === 'es-MX' ? 'la' : options.language.slice(0, 2);
-      const data = {
-        ...decoded.data,
-        cachedOnly: options.cachedOnly,
-        maxResultsPerRes: 10,
-        debridApiKey: primary.key,
-        debridService: primary.service,
-        languages: {
-          ...(decoded.data.languages || {}),
-          preferred: [langCode, 'multi']
-        },
-        resolutions: options.no4k
-          ? (decoded.data.resolutions || []).filter(r => r !== '4k')
-          : (decoded.data.resolutions || [])
-      };
-      out.push(await optional(base, encodeTransportData(decoded, data)));
-    } catch (error) {
-      skipped.push('meteor' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'meteor', error);
-    }
-  }
-
-  if (selected.has('webstreamr')) {
-    try {
-      out.push(await optional(presetAddon(preset, 'webstreamrmbg', options.language)));
-    } catch (error) {
-      skipped.push('webstreamr' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'webstreamr', error);
-    }
-  }
-
-  if (selected.has('sootiohttp')) {
-    try {
-      out.push(await optional(presetAddon(preset, 'sootiohttp', options.language)));
-    } catch (error) {
-      skipped.push('sootiohttp' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'sootiohttp', error);
-    }
-  }
-
-  if (selected.has('hdhub')) {
-    try {
-      const torbox = options.debrids.find(d => d.service === 'torbox');
-      if (!torbox) throw new Error('HdHub standalone requiere TorBox');
-      const base = presetAddon(preset, 'hdhub', options.language);
-      const decoded = decodeTransportData(base.transportUrl);
-      const data = {
-        ...decoded.data,
-        torbox: torbox.key,
-        content: options.language === 'es-MX' ? 'latin' : (decoded.data.content || ''),
-        mq: 10
-      };
-      out.push(await optional(base, encodeTransportData(decoded, data)));
-    } catch (error) {
-      skipped.push('hdhub' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'hdhub', error);
-    }
-  }
 
   if (selected.has('jackettio')) {
     try {
@@ -1930,90 +1818,6 @@ async function buildStandaloneAddons(preset, options) {
     } catch (error) {
       skipped.push('torrentsdb' + ': ' + String(error?.message || error).slice(0, 120));
       logError('Complemento omitido:', 'torrentsdb', error);
-    }
-  }
-
-  if (selected.has('stremthru')) {
-    try {
-      const base = presetAddon(preset, 'stremthrutorz', options.language);
-      const decoded = decodeTransportData(base.transportUrl);
-      const codeMap = {
-        realdebrid:'rd',
-        alldebrid:'ad',
-        premiumize:'pm',
-        debridlink:'dl',
-        torbox:'tb',
-        easydebrid:'ed'
-      };
-      const data = {
-        ...decoded.data,
-        stores: options.debrids.length
-          ? options.debrids.map(d => ({ c: codeMap[d.service] || d.service, t: d.key }))
-          : [{ c:'p2p', t:'' }],
-        cached: options.cachedOnly
-      };
-      out.push(await optional(base, encodeTransportData(decoded, data)));
-    } catch (error) {
-      skipped.push('stremthru' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'stremthru', error);
-    }
-  }
-
-  if (selected.has('mediafusion')) {
-    try {
-      const base = deepMerge(
-        preset.languages?.en?.mediafusion || {},
-        preset.languages?.[options.language]?.mediafusion || {}
-      );
-      const config = deepClone(preset.mediafusionConfig || {});
-      const langName = ({ 'es-MX': 'Latino', 'es-ES': 'Spanish', 'pt-BR': 'Portuguese', 'pt-PT': 'Portuguese',
-        fr: 'French', it: 'Italian', de: 'German', nl: 'Dutch' })[options.language] || 'English';
-
-      if (Array.isArray(config.language_sorting)) {
-        config.language_sorting = [
-          langName,
-          ...config.language_sorting.filter(x => x !== langName)
-        ];
-      }
-      if (options.no4k && Array.isArray(config.selected_resolutions)) {
-        config.selected_resolutions = config.selected_resolutions.filter(
-          x => !['4k','2160p','1440p'].includes(String(x).toLowerCase())
-        );
-      }
-      if (options.debrids.length) {
-        const providers = options.debrids.map((d,index) => ({
-          name: serviceNamesForMediaFusion(d.service),
-          service: d.service,
-          token: d.key,
-          enable_watchlist_catalogs: false,
-          qbittorrent_config: null,
-          only_show_cached_streams: options.cachedOnly,
-          use_mediaflow: true,
-          sabnzbd_config: null,
-          nzbget_config: null,
-          nzbdav_config: null,
-          easynews_config: null,
-          priority: index,
-          enabled: true
-        }));
-        config.streaming_providers = providers;
-        config.streaming_provider = providers[0];
-      }
-      const encrypted = await fetchJson(
-        'https://mediafusionfortheweebs.midnightignite.me/encrypt-user-data',
-        {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify(config)
-        },
-        30000
-      );
-      if (!encrypted?.encrypted_str) throw new Error('MediaFusion no devolvió una configuración válida');
-      const url = 'https://mediafusionfortheweebs.midnightignite.me/' + encrypted.encrypted_str + '/manifest.json';
-      out.push(await optional(base, url));
-    } catch (error) {
-      skipped.push('mediafusion' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'mediafusion', error);
     }
   }
 
@@ -2084,17 +1888,6 @@ async function buildStandaloneAddons(preset, options) {
     }
   }
 
-  if (selected.has('stremify')) {
-    try {
-      const providers = Buffer.from('cinehdplus,verhdlink').toString('base64');
-      const url = 'https://stremify.hayd.uk/' + providers + '/manifest.json';
-      out.push(await optional({ transportUrl: url }, url));
-    } catch (error) {
-      skipped.push('stremify' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'stremify', error);
-    }
-  }
-
   if (selected.has('animes')) {
     try {
       const url = 'https://pigamer37.alwaysdata.net/onAirCatalogs=animeav1/manifest.json';
@@ -2135,76 +1928,9 @@ async function buildStandaloneAddons(preset, options) {
     }
   }
 
-  if (selected.has('pelis')) {
-    try {
-      try {
-        if (!options.tmdbKey) {
-          throw new Error('PeLis requiere una API key de TMDB');
-        }
-        const pelisDebrid =
-          options.debrids.find(d => d.service === 'alldebrid') ||
-          options.debrids.find(d => d.service === 'torbox');
-        if (!pelisDebrid) {
-          throw new Error('PeLis automático requiere TorBox o AllDebrid');
-        }
-
-        const form = new URLSearchParams();
-        form.set('tmdb_token', options.tmdbKey);
-        form.set('provider', pelisDebrid.service);
-        form.set('debrid_token', pelisDebrid.key);
-        form.set('catalogs_enabled', '1');
-        form.set('catalog_movies', '1');
-        form.set('catalog_series', '1');
-        const resolutions = options.no4k
-          ? ['1080p','720p','sd','other']
-          : ['8k','4k','1080p','720p','sd','other'];
-        for (const res of resolutions) form.append('resolutions', res);
-        if (!options.cachedOnly) form.set('include_uncached', '1');
-
-        const response = await fetch('https://enspanish.vercel.app/configure', {
-          method:'POST',
-          headers:{'Content-Type':'application/x-www-form-urlencoded'},
-          body:form.toString(),
-          redirect:'manual'
-        });
-        const location = response.headers.get('location') || '';
-        if (![302,303].includes(response.status) || !location) {
-          const raw = await response.text().catch(() => '');
-          const alert = raw.match(/<div class="alert alert-error"[^>]*>[\s\S]*?<div>([\s\S]*?)<\/div>/i);
-          const reason = alert ? alert[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400) : '';
-          const safeReason = reason.replaceAll(options.tmdbKey, '[clave TMDB]').replaceAll(pelisDebrid.key, '[clave Debrid]');
-          throw new Error('PeLis rechazó la configuración' + (safeReason ? ': ' + safeReason : ' (HTTP ' + response.status + ')'));
-        }
-        const match = location.match(/^\/([^/]+)\/configure/);
-        if (!match) throw new Error('PeLis devolvió una respuesta inesperada');
-        const url = 'https://enspanish.vercel.app/' + match[1] + '/manifest.json';
-        out.push(await optional({ transportUrl: url }, url));
-      } catch (error) {
-        skipped.push('PeLis');
-        logError('PeLis omitido:', error);
-      }
-    } catch (error) {
-      skipped.push('pelis' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'pelis', error);
-    }
-  }
-
   const result = out.filter(Boolean);
   result.skipped = skipped;
   return result;
-}
-
-function serviceNamesForMediaFusion(service) {
-  const names = {
-    realdebrid:'RealDebrid',
-    alldebrid:'AllDebrid',
-    premiumize:'Premiumize',
-    debridlink:'DebridLink',
-    torbox:'TorBox',
-    easydebrid:'EasyDebrid',
-    offcloud:'OffCloud'
-  };
-  return names[service] || service;
 }
 
 function isManagedAddon(addon) {
@@ -2277,24 +2003,13 @@ function addonPlan(addon, options) {
   }
 
   const optionalMatchers = [
-    ['torrentio', id === 'com.stremio.torrentio.addon', 'Torrentio standalone'],
-    ['comet', low.startsWith('comet') || id.startsWith('stremio.comet.fast'), 'Comet standalone'],
-    ['meteor', id === 'community.meteor', 'Meteor standalone'],
-    ['webstreamr', id === 'webstreamr-mbg', 'WebStreamr'],
-    ['sootiohttp', id === 'com.sootio.debrid-search', 'Sootio HTTP'],
-    ['hdhub', id === 'com.stremio.HdHub', 'HdHub'],
-    ['tpbplus', id === 'com.stremio.thepiratebay.plus', 'ThePirateBay+'],
     ['jackettio', id === 'jackettio.elfhosted.com', 'Jackettio'],
     ['torrentsdb', id === 'com.torrentsdb.addon', 'TorrentsDB'],
-    ['stremthru', id === 'com.stremthru.torz', 'StremThru Torz'],
-    ['mediafusion', id.startsWith('stremio.addons.mediafusion'), 'MediaFusion'],
     ['peerflix', id === 'com.keopps.peerflix', 'Peerflix'],
     ['cometa', id === 'stremio.cometa.fast' || low.startsWith('cometa'), 'Cometa'],
-    ['stremify', id === 'com.stremify', 'Stremify.Hayd'],
     ['animes', id === 'com.animeflv.stremio.addon' || low === 'animes', 'AnimES'],
     ['linkanol', id === 'org.spanish.links' || low.includes('linkañol') || low.includes('linkanol'), 'Linkañol'],
-    ['latinobrid', id === 'community.latinobrid', 'Latinobrid'],
-    ['pelis', low === 'pelis' || low.startsWith('pelis '), 'PeLis']
+    ['latinobrid', id === 'community.latinobrid', 'Latinobrid']
   ];
   const selectedOptional = optionalMatchers.find(
     ([key, match]) => match && (options.standaloneAddons || []).includes(key)
@@ -2467,10 +2182,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   return { desired: platformAddons, aio, metadataReused, skippedAddons: skipped, watchlyInstalled: !!watchly && !watchlyReused, watchlyReused };
 }
 
-const FREE_STANDALONE_ADDONS = new Set([
-  'comet','webstreamr','sootiohttp','torrentsdb','stremthru',
-  'mediafusion','cometa','animes'
-]);
+const FREE_STANDALONE_ADDONS = new Set(['torrentsdb', 'cometa', 'animes']);
 
 // Lista ordenada de idiomas válidos (sin repetidos, máximo 8). Vacía = usar los del idioma principal.
 function languageList(value, allowed) {
@@ -2721,35 +2433,20 @@ async function handleAnalyze(body) {
   if (options.watchly) addIfMissing(addons.some(isWatchlyAddon), 'Watchly', 'Recomendaciones personalizadas según lo que ves.');
 
   const standaloneDefs = [
-    ['torrentio','com.stremio.torrentio.addon','Torrentio standalone'],
-    ['comet','__dynamic_comet__','Comet standalone'],
-    ['meteor','community.meteor','Meteor standalone'],
-    ['webstreamr','webstreamr-mbg','WebStreamr'],
-    ['sootiohttp','com.sootio.debrid-search','Sootio HTTP'],
-    ['hdhub','com.stremio.HdHub','HdHub'],
-    ['tpbplus','com.stremio.thepiratebay.plus','ThePirateBay+'],
     ['jackettio','jackettio.elfhosted.com','Jackettio'],
     ['torrentsdb','com.torrentsdb.addon','TorrentsDB'],
-    ['stremthru','com.stremthru.torz','StremThru Torz'],
-    ['mediafusion','stremio.addons.mediafusion','MediaFusion'],
     ['peerflix','com.keopps.peerflix','Peerflix'],
     ['cometa','stremio.cometa.fast','Cometa'],
-    ['stremify','com.stremify','Stremify.Hayd'],
     ['animes','com.animeflv.stremio.addon','AnimES'],
     ['linkanol','org.spanish.links','Linkañol'],
-    ['latinobrid','community.latinobrid','Latinobrid'],
-    ['pelis','__dynamic_pelis__','PeLis']
+    ['latinobrid','community.latinobrid','Latinobrid']
   ];
   for (const [key,id,label] of standaloneDefs) {
     if ((options.standaloneAddons || []).includes(key)) {
-      let present;
-      if (key === 'comet') present = [...names].some(n => n.startsWith('comet'));
-      else if (key === 'pelis') present = [...names].some(n => n === 'pelis' || n.startsWith('pelis '));
-      else present = ids.has(id);
       addIfMissing(
-        present,
+        ids.has(id),
         label,
-        ['peerflix','cometa','stremify','animes','linkanol','pelis','latinobrid'].includes(key)
+        ['peerflix','cometa','animes','linkanol','latinobrid'].includes(key)
           ? 'Complemento de la comunidad española seleccionado.'
           : 'Complemento standalone seleccionado como respaldo o alternativa.'
       );
@@ -3486,10 +3183,10 @@ async function computeHealth() {
 
 // ---- Revisar mi configuración: detecta complementos caídos o retirados en la cuenta del usuario ----
 const RETIRED_ADDONS = [
-  { match: (id, host) => id === 'com.stremio.thepiratebay.plus', name: 'ThePirateBay+', reason: 'retired' },
+  { match: id => id === 'com.stremio.thepiratebay.plus', name: 'ThePirateBay+', reason: 'retired' },
   { match: (id, host) => id === 'com.stremify' || host === 'stremify.hayd.uk', name: 'Stremify', reason: 'retired' },
   { match: (id, host) => host === 'enspanish.vercel.app', name: 'PeLis', reason: 'retired' },
-  { match: (id, host) => id === 'community.argentinatv', name: 'Argentina TV', reason: 'retired' }
+  { match: id => id === 'community.argentinatv', name: 'Argentina TV', reason: 'retired' }
 ];
 
 function addonHost(addon) {
@@ -4134,8 +3831,8 @@ function recordStep(pathname, body, ok, started, error, context) {
   } catch {}
 }
 
-module.exports = { configure, handleApi, WIZARD_VERSION, buildAioConfig, buildStandaloneAddons, normalizeOptions,
-  languageProfile, backupCollection, readBackup, parseAioManifest, handleAioPush, createOrUpdateAio,
-  handleTransferPreview, handleTransferApply, transferDesired, createWatchlyAddon, addonPlan,
-  debridExpiry, findDuplicateAddons, checkWatchlyAccess,
-  _configureAioMetadata: configureAioMetadata, _buildNuvioCollections: buildNuvioCollections, _buildSubSyncAddon: buildSubSyncAddon, _aioKeysFromConfig: aioKeysFromConfig, _normalizeOptions: normalizeOptions, _summarizeTestStreams: summarizeTestStreams, _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _buildAioConfig: buildAioConfig, _buildSubSenseAddon: buildSubSenseAddon, _buildSubMakerAddon: buildSubMakerAddon };
+module.exports = { configure, handleApi, WIZARD_VERSION,
+  // Sólo para las pruebas (test/):
+  buildStandaloneAddons, debridExpiry, findDuplicateAddons,
+  _normalizeOptions: normalizeOptions, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
+  _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate };

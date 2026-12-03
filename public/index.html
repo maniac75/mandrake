@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-theme="light">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <!-- Solo claro: en Safari 27.3, quien use el «Modo oscuro adaptable» puede verla oscurecida por Safari (se apaga por sitio desde el menú de la barra de direcciones). -->
@@ -56,7 +56,6 @@ h1 a{color:inherit;text-decoration:none}h1 a:hover{text-decoration:underline;tex
 .card:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),var(--accent3),transparent);opacity:.72}
 .card.full{grid-column:1/-1}
 .locked{opacity:.40;pointer-events:none;filter:saturate(.55) blur(.15px)}
-.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:15px;margin:14px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
 h2{font-size:22px;margin:0 0 14px;letter-spacing:-.015em}
 h3{font-size:18px;color:#d3e7f2;margin:20px 0 10px}
 label{display:block;font-size:16px;color:#c9dce7;margin-bottom:6px}
@@ -83,7 +82,6 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
 .small{font-size:15px;color:var(--muted);line-height:1.5}
 .metadataOwn{margin-top:10px}.metadataOwn[hidden]{display:none}
 .link{color:#70e9d3;text-decoration:none;font-size:15px}.link:hover{text-decoration:underline}.linkrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 pre{white-space:pre-wrap;word-break:break-word;background:rgba(3,12,21,.82);border:1px solid rgba(129,211,255,.13);border-radius:14px;padding:13px;max-height:340px;overflow:auto;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:#dbf2ff}
 .result{display:none;margin-top:15px}.result.show{display:block}
 .installedDisclosure{margin-top:14px}.installedDisclosure summary{cursor:pointer;color:#a6f3df;font-weight:700;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(23,48,67,.5)}.installedDisclosure[open] summary{margin-bottom:10px}
@@ -106,7 +104,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:rgba(3,12,21,.82);bord
 .tag-es{background:rgba(84,225,200,.14);color:#9df3e4;border:1px solid rgba(84,225,200,.26)}
 .tag-opt{background:rgba(102,178,255,.13);color:#a9d8ff;border:1px solid rgba(102,178,255,.24)}
 .tag-redundant{background:rgba(255,199,102,.12);color:#ffdc93;border:1px solid rgba(255,199,102,.24)}
-.tag-caution{background:rgba(255,113,137,.12);color:#ffb2bf;border:1px solid rgba(255,113,137,.24)}
 .section-kicker{font-size:13px;text-transform:uppercase;letter-spacing:.13em;color:#73dec9;font-weight:800;margin-bottom:6px}
 .spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -146,7 +143,6 @@ html[lang=en] .fold.optionDisclosure[open]>summary:after{content:'Hide options  
 .fold.optionDisclosure:hover{border-color:var(--accent);background:linear-gradient(100deg,rgba(30,79,87,.8),rgba(33,51,89,.75))}
 .fold.optionDisclosure>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 @media(max-width:550px){.fold.optionDisclosure>summary{align-items:flex-start;flex-direction:column;gap:7px}}
-.security-card{box-shadow:none;opacity:.85}
 .platformLabel{font-size:16px;color:#c9dce7;margin-bottom:8px}
 .platformSwitch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:rgba(3,12,21,.75);border:1px solid var(--line);border-radius:17px;margin-bottom:8px;max-width:580px}
 button.platformChoice{display:flex;align-items:center;justify-content:center;gap:12px;min-height:65px;background:transparent;color:#a9c1d0;border:1px solid transparent;border-radius:13px;font-size:17px}
@@ -168,22 +164,12 @@ dialog.toolDialog{width:min(740px,calc(100% - 24px));max-height:min(88vh,920px);
 dialog.toolDialog::backdrop{background:rgba(1,8,15,.8);backdrop-filter:blur(4px)}
 .dialogHeader{display:flex;justify-content:space-between;align-items:center;gap:16px}.dialogHeader h2{margin:0}.dialogHeader button{flex:none}
 .copyLead{margin:14px 0 12px;color:#d8e8f0;line-height:1.55}
-.copyRoutes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.copyRoute{border:1px solid rgba(123,192,222,.18);background:rgba(7,22,34,.72);border-radius:14px;padding:13px}
-.copyRoute b{display:block;color:#bff9eb;font-size:16px;margin-bottom:5px}.copyRoute span{display:block;color:var(--muted);font-size:15px;line-height:1.5}
-.copySafety{margin:12px 0 6px;padding:12px 13px;border-radius:14px;background:rgba(84,225,200,.08);border:1px solid rgba(84,225,200,.2);font-size:15px;line-height:1.5;color:#d3e6e4}
-.copyDirectionSummary{margin:8px 0 12px;line-height:1.55}
-.copySteps{margin:10px 0 14px;padding:12px 14px;border-radius:12px;background:rgba(3,15,25,.48);border:1px solid rgba(123,192,222,.12)}
-.copySteps ol{margin:8px 0 0;padding-left:20px}.copySteps li{margin:5px 0;color:#c9dce6;font-size:15px;line-height:1.45}
-.toolButton{border-color:rgba(84,225,200,.48)!important;color:#bdffef!important}
 .crossAppCard{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:20px;padding:14px 15px;border:1px solid rgba(84,225,200,.2);border-radius:15px;background:linear-gradient(110deg,rgba(17,52,63,.56),rgba(20,31,57,.5))}
 .crossAppCard>b,.crossAppCard b{display:block;color:#dffbf5;margin-bottom:4px}.crossAppCard>.secondary{flex:none;white-space:nowrap;border-color:rgba(84,225,200,.34);color:#bdffef}
 .debridModeSwitch{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border:1px solid var(--line);border-radius:15px;background:rgba(4,15,25,.72)}
 .debridModeSwitch button{border:0;background:transparent;color:var(--muted);box-shadow:none}.debridModeSwitch button.active{background:linear-gradient(135deg,rgba(84,225,200,.18),rgba(124,140,255,.2));color:var(--text);box-shadow:inset 0 0 0 1px rgba(84,225,200,.45)}
 .check.freeUnavailable{display:none!important}
-@media(max-width:640px){.copyRoutes{grid-template-columns:1fr}}
 @media(max-width:550px){dialog.toolDialog{padding:16px}.dialogHeader{align-items:flex-start}.dialogHeader button{padding:8px 10px}}
-.connectionFeedback{margin-top:8px;padding:7px 0;color:#8fe2ad;font-weight:700;border:0;background:transparent}
 
 /* Mobile layout: designed as a native single-column flow, not a scaled desktop page. */
 @media(max-width:720px){
@@ -217,8 +203,7 @@ dialog.toolDialog::backdrop{background:rgba(1,8,15,.8);backdrop-filter:blur(4px)
   button.floatingNext{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:13px 16px;font-size:16px}
   footer{margin-top:20px;font-size:13px;padding-bottom:env(safe-area-inset-bottom)}
   dialog.toolDialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:0}
-  .dialogHeader{position:sticky;top:calc(-14px - env(safe-area-inset-top));z-index:5;margin:-14px -14px 10px;padding:calc(14px + env(safe-area-inset-top)) 14px 10px;background:#102535;border-bottom:1px solid var(--line);align-items:center}.dialogHeader h2{font-size:18px;line-height:1.2}.dialogHeader button{min-height:38px;padding:7px 9px;font-size:14px}
-  .copyRoutes{grid-template-columns:1fr;gap:8px}.copyLead{font-size:15px}.copyRoute,.copySafety,.copySteps{padding:11px}.copySteps ol{padding-left:18px}
+  .dialogHeader{position:sticky;top:calc(-14px - env(safe-area-inset-top));z-index:5;margin:-14px -14px 10px;padding:calc(14px + env(safe-area-inset-top)) 14px 10px;background:#102535;border-bottom:1px solid var(--line);align-items:center}.dialogHeader h2{font-size:18px;line-height:1.2}.dialogHeader button{min-height:38px;padding:7px 9px;font-size:14px}.copyLead{font-size:15px}
 }
 @media(max-width:380px){
   .wrap{padding-left:8px;padding-right:8px}header{padding:14px}h1{font-size:27px}
@@ -226,7 +211,7 @@ dialog.toolDialog::backdrop{background:rgba(1,8,15,.8);backdrop-filter:blur(4px)
   .card,.card.full{padding:14px}.actions>button{flex-basis:100%}
 }
 .guideTopLink{display:block;width:max-content;max-width:100%;margin:0 4px 9px auto;color:#176e77;font-size:15px;font-weight:750;text-decoration:none;line-height:1.3}.guideTopLink:hover{text-decoration:underline;text-underline-offset:3px;color:#084d58}.guideTopLink:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.stremioLinkBox{margin:6px 0 14px}.altLogins{text-align:center;margin-top:10px;color:var(--muted)}.orLine{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;margin:4px 0 10px}.orLine:before,.orLine:after{content:"";flex:1;height:1px;background:var(--line)}#stremioLoginBtn{width:100%}.linkButton{border:0;background:none;padding:0;min-height:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.stremioLinkPanel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.stremioLinkRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#stremioLinkQr{border-radius:10px;background:#fff;padding:6px}
+.stremioLinkBox{margin:6px 0 14px}.altLogins{text-align:center;margin-top:10px;color:var(--muted)}#stremioLoginBtn{width:100%}.linkButton{border:0;background:none;padding:0;min-height:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.stremioLinkPanel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.stremioLinkRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#stremioLinkQr{border-radius:10px;background:#fff;padding:6px}
 .connectedCard{margin:6px 0 14px;padding:16px;border:1px solid rgba(103,230,167,.45);border-radius:16px;background:rgba(103,230,167,.08)}.connectedTitle{font-weight:800;font-size:17px;color:var(--good)}#connectedWho{margin-top:2px}.connectedCard .actions{margin-top:12px}.connectedCard .actions button{flex:1 1 auto}.connectedLinks{margin-top:14px}.connectedAsk{margin-top:12px;font-weight:700;font-size:16px}.connectedChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px;align-items:start}.connectedChoice button{width:100%}.connectedChoice .small{margin-top:7px}.connectedChoice:has(>button[hidden]),.connectedChoice:not(:has(>button)){display:none}@media(max-width:720px){.connectedChoices{grid-template-columns:1fr}}#connectedNotice:empty{display:none}#connectedNotice{margin-top:6px;color:var(--warn)}
 section.isConnected .stremioLinkBox,section.isConnected #passwordLoginRow,section.isConnected .accountControls,section.isConnected #accountHint{display:none!important}
 /* Diseño compartido por ambos temas (los colores claros los pone polish.css) */
@@ -274,10 +259,10 @@ footer{font-size:13px;line-height:1.5;text-align:center;color:var(--muted)}.tmdb
 .pageCount{margin-left:auto}
 .rec-tag.tag-opt{display:none}
 </style>
-<link rel="stylesheet" href="/polish.css" id="lightTheme">
+<link rel="stylesheet" href="/polish.css">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/afiche.css?v=0493">
-<script src="/theme.js?v=0493"></script>
+<link rel="stylesheet" href="/afiche.css?v=0500">
+<script src="/moved.js"></script>
 </head>
 <body>
 <div class="wrap">

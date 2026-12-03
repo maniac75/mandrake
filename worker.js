@@ -36,14 +36,13 @@ const LEGACY_UNTIL = Date.parse('2026-12-29T03:00:00Z');
 function redirectPage(target) {
   const nonce = crypto.randomUUID().replace(/-/g, '');
   const safe = JSON.stringify(target).replace(/</g, '\\u003c');
-  // El tema y el idioma viven en el navegador de la dirección antigua: se pasan a la nueva en la URL.
+  // El idioma elegido vive en el navegador de la dirección antigua: se pasa a la nueva en la URL.
   const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Mandrake</title>' +
     '<noscript><meta http-equiv="refresh" content="0;url=' + target.replace(/"/g, '&quot;') + '"></noscript></head>' +
     '<body style="font-family:system-ui,sans-serif;padding:24px">Redirigiendo a <a href="' + target.replace(/"/g, '&quot;') + '">Mandrake</a>…' +
-    '<script nonce="' + nonce + '">(function(){var t=' + safe + ',u;try{u=new URL(t);var th=localStorage.getItem("wizard-theme"),' +
-    'la=localStorage.getItem("stremio-wizard-ui-language");u.searchParams.set("mig","1");if(th)u.searchParams.set("th",th);' +
-    'if(la)u.searchParams.set("la",la);t=u.toString()+location.hash;}catch(e){t+=location.hash;}location.replace(t);})();</script></body></html>';
+    '<script nonce="' + nonce + '">(function(){var t=' + safe + ',u;try{u=new URL(t);var la=localStorage.getItem("stremio-wizard-ui-language");' +
+    'u.searchParams.set("mig","1");if(la)u.searchParams.set("la",la);t=u.toString()+location.hash;}catch(e){t+=location.hash;}location.replace(t);})();</script></body></html>';
   return new Response(html, { status: 200, headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
     'Content-Security-Policy': "default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"

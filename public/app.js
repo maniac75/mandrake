@@ -286,7 +286,7 @@ var serviceApiLinks = {
   easynews:'https://www.easynews.com/'
 };
 
-var freeStandaloneAddons = new Set(['comet','webstreamr','sootiohttp','torrentsdb','stremthru','mediafusion','cometa','animes']);
+var freeStandaloneAddons = new Set(['torrentsdb','cometa','animes']);
 function isFreeMode(){return document.getElementById('debridMode').value==='free';}
 function rememberCheckboxState(input,free){
   var card=input.closest('.check');
@@ -336,7 +336,6 @@ function syncDebridMode(markChanged){
   if(markChanged&&backupReady)clearReview('Cambiaste el modo de streaming: revisa nuevamente el plan.');
   // Un servicio marcado como caído sigue sin poder elegirse aunque cambie el modo.
   document.querySelectorAll('input[data-down]').forEach(function(input){input.checked=false;input.disabled=true;});
-  syncPelisAvailability();
   syncFloatingNext();
 }
 
@@ -467,7 +466,6 @@ document.getElementById('profileId').addEventListener('change',function(){
 syncPlatform();
 
 function collect(){
-  syncPelisAvailability();
   var auth=authPayload();
   var free=isFreeMode();
   var debrids=free?[]:Array.from(document.querySelectorAll('.debrid')).map(function(row){
@@ -601,7 +599,7 @@ function showConnectedCard(platform,account,notice){
   var name=platform==='nuvio'?'Nuvio':'Stremio';
   document.getElementById('connectedText').textContent='Conectado a '+name;
   document.getElementById('connectedWho').textContent=account?(account.indexOf('@')>0?'Cuenta: '+account:account.charAt(0).toUpperCase()+account.slice(1)):'';
-  // Cada botón va con su explicación debajo: qué hace «Continuar» y qué hace «Revisar y actualizar».
+  // Cada botón va con su explicación debajo: qué hace cada camino y qué hace «Revisar y actualizar».
   var choiceNext=document.getElementById('choiceNext'),choiceCheck=document.getElementById('choiceCheck');
   var choiceQuick=document.getElementById('choiceQuick');
   choiceQuick.insertBefore(document.getElementById('quickInstallBtn'),choiceQuick.firstChild);
@@ -785,15 +783,6 @@ function initAccess(){
   setSetupLocked(true);
 }
 
-function syncPelisAvailability(){
-  var input=document.getElementById('esPelis');
-  if(!input)return;
-  var available=document.getElementById('tmdbMode').value==='personal'&&!!document.getElementById('tmdbKey').value.trim();
-  input.disabled=isFreeMode()||!available;
-  if(input.disabled){input.checked=false;delete input.dataset.freePrevious;}
-  input.closest('.check').classList.toggle('freeUnavailable',input.disabled);
-}
-
 var aioInstanceHasTmdb=null;
 function syncMetadataModes(){
   ['tmdb','tvdb','rpdb'].forEach(function(service){
@@ -806,7 +795,6 @@ function syncMetadataModes(){
   document.getElementById('postersPlusOwn').hidden=!postersPlus;
   document.getElementById('posterPatternOwn').hidden=document.getElementById('rpdbMode').value!=='custom';
   if(postersPlus)syncPostersPlusPreview();
-  syncPelisAvailability();
 }
 function posterPatternProblem(value){
   if(!value)return 'Pega el patrón de URL de tu servicio de pósteres.';
@@ -864,7 +852,6 @@ var TOKEN_INPUTS={trakttoken:'traktTokenKey',simkltoken:'simklTokenKey',maltoken
 ['tmdb','tmdbtoken','tvdb','rpdb','mdblist','debridio','gemini','trakttoken','simkltoken','maltoken','subdl','subsource'].forEach(function(service){
   var input=document.getElementById(TOKEN_INPUTS[service]||(service==='tmdbtoken'?'tmdbToken':service+'Key'));
   input.addEventListener('input',function(){
-    if(service==='tmdb')syncPelisAvailability();
     input.dataset.keyCheck='';input.dataset.checkedValue='';clearTimeout(input.keyTimer);
     document.getElementById(input.id+'Status').textContent=input.value.trim()?'Esperando para comprobar…':'';
     if(TOKEN_INPUTS[service])syncTraktChoices();
@@ -1088,7 +1075,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
 });
 
 // Respaldo automático al conectar (29-nov-2026): un tercio de las visitas se iba en el paso 2.
-// El respaldo se crea solo; «Continuar» lleva directo a preferencias. El paso 2 queda para restaurar y opciones avanzadas.
+// El respaldo se crea solo; «Paso a paso» e «Instalación rápida» llevan directo a preferencias. El paso 2 queda para restaurar y opciones avanzadas.
 var autoBackupPromise=null,authGeneration=0;
 function addonHost(u){try{return new URL(String(u).replace(/^stremio:\/\//,'https://')).host;}catch(_){return '';}}
 function syncKeepCount(){
@@ -1107,14 +1094,14 @@ function startAutoBackup(){
   autoBackupPromise=runBackup(document.getElementById('backupBtn'),true).then(function(ok){
     if(gen!==authGeneration)return false; // la cuenta cambió: no pisar el estado de la cuenta nueva
     if(ok){
-      say('✓ Respaldo de seguridad creado y verificado. Pulsa «Continuar».');
+      say('✓ Respaldo de seguridad creado y verificado.');
       // Copia propia opcional: el botón original queda en el paso 2, que ahora casi nadie ve.
       var dl=document.createElement('button');
       dl.type='button';dl.className='linkButton';dl.textContent='Descargar copia JSON';
       dl.addEventListener('click',function(){var j=document.getElementById('downloadJsonBackup');if(j)j.click();});
       cardLine.appendChild(document.createTextNode(' '));cardLine.appendChild(dl);
     }
-    else say('✗ No se pudo crear el respaldo automático. Pulsa «Continuar» para reintentarlo.');
+    else say('✗ No se pudo crear el respaldo automático. Al continuar podrás reintentarlo.');
     return ok;
   });
   return autoBackupPromise;
@@ -2491,8 +2478,6 @@ document.getElementById('resetLanguageOrder').addEventListener('click',function(
   if(backupReady)clearReview('Cambiaste los idiomas: revisa nuevamente el plan.');
 });
 document.getElementById('language').addEventListener('change',function(){if(!languageOrderCustomized)resetLanguageOrder();});
-(function(){var sel=document.getElementById('uiTheme');if(!sel||!window.wizardTheme)return;
-  sel.value=window.wizardTheme.get();sel.addEventListener('change',function(){window.wizardTheme.set(sel.value);});})();
 document.getElementById('uiLanguage').addEventListener('change',function(){setTimeout(function(){if(languageOrderCustomized)renderLanguageOrder();else resetLanguageOrder();},0);});
 // Selector de idioma como texto «ES · EN» (01-dic-2026): maneja el <select id="uiLanguage">, que queda oculto.
 (function(){
@@ -2948,10 +2933,7 @@ document.getElementById('language').addEventListener('change',function(){
 });
 if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEventListener('change',renderCollectionLayout);
 
-(function movedToMandrake(){
-  try{
-    sessionStorage.removeItem('mandrake-moved');
-  }catch(_){}
+(function nameNews(){
   // Novedad del nombre Mandrake: visible para todos hasta el 31-dic-2026; la ✕ la oculta en este navegador.
   var news=document.getElementById('newsCard'),NEWS_KEY='mandrake-news-name-v1';
   var dismissed=false;try{dismissed=localStorage.getItem(NEWS_KEY)==='1';}catch(_){}
@@ -3143,7 +3125,7 @@ function skippedNoteDone(added){
   document.getElementById('retrySkippedBtn').hidden=true;
   document.getElementById('retrySkippedStatus').textContent='';
 }
-function skippedNoteFailed(missing){
+function skippedNoteFailed(){
   var note=document.getElementById('skippedNote');if(!note)return;
   note.className='note skippedNote isWarning';
   document.getElementById('skippedTitle').textContent='Faltó instalar';
@@ -3168,7 +3150,7 @@ async function autoRetrySkipped(){
     }catch(_){missing=missing||[];}
   }
   status.textContent='';
-  skippedNoteFailed(missing);
+  skippedNoteFailed();
 }
 async function retrySkipped(){
   var btn=document.getElementById('retrySkippedBtn'),status=document.getElementById('retrySkippedStatus');
