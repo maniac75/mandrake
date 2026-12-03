@@ -929,6 +929,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^✓ AIOMetadata actualizado(; el seguimiento en (.+) quedó activo)?\. Cierra y vuelve a abrir (Stremio|Nuvio)\. Respaldo: (.+)\.$/,function(m,x,a,p,c){return '✓ AIOMetadata updated'+(x?'; tracking in '+a.replace(' y ',' and ')+' is on':'')+'. Close and reopen '+p+'. Backup: '+(c==='guardado en este navegador'?'saved in this browser':c)+'.';}],
     [/^✗ No se pudo actualizar AIOMetadata: (.+)$/,'✗ Could not update AIOMetadata: $1'],
     [/^No se pudo hacer la prueba ahora: (.+)$/,'The test could not run right now: $1'],
+    [/^⚠ No responde: (.+)\. Puede que la instalación falle; inténtalo en unos minutos\.$/,function(m,a){return '⚠ Not responding: '+a.replace('inicio de sesión','sign-in').replace('servidor del wizard','wizard server').replace('AIOStreams (servidor donde se crea)','AIOStreams (server where it is created)').replace('plantilla Tamtaro','Tamtaro template')+'. Setup may fail; try again in a few minutes.';}],
     [/^No se pudo reconectar Watchly: (.+)$/,'Could not reconnect Watchly: $1'],
     [/^No se pudieron quitar: (.+)$/,'Could not remove them: $1'],
     [/^ⓘ (\d+) de sus fuentes internas no respondieron esta vez; es normal que alguna falle\.$/,'ⓘ $1 of its internal sources did not answer this time; it is normal for one to fail.'],

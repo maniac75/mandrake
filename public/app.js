@@ -830,7 +830,10 @@ function syncServiceSummary(){
   if(!pill)return;
   var bad=parts.some(function(el){return el&&/\bbad\b/.test(el.className);});
   var pending=parts.some(function(el){return el&&!/\b(good|bad)\b/.test(el.className);});
-  pill.textContent=pending?'Comprobando…':bad?'⚠ Algunos servicios no responden: puede que la instalación falle. Inténtalo en unos minutos.':'✓ Servicios OK';
+  // Nombra los servicios que fallan (pedido del autor, 02-dic-2026: «¿cómo sé qué servicios están fallando?»).
+  var labels={accessStatus:'inicio de sesión',wizardStatus:'servidor del wizard',aioStatus:'AIOStreams (servidor donde se crea)',tamStatus:'plantilla Tamtaro'};
+  var failing=parts.filter(function(el){return el&&/\bbad\b/.test(el.className);}).map(function(el){return labels[el.id]||el.textContent;});
+  pill.textContent=pending?'Comprobando…':bad?'⚠ No responde: '+failing.join(', ')+'. Puede que la instalación falle; inténtalo en unos minutos.':'✓ Servicios OK';
   pill.className='pill '+(pending?'':bad?'bad':'good');
   pill.title=parts.filter(Boolean).map(function(el){return el.textContent;}).join(' · ');
 }
