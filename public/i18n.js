@@ -2,6 +2,7 @@
 (function(){
   'use strict';
   var entries = `
+Esta cuenta no tiene otros perfiles de Stremio.	This account has no other Stremio profiles.
 Stremio no entregó acceso a ese perfil. Revisa el PIN o que el perfil pueda tener complementos.	Stremio did not give access to that profile. Check the PIN and that the profile is allowed to have add-ons.
 Ese perfil de Stremio ya no existe. Vuelve a conectar la cuenta.	That Stremio profile no longer exists. Connect the account again.
 El PIN de ese perfil no es correcto.	That profile's PIN is not correct.
@@ -929,6 +930,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo comprobar: (.*)$/,'Could not check: $1']
   ];
   var patterns = [
+    [/^(.+) \(sin permiso de complementos en la app\)$/,'$1 (no add-on permission in the app)'],
+    [/^([\s\S]*?) En Stremio, «(.+)» no tiene permiso para administrar complementos: si el problema sigue, actívalo en los perfiles de Stremio \(desde la cuenta principal\) y vuelve a intentarlo\.$/,function(m,a,n){return translate(a)+' In Stremio, “'+n+'” is not allowed to manage add-ons: if the problem persists, allow it in Stremio’s profile settings (from the main account) and try again.';}],
     [/^El perfil «(.+)» no tiene permiso para cambiar complementos en Stremio\.$/,'Profile “$1” is not allowed to change add-ons in Stremio.'],
     [/^Stremio no dio acceso a ese perfil: (.*)$/,'Stremio did not give access to that profile: $1'],
     [/^PIN de «(.+)»$/,'PIN for “$1”'],

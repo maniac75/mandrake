@@ -376,7 +376,7 @@ function renderProfilePick(){
   var box=document.getElementById('profilePick');
   if(document.getElementById('platform').value==='nuvio'||stremioProfilesList.length<2){box.hidden=true;return;}
   var sel=document.getElementById('stremioProfileSel');
-  sel.innerHTML=stremioProfilesList.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+(p.isMaster&&!/^principal$/i.test(p.name)?' (principal)':'')+(p.hasPin?' 🔒':'')+'</option>';}).join('')+
+  sel.innerHTML=stremioProfilesList.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+(p.isMaster&&!/^principal$/i.test(p.name)?' (principal)':'')+(p.hasPin?' 🔒':'')+(p.canManageAddons===false&&!p.isMaster?NO_ADDON_PERM:'')+'</option>';}).join('')+
     '<option value="__all">Todos los perfiles</option>';
   sel.value=profileMode==='all'?'__all':currentProfileId;
   box.hidden=false;
@@ -1502,7 +1502,9 @@ document.getElementById('aioPushBtn').addEventListener('click',async function(){
 });
 
 // ---- Copiar a otros perfiles de Stremio ----
-function otherProfiles(){return stremioProfilesList.filter(function(p){return p.id!==currentProfileId&&p.canManageAddons!==false;});}
+function otherProfiles(){return stremioProfilesList.filter(function(p){return p.id!==currentProfileId;});}
+var NO_ADDON_PERM=' (sin permiso de complementos en la app)';
+function lockedHint(p){return p&&p.canManageAddons===false?' En Stremio, «'+p.name+'» no tiene permiso para administrar complementos: si el problema sigue, actívalo en los perfiles de Stremio (desde la cuenta principal) y vuelve a intentarlo.':'';}
 function afterInstallProfiles(box){
   if(document.getElementById('platform').value==='nuvio'||stremioProfilesList.length<2)return;
   var wrap=document.createElement('div');wrap.className='note';wrap.id='profilesAfter';wrap.style.marginTop='14px';
@@ -1532,7 +1534,7 @@ async function copyToAllProfiles(state){
       var keep=(pre.targetOnly||[]).map(function(a){return a.url;});
       var r=await profileTransfer('/api/transfer-apply',p,{backupId:pre.backupId,keepTargetUrls:keep});
       lines.push(reviewLine('✓','«'+esc(p.name)+'»: '+r.total+' complementos'+(r.watchly==='own'?', con su propio Watchly':'')+'.'));
-    }catch(e){lines.push(reviewLine('✗','«'+esc(p.name)+'»: no se pudo copiar ('+esc(e.message)+'). Ese perfil quedó como estaba.'));}
+    }catch(e){lines.push(reviewLine('✗','«'+esc(p.name)+'»: no se pudo copiar ('+esc(e.message)+'). Ese perfil quedó como estaba.'+esc(lockedHint(p))));}
     state.innerHTML=lines.join('');
   }
   state.innerHTML=lines.join('')+'<div class="small">Lo que ya tenían esos perfiles y no es parte de esta configuración se conservó. Cierra y vuelve a abrir Stremio en cada perfil.</div>';
@@ -1545,7 +1547,7 @@ function openProfileCopy(){
   content.innerHTML='<div class="copyFlow">'+
     '<p class="small">Origen: perfil «'+esc(cur.name||'')+'», que no se modifica. El perfil de destino se respalda antes de cambiarlo y conserva lo que ya tiene. Todos los perfiles usan las mismas conexiones de Trakt, Simkl y MyAnimeList; Watchly se crea propio para cada perfil.</p>'+
     '<div class="copyStep" id="pcStep1"><div class="copyStepHead"><span class="copyNum">1</span><b>Elige el perfil de destino</b></div>'+
-      '<div class="field"><label for="pcTarget">Perfil</label><select id="pcTarget">'+others.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+(p.hasPin?' 🔒':'')+'</option>';}).join('')+'</select></div>'+
+      '<div class="field"><label for="pcTarget">Perfil</label><select id="pcTarget">'+others.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+(p.hasPin?' 🔒':'')+(p.canManageAddons===false?NO_ADDON_PERM:'')+'</option>';}).join('')+'</select></div>'+
       '<div class="field" id="pcPinWrap" hidden><label for="pcPin">PIN del perfil</label><input id="pcPin" type="password" inputmode="numeric" autocomplete="off"></div></div>'+
     '<div class="copyStep" id="pcStep2"><div class="copyStepHead"><span class="copyNum">2</span><b>Elige qué complementos copiar</b></div>'+
       '<div class="actions"><button class="secondary" type="button" id="pcAll">Todos</button><button class="secondary" type="button" id="pcNone">Ninguno</button></div>'+
@@ -1554,6 +1556,7 @@ function openProfileCopy(){
     '<div class="copyStep" id="pcStep3" aria-disabled="true"><div class="copyStepHead"><span class="copyNum">3</span><b>Copia</b></div><div id="pcPlan"></div></div>'+
     '<div id="pcStatus" class="small" role="status"></div></div>';
   if(!dialog.open)dialog.showModal();
+  if(!others.length){content.innerHTML='<p>Esta cuenta no tiene otros perfiles de Stremio.</p>';return;}
   var sel=content.querySelector('#pcTarget'),pinWrap=content.querySelector('#pcPinWrap'),pin=content.querySelector('#pcPin');
   var syncPin=function(){var p=profileById(sel.value);pinWrap.hidden=!(p&&p.hasPin);pin.value=profilePins[sel.value]||'';};
   sel.addEventListener('change',syncPin);syncPin();
@@ -1598,9 +1601,9 @@ function openProfileCopy(){
           var again=document.createElement('button');again.className='secondary';again.type='button';again.textContent='Copiar a otro perfil';
           again.addEventListener('click',function(){openProfileCopy();});
           fin.appendChild(c);if(otherProfiles().length>1)fin.appendChild(again);content.appendChild(fin);
-        }catch(e){status.textContent='No se pudo copiar: '+e.message;setBusy(ab,false);}
+        }catch(e){status.textContent='No se pudo copiar: '+e.message+lockedHint(target);setBusy(ab,false);}
       });
-    }catch(e){status.textContent='No se pudo preparar la copia: '+e.message;}
+    }catch(e){status.textContent='No se pudo preparar la copia: '+e.message+lockedHint(target);}
     finally{setBusy(btn,false);}
   });
 }

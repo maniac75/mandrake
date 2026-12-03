@@ -30,7 +30,7 @@ const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 const PRESET_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/public/preset.json';
 const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 const STREMIO_API = 'https://api.strem.io/api';
-const WIZARD_VERSION = '0.49.0';
+const WIZARD_VERSION = '0.49.1';
 const NUVIO_API = 'https://api.nuvio.tv';
 // Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
@@ -289,7 +289,7 @@ async function resolveStremioAuth(body) {
   const profile = wanted ? profiles.find(p => p.id === wanted) : null;
   if (wanted && !profile) throw new Error('Ese perfil de Stremio ya no existe. Vuelve a conectar la cuenta.');
   if (profile && !profile.isMaster) {
-    if (!profile.canManageAddons) throw new Error('El perfil «' + profile.name + '» no tiene permiso para cambiar complementos en Stremio.');
+    // canManageAddons es el permiso del perfil dentro de la app; el dueño de la cuenta igual puede intentar cambiarlo (si Stremio lo rechaza, se informa).
     const profileKey = await stremioProfileKey(authKey, profile.id, body?.stremioPin);
     return {
       authKey: profileKey, masterAuthKey: authKey,
