@@ -1,0 +1,220 @@
+/* Mandrake: estructura y base del wizard. El aspecto (colores, tipografía, bordes) lo define afiche.css, que se carga después
+   y también usan las guías. Antes esto era el <style> de index.html más polish.css. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-size:17px;line-height:1.5;min-height:100vh}
+.wrap{width:min(860px,calc(100% - 26px));margin:0 auto;padding:34px 0 66px}
+header{position:relative;display:flex;gap:22px;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;overflow:hidden}
+header:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(84,225,200,.10),transparent 40%,rgba(124,140,255,.10));pointer-events:none}
+header>div{position:relative}
+h1{font-size:clamp(31px,4.2vw,48px);-webkit-background-clip:text}h1 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:7px}h1 a:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:4px}
+.uiLanguage{align-items:center;gap:6px;padding:8px 10px;font-size:13px;cursor:pointer}
+.uiLanguage .langIcon{font-size:13px;line-height:1;opacity:.9}
+.uiLanguage select{appearance:none;-webkit-appearance:none;width:auto;min-width:0;padding:0;border:0;outline:0;font:inherit;font-weight:800;cursor:pointer}
+.uiLanguage::after{content:'▾';font-size:11px;opacity:.6;margin-left:1px}
+.subtitle{margin-top:7px}
+.statusbar{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:8px 11px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card{position:relative}
+.card:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),var(--accent3),transparent);opacity:.72}
+.card.full{grid-column:1/-1}
+.locked{opacity:.40;pointer-events:none;filter:saturate(.55) blur(.15px)}
+h2{font-size:22px}
+h3{margin:20px 0 10px}
+label{display:block;font-size:16px;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid rgba(142,192,220,.22);background:rgba(4,13,23,.72);color:var(--text);border-radius:13px;padding:12px 13px;font:inherit;outline:none;transition:.18s ease}
+input:focus,select:focus,textarea:focus{background:rgba(6,18,29,.92)}
+input[type=checkbox]{width:18px;height:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:12px}
+.checks{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.check{display:flex;align-items:flex-start;gap:10px;transition:.18s ease}
+.check label{margin:0;flex:1}
+button{appearance:none;border:0;padding:11px 16px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:none}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:disabled{cursor:not-allowed}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.debrid{display:grid;grid-template-columns:170px minmax(0,1fr) 42px;gap:8px;align-items:start;margin-bottom:12px}
+.debrid>div{min-width:0}
+.debrid>div>label{height:20px;line-height:20px;margin-bottom:6px}
+.debrid select,.debrid input{height:48px}
+.debrid>.remove{margin-top:26px;height:48px;padding:0}
+.small{font-size:15px;line-height:1.5}
+.metadataOwn{margin-top:10px}.metadataOwn[hidden]{display:none}
+.link{font-size:15px}.link:hover{text-decoration:underline}.linkrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}
+pre{white-space:pre-wrap;word-break:break-word;padding:13px;max-height:340px;overflow:auto;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
+.result{display:none;margin-top:15px}.result.show{display:block}
+.installedDisclosure{margin-top:14px}.installedDisclosure summary{cursor:pointer;font-weight:700;padding:10px 12px;border:1px solid var(--line);border-radius:11px}.installedDisclosure[open] summary{margin-bottom:10px}
+.result.good{border-left:4px solid var(--good)}.result.bad{border-left:4px solid var(--bad)}.result.warn{border-color:rgba(255,196,87,.45);background:rgba(255,196,87,.08)}
+.successBanner{display:flex;align-items:flex-start;gap:16px}
+.successBanner h2{margin:0 0 7px;font-size:23px}.successBanner p{margin:0;line-height:1.5}
+.successIcon{flex:0 0 40px;height:40px;display:grid;place-items:center;font-size:26px;font-weight:900}
+.aioCredentialsCard{margin-top:14px;padding:16px}
+.aioCredentialsCard h3{margin:0 0 6px;font-size:18px}.aioCredentialsCard>p{margin:0 0 13px;line-height:1.5}
+.credentialGrid{display:grid;grid-template-columns:1fr 1.45fr;gap:9px;margin:12px 0}
+.credentialBox{min-width:0;padding:11px 12px}
+.credentialBox .small{display:block;margin-bottom:5px}.credentialValue{display:block;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-word;user-select:all}
+.credentialWarning{margin-top:11px;padding:11px 12px;font-size:15px;line-height:1.5}
+.credentialActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.credentialActions button{flex:0 1 auto}
+.note{font-size:16px}
+.badge,.rec-tag{align-items:center;padding:3px 8px;font-size:12px;margin:2px 3px 2px 0;white-space:nowrap}
+.transferExtras{margin:14px 0}.transferExtras .checks{margin-top:8px}
+.tag-rec{border:1px solid rgba(103,230,167,.26)}
+.tag-opt{border:1px solid rgba(102,178,255,.24)}
+.section-kicker{margin-bottom:6px}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{margin-top:28px}
+[data-step][hidden],.fold[hidden]{display:none!important}
+.steps{display:flex;margin:0 0 17px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.steps button{flex:1;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;white-space:nowrap}
+.steps button span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%}.steps button b{font:inherit;font-weight:inherit}
+.step-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:3px 0 15px}
+.presetSwitch{display:grid;grid-template-columns:repeat(4,1fr);border-radius:15px}
+.presetSwitch button{padding:9px 4px;min-height:0}
+.presetSwitch button.active{box-shadow:inset 0 0 0 1px rgba(84,225,200,.45)}
+@media(max-width:520px){.presetSwitch{grid-template-columns:1fr 1fr}}
+.langList{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.langList li{display:flex;align-items:center;gap:8px;padding:6px 8px;color:var(--text)}
+.langList li span{flex:1}.langList li b{color:var(--accent);min-width:1.4em}
+.langList button{padding:5px 9px;min-height:0}
+.collectionLayout{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.collectionLayout>li{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 10px}.collectionLayout .colHead{display:flex;align-items:center;gap:8px}.collectionLayout .colHead label{flex:1;display:flex;gap:8px;align-items:center;font-weight:700}.collectionLayout .colHead button{padding:5px 9px;min-height:0}.collectionLayout .colCount{color:var(--muted);font-size:15px}.collectionLayout details{margin-top:6px}.collectionLayout .folderGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin-top:6px}.collectionLayout .folderGrid label{display:flex;gap:6px;align-items:center;font-size:16px}.collectionLayout li.off .colHead label{opacity:.55}
+.langAdd{display:flex;gap:8px;align-items:center}.langAdd select{flex:1}
+.posterPreview{display:block;margin-top:10px;border:1px solid var(--line);background:var(--panel2);object-fit:cover}
+.skippedNote{margin:12px 0}.downNote{margin-top:6px;font-weight:700}.skippedNote ul{margin:6px 0;padding-left:20px}.customize{margin-top:14px}.customizeHow{margin:4px 0 10px;padding-left:20px}.customizeHow li{margin:5px 0}.customize details>summary{cursor:pointer;color:var(--accent);font-weight:700;margin-top:6px}.customize .orderRow{display:block;margin:8px 0}
+.customize .catalogRow{display:flex;gap:8px;align-items:center;margin:6px 0}.customize .catalogRow input[type=text]{flex:1;min-height:34px;padding:5px 9px;font-size:16px}
+.fold{margin-top:14px}
+.fold>summary{cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary:after{content:'Abrir ▾';float:right;margin-left:10px}.fold[open]>summary:after{content:'Cerrar ▴'}html[lang=en] .fold>summary:after{content:'Open ▾'}html[lang=en] .fold[open]>summary:after{content:'Close ▴'}.fold .checks{margin-top:5px}.card:not(.setupCard):has(>.fold):before{opacity:.3}.card:not(.setupCard):has(>.fold) .fold{margin:0;border:0;background:none}
+.fold.optionDisclosure,.card:not(.setupCard):has(>.fold) .fold.optionDisclosure{margin-top:14px}
+.card:not(.setupCard):has(>.fold) .fold.optionDisclosure{margin:0}
+.fold.optionDisclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.fold.optionDisclosure>summary:after{content:'Abrir opciones  ▾';float:none;flex:none}
+.fold.optionDisclosure[open]>summary:after{content:'Ocultar opciones  ▴'}
+html[lang=en] .fold.optionDisclosure>summary:after{content:'Open options  ▾'}
+html[lang=en] .fold.optionDisclosure[open]>summary:after{content:'Hide options  ▴'}
+.fold.optionDisclosure>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+@media(max-width:550px){.fold.optionDisclosure>summary{align-items:flex-start;flex-direction:column;gap:7px}}
+.platformLabel{font-size:16px;margin-bottom:8px}
+.platformSwitch{display:grid;grid-template-columns:1fr 1fr;border-radius:17px;margin-bottom:8px;max-width:580px}
+button.platformChoice{display:flex;align-items:center;justify-content:center;gap:12px;min-height:65px;font-size:17px}
+button.platformChoice img{width:34px;height:34px;object-fit:contain;flex:none}
+button.platformChoice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.backupCallout{position:sticky;top:10px;z-index:6}
+.backupCallout p{margin:3px 0 9px;line-height:1.5}
+.backupCallout .actions{margin-top:13px}
+.backupCallout button.primary{min-height:46px}
+button.floatingNext{position:fixed;right:20px;bottom:max(20px,env(safe-area-inset-bottom));z-index:30;padding:14px 24px;font-size:17px}
+.wrap:has(.floatingNext:not([hidden])){padding-bottom:108px}
+button.floatingNext .fnStep{font-weight:600;margin-right:8px;font-size:.88em}button.floatingNext.isDisabled{opacity:.6}
+@media(max-width:550px){.backupCallout{top:6px}.backupCallout .actions button{flex:1}.platformSwitch{max-width:none}button.platformChoice{font-size:16px;gap:6px}button.platformChoice img{width:29px;height:29px}}
+@media(max-width:780px){.wrap{width:min(100% - 18px,1080px)}.grid{grid-template-columns:1fr}.card.full{grid-column:auto}.row{grid-template-columns:1fr}.checks{grid-template-columns:1fr}.debrid{grid-template-columns:1fr}}
+
+dialog.toolDialog{width:min(740px,calc(100% - 24px));max-height:min(88vh,920px);overflow:auto;padding:22px}
+.dialogHeader{display:flex;justify-content:space-between;align-items:center;gap:16px}.dialogHeader h2{margin:0}.dialogHeader button{flex:none}
+.copyLead{margin:14px 0 12px;line-height:1.55}
+.crossAppCard{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:20px}
+.crossAppCard>b,.crossAppCard b{display:block;margin-bottom:4px}.crossAppCard>.secondary{flex:none;white-space:nowrap}
+.debridModeSwitch{display:grid;grid-template-columns:1fr 1fr;border-radius:15px}
+.check.freeUnavailable{display:none!important}
+@media(max-width:550px){dialog.toolDialog{padding:16px}.dialogHeader{align-items:flex-start}.dialogHeader button{padding:8px 10px}}
+
+/* Mobile layout: designed as a native single-column flow, not a scaled desktop page. */
+@media(max-width:720px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .wrap{width:100%;padding:8px 10px calc(74px + env(safe-area-inset-bottom))}
+  header{display:block;margin:0 0 12px;overflow:visible}.subtitle{font-size:15px;margin-top:8px}header .small{font-size:13px}
+  .statusbar{width:100%;display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+  .statusbar .pill{width:auto;min-width:0;flex:0 1 auto;text-align:center;padding:8px 11px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .statusbar .uiLanguage{width:auto;min-width:0;flex:0 0 auto;justify-content:center;padding:8px 10px}
+  .statusbar .uiLanguage select{min-height:0!important;height:auto!important;font-size:12px!important;line-height:1!important;border-radius:0!important}
+  .crossAppCard{display:block;margin-top:18px}.crossAppCard>.secondary{width:100%;margin-top:11px;white-space:normal}
+  .steps{margin:0 0 10px;padding:2px 0 6px;overflow:hidden}
+  .steps button{flex:1 1 0;min-width:0;gap:4px;font-size:0}.steps button b{display:none}.steps button::after{content:attr(data-short);font-size:11px}.steps button span{width:19px;height:19px;font-size:11px;flex:0 0 19px}
+  .grid{display:block}.card,.card.full{width:100%;margin:0 0 10px}.card h2{font-size:20px;line-height:1.25;margin-bottom:13px}
+  .row,.checks{grid-template-columns:1fr;gap:9px}.field{margin-bottom:11px}
+  label,.platformLabel{font-size:15px}input,select,textarea{font-size:17px;min-height:48px;border-radius:12px;padding:11px 12px}
+  input[type=checkbox]{min-height:0;width:20px;height:20px;flex:0 0 20px}input[type=file]{font-size:16px;min-height:48px;padding:10px}
+  button{min-height:44px;padding:10px 13px;font-size:16px}.actions{gap:8px;margin-top:12px}
+  .actions>button{flex:1 1 145px}.actions>.small{flex:1 1 100%;line-height:1.45}.step-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:5px 0 12px}.step-actions button{width:100%}
+  .platformSwitch{width:100%;max-width:none;min-width:0;border-radius:15px}.platformSwitch button.platformChoice{min-width:0;min-height:56px;font-size:16px;gap:8px;overflow:hidden}.platformSwitch button.platformChoice img{width:28px;height:28px}
+  .check{gap:9px}.small{font-size:15px}.badge,.rec-tag{white-space:normal;line-height:1.25}
+  .debrid{grid-template-columns:1fr;gap:5px}.debrid>div>label{height:auto;line-height:1.3;margin-bottom:6px}.debrid select,.debrid input{height:auto}.debrid>.remove{width:100%;height:42px;margin:0}
+  .backupCallout{position:relative;top:auto}.backupCallout .actions{display:grid;grid-template-columns:1fr}.backupCallout .actions button{width:100%}
+  .fold.optionDisclosure>summary{min-height:52px;align-items:flex-start;flex-direction:column;gap:7px}
+  pre{max-width:100%;font-size:12.5px;padding:11px;overflow-x:auto}.note{font-size:15px}code{overflow-wrap:anywhere;word-break:break-word}
+  .successBanner{gap:11px}.successIcon{flex-basis:34px;height:34px;font-size:21px}.successBanner h2{font-size:18px}
+  .aioCredentialsCard{padding:13px}.credentialGrid{grid-template-columns:1fr}.credentialActions{display:grid;grid-template-columns:1fr 1fr}.credentialActions button{width:100%}.credentialActions button:last-child{grid-column:1/-1}
+  button.floatingNext{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:13px 16px;font-size:16px}
+  footer{margin-top:20px;padding-bottom:env(safe-area-inset-bottom)}
+  dialog.toolDialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+  .dialogHeader{position:sticky;top:calc(-14px - env(safe-area-inset-top));z-index:5;margin:-14px -14px 10px;padding:calc(14px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);align-items:center}.dialogHeader h2{font-size:18px;line-height:1.2}.dialogHeader button{min-height:38px;padding:7px 9px;font-size:14px}.copyLead{font-size:15px}
+}
+@media(max-width:380px){
+  .wrap{padding-left:8px;padding-right:8px}h1{font-size:27px}
+  .statusbar .pill{font-size:12px;padding:7px 9px}.statusbar .uiLanguage{padding:7px 9px}.steps button{min-width:0}.steps button::after{font-size:11px}.actions>button{flex-basis:100%}
+}
+.guideTopLink{display:block;width:max-content;max-width:100%;margin:0 4px 9px auto;color:#176e77;font-size:15px;font-weight:750;text-decoration:none;line-height:1.3}.guideTopLink:hover{text-decoration:underline;text-underline-offset:3px;color:#084d58}.guideTopLink:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.stremioLinkBox{margin:6px 0 14px}.altLogins{text-align:center;margin-top:10px;color:var(--muted)}#stremioLoginBtn{width:100%}.linkButton{padding:0;min-height:0;font:inherit;cursor:pointer}.stremioLinkPanel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.stremioLinkRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#stremioLinkQr{border-radius:10px;background:#fff;padding:6px}
+.connectedCard{margin:6px 0 14px}#connectedWho{margin-top:2px}.connectedCard .actions{margin-top:12px}.connectedCard .actions button{flex:1 1 auto}.connectedLinks{margin-top:14px}.connectedAsk{margin-top:12px}.connectedChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px;align-items:start}.connectedChoice button{width:100%}.connectedChoice .small{margin-top:7px}.connectedChoice:has(>button[hidden]),.connectedChoice:not(:has(>button)){display:none}@media(max-width:720px){.connectedChoices{grid-template-columns:1fr}}#connectedNotice:empty{display:none}#connectedNotice{margin-top:6px;color:var(--warn)}
+section.isConnected .stremioLinkBox,section.isConnected #passwordLoginRow,section.isConnected .accountControls,section.isConnected #accountHint{display:none!important}
+/* Disposición general */
+/* Compact account step */.tmdbCredit{margin-top:4px}
+
+/* Aviso no oficial y apoyo (15-nov-2026) */
+.supportCard{margin-top:14px;padding:18px;text-align:center}
+.supportCard h3{margin:0 0 6px;font-size:20px}
+.supportCard p{margin:0 auto 12px;max-width:560px}
+.supportButtons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.supportButtons a{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;font-weight:700;font-size:17px;text-decoration:none}
+.planOverview{margin:0 0 12px}
+.planOverview h3{margin:0 0 8px}
+.planOverview ul{margin:0;padding-left:20px}
+.planOverview li{margin:4px 0}
+@media(max-width:550px){.statusbar{flex-wrap:nowrap;gap:6px;align-items:center}.statusbar>*{margin:0!important}.statusbar>*{height:32px;display:inline-flex;align-items:center;box-sizing:border-box}.statusbar .pill{flex:0 1 auto}.statusbar .uiLanguage{flex:0 0 auto;gap:5px}}
+.quickOnly{display:none}body.quickMode .quickOnly{display:block}body.quickMode .noQuick,body.quickMode section[data-step="3"] .pageIntro{display:none!important}.quickIntro{margin-bottom:16px}.quickIntro .linkButton{font-size:inherit}body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.simpleMode span.simpleOnly{display:inline}body.simpleMode div.simpleOnly{display:block}.simpleTip{margin:10px 0 4px}body.simpleMode #tmdbMode,body.simpleMode #tmdbAioHint{display:none!important}body.simpleMode #tmdbOwn{display:block!important}.howTo{margin:6px 0 2px;padding-left:22px}.howTo li{margin:6px 0;font-size:15px;line-height:1.5}#tmdbSkipNote{margin-top:10px}
+.steps button[data-goto="2"]:not(.active){display:none}
+.pageIntro{margin-bottom:16px}.pageIntro div+div{margin-top:5px}
+.modeSwitch{margin-top:6px}
+.pageCount{margin-left:auto}
+.rec-tag.tag-opt{display:none}
+
+/* ---- Ajustes que venían de polish.css ---- */
+body{background:linear-gradient(180deg,#e6f2f3 0,#f3f7fa 310px,#edf2f6 100%);background-attachment:scroll}.wrap{padding-top:28px}
+h1{font-size:clamp(30px,4vw,43px)}.subtitle{line-height:1.5}.statusbar{justify-content:flex-start}.pill.good{background:#e8f6ee}.pill.bad{background:#fff0f1}.steps button.active{border-color:#6bb8b5;background:#e8f6f5}.steps button.done span{background:#e0f4e9}
+input,textarea{border-color:#cbdce3;background:#fff;color:#173040}
+select:not(.uiLanguage select){-webkit-appearance:none;background:#eff8f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23066e78' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center}
+select:not(.uiLanguage select):hover{border-color:#087f86;background-color:#e5f4f3}input:focus,select:focus,textarea:focus{border-color:#087f86}button:hover:not(:disabled){filter:none;box-shadow:0 6px 16px rgba(19,68,88,.12)}
+.link{font-weight:650}.check{min-width:0}.check:hover{border-color:#88bcc0;transform:none}.check label{color:#254655;min-width:0}.check .small{margin-top:4px}.fold.optionDisclosure:hover{border-color:#087f86}.tag-rec{border-color:#bfe5cd}.tag-opt{background:#edf4fc;color:#356b9a;border-color:#d1e2f4}button.platformChoice.selected{border-color:#88bfc2;box-shadow:0 3px 12px rgba(21,51,73,.09)}.backupCallout p{color:#285344}.debridModeSwitch button.active{box-shadow:inset 0 0 0 1px #71b9bc}.crossAppCard>.secondary{color:#08717a;border-color:#a7cfd1}.copyLead{color:#3b5b69}.successBanner h2{color:#16694e}.aioCredentialsCard h3{color:#674914}.credentialValue{color:#1d3d4c}.installedDisclosure summary{background:#edf7f6;color:#08717a}
+:where(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #43a9a9;outline-offset:2px}
+@media(max-width:720px){.wrap{padding-top:8px}h1{font-size:29px}.dialogHeader{background:#fff;border-color:#dce7eb}.statusbar .uiLanguage select{background:transparent!important;padding:0!important;border:0!important}}
+#stremioAuthField details summary{color:#08717a!important;font-weight:650}
+button.primary:disabled{opacity:1;background:#dce8eb;color:#607b87;box-shadow:none;border:1px solid #d0dfe5}
+/* Compact account step */
+section[data-step="1"]>.field:first-of-type .platformLabel{text-align:center}
+.platformSwitch{margin-left:auto;margin-right:auto}
+.platformSwitch+.small{text-align:center}
+.accountControls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:2px}
+.accountRemember{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+#rememberAccountField{display:inline-flex;align-items:center;gap:8px;margin:0;color:#4e6a77;font-size:15px;font-weight:600;cursor:pointer}
+#rememberAccountField input{width:16px;height:16px;min-height:0;margin:0;flex:none}
+.accountForget{padding:3px 0;border:0;background:transparent;color:#08717a;font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#connectBtn{min-width:174px;min-height:44px}
+.accountHint{margin-top:7px;min-height:18px}
+@media(max-width:720px){.accountControls{display:grid;gap:11px}.accountRemember{gap:8px 14px}.accountControls #connectBtn{min-width:0}.accountHint{margin-top:5px}}
+@media(max-width:720px){.accountControls{width:100%;grid-template-columns:minmax(0,1fr)}.accountControls #connectBtn{display:block;width:100%}}
+footer{font-size:13px;line-height:1.5}
+.footerPrivacy{display:inline-block;vertical-align:top;margin-left:12px;text-align:left}
+.footerPrivacy summary{display:inline-block;cursor:pointer;text-decoration:underline;text-decoration-color:#b9c7ce;text-underline-offset:2px;list-style:none}
+.footerPrivacy summary::-webkit-details-marker{display:none}
+.footerPrivacy summary:hover{color:#416a79}
+.footerPrivacy[open]{display:block;margin:5px auto 0;text-align:center;max-width:760px}
+.footerPrivacy div{margin-top:6px;color:#718893;font-size:13px;line-height:1.5}
+@media(max-width:720px){.footerPrivacy{display:block;margin:4px 0 0;text-align:center}}
+
+/* Aviso no oficial y apoyo (15-nov-2026) */
+.footerNote,.footerSupport{font-size:13px;line-height:1.5;opacity:.85;margin-top:6px}
+.footerSupport a{margin:0 2px}
+
+a.button{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;font-size:16px;font-weight:700;text-decoration:none}
+.skippedNote.isWarning{background:#fff8ea;border-color:#ecd9a8;color:#5b4a1c}
+.skippedNote.isDone{background:#eef9f3;border-color:#b8e3cb}
