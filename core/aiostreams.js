@@ -282,9 +282,12 @@ function buildTamtaroInputs(template, options) {
     subtitleLanguages: lang.subtitleCodes
   };
   inputs.formatterChoice = RESULT_FORMATS[options.resultFormat]?.tamtaro || 'Tamtaro (Default)';
+  // Orden de Tamtaro con la resolución por delante: todo el 4K antes que el 1080p (su opción «None»);
+  // dentro de cada resolución ordenan la calidad y el puntaje de Tamtaro.
+  inputs.sortingP2P = { ...(inputs.sortingP2P || {}), '1080PRemuxBoost': 'none' };
   inputs.sorting = {
     ...(inputs.sorting || {}),
-    '1080PRemuxBoost': 'default',
+    '1080PRemuxBoost': 'none',
     library: 'default',
     selScore: 'default',
     language: 'default',
@@ -397,9 +400,8 @@ async function buildAioConfig(options) {
   // Formato de los resultados: uno propio de AIOStreams, o el de Tamtaro que la plantilla ya dejó armado.
   const builtinFormat = (RESULT_FORMATS[options.resultFormat] || RESULT_FORMATS.lightgdrive).builtin;
   if (builtinFormat) config.formatter = { id: builtinFormat };
-  // Keep the tested quality/language/audio order, but do not prioritize Debrid when none exists.
-  config.preferredStreamTypes = hasDebrid ? ['debrid', 'http', 'live', 'p2p'] : ['http', 'p2p', 'live'];
-  config.preferredAudioChannels = ['7.1', '5.1'];
+  // El orden de los resultados es el de la plantilla Tamtaro: su lista sortCriteria y los tipos de fuente
+  // preferidos van juntos (el orden por tipo es ascendente sobre esa lista), así que no se toca ninguno.
   if (!hasDebrid) {
     config.presets = (config.presets || []).filter(preset => preset?.type !== 'hdhub');
     for (const preset of config.presets || []) {
@@ -412,19 +414,6 @@ async function buildAioConfig(options) {
     config.excludeUncachedFromServices = [];
     config.excludeUncachedFromStreamTypes = [];
   }
-  config.sortCriteria = config.sortCriteria || {};
-  const globalSort = hasDebrid
-    ? ['resolution', 'cached', 'streamType', 'quality', 'language', 'audioChannel', 'audioTag']
-    : ['resolution', 'streamType', 'quality', 'language', 'audioChannel', 'audioTag'];
-  config.sortCriteria.global = globalSort.map(key => ({ key, direction: 'desc' }));
-  for (const bucket of ['cached', 'uncached']) {
-    const criteria = config.sortCriteria[bucket];
-    if (Array.isArray(criteria)) {
-      config.sortCriteria[bucket] = [{ key: 'resolution', direction: 'desc' },
-        ...criteria.filter(item => item.key !== 'resolution')];
-    }
-  }
-
   // AIOStreams separa la clave corta (v3) del token de lectura (v4); por si llegara un token, va en su campo.
   delete config.tmdbApiKey; delete config.tmdbAccessToken;
   if (options.tmdbMode === 'personal' && options.tmdbKey) {
