@@ -25,9 +25,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Mandrake — Stremio &amp; Nuvio</title>
 <script>document.title='Mandrake — Stremio & Nuvio';</script>
-<link rel="stylesheet" href="/wizard.css?v=0513">
+<link rel="stylesheet" href="/wizard.css?v=0514">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/afiche.css?v=0513">
+<link rel="stylesheet" href="/afiche.css?v=0514">
 <script src="/moved.js"></script>
 </head>
 <body>
@@ -37,7 +37,7 @@
   <div>
     <h1><a id="homeLink" href="/" title="Volver al inicio">Mandrake</a></h1>
     <div class="subtitle">Configura Stremio o Nuvio paso a paso, con respaldo y revisión antes de aplicar.</div>
-    <div class="small" style="margin-top:5px">Creado por <b>maniac75</b> · <span id="siteVersion" class="notranslate" translate="no">v0.51.3</span></div>
+    <div class="small" style="margin-top:5px">Creado por <b>maniac75</b> · <span id="siteVersion" class="notranslate" translate="no">v0.51.4</span></div>
   </div>
   <div class="statusbar">
     <span class="pill" id="serviceStatus" title="">Comprobando…</span>
@@ -204,9 +204,16 @@
   <ul class="collectionLayout" id="collectionLayoutList"><li class="small">Abriendo la lista…</li></ul>
   <div class="actions"><button class="secondary" type="button" id="collectionLayoutReset">Restablecer orden y selección</button></div>
   </details></div>
-  <details class="fold"><summary>Opciones avanzadas de AIOStreams</summary>
-  <div class="small" style="margin:8px 0 12px">El AIOStreams nuevo se crea en un servidor público y gratuito de AIOStreams. La dirección del anterior queda guardada en el respaldo.</div>
-  <div class="field"><label for="profileMode">Configuración AIOStreams</label><select id="profileMode"><option value="recommended" selected>Configuración recomendada</option><option value="tamtaro">Configuración predeterminada de Tamtaro</option></select><div class="small">La recomendada ya incluye filtros y orden de resultados. La de Tamtaro conserva los ajustes de su plantilla actual. Ambas crean un AIOStreams nuevo sin cambiar el anterior.</div></div>
+  <details class="fold" id="resultFormatFold"><summary>Formato de los resultados</summary>
+  <div class="small" style="margin:8px 0 12px">Cómo se ve cada resultado en la lista de fuentes. Solo cambia el aspecto: los resultados y su orden son los mismos.</div>
+  <div class="field"><label for="resultFormat">Formato</label><select id="resultFormat">
+    <optgroup label="Stremio en TV, teléfono o computador"><option value="lightgdrive" selected>Light Google Drive (recomendado)</option><option value="tamtaro-default">Tamtaro</option></optgroup>
+    <optgroup label="Con menos texto"><option value="minimalisticgdrive">Google Drive minimalista</option><option value="tamtaro-minimalist">Tamtaro minimalista</option></optgroup>
+    <optgroup label="Otras apps"><option value="tamtaro-appletv">Tamtaro para Apple TV</option><option value="tamtaro-nuvio">Tamtaro para Nuvio</option></optgroup>
+  </select></div>
+  <div class="small" style="margin:10px 0 6px">Así se ven dos resultados de ejemplo (una película libre). Cada app y cada pantalla corta las líneas a su manera, así que en la tuya puede verse un poco distinto.</div>
+  <div class="formatPreview notranslate" id="formatPreview" translate="no"></div>
+  <div class="small" style="margin:12px 0 0">El AIOStreams nuevo se crea en un servidor público y gratuito de AIOStreams, con la plantilla Tamtaro vigente. La dirección del anterior queda guardada en el respaldo.</div>
   </details>
   </div>
 </section>

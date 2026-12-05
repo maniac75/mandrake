@@ -24,7 +24,7 @@ async function handleAnalyze(body) {
     }
     const proposed = await buildAioConfig(options);
     aioPreview = {
-      profile: options.profileMode === 'tamtaro' ? 'Configuración predeterminada de Tamtaro' : 'Configuración recomendada',
+      resultFormat: options.resultFormat,
       templateVersion: proposed.templateVersion,
       previousProtected: !!prepared.aioSnapshot,
       newInstallation: options.aioInstallMode === 'new',

@@ -202,7 +202,7 @@ async function getRememberedAio(uuid){var map=await readRememberedAioMap();retur
 async function forgetRememberedAio(uuid){var map=await readRememberedAioMap();delete map[uuid];await writeRememberedAioMap(map);}
 function aioPrefsFromForm(){
   var c=collect(),out={};
-  ['language','audioLanguages','subtitleLanguages','startPreset','profileMode','anime','no4k','cachedOnly'].forEach(function(k){if(k in c)out[k]=c[k];});
+  ['language','audioLanguages','subtitleLanguages','startPreset','resultFormat','anime','no4k','cachedOnly'].forEach(function(k){if(k in c)out[k]=c[k];});
   return out;
 }
 async function aioPasswordFromBrowser(uuid){
@@ -623,4 +623,21 @@ function revealField(el){
     if(step===currentWizardStep&&i>=0){currentPage=i+1;applyPages();}
   }
   for(var d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
+}
+// Formato de los resultados: nombre visible y vista previa. Los ejemplos vienen de format-previews.json,
+// generado con el motor de formatos de AIOStreams (scripts/build-format-previews.js).
+var formatPreviews=null;
+function resultFormatLabel(id){
+  var option=document.querySelector('#resultFormat option[value="'+String(id||'lightgdrive').replace(/[^a-z-]/g,'')+'"]');
+  return option?option.textContent.replace(/ \((recomendado|recommended)\)$/,''):'Light Google Drive';
+}
+function renderFormatPreview(){
+  var box=document.getElementById('formatPreview'),id=document.getElementById('resultFormat').value;
+  var draw=function(){
+    var rows=(formatPreviews.formats||{})[id]||[];
+    box.innerHTML=rows.map(function(r){return '<div class="formatRow"><div class="formatName">'+esc(r.name)+'</div><div class="formatDesc">'+esc(r.description)+'</div></div>';}).join('');
+    box.hidden=!rows.length;
+  };
+  if(formatPreviews){draw();return;}
+  fetch('/format-previews.json').then(function(r){return r.json();}).then(function(d){formatPreviews=d||{};draw();}).catch(function(){formatPreviews={};draw();});
 }

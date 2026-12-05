@@ -1,7 +1,6 @@
 // AIOStreams: plantilla Tamtaro, armado de la configuración y creación o actualización en la instancia.
-import BASELINE from '../data/aio-baseline.js';
-import { AIO_BASE, AIO_HOSTS, REMOVE, SUBTITLE_CODES, TAMTARO_URL, isOwnAioBase, logError } from './config.js';
-import { deepClone, deepMerge, fetchJson, randomSecret } from './accounts.js';
+import { AIO_BASE, AIO_HOSTS, REMOVE, RESULT_FORMATS, SUBTITLE_CODES, TAMTARO_URL, isOwnAioBase, logError } from './config.js';
+import { deepClone, fetchJson, randomSecret } from './accounts.js';
 import { findAioAddon } from './setup.js';
 
 function getNested(obj, key) {
@@ -257,6 +256,8 @@ function languageProfile(language, options) {
     required: [...audio],
     subtitles: [...subtitles],
     primary: audio[0],
+    // Idioma propio del usuario (el primero que no sea inglés): sus versiones pasan los filtros de calidad.
+    passthrough: audio.find(name => name !== 'English') || audio[0],
     subtitleCodes: language === 'es-MX' && !options?.subtitleLanguages?.length ? ['ea', 'es', 'sp', 'en'] : codes
   };
 }
@@ -280,7 +281,7 @@ function buildTamtaroInputs(template, options) {
     p2pAddons: !hasDebrid,
     subtitleLanguages: lang.subtitleCodes
   };
-  inputs.formatterChoice = 'Tamtaro (Default)';
+  inputs.formatterChoice = RESULT_FORMATS[options.resultFormat]?.tamtaro || 'Tamtaro (Default)';
   inputs.sorting = {
     ...(inputs.sorting || {}),
     '1080PRemuxBoost': 'default',
@@ -298,7 +299,7 @@ function buildTamtaroInputs(template, options) {
   inputs.deviceExclude = options.no4k ? ['4k'] : [];
   inputs.LanguagePassthrough = {
     ...(inputs.LanguagePassthrough || {}),
-    language: lang.primary,
+    language: lang.passthrough,
     languageAmount: 5,
     languagePin: false,
     languageAnimeOnly: false,
@@ -336,51 +337,13 @@ async function buildAioConfig(options) {
   }
   config = resolveCredentials(config, credentialValues);
 
-  if (options.profileMode !== 'tamtaro') {
-  const baseline = deepClone(BASELINE);
-  if (!baseline.sortCriteria || !baseline.formatter || !Array.isArray(baseline.services)) {
-    throw new Error('El perfil AIOStreams base no es válido');
-  }
-  const generated = config;
-  config = deepMerge(generated, baseline);
-  // El perfil base se armó para cuentas con Debrid (SeaDex, biblioteca, Torznab…). Sin Debrid, AIOStreams
-  // rechaza esos presets, así que se usan los que la plantilla genera para fuentes gratuitas.
-  if (!hasDebrid && Array.isArray(generated.presets)) config.presets = deepClone(generated.presets);
-  if (options.debridioKey) {
-    const additions = (generated.presets || []).filter(p => ['debridio', 'debridio-watchtower'].includes(p.type));
-    config.presets = config.presets || [];
-    for (const addon of additions) {
-      if (!config.presets.some(p => p.type === addon.type)) config.presets.push(deepClone(addon));
-    }
-  }
-  config.appliedTemplates = [
-    { id: 'tamtaro.complete', version: template.metadata.version },
-    { id: 'wizard.aiostreams.optimal.328', version: '1.0.0' },
-    { id: 'wizard.aiostreams.restore.lightgdrive', version: '1.0.0' }
-  ];
-  if (options.language !== 'es-MX' || options.audioLanguages?.length || options.subtitleLanguages?.length) {
-    for (const key of ['requiredLanguages', 'preferredLanguages', 'requiredSubtitles', 'preferredSubtitles']) {
-      if (key in generated) config[key] = deepClone(generated[key]);
-    }
-    config.sortCriteria = deepClone(generated.sortCriteria);
-  }
+  // La configuración es la plantilla Tamtaro vigente, tal cual, más los ajustes de idioma del wizard.
   if (/^es-/.test(options.language) && !options.audioLanguages?.length) {
     // «Original» (el idioma original según los datos de la película, cuando AIOStreams los tiene) va primero;
     // sin esos datos manda el inglés. Las versiones dobladas siguen apareciendo, más abajo.
     const order = ['Original', ...languageProfile(options.language, options).required, 'Dual Audio', 'Multi', 'Dubbed', 'Unknown'];
     config.requiredLanguages = [...order];
     config.preferredLanguages = [...order];
-  }
-  if (options.anime && 'presets' in generated) config.presets = deepClone(generated.presets);
-  if (options.no4k) {
-    config.excludedStreamExpressions = config.excludedStreamExpressions || [];
-    const existing = new Set(config.excludedStreamExpressions.map(x => JSON.stringify(x)));
-    for (const expr of generated.excludedStreamExpressions || []) {
-      const key = JSON.stringify(expr);
-      if (!existing.has(key)) { config.excludedStreamExpressions.push(deepClone(expr)); existing.add(key); }
-    }
-  }
-
   }
 
   if (options.debridioKey && !options.debrids.some(d => d.service !== 'offcloud')) {
@@ -431,7 +394,9 @@ async function buildAioConfig(options) {
       if (!config.presets.some(p => p?.type === preset.type)) config.presets.push(deepClone(preset));
     }
   }
-  config.formatter = { id: 'lightgdrive' };
+  // Formato de los resultados: uno propio de AIOStreams, o el de Tamtaro que la plantilla ya dejó armado.
+  const builtinFormat = (RESULT_FORMATS[options.resultFormat] || RESULT_FORMATS.lightgdrive).builtin;
+  if (builtinFormat) config.formatter = { id: builtinFormat };
   // Keep the tested quality/language/audio order, but do not prioritize Debrid when none exists.
   config.preferredStreamTypes = hasDebrid ? ['debrid', 'http', 'live', 'p2p'] : ['http', 'p2p', 'live'];
   config.preferredAudioChannels = ['7.1', '5.1'];

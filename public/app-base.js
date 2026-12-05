@@ -202,7 +202,7 @@ function renderOrganizer(reset){
 }
 function buildWizardProfile(){
   var c=collect();
-  var profile={format:'stremio-wizard-profile-v1',language:c.language,profileMode:c.profileMode,instanceMode:c.instanceMode,
+  var profile={format:'stremio-wizard-profile-v1',language:c.language,resultFormat:c.resultFormat,instanceMode:c.instanceMode,
     noDebrid:c.noDebrid,
     debridServices:c.noDebrid?[]:Array.from(document.querySelectorAll('.debrid .service')).map(function(x){return x.value;}),
     tmdbMode:c.tmdbMode,tvdbMode:c.tvdbMode,rpdbMode:c.rpdbMode,postersPlusStyle:c.postersPlusStyle,
@@ -217,7 +217,7 @@ function buildWizardProfile(){
 function exportWizardProfile(){downloadJsonFile('Stremio-Wizard-perfil-sin-claves.json',buildWizardProfile());}
 // Aplica un perfil sin claves (importado de un archivo o recuperado del borrador de este navegador).
 function applyWizardProfile(p){
-  ['language','profileMode','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle'].forEach(function(id){
+  ['language','resultFormat','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle'].forEach(function(id){
     var el=document.getElementById(id);
     // instanceMode es un campo oculto de valor fijo: sólo se restauran los selectores.
     if(el&&el.options&&p[id]&&Array.from(el.options).some(function(x){return x.value===p[id];}))el.value=p[id];
@@ -342,6 +342,18 @@ function syncProfilePick(){
     btn.hidden=v===currentProfileId&&profileMode!=='all';
     btn.textContent='Usar este perfil';
   }
+  // Lo elegido en la lista todavía no es el perfil conectado: se avisa y las acciones de abajo esperan.
+  var pending=profileChangePending();
+  if(pending&&needPin.length){
+    var now=profileById(currentProfileId);
+    note.textContent='Aún estás en «'+(now?now.name:'')+'». Escribe el PIN y pulsa «'+btn.textContent+'» para cambiar.';
+  }
+  document.getElementById('connectedCard').classList.toggle('profilePending',pending);
+}
+function profileChangePending(){
+  var box=document.getElementById('profilePick'),sel=document.getElementById('stremioProfileSel');
+  if(!box||box.hidden||!sel.value)return false;
+  return sel.value==='__all'?!(profileMode==='all'&&currentProfileId===masterProfile().id):!(sel.value===currentProfileId&&profileMode!=='all');
 }
 function hasAuth(a){
   return a.platform==='nuvio' ? !!a.email && !!a.password : !!a.authKey || (!!a.email && !!a.password);
@@ -405,7 +417,7 @@ function collect(){
     malWatching:document.getElementById('malWatching').checked,malPlan:document.getElementById('malPlan').checked,
     simklTrack:document.getElementById('simklTrack').checked,malTrack:document.getElementById('malTrack').checked,libraryToWatchlist:document.getElementById('libraryToWatchlist').checked,
     nuvioCollectionLayout:collectionLayoutPayload(),
-    profileMode:document.getElementById('profileMode').value,
+    resultFormat:document.getElementById('resultFormat').value,
     instanceMode:document.getElementById('instanceMode').value,
     aioInstallMode:document.getElementById('aioInstallMode').value,
     debrids:debrids,

@@ -261,3 +261,11 @@ dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:v
 /* v0.49.0: perfiles de Stremio Pro. */
 .profilePick{margin:12px 0 4px;border-top:2px solid var(--rule);padding-top:10px}
 .profilePick label{font-weight:700}
+/* Vista previa del formato de resultados: imita una fila de la lista de fuentes de Stremio. */
+.formatPreview{display:grid;gap:8px}
+.formatRow{display:grid;grid-template-columns:minmax(96px,28%) 1fr;gap:14px;align-items:center;padding:12px 14px;background:#1b1a22;color:#f2f1f5;border-radius:10px;font-family:var(--body);font-size:14px;line-height:1.45}
+.formatName{white-space:pre-wrap;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.formatDesc{white-space:pre-wrap;overflow-wrap:anywhere;color:#d9d7e0}
+/* Perfil elegido aún sin aplicar: las acciones de abajo quedan atenuadas hasta cambiar de perfil. */
+.profilePending #connectedActions,.profilePending #profileCopyBtn{opacity:.45}
+.profilePending #profileNote{color:var(--redText)!important;font-weight:700}

@@ -216,6 +216,8 @@ async function handleAioUpdate(body) {
   if (optionsBody.noDebrid) optionsBody.startPreset = prefs.startPreset === 'http' ? 'http' : 'recommended';
   const options = normalizeOptions(optionsBody);
   const built = await buildAioConfig(options);
+  // Formato de resultados: si no viene uno elegido en el wizard, se conserva el que ya tenía.
+  if (!('resultFormat' in prefs) && live.formatter && typeof live.formatter === 'object') built.config.formatter = deepClone(live.formatter);
   // Conserva las dos credenciales de TMDB (token v4 y clave v3) y la de TVDB tal como estaban.
   if (tmdbV3) built.config.tmdbApiKey = tmdbV3;
   if (tmdbV4) built.config.tmdbAccessToken = tmdbV4;

@@ -54,7 +54,21 @@ var stremioProfilesList=[],currentProfileId='',profileMode='one',profilePins={},
 // Mientras la cuenta está conectada se usan las credenciales con las que se conectó, no lo que haya en los campos:
 // están ocultos y el autocompletado del navegador puede cambiarlos o vaciarlos sin que el usuario haga nada.
 var sessionCreds=null;
-document.getElementById('stremioProfileSel').addEventListener('change',syncProfilePick);
+document.getElementById('stremioProfileSel').addEventListener('change',function(){
+  syncProfilePick();
+  // Sin PIN que escribir no hay nada que confirmar: se cambia de perfil de inmediato.
+  if(profileChangePending()&&!document.querySelector('.profilePinInput'))document.getElementById('profileApplyBtn').click();
+});
+// Mientras el perfil elegido no sea el conectado, las acciones no parten: actuarían sobre el perfil anterior.
+['quickInstallBtn','nextAccount','checkSetupBtn','profileCopyBtn'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(e){
+    if(!profileChangePending())return;
+    e.preventDefault();e.stopImmediatePropagation();
+    var pin=Array.from(document.querySelectorAll('.profilePinInput')).filter(function(i){return !i.value.trim();})[0];
+    if(pin)pin.focus();else document.getElementById('profileApplyBtn').focus();
+    document.getElementById('profilePick').scrollIntoView({block:'center',behavior:'smooth'});
+  },true);
+});
 document.getElementById('profileCopyBtn').addEventListener('click',function(){openProfileCopy();});
 document.getElementById('profilePins').addEventListener('input',function(e){if(e.target.dataset.profile)profilePins[e.target.dataset.profile]=e.target.value.trim();});
 document.getElementById('profileApplyBtn').addEventListener('click',function(){
@@ -469,7 +483,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       }
       aioPushPlan=null;
       document.getElementById('aioPushBtn').disabled=true;
-      summary.push('Perfil a aplicar: '+d.aioPreview.profile+' · Tamtaro '+d.aioPreview.templateVersion);
+      summary.push('Plantilla a aplicar: Tamtaro '+d.aioPreview.templateVersion+' · formato '+resultFormatLabel(d.aioPreview.resultFormat));
       summary.push('AIOStreams anterior: '+(d.aioPreview.previousProtected?'configuración interna respaldada':d.aioPreview.newInstallation?'queda intacto; su URL está respaldada, pero sus ajustes internos no están disponibles':'sin configuración interna respaldada'));
       if(d.aioPreview.changedFields)summary.push((d.aioPreview.newInstallation?'Diferencias con el AIOStreams anterior':'Campos AIOStreams que cambiarán')+' ('+d.aioPreview.changedFields.length+' mostrados): '+d.aioPreview.changedFields.join(', '));
       else if(d.aioPreview.newInstallation)summary.push('AIOStreams nuevo: se aplicará el perfil seleccionado desde cero.');
@@ -610,7 +624,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var details=[
       'Copia de seguridad: '+(localBackupLabel(d.backupLabel)||'guardada en este navegador'),
       d.collections?(d.collections.applied?'Colecciones de inicio de Nuvio: '+d.collections.count+' agregadas':'Colecciones de inicio de Nuvio: no se pudieron agregar'):'Colecciones de inicio de Nuvio: no aplica',
-      'AIOStreams: '+(c.profileMode==='tamtaro'?'configuración predeterminada de Tamtaro':'configuración recomendada')+' · Tamtaro '+d.aio.templateVersion,
+      'AIOStreams: Tamtaro '+d.aio.templateVersion+' · formato '+resultFormatLabel(c.resultFormat),
       'Verificación '+platformName()+': '+(d.verification&&d.verification.collection?'correcta':'no confirmada'),
       'AIOStreams: '+(d.verification&&d.verification.aioOnline?'en línea':'sin respuesta'),
       'AIOMetadata: '+(d.verification&&d.verification.metadataOnline?'en línea':'sin respuesta')].concat(
@@ -1229,6 +1243,8 @@ document.getElementById('collectionLayoutList').addEventListener('click',functio
   var i=Number(b.dataset.colMove),j=i+Number(b.dataset.dir);if(j<0||j>=collectionLayout.length)return;
   var tmp=collectionLayout[i];collectionLayout[i]=collectionLayout[j];collectionLayout[j]=tmp;collectionLayoutTouched=true;renderCollectionLayout();
 });
+document.getElementById('resultFormat').addEventListener('change',renderFormatPreview);
+document.getElementById('resultFormatFold').addEventListener('toggle',function(e){if(e.target.open)renderFormatPreview();});
 document.getElementById('collectionLayoutReset').addEventListener('click',function(){
   collectionLayout=null;collectionLayoutTouched=false;collectionCatalogLang='';loadCollectionCatalog();
 });

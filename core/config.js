@@ -36,7 +36,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '0.51.3';
+const WIZARD_VERSION = '0.51.4';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -152,7 +152,18 @@ const RETIRED_ADDONS = [
   { match: id => id === 'community.argentinatv', name: 'Argentina TV', reason: 'retired' }
 ];
 
-const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'profileMode', 'anime', 'no4k', 'cachedOnly'];
+const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'resultFormat', 'anime', 'no4k', 'cachedOnly'];
+
+// Formatos de la lista de resultados. «builtin» es un formato propio de AIOStreams; «tamtaro», uno de los
+// que arma la plantilla Tamtaro (opción formatterChoice).
+const RESULT_FORMATS = {
+  lightgdrive: { builtin: 'lightgdrive' },
+  minimalisticgdrive: { builtin: 'minimalisticgdrive' },
+  'tamtaro-default': { tamtaro: 'Tamtaro (Default)' },
+  'tamtaro-minimalist': { tamtaro: 'Tamtaro (Minimalist)' },
+  'tamtaro-appletv': { tamtaro: 'Tamtaro (AppleTV)' },
+  'tamtaro-nuvio': { tamtaro: 'Tamtaro (Nuvio P2P Instant)' }
+};
 
 // Probar la configuración: pide a AIOStreams y a un complemento de subtítulos de la cuenta una película
 // conocida y cuenta lo que devuelven. No cambia nada y no devuelve enlaces ni nombres de archivos.
@@ -183,7 +194,7 @@ export {
   ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BASE, AIO_HOSTS,
   AIO_PREF_KEYS, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
   CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, MANAGED_IDS, NUVIO_API,
-  NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESOLVE_HOST, RETIRED_ADDONS,
+  NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
   STREMIO_API, STUDIO_CATALOGS, SUBMAKER_BASE, SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE,
   SUBSYNC_CODES, SUBTITLE_CODES, TAMTARO_URL, TEST_TITLE, WATCHLY_BASE, WATCHLY_LOCALES, WIZARD_VERSION,
   configure, isOwnAioBase, logError

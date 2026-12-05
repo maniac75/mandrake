@@ -18,6 +18,20 @@ test('normalizeOptions: valores por defecto seguros', () => {
   assert.strictEqual(o.subdlKey, '');
 });
 
+test('normalizeOptions: formato de resultados válido o el recomendado', () => {
+  assert.strictEqual(core._normalizeOptions({}).resultFormat, 'lightgdrive');
+  assert.strictEqual(core._normalizeOptions({ resultFormat: 'tamtaro-appletv' }).resultFormat, 'tamtaro-appletv');
+  assert.strictEqual(core._normalizeOptions({ resultFormat: 'constructor' }).resultFormat, 'lightgdrive');
+  // La opción antigua «Tamtaro predeterminada» ya no existe: se ignora.
+  assert.strictEqual(core._normalizeOptions({ profileMode: 'tamtaro' }).profileMode, undefined);
+});
+test('languageProfile: el pase libre es para el idioma propio, no para el inglés', () => {
+  assert.strictEqual(core._languageProfile('es-MX', {}).passthrough, 'Latino');
+  assert.strictEqual(core._languageProfile('es-ES', {}).passthrough, 'Spanish');
+  assert.strictEqual(core._languageProfile('en', {}).passthrough, 'English');
+  assert.strictEqual(core._languageProfile('pt-BR', {}).passthrough, 'Portuguese (Brazil)');
+  assert.strictEqual(core._languageProfile('es-MX', { audioLanguages: ['English', 'French'] }).passthrough, 'French');
+});
 test('normalizeOptions: TMDB propio con clave y token', () => {
   const token = 'eyJhbGciOiJIUzI1NiJ9.' + 'a'.repeat(40) + '.sig';
   const o = core._normalizeOptions({ tmdbMode: 'personal', tmdbKey: ' abc123 ', tmdbToken: token });

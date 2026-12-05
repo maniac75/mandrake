@@ -528,10 +528,19 @@ Ordenar complementos y elegir catálogos	Reorder addons and choose catalogs
 Los botones suben o bajan complementos. Desmarcar un catálogo lo quita de Inicio y Descubrir; puedes recuperarlo restaurando el respaldo.	Use the buttons to move addons up or down. Unchecking a catalog removes it from Home and Discover; you can restore it from the backup.
 Guardar orden y catálogos	Save order and catalogs
 ← Volver a la cuenta	← Back to account
-Configuración AIOStreams	AIOStreams setup
-Configuración recomendada	Recommended setup
-Configuración predeterminada de Tamtaro	Tamtaro default setup
-La recomendada ya incluye filtros y orden de resultados. La de Tamtaro conserva los ajustes de su plantilla actual. Ambas crean un AIOStreams nuevo sin cambiar el anterior.	The recommended setup includes filters and result sorting. Tamtaro keeps the settings from its current template. Both create a new AIO without changing the old one.
+Formato de los resultados	Result format
+Cómo se ve cada resultado en la lista de fuentes. Solo cambia el aspecto: los resultados y su orden son los mismos.	How each result looks in the stream list. It only changes the look: the results and their order stay the same.
+Formato	Format
+Stremio en TV, teléfono o computador	Stremio on a TV, phone or computer
+Con menos texto	With less text
+Otras apps	Other apps
+Light Google Drive (recomendado)	Light Google Drive (recommended)
+Google Drive minimalista	Minimalistic Google Drive
+Tamtaro minimalista	Tamtaro Minimalist
+Tamtaro para Apple TV	Tamtaro for Apple TV
+Tamtaro para Nuvio	Tamtaro for Nuvio
+Así se ven dos resultados de ejemplo (una película libre). Cada app y cada pantalla corta las líneas a su manera, así que en la tuya puede verse un poco distinto.	This is how two sample results look (a freely licensed film). Each app and screen wraps lines its own way, so yours may look slightly different.
+El AIOStreams nuevo se crea en un servidor público y gratuito de AIOStreams, con la plantilla Tamtaro vigente. La dirección del anterior queda guardada en el respaldo.	The new AIOStreams is created on a free public AIOStreams server, with the current Tamtaro template. The previous address stays saved in the backup.
 Idioma principal	Content language
 Español Latino	Latin American Spanish
 Español España	Spanish (Spain)
@@ -713,8 +722,6 @@ Opciones avanzadas (la mayoría no las necesita)	Advanced options (most people d
 Restaurar una configuración anterior (opcional)	Restore a previous setup (optional)
 Colecciones de inicio en Nuvio	Nuvio home collections
 Agrega filas al inicio de Nuvio: Ver ahora, Géneros, Décadas, Temáticas e Internacional; con tu clave de TMDB, también Franquicias. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.	Adds rows to the Nuvio home screen: Watch now, Genres, Decades, Themed and International; with your TMDB key, Franchises too. It replaces the profile's current collections, which stay in the backup.
-Opciones avanzadas de AIOStreams	Advanced AIOStreams options
-El AIOStreams nuevo se crea en un servidor público y gratuito de AIOStreams. La dirección del anterior queda guardada en el respaldo.	The new AIOStreams is created on a free public AIOStreams server. The previous address stays saved in the backup.
 Fuentes adicionales (opcional)	Extra sources (optional)
 AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Estas dos pueden sumar resultados que AIOStreams no encuentra.	AIOStreams already searches Torrentio, Comet, MediaFusion and other sources, so there is no need to install them separately. These two can add results AIOStreams does not find.
 Cómo comprobar que funciona:	How to check it works:
@@ -879,8 +886,6 @@ No cambió el manifiesto: no necesitas reinstalar.	The manifest did not change: 
 Push completado. Revisa nuevamente antes de enviar otros cambios.	Push complete. Review the plan again before sending other changes.
 correcta	correct
 en línea	online
-configuración predeterminada de Tamtaro	Tamtaro default setup
-configuración recomendada	recommended setup
 Guarda esta clave para editar AIOStreams	Save this key to edit AIOStreams
 Estas son las credenciales de administración del AIOStreams que acaba de crear el wizard. Las necesitarás para volver a entrar y cambiar su configuración más adelante.	These are the administrator credentials for the AIOStreams instance the wizard just created. You will need them to sign in again and change its settings later.
 UUID de AIOStreams	AIOStreams UUID
@@ -950,7 +955,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^(\d+) son propios de Stremio y no se revisan\.$/,'$1 belong to Stremio itself and are not checked.'],
     [/^Se reemplaza lo que ese perfil ya tenía de: (.*)\.$/,'Replaces what that profile already had of: $1.'],
     [/^Colecciones de inicio de Nuvio: (\d+) agregadas$/,'Nuvio home collections: $1 added'],
-    [/^AIOStreams: (configuración predeterminada de Tamtaro|configuración recomendada) · Tamtaro (.*)$/,function(m,a,b){return 'AIOStreams: '+translate(a)+' · Tamtaro '+b;}],
+    [/^AIOStreams: Tamtaro (\S+) · formato (.*)$/,'AIOStreams: Tamtaro $1 · $2 format'],
     [/^(AIOStreams|AIOMetadata): (en línea|sin respuesta)$/,function(m,a,b){return a+': '+translate(b);}],
     [/^Omitidos porque no respondieron: (.*)$/,'Skipped because they did not respond: $1'],
     [/^Huella: (.*)$/,'Fingerprint: $1'],
@@ -1035,7 +1040,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^La clave fue rechazada por (.*?)\.$/,'The key was rejected by $1.'],
     [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
     [/^Ver complementos instalados \((.*)\)$/,'View installed addons ($1)'],
-    [/^Perfil a aplicar: (.*?) · Tamtaro (.*)$/,function(m,a,b){return 'Setup to apply: '+translate(a)+' · Tamtaro '+b;}],
+    [/^Aún estás en «(.*)»\. Escribe el PIN y pulsa «(.*)» para cambiar\.$/,function(m,a,b){return 'You are still on “'+a+'”. Enter the PIN and press “'+translate(b)+'” to switch.';}],
+    [/^Plantilla a aplicar: Tamtaro (\S+) · formato (.*)$/,'Template to apply: Tamtaro $1 · $2 format'],
     [/^AIOStreams anterior: (.*)$/,function(m,a){return 'Previous AIOStreams: '+translate(a);}],
     [/^AIOStreams detectado en otra instancia \((.*)\)$/,'AIOStreams found on another instance ($1)'],
     [/^AIOStreams detectado en (.*)$/,'AIOStreams found on $1'],
@@ -1197,7 +1203,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
   }
   function attributes(el){
     if(el.matches('SCRIPT,STYLE,CODE,NOSCRIPT'))return;
-    ['placeholder','title','aria-label','data-short'].forEach(function(name){
+    ['placeholder','title','aria-label','data-short','label'].forEach(function(name){
       if(!el.hasAttribute(name))return;
       var data=attrState.get(el)||{};
       var state=data[name];

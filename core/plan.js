@@ -1,7 +1,7 @@
 // Complementos opcionales, Watchly, lista final de complementos, opciones del formulario y plan de cambios.
 import {
   AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, MANAGED_IDS,
-  POSTERSPLUS_STYLES, PRESET_URL, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
+  POSTERSPLUS_STYLES, PRESET_URL, RESULT_FORMATS, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
 } from './config.js';
 import { deepClone, fetchJson, isArgentinaTvAddon, normalizeCollectionLayout } from './accounts.js';
 import { createOrUpdateAio } from './aiostreams.js';
@@ -494,7 +494,7 @@ function normalizeOptions(body) {
       : null,
     // «Solo HTTP»: modo gratuito sin torrents P2P (no expone la IP a otros usuarios).
     httpOnly: body.startPreset === 'http' && body.noDebrid === true,
-    profileMode: body.profileMode === 'tamtaro' ? 'tamtaro' : 'recommended',
+    resultFormat: Object.prototype.hasOwnProperty.call(RESULT_FORMATS, body.resultFormat) ? body.resultFormat : 'lightgdrive',
     instanceMode: 'recommended',
     aioInstallMode: 'new',
     debrids,
