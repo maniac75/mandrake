@@ -4,7 +4,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 
 **Live:** <https://wizard.mandrake-setup.workers.dev> · **Beginner guide (ES):** <https://wizard.mandrake-setup.workers.dev/guia.html>
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/supermaniac)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/maniac75)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-support-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/maniac75)
 
 > **Unofficial project.** Not affiliated with Stremio, Nuvio, AIOStreams or any add-on author. The wizard does not host, index or link to any media; it only edits the add-on list of *your own* account. You are responsible for how you use third-party add-ons in your country.
@@ -74,7 +74,7 @@ Bug reports and ideas are welcome in [Issues](https://github.com/maniac75/stremi
 
 ## Support
 
-If the wizard saved you time, you can support it on [Ko-fi](https://ko-fi.com/supermaniac) or [GitHub Sponsors](https://github.com/sponsors/maniac75). Thank you!
+If the wizard saved you time, you can support it on [Ko-fi](https://ko-fi.com/maniac75) or [GitHub Sponsors](https://github.com/sponsors/maniac75). Thank you!
 
 ## License
 
@@ -89,6 +89,6 @@ Asistente paso a paso para configurar **Stremio** y **Nuvio**: conecta tu cuenta
 - Úsalo en <https://wizard.mandrake-setup.workers.dev> o sigue la [guía para principiantes](https://wizard.mandrake-setup.workers.dev/guia.html).
 - Tu contraseña no se guarda y el servidor no guarda nada: los respaldos quedan cifrados en tu navegador y vencen a los 30 días ([detalle](PRIVACY.md)).
 - Errores y sugerencias en [Issues](https://github.com/maniac75/stremio-nuvio-wizard/issues), sin pegar claves ni contraseñas.
-- ¿Te sirvió? Apóyalo en [Ko-fi](https://ko-fi.com/supermaniac) o [GitHub Sponsors](https://github.com/sponsors/maniac75).
+- ¿Te sirvió? Apóyalo en [Ko-fi](https://ko-fi.com/maniac75) o [GitHub Sponsors](https://github.com/sponsors/maniac75).
 
 This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.

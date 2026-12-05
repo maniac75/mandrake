@@ -646,7 +646,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         (d.collections&&d.collections.applied?' En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.':'')+'</div>'+
       '<div class="note subtitleSyncTip"><b>↗ Extra opcional: Subtitle Sync</b><div class="small">Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. El wizard no lo instala: se configura en su propia página con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream" target="_blank" rel="noopener">Abrir subtitlesync.stream</a></div></div>'+
       '<div class="supportCard"><h3>☕ ¿Te ahorró tiempo?</h3><p>Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.</p>'+
-        '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/supermaniac" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
+        '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
         '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>'+
       (d.platform==='nuvio'&&Array.isArray(d.profiles)&&d.profiles.length>1?
         '<div class="note nuvioProfiles"><b>¿Tienes más perfiles en Nuvio?</b><div class="small">Copia esta misma configuración a otros perfiles de la cuenta. Antes de cambiar cada perfil, el wizard guarda su respaldo.</div>'+
