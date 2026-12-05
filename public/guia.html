@@ -5,14 +5,14 @@
 <!-- Solo claro: en Safari 27.3, quien use el «Modo oscuro adaptable» puede verla oscurecida por Safari (se apaga por sitio desde el menú de la barra de direcciones). -->
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="author" content="supermaniac75">
+<meta name="author" content="maniac75">
 <meta name="description" content="Guía para principiantes: instala Stremio o Nuvio, crea tu cuenta y configura complementos con respaldo usando Mandrake, el asistente de configuración para Stremio y Nuvio.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Guía de Stremio y Nuvio creada por supermaniac75">
+<meta property="og:title" content="Guía de Stremio y Nuvio creada por maniac75">
 <meta property="og:url" content="https://wizard.mandrake-setup.workers.dev/guia.html">
 <meta property="og:description" content="Aprende a instalar la app, crear tu cuenta y configurar Debrid y complementos paso a paso.">
-<meta property="og:image" content="https://wizard.mandrake-setup.workers.dev/preview-afiche-es.png?v=44">
-<meta property="og:image:secure_url" content="https://wizard.mandrake-setup.workers.dev/preview-afiche-es.png?v=44">
+<meta property="og:image" content="https://wizard.mandrake-setup.workers.dev/preview-afiche-es.png?v=52">
+<meta property="og:image:secure_url" content="https://wizard.mandrake-setup.workers.dev/preview-afiche-es.png?v=52">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Guía de Stremio y Nuvio creada por supermaniac75</title>
+<title>Guía de Stremio y Nuvio creada por maniac75</title>
 <link rel="stylesheet" href="/guide.css?v=0503">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/afiche.css?v=0500">
@@ -38,7 +38,7 @@
   <button id="copyGuideLink" class="iconAction" type="button" aria-label="Copiar enlace de la guía" title="Copiar enlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L10.8 5M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.3-1.3"/></svg></button>
   <a class="toplink" href="/">Abrir wizard →</a><span class="shareFeedback" id="shareFeedback" role="status" aria-live="polite"></span>
 </div></nav>
-<header class="hero"><div class="eyebrow">Guía para principiantes</div><h1>Tu primera configuración de Stremio o Nuvio, paso a paso<span>Guía creada por supermaniac75</span></h1><p class="lead">Instala Stremio o Nuvio, crea tu cuenta, decide si usarás Debrid y deja que el wizard configure todo por ti. Sigue los pasos en orden: no necesitas conocimientos técnicos y cada palabra rara está explicada abajo.</p><div class="heroActions"><a class="btn primary" href="#instalar">Empezar la guía ↓</a><a class="btn secondary" href="/">Ya tengo cuenta: abrir wizard</a></div><div class="path"><span>1 · Instalar</span><span>2 · Cuenta</span><span>3 · Debrid (opcional)</span><span>4 · Wizard</span><span>5 · Complementos</span><span>6 · Probar</span></div></header>
+<header class="hero"><div class="eyebrow">Guía para principiantes</div><h1>Tu primera configuración de Stremio o Nuvio, paso a paso<span>Guía creada por maniac75</span></h1><p class="lead">Instala Stremio o Nuvio, crea tu cuenta, decide si usarás Debrid y deja que el wizard configure todo por ti. Sigue los pasos en orden: no necesitas conocimientos técnicos y cada palabra rara está explicada abajo.</p><div class="heroActions"><a class="btn primary" href="#instalar">Empezar la guía ↓</a><a class="btn secondary" href="/">Ya tengo cuenta: abrir wizard</a></div><div class="path"><span>1 · Instalar</span><span>2 · Cuenta</span><span>3 · Debrid (opcional)</span><span>4 · Wizard</span><span>5 · Complementos</span><span>6 · Probar</span></div></header>
 <div class="layout">
 <nav class="toc" aria-label="En esta guía"><strong>En esta guía</strong><a href="#palabras">Palabras que verás</a><a href="#instalar">Instalar la app</a><a href="#cuenta">Crear la cuenta</a><a href="#debrid">Elegir Debrid</a><a href="#wizard">Usar el wizard</a><a href="#addons">Complementos recomendados</a><a href="#final">Terminar y probar</a><a href="#registro">Registrar lo que ves</a><a href="#dudas">Dudas frecuentes</a></nav>
 <main class="content">
@@ -107,7 +107,7 @@
 <h3>¿Es seguro escribir la contraseña de mi app?</h3><p>Tu correo y contraseña pasan por el servidor del wizard sólo para iniciar sesión en Stremio o Nuvio, y no se guardan. Los respaldos quedan cifrados en tu propio navegador. El código del wizard es público: puedes revisarlo en GitHub.</p>
 <h3>¿Qué tiene Nuvio que no tenga Stremio?</h3><p>Nuvio permite personalizar la pantalla de inicio con <b>colecciones</b>: filas como Ver ahora, Géneros, Décadas o Internacional. El wizard las agrega por ti. Si en el paso 4 usas tu propia clave de TMDB, suma también una fila de Franquicias (Star Wars, Marvel y otras). Nuvio además tiene perfiles separados dentro de la misma cuenta.</p>
 <h3>Tengo Stremio Pro con perfiles. ¿Se configuran todos?</h3><p>Sí. Al conectar la cuenta aparece <b>«¿En qué perfil de Stremio?»</b>: elige un perfil o <b>«Todos los perfiles»</b>. Con «Todos», el wizard configura el principal y, al terminar, copia lo mismo a los demás. Si elegiste uno solo, en la pantalla final aparece <b>«Copiar a otro perfil»</b>, donde eliges el perfil y qué complementos copiar (todos o algunos). Cada perfil se respalda antes de cambiarlo y conserva lo que ya tenía. Todos los perfiles usan las mismas conexiones de Trakt, Simkl y MyAnimeList; Watchly se crea aparte para cada perfil, para que recomiende según lo que ve ese perfil. Si un perfil tiene PIN, el wizard te lo pide y no lo guarda.</p><h3>¿Puedo repetir el wizard?</h3><p>Sí. Cada vez crea un respaldo antes de cambiar algo, así que puedes probar otras opciones y volver atrás.</p><h3>¿Cómo mantengo todo al día?</h3><p>Conecta tu cuenta en el paso 1 y pulsa <b>«Revisar y actualizar»</b>. El wizard revisa cada complemento: te ofrece quitar los que están caídos o retirados y, en Stremio, actualizar los que tienen una versión nueva desde su misma dirección, sin cambiar tus claves (Nuvio los lee al día por sí solo). Si el wizard creó tu AIOStreams, ahí mismo puedes ponerlo al día con la configuración más reciente, conservando tus servicios Debrid y sus claves: pulsa «Ver qué cambia», que no modifica nada, y luego «Actualizar AIOStreams». Para eso necesita la clave de edición que el wizard te mostró al crearlo; puedes guardarla cifrada en tu navegador con «Recordar en este navegador para actualizarlo después», en la pantalla final. Además, arriba te dice si todo funciona: prueba una película (fuentes y subtítulos), comprueba tus claves y conexiones (si las recuerdas en el navegador) y avisa cuándo vence tu Debrid, reconecta Watchly si perdió el acceso a tu historial, quita complementos repetidos y puede rehacer AIOMetadata, por ejemplo para activar el seguimiento en Simkl o MyAnimeList, sin volver a aplicar todo. Antes de cada cambio se crea un respaldo.</p></section>
-</main></div><footer class="footer">Mandrake · asistente de configuración para Stremio y Nuvio · Guía creada por supermaniac75 · 2026<div class="footerNote">Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wizard no aloja ni enlaza contenido: sólo configura complementos de terceros en tu cuenta. Este sitio usa TMDB y las API de TMDB, pero no está avalado, certificado ni aprobado de otro modo por TMDB.</div><div class="footerSupport">¿Te sirvió? Apoya el proyecto: <a href="https://ko-fi.com/supermaniac" target="_blank" rel="noopener noreferrer">Ko-fi</a> · <a href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a> · <a href="https://github.com/maniac75/stremio-nuvio-wizard" target="_blank" rel="noopener noreferrer">Código fuente</a></div></footer></div>
+</main></div><footer class="footer">Mandrake · asistente de configuración para Stremio y Nuvio · Guía creada por maniac75 · 2026<div class="footerNote">Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wizard no aloja ni enlaza contenido: sólo configura complementos de terceros en tu cuenta. Este sitio usa TMDB y las API de TMDB, pero no está avalado, certificado ni aprobado de otro modo por TMDB.</div><div class="footerSupport">¿Te sirvió? Apoya el proyecto: <a href="https://ko-fi.com/supermaniac" target="_blank" rel="noopener noreferrer">Ko-fi</a> · <a href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a> · <a href="https://github.com/maniac75/stremio-nuvio-wizard" target="_blank" rel="noopener noreferrer">Código fuente</a></div></footer></div>
 <script>
 document.getElementById('copyReferral').addEventListener('click', async function () {
   const button = this;
@@ -131,7 +131,7 @@ document.getElementById('copyReferral').addEventListener('click', async function
 });
 const guideUrl = 'https://wizard.mandrake-setup.workers.dev/guia.html';
 document.getElementById('torboxReferralLink').href = 'https://www.torbox.app/subscription?referral=7b4a584a-00a5-430e-aa31-809aa4934cb0';
-const shareTitle = 'Guía de Stremio y Nuvio creada por supermaniac75';
+const shareTitle = 'Guía de Stremio y Nuvio creada por maniac75';
 document.getElementById('shareWhatsApp').href = 'https://wa.me/?text=' + encodeURIComponent(shareTitle + '\n' + guideUrl);
 const languageCode = new URLSearchParams(location.search).get('_x_tr_tl') || new URLSearchParams(location.search).get('tl') || 'es';
 document.getElementById('currentLang').textContent = ({es:'ES',en:'EN',pt:'PT',fr:'FR',it:'IT',de:'DE'})[languageCode] || languageCode.toUpperCase().slice(0,2);

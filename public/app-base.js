@@ -733,6 +733,7 @@ async function health(){
     var r=await fetch('/api/health',{cache:'no-store'});
     var d=await r.json();
     document.getElementById('wizardStatus').textContent='Wizard v'+d.wizard;
+    var sv=document.getElementById('siteVersion');if(sv&&d.wizard)sv.textContent='v'+d.wizard;
     document.getElementById('wizardStatus').className='pill good';
     var a=document.getElementById('aioStatus');
     a.textContent=d.aio&&d.aio.online?'AIOStreams destino '+d.aio.version+' · '+d.aio.channel:'AIOStreams destino offline';

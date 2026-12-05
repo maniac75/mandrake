@@ -707,7 +707,7 @@ Origen:	Source:
 Confirmar plan para aplicar	Confirm plan to apply
 Aplicación donde instalar	App to configure
 AuthKey de Stremio	Stremio AuthKey
-Mandrake · asistente de configuración para Stremio y Nuvio · creado por supermaniac75 · 2026	Mandrake · setup wizard for Stremio & Nuvio · created by supermaniac75 · 2026
+Mandrake · asistente de configuración para Stremio y Nuvio · creado por maniac75 · 2026	Mandrake · setup wizard for Stremio & Nuvio · created by maniac75 · 2026
 ✓ Servicios OK	✓ Services OK
 Opciones avanzadas (la mayoría no las necesita)	Advanced options (most people don't need these)
 Restaurar una configuración anterior (opcional)	Restore a previous setup (optional)
