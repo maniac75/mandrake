@@ -478,6 +478,10 @@ function normalizeOptions(body) {
     email: String(body.email || '').trim(),
     password: String(body.password || ''),
     authKey: String(body.authKey || '').replaceAll('"', '').trim(),
+    // Perfil de Stremio Pro elegido (05-dic-2026): sin esto, analizar y aplicar actuaban sobre el
+    // perfil principal y el respaldo del perfil elegido no coincidía.
+    stremioProfileId: String(body.stremioProfileId || ''),
+    stremioPin: String(body.stremioPin || ''),
     platform: body.platform === 'nuvio' ? 'nuvio' : 'stremio',
     profileId: Number(body.profileId || 1),
     noDebrid,

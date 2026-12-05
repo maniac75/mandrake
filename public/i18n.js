@@ -1244,6 +1244,9 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     locale=next==='en'?'en':'es';document.documentElement.lang=locale;
     syncContentLanguage();
     try{localStorage.setItem('stremio-wizard-ui-language',locale);}catch(_){}
+    // Los nombres de idioma de las listas de audio y subtítulos se arman en app.js según el idioma
+    // de la página: se vuelven a dibujar al cambiarlo (05-dic-2026).
+    if(typeof renderLanguageOrder==='function')renderLanguageOrder();
     scan(document.body);
     document.querySelectorAll('.guideTopLink').forEach(function(a){a.href=locale==='en'?'/guide.html':'/guia.html';});
     if(typeof syncFloatingNext==='function')syncFloatingNext();

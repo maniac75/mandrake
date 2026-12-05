@@ -69,7 +69,10 @@ function setLanguageOrder(audio,subtitle){
   if(!a.length&&!s.length){resetLanguageOrder();return;}
   var d=languageDefaults();
   languageOrder={audio:a.length?a:d.audio.slice(),subtitle:s.length?s:d.subtitle.slice()};
-  languageOrderCustomized=true;
+  // Si lo recuperado es igual a lo de fábrica de su idioma, no es un orden propio: debe seguir
+  // al idioma principal cuando este cambie (05-dic-2026).
+  var same=function(x,y){return x.length===y.length&&x.every(function(v,i){return v===y[i];});};
+  languageOrderCustomized=!(same(languageOrder.audio,d.audio)&&same(languageOrder.subtitle,d.subtitle));
   renderLanguageOrder();
 }
 function languageOrderChanged(){
