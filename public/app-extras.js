@@ -415,19 +415,26 @@ async function setupAioUpdate(d){
     }catch(e){result.textContent=e.message;applyBtn.hidden=true;}
     finally{setBusy(previewBtn,false);}
   });
-  applyBtn.addEventListener('click',async function(){
-    if(!confirm('¿Actualizar AIOStreams con la configuración más reciente? Tus servicios y claves se conservan, y antes se guarda un respaldo.'))return;
+  // Aplica la actualización. La usan el botón de este bloque y «Poner todo al día».
+  var applyNow=async function(){
     setBusy(applyBtn,true,'Actualizando…');
     try{
-      var x=await request(true);if(!x)return;
+      var x=await request(true);if(!x)return false;
       if(x.r.backupId)backupVaultAdd(x.r.backupId);
       if(!remembered&&document.getElementById('aioUpdRemember').checked){try{await saveRememberedAio(d.aioUuid,x.password,x.prefs);}catch(_){}}
       else if(remembered&&x.prefs.resultFormat){try{await saveRememberedAio(d.aioUuid,x.password,x.prefs);}catch(_){}}
       result.innerHTML='<div class="note good">✓ AIOStreams actualizado a Tamtaro '+esc(x.r.preview.toVersion)+'. Respaldo: '+esc(localBackupLabel(x.r.backupLabel)||'guardado')+'. Cierra y vuelve a abrir '+esc(platformName())+' para verlo.</div>';
       applyBtn.hidden=true;previewBtn.hidden=true;
-    }catch(e){result.textContent=e.message;}
+      return true;
+    }catch(e){result.textContent=e.message;return false;}
     finally{setBusy(applyBtn,false);}
+  };
+  applyBtn.addEventListener('click',function(){
+    if(!confirm('¿Actualizar AIOStreams con la configuración más reciente? Tus servicios y claves se conservan, y antes se guarda un respaldo.'))return;
+    applyNow();
   });
+  return {hasKey:function(){return !!(remembered?remembered.password:pass.value);},apply:applyNow,
+    askKey:function(){showManual();document.getElementById('aioUpdateBox').scrollIntoView({block:'center',behavior:'smooth'});pass.focus();}};
 }
 function saveDraft(){
   try{var p=buildWizardProfile();p.languageTouched=draftLangTouched;

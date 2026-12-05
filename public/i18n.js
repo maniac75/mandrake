@@ -531,6 +531,10 @@ Guardar orden y catálogos	Save order and catalogs
 Formato de los resultados	Result format
 Cómo se ve cada resultado en la lista de fuentes. Solo cambia el aspecto: los resultados y su orden son los mismos.	How each result looks in the stream list. It only changes the look: the results and their order stay the same.
 Formato	Format
+Poner todo al día	Bring everything up to date
+Si prefieres ir por partes, usa los bloques de más abajo.	If you'd rather go step by step, use the blocks below.
+Actualizando complementos…	Updating add-ons…
+¿Poner todo al día? Antes de cada cambio se guarda un respaldo para poder volver atrás.	Bring everything up to date? A backup is saved before each change so you can go back.
 Cómo se ve cada resultado en la lista de fuentes. Si no eliges nada, tu AIOStreams conserva el que ya tiene.	How each result looks in the stream list. If you don't pick one, your AIOStreams keeps the one it has.
 Conservar el que tengo	Keep the one I have
 Formato de los resultados: cambia a	Result format: changes to
@@ -1044,6 +1048,14 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^La clave fue rechazada por (.*?)\.$/,'The key was rejected by $1.'],
     [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
     [/^Ver complementos instalados \((.*)\)$/,'View installed addons ($1)'],
+    [/^Actualiza de una vez (.*)\. Antes de cada cambio se guarda un respaldo\. Si prefieres ir por partes, usa los bloques de más abajo\.$/,function(m,a){return 'Updates in one go: '+a.replace(/(\d+) complementos? con versión nueva/,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' with a new version';}).replace(' y ',' and ').replace('tu AIOStreams (plantilla Tamtaro vigente; conserva tus servicios, claves y formato)','your AIOStreams (current Tamtaro template; keeps your services, keys and format)')+'. A backup is saved before each change. If you\'d rather go step by step, use the blocks below.';}],
+    [/^(?:✓|✗|⚠) (?:\d+ complementos? actualizados?\.|Los complementos ya estaban al día\.|AIOStreams actualizado\.|AIOStreams: |Complementos: )[\s\S]*$/,function(m){return m
+      .replace(/(\d+) complementos? actualizados?\./g,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' updated.';})
+      .replace('Los complementos ya estaban al día.','The add-ons were already up to date.')
+      .replace('AIOStreams actualizado.','AIOStreams updated.')
+      .replace('AIOStreams: falta su clave de edición. Escríbela abajo, en «AIOStreams: ponerlo al día», y pulsa de nuevo.','AIOStreams: its edit key is missing. Enter it below, under “AIOStreams: bring it up to date”, and press again.')
+      .replace('Complementos: ','Add-ons: ').replace('Actualizando AIOStreams…','Updating AIOStreams…')
+      .replace(/Cierra y vuelve a abrir (\S+) para verlo\./,'Close and reopen $1 to see it.');}],
     [/^Aún estás en «(.*)»\. Escribe el PIN y pulsa «(.*)» para cambiar\.$/,function(m,a,b){return 'You are still on “'+a+'”. Enter the PIN and press “'+translate(b)+'” to switch.';}],
     [/^Plantilla a aplicar: Tamtaro (\S+) · formato (.*)$/,'Template to apply: Tamtaro $1 · $2 format'],
     [/^AIOStreams anterior: (.*)$/,function(m,a){return 'Previous AIOStreams: '+translate(a);}],

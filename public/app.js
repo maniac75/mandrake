@@ -877,7 +877,13 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     var d=await post('/api/check-setup',authPayload());
     var problems=d.results.filter(function(r){return r.status==='down'||r.status==='retired';});
     var okCount=d.counts.ok||0;
-    var html=reviewDiagnosticsHtml(d)+'<b>Revisión de '+d.total+' complementos:</b> '+okCount+' responden bien'+
+    var updatesCount=d.results.filter(function(r){return r.update;}).length;
+    var allParts=[updatesCount?(updatesCount===1?'1 complemento con versión nueva':updatesCount+' complementos con versión nueva'):'',d.aioManageable?'tu AIOStreams (plantilla Tamtaro vigente; conserva tus servicios, claves y formato)':''].filter(Boolean);
+    var html=(allParts.length?'<div class="note" id="updateAllBox" style="margin-bottom:14px"><b>Poner todo al día</b>'+
+      '<div class="small">Actualiza de una vez '+allParts.join(' y ')+'. Antes de cada cambio se guarda un respaldo. Si prefieres ir por partes, usa los bloques de más abajo.</div>'+
+      '<div class="actions"><button class="primary" id="updateAllBtn" type="button">Poner todo al día</button></div>'+
+      '<div id="updateAllResult" class="small" role="status" aria-live="polite"></div></div>':'')+
+      reviewDiagnosticsHtml(d)+'<b>Revisión de '+d.total+' complementos:</b> '+okCount+' responden bien'+
       (problems.length?', '+problems.length+' con problemas.':'.')+
       (d.counts.system?' <span class="small">'+(d.counts.system===1?'1 es propio de Stremio y no se revisa.':d.counts.system+' son propios de Stremio y no se revisan.')+'</span>':'')+
       (d.checked<d.total?'<div class="small">Se revisaron los primeros '+d.checked+'.</div>':'');
@@ -929,9 +935,10 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     box.className='result note show '+(problems.length?'warn':'good');
     box.innerHTML=html;
     var refreshBtn=document.getElementById('refreshAddonsBtn');
-    if(refreshBtn)refreshBtn.addEventListener('click',async function(){
+    // Actualiza los complementos marcados. Devuelve cuántos actualizó; lanza el error si falla.
+    var runRefresh=async function(){
       var urls=Array.from(box.querySelectorAll('.refreshAddon:checked')).map(function(x){return x.value;});
-      if(!urls.length){alert('Marca al menos un complemento.');return;}
+      if(!urls.length)return 0;
       setBusy(refreshBtn,true,'Actualizando…');
       try{
         var r=await post('/api/refresh-addons',Object.assign({},authPayload(),{urls:urls,sourceFingerprint:d.sourceFingerprint}));
@@ -945,9 +952,38 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
         }else{
           sec.innerHTML='<div class="note good" style="margin-top:14px">✓ '+esc(r.message||'Ya estaban al día.')+'</div>';
         }
-      }catch(e){alert('No se pudo actualizar: '+e.message);setBusy(refreshBtn,false);}
+        return r.updated.length;
+      }catch(e){setBusy(refreshBtn,false);throw e;}
+    };
+    if(refreshBtn)refreshBtn.addEventListener('click',function(){
+      if(!box.querySelector('.refreshAddon:checked')){alert('Marca al menos un complemento.');return;}
+      runRefresh().catch(function(e){alert('No se pudo actualizar: '+e.message);});
     });
-    if(d.aioManageable)setupAioUpdate(d);
+    var aioUpdater=d.aioManageable?setupAioUpdate(d):null;
+    var allBtn=document.getElementById('updateAllBtn');
+    if(allBtn)allBtn.addEventListener('click',async function(){
+      var out=document.getElementById('updateAllResult'),lines=[];
+      var aio=aioUpdater?await aioUpdater:null;
+      if(!confirm('¿Poner todo al día? Antes de cada cambio se guarda un respaldo para poder volver atrás.'))return;
+      setBusy(allBtn,true,'Actualizando…');
+      try{
+        if(refreshBtn&&document.getElementById('refreshAddonsBtn')){
+          out.textContent='Actualizando complementos…';
+          try{var n=await runRefresh();lines.push(n?'✓ '+(n===1?'1 complemento actualizado':n+' complementos actualizados')+'.':'✓ Los complementos ya estaban al día.');}
+          catch(e){lines.push('✗ Complementos: '+e.message);}
+        }
+        if(aio){
+          if(!aio.hasKey()){lines.push('⚠ AIOStreams: falta su clave de edición. Escríbela abajo, en «AIOStreams: ponerlo al día», y pulsa de nuevo.');aio.askKey();}
+          else{
+            out.textContent=lines.concat('Actualizando AIOStreams…').join(' ');
+            var done=await aio.apply();
+            lines.push(done?'✓ AIOStreams actualizado.':'✗ AIOStreams: '+(document.getElementById('aioUpdateResult').textContent||'no se pudo actualizar.'));
+          }
+        }
+        out.textContent=lines.join(' ')+(lines.some(function(l){return l.charAt(0)==='✓'&&!/ya estaban/.test(l);})?' Cierra y vuelve a abrir '+platformName()+' para verlo.':'');
+        if(lines.every(function(l){return l.charAt(0)==='✓';}))allBtn.hidden=true;
+      }finally{setBusy(allBtn,false);}
+    });
     setupReviewDiagnostics(d);
     var rm=document.getElementById('removeAddonsBtn');
     if(rm)rm.addEventListener('click',async function(){
