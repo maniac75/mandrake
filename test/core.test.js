@@ -32,6 +32,18 @@ test('languageProfile: el pase libre es para el idioma propio, no para el inglé
   assert.strictEqual(core._languageProfile('pt-BR', {}).passthrough, 'Portuguese (Brazil)');
   assert.strictEqual(core._languageProfile('es-MX', { audioLanguages: ['English', 'French'] }).passthrough, 'French');
 });
+test('vigilancia de Tamtaro: detecta opciones que la plantilla dejó de tener', () => {
+  const option = (id, values) => ({ id, options: (values || []).map(value => ({ value })) });
+  const template = { metadata: { inputs: [option('languages', ['English', 'Latino', 'Spanish', 'Original']), option('subtitles'), option('includeAddon'),
+    option('formatterChoice', ['Tamtaro (Default)', 'Tamtaro (Minimalist)', 'Tamtaro (AppleTV)', 'Tamtaro (Nuvio P2P Instant)']),
+    { id: 'sorting', subOptions: [option('1080PRemuxBoost', ['default', 'none'])] }, { id: 'sortingP2P', subOptions: [option('1080PRemuxBoost', ['default', 'none'])] },
+    { id: 'LanguagePassthrough', subOptions: [option('language', ['Latino', 'Spanish', 'French', 'Portuguese (Brazil)'])] },
+    option('coreFilterPriority', ['Merged']), option('deviceExclude', ['4k'])] } };
+  assert.deepStrictEqual(core._tamtaroContractProblems(template), []);
+  template.metadata.inputs = template.metadata.inputs.filter(input => input.id !== 'sortingP2P');
+  template.metadata.inputs.find(input => input.id === 'formatterChoice').options.pop();
+  assert.strictEqual(core._tamtaroContractProblems(template).length, 2);
+});
 test('normalizeOptions: TMDB propio con clave y token', () => {
   const token = 'eyJhbGciOiJIUzI1NiJ9.' + 'a'.repeat(40) + '.sig';
   const o = core._normalizeOptions({ tmdbMode: 'personal', tmdbKey: ' abc123 ', tmdbToken: token });

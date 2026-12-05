@@ -917,6 +917,10 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
           '<div class="small">Déjalas en blanco para conservar las que ya tiene. Están en <a class="link" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer noopener">tu página de API de TMDB ↗</a>.</div>'+
           '<div class="grid"><div><label for="aioUpdTmdbKey">Clave de API (la corta)</label><input id="aioUpdTmdbKey" type="password" autocomplete="off"><div class="small keyStatus" id="aioUpdTmdbKeyStatus" role="status"></div></div>'+
           '<div><label for="aioUpdTmdbToken">Token de lectura (el largo, «eyJ…»)</label><input id="aioUpdTmdbToken" type="password" autocomplete="off"><div class="small keyStatus" id="aioUpdTmdbTokenStatus" role="status"></div></div></div></details>'+
+        '<details class="fold" id="aioFormatFold" style="margin:8px 0"><summary>Formato de los resultados</summary>'+
+          '<div class="small">Cómo se ve cada resultado en la lista de fuentes. Si no eliges nada, tu AIOStreams conserva el que ya tiene.</div>'+
+          '<div class="field"><label for="aioUpdFormat">Formato</label><select id="aioUpdFormat"><option value="">Conservar el que tengo</option>'+document.getElementById('resultFormat').innerHTML+'</select></div>'+
+          '<div class="formatPreview notranslate" id="aioUpdFormatPreview" translate="no" hidden></div></details>'+
         '<div class="check" id="aioRememberRow" hidden><input id="aioUpdRemember" type="checkbox" checked><label for="aioUpdRemember">Recordar en este navegador para la próxima vez (cifrado)</label></div>'+
         '<div class="actions"><button class="secondary" id="aioFromBrowser" type="button" hidden>Usar la guardada en el navegador</button><button class="secondary" id="aioPreviewBtn" type="button">Ver qué cambia</button><button class="primary" id="aioApplyBtn" type="button" hidden>Actualizar AIOStreams</button></div>'+
         '<div id="aioUpdateResult" class="small"></div></div>';

@@ -230,6 +230,7 @@ async function handleAioUpdate(body) {
     keptKeys: { debridio: !!keys.debridioKey, tmdb: !!(live.tmdbAccessToken || live.tmdbApiKey), tvdb: !!keys.tvdbKey },
     tmdb: { apiKey: !!tmdbV3, token: !!tmdbV4, added: !!(typedKey || typedToken) },
     language: options.language,
+    resultFormat: 'resultFormat' in prefs ? options.resultFormat : null,
     changedFields: configChangePaths(live, built.config).slice(0, 30)
   };
   if (body.apply !== true) return { ok: true, applied: false, preview };

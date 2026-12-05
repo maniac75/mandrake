@@ -531,6 +531,10 @@ Guardar orden y catálogos	Save order and catalogs
 Formato de los resultados	Result format
 Cómo se ve cada resultado en la lista de fuentes. Solo cambia el aspecto: los resultados y su orden son los mismos.	How each result looks in the stream list. It only changes the look: the results and their order stay the same.
 Formato	Format
+Cómo se ve cada resultado en la lista de fuentes. Si no eliges nada, tu AIOStreams conserva el que ya tiene.	How each result looks in the stream list. If you don't pick one, your AIOStreams keeps the one it has.
+Conservar el que tengo	Keep the one I have
+Formato de los resultados: cambia a	Result format: changes to
+Formato de los resultados: se conserva el que tienes	Result format: your current one is kept
 Stremio en TV, teléfono o computador	Stremio on a TV, phone or computer
 Con menos texto	With less text
 Otras apps	Other apps

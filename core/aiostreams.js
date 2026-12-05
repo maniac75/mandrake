@@ -498,6 +498,73 @@ async function rollbackAioChange(rollback) {
   }
 }
 
+// Vigilancia de la plantilla Tamtaro: el wizard la usa tal como esté publicada, así que un cambio suyo puede
+// romper las instalaciones. Comprueba que la plantilla siga teniendo las opciones que el wizard fija, que la
+// configuración resultante conserve el orden esperado y que AIOStreams la acepte (motor de formatos, sin cuenta).
+function tamtaroContractProblems(template) {
+  const problems = [];
+  const inputs = template?.metadata?.inputs || [];
+  const top = id => inputs.find(input => input?.id === id);
+  const sub = (id, subId) => (top(id)?.subOptions || []).find(option => option?.id === subId);
+  const values = option => (option?.options || []).map(item => item?.value);
+  const need = (label, option, wanted) => {
+    if (!option) { problems.push('Falta la opción «' + label + '» en la plantilla'); return; }
+    for (const value of wanted || []) if (!values(option).includes(value)) problems.push('«' + label + '» ya no acepta «' + value + '»');
+  };
+  need('languages', top('languages'), ['English', 'Latino', 'Spanish', 'Original']);
+  need('subtitles', top('subtitles'));
+  need('includeAddon', top('includeAddon'));
+  need('formatterChoice', top('formatterChoice'), Object.values(RESULT_FORMATS).map(format => format.tamtaro).filter(Boolean));
+  need('sorting.1080PRemuxBoost', sub('sorting', '1080PRemuxBoost'), ['none']);
+  need('sortingP2P.1080PRemuxBoost', sub('sortingP2P', '1080PRemuxBoost'), ['none']);
+  need('LanguagePassthrough.language', sub('LanguagePassthrough', 'language'), ['Latino', 'Spanish', 'French', 'Portuguese (Brazil)']);
+  need('coreFilterPriority', top('coreFilterPriority'), ['Merged']);
+  need('deviceExclude', top('deviceExclude'), ['4k']);
+  return problems;
+}
+async function handleTemplateHealth() {
+  const problems = [];
+  let version = '';
+  try {
+    const document = await fetchJson(TAMTARO_URL);
+    const template = document.find(x => x?.metadata?.id === 'tamtaro.complete');
+    if (!template) throw new Error('No encontré el template Tamtaro Complete');
+    version = template.metadata.version || '';
+    problems.push(...tamtaroContractProblems(template));
+    const cases = [
+      ['con Debrid', { language: 'es-MX', anime: true, debrids: [{ service: 'torbox', key: 'x'.repeat(36) }] }],
+      ['sin Debrid', { language: 'en', anime: true, debrids: [], resultFormat: 'tamtaro-default' }]
+    ];
+    for (const [label, options] of cases) {
+      const built = await buildAioConfig({ subtitleLanguages: [], audioLanguages: [], ...options });
+      const config = built.config;
+      const keys = list => (list || []).map(item => item.key);
+      const main = options.debrids.length ? keys(config.sortCriteria?.cached) : keys(config.sortCriteria?.global);
+      if (keys(config.sortCriteria?.global)[0] !== 'cached') problems.push(label + ': el orden ya no empieza por «en caché»');
+      if (!main.includes('resolution') || main.indexOf('resolution') > main.indexOf('quality') ||
+          (main.includes('streamExpressionMatched') && main.indexOf('streamExpressionMatched') < main.indexOf('resolution'))) {
+        problems.push(label + ': la resolución ya no va antes que la calidad en el orden');
+      }
+      if (!(config.presets || []).length) problems.push(label + ': la configuración quedó sin fuentes');
+      const sample = { id: 'check', type: options.debrids.length ? 'debrid' : 'p2p', filename: 'Big.Buck.Bunny.2008.1080p.BluRay.x264.mkv', size: 1e9,
+        addon: { name: 'Torrentio', manifestUrl: 'https://example.org/manifest.json', enabled: true, timeout: 5000, preset: { id: 'check', type: 'torrentio', options: {} } },
+        torrent: { infoHash: 'a'.repeat(40), seeders: 10 },
+        parsedFile: { title: 'Big Buck Bunny', year: '2008', resolution: '1080p', quality: 'BluRay', visualTags: [], audioTags: [], audioChannels: [], languages: ['English'], seasons: [], episodes: [] } };
+      if (options.debrids.length) sample.service = { id: 'torbox', cached: true };
+      try {
+        const formatted = await fetchJson(AIO_BASE + '/api/v1/format', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stream: sample, context: { userData: config } }) }, 20000);
+        if (!formatted?.data?.name) problems.push(label + ': AIOStreams no devolvió un resultado con formato');
+      } catch (error) {
+        problems.push(label + ': AIOStreams rechazó la configuración (' + String(error?.message || error).slice(0, 300) + ')');
+      }
+    }
+  } catch (error) {
+    problems.push('No se pudo armar la configuración: ' + String(error?.message || error).slice(0, 300));
+  }
+  return { ok: problems.length === 0, template: version, problems, checkedAt: new Date().toISOString() };
+}
+
 async function createOrUpdateAio(options, currentAddons) {
   const built = await buildAioConfig(options);
   const installed = findAioAddon(currentAddons);
@@ -574,6 +641,6 @@ async function createOrUpdateAio(options, currentAddons) {
 }
 
 export {
-  basicAuth, buildAioConfig, createOrUpdateAio, friendlyAioError, languageProfile, parseAioManifest,
+  basicAuth, buildAioConfig, createOrUpdateAio, handleTemplateHealth, tamtaroContractProblems, friendlyAioError, languageProfile, parseAioManifest,
   rollbackAioChange
 };

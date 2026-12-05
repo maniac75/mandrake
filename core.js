@@ -4,7 +4,7 @@ import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus } from './core/accounts.js';
 import { customAddonFromUrl, debridExpiry, handleValidateKey } from './core/services.js';
 import { buildStandaloneAddons, normalizeOptions } from './core/plan.js';
-import { languageProfile } from './core/aiostreams.js';
+import { handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
 import {
   handleAioPush, handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
@@ -53,6 +53,7 @@ const ROUTES = {
 async function handleApi(method, pathname, body, context) {
   if (method === 'GET' && pathname === '/api/health') return { status: 200, body: await handleHealth() };
   if (method === 'GET' && pathname === '/api/addon-health') return { status: 200, body: await handleAddonHealth() };
+  if (method === 'GET' && pathname === '/api/template-health') return { status: 200, body: await handleTemplateHealth() };
   if (method === 'POST' && pathname === '/api/view') { recordView(body, context); return { status: 200, body: { ok: true } }; }
   const handler = ROUTES[method + ' ' + pathname];
   if (!handler) return pathname.startsWith('/api/') ? { status: 404, body: { error: 'No encontrado' } } : null;
@@ -116,4 +117,4 @@ export default { configure, handleApi, WIZARD_VERSION,
   // Sólo para las pruebas (test/):
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
-  _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile };
+  _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems };

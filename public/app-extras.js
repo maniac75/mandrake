@@ -384,10 +384,16 @@ async function setupAioUpdate(d){
       document.getElementById(x[0]+'Status').textContent=inp.value.trim()?'Esperando para comprobar…':'';
       if(inp.value.trim())inp.keyTimer=setTimeout(function(){validateKeyInput(inp,x[1]);},650);});
   });
+  var formatSel=document.getElementById('aioUpdFormat');
+  formatSel.querySelectorAll('option[selected]').forEach(function(o){o.removeAttribute('selected');});formatSel.value='';
+  formatSel.addEventListener('change',function(){applyBtn.hidden=true;renderFormatPreview('aioUpdFormat','aioUpdFormatPreview');});
   var request=function(apply){
     var password=remembered?remembered.password:pass.value;
     if(!password){result.textContent='Escribe la clave de edición de AIOStreams.';pass.focus();return null;}
-    var prefs=remembered&&remembered.prefs?remembered.prefs:aioPrefsFromForm();
+    var prefs=Object.assign({},remembered&&remembered.prefs?remembered.prefs:aioPrefsFromForm());
+    // Formato de resultados: el elegido aquí; sin elegir, el servidor conserva el que el AIOStreams ya tiene.
+    var format=document.getElementById('aioUpdFormat').value;
+    if(format)prefs.resultFormat=format;else delete prefs.resultFormat;
     return post('/api/aio-update',Object.assign({},authPayload(),{aioUuid:d.aioUuid,aioPassword:password,prefs:prefs,apply:apply,
       tmdbKey:document.getElementById('aioUpdTmdbKey').value.trim(),tmdbToken:document.getElementById('aioUpdTmdbToken').value.trim()}))
       .then(function(r){return {r:r,password:password,prefs:prefs};});
@@ -402,6 +408,7 @@ async function setupAioUpdate(d){
         '<li>Se conservan: '+(p.services.length?esc(p.services.join(', ')):'modo gratuito (sin Debrid)')+(p.keptKeys.debridio?', Debridio':'')+(p.keptKeys.tmdb?', clave TMDB':'')+(p.keptKeys.tvdb?', clave TVDB':'')+'</li>'+
         '<li>'+(p.tmdb&&(p.tmdb.apiKey||p.tmdb.token)?'TMDB: '+(p.tmdb.added?'se agregan tus claves':'se conservan tus claves')+' ('+[p.tmdb.apiKey?'clave':'',p.tmdb.token?'token':''].filter(Boolean).join(' y ')+')':'TMDB: falta. Sin TMDB, AIOStreams no comprueba que cada resultado sea el título correcto; agrégalas arriba en «Claves de TMDB»')+'</li>'+
         '<li>Idioma: '+esc(p.language)+(remembered&&remembered.prefs?' (el que elegiste al crearlo)':' (el elegido en Preferencias; cámbialo ahí si quieres otro)')+'</li>'+
+        '<li>Formato de los resultados: '+(p.resultFormat?'cambia a <b>'+esc(resultFormatLabel(p.resultFormat))+'</b>':'se conserva el que tienes')+'</li>'+
         '<li>La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.</li></ul>';
       applyBtn.hidden=false;
       if(p.tmdb&&!p.tmdb.apiKey&&!p.tmdb.token)document.getElementById('aioTmdbFold').open=true;
@@ -415,6 +422,7 @@ async function setupAioUpdate(d){
       var x=await request(true);if(!x)return;
       if(x.r.backupId)backupVaultAdd(x.r.backupId);
       if(!remembered&&document.getElementById('aioUpdRemember').checked){try{await saveRememberedAio(d.aioUuid,x.password,x.prefs);}catch(_){}}
+      else if(remembered&&x.prefs.resultFormat){try{await saveRememberedAio(d.aioUuid,x.password,x.prefs);}catch(_){}}
       result.innerHTML='<div class="note good">✓ AIOStreams actualizado a Tamtaro '+esc(x.r.preview.toVersion)+'. Respaldo: '+esc(localBackupLabel(x.r.backupLabel)||'guardado')+'. Cierra y vuelve a abrir '+esc(platformName())+' para verlo.</div>';
       applyBtn.hidden=true;previewBtn.hidden=true;
     }catch(e){result.textContent=e.message;}
@@ -631,8 +639,8 @@ function resultFormatLabel(id){
   var option=document.querySelector('#resultFormat option[value="'+String(id||'lightgdrive').replace(/[^a-z-]/g,'')+'"]');
   return option?option.textContent.replace(/ \((recomendado|recommended)\)$/,''):'Light Google Drive';
 }
-function renderFormatPreview(){
-  var box=document.getElementById('formatPreview'),id=document.getElementById('resultFormat').value;
+function renderFormatPreview(selectId,boxId){
+  var box=document.getElementById(typeof boxId==='string'?boxId:'formatPreview'),id=document.getElementById(typeof selectId==='string'?selectId:'resultFormat').value;
   var draw=function(){
     var rows=(formatPreviews.formats||{})[id]||[];
     box.innerHTML=rows.map(function(r){return '<div class="formatRow"><div class="formatName">'+esc(r.name)+'</div><div class="formatDesc">'+esc(r.description)+'</div></div>';}).join('');

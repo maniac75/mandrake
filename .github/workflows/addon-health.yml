@@ -18,7 +18,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check addons and update issue
         uses: actions/github-script@v7
@@ -68,4 +68,41 @@ jobs:
               await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, state: 'closed' });
             } else {
               core.info('All addons OK');
+            }
+
+      # La configuración de AIOStreams sale de la plantilla Tamtaro vigente: si la plantilla cambia de forma que
+      # el wizard ya no pueda armarla o AIOStreams la rechace, se abre un issue aparte.
+      - name: Check Tamtaro template and update issue
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const endpoint = 'https://wizard.mandrake-setup.workers.dev/api/template-health';
+            const check = async () => {
+              try {
+                const res = await fetch(endpoint + '?t=' + Date.now(), { headers: { 'cache-control': 'no-cache' } });
+                if (!res.ok) throw new Error('Wizard template check returned HTTP ' + res.status);
+                return await res.json();
+              } catch (e) { return { ok: false, template: '', problems: [e.message] }; }
+            };
+            let result = await check();
+            if (!result.ok) { await new Promise(r => setTimeout(r, 180000)); result = await check(); }
+
+            const title = '[Monitor] Tamtaro template';
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'addon-down', per_page: 50
+            });
+            const existing = open.find(i => i.title === title);
+            if (!result.ok) {
+              const list = (result.problems || []).map(p => '- ' + p).join('\n');
+              const body = `@${context.repo.owner} the daily check could not build a valid AIOStreams setup from the current Tamtaro template${result.template ? ' (' + result.template + ')' : ''} (failed twice, 3 minutes apart). New installs may be failing.\n\nChecked at ${new Date().toISOString()}.\n\n${list}`;
+              if (existing) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
+              else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['addon-down'] });
+              core.warning('Template check failed: ' + (result.problems || []).join(' | '));
+            } else if (existing) {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number,
+                body: `The Tamtaro template (${result.template}) builds a valid setup again (${new Date().toISOString()}). Closing.` });
+              await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, state: 'closed' });
+            } else {
+              core.info('Tamtaro template OK: ' + result.template);
             }
