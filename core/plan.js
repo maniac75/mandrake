@@ -349,10 +349,11 @@ async function buildDesiredAddons(options, currentAddons, auth) {
     custom.push(await customAddonFromUrl(url));
   }
 
+  const storeSkipped = [];
   if (options.stores) {
     for (const entry of options.debrids) {
       try { stores.push(await buildStoreAddon(preset, entry)); }
-      catch (error) { logError('Store omitido:', error.message); }
+      catch (error) { logError('Store omitido:', error.message); storeSkipped.push('Store (' + entry.service + ')'); }
     }
   }
 
@@ -403,7 +404,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   let watchly = null, watchlyReused = false;
   const skipped = [...(standalone.skipped || [])];
   if (subsenseFallback) skipped.push(subsenseFallback);
-  skipped.push(...earlySkipped);
+  skipped.push(...earlySkipped, ...storeSkipped);
   if (options.watchly) {
     try { watchly = await createWatchlyAddon(options, auth); }
     catch (error) {

@@ -349,6 +349,9 @@ async function buildAioConfig(options) {
     config.preferredLanguages = [...order];
   }
 
+  if (options.debridioKey && !options.debrids.length) {
+    throw new Error('Debridio necesita un servicio Debrid: agrega uno o deja vacía la clave de Debridio.');
+  }
   if (options.debridioKey && !options.debrids.some(d => d.service !== 'offcloud')) {
     throw new Error('Debridio no funciona sólo con Offcloud: agrega otro servicio Debrid o deja vacía la clave de Debridio.');
   }

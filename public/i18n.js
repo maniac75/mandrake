@@ -531,6 +531,9 @@ Guardar orden y catálogos	Save order and catalogs
 Formato de los resultados	Result format
 Cómo se ve cada resultado en la lista de fuentes. Solo cambia el aspecto: los resultados y su orden son los mismos.	How each result looks in the stream list. It only changes the look: the results and their order stay the same.
 Formato	Format
+Tienes un orden propio de idiomas de audio y subtítulos, que no cambia con el idioma principal.	You have your own order of audio and subtitle languages, which doesn't change with the main language.
+Usar el del idioma nuevo	Use the new language's order
+Debridio necesita un servicio Debrid: agrega uno o deja vacía la clave de Debridio.	Debridio needs a Debrid service: add one or leave the Debridio key empty.
 Poner todo al día	Bring everything up to date
 Si prefieres ir por partes, usa los bloques de más abajo.	If you'd rather go step by step, use the blocks below.
 Actualizando complementos…	Updating add-ons…

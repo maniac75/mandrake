@@ -91,7 +91,7 @@ function errorType(error) {
 
 // Contador anónimo de pantallas vistas: sólo el nombre de la pantalla (de una lista fija), el modo,
 // la app y el país. Sirve para saber en qué pantalla se abandona el asistente. Sin cuenta, IP ni claves.
-const VIEW_SCREENS = ['account', 'backup', 'quick', 'preferences', 'debrid', 'subtitles', 'metadata', 'tracking', 'extras', 'review', 'done'];
+const VIEW_SCREENS = ['account', 'backup', 'quick', 'preferences', 'debrid', 'subtitles', 'metadata', 'tracking', 'extras', 'review', 'plan', 'plan-details', 'plan-confirm', 'done'];
 
 function recordView(body, context) {
   try {

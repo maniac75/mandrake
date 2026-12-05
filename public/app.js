@@ -498,6 +498,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       '<li><span aria-hidden="true">🛡 </span>Todo lo que tienes hoy quedó en el <b>respaldo verificado</b>: puedes volver atrás cuando quieras desde «Respaldo y restauración», en el paso 1.</li>'+
       '</ul></div>';
     html+='<details class="fold" id="planTech"><summary>Detalles técnicos</summary><pre>'+esc(summary.join('\n'))+'</pre></details>';
+    setTimeout(function(){var tech=document.getElementById('planTech');if(tech)tech.addEventListener('toggle',function(){if(tech.open)trackView('plan-details');});},0);
     html+='<details class="fold" id="planDetails"><summary>Ver cambios automáticos ('+(additions.length+fixed.length)+')</summary>';
 
     additions.forEach(function(p){
@@ -524,7 +525,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       html+='</div>';
     }
 
-    analysisDone=true;
+    analysisDone=true;trackView('plan');
     document.getElementById('confirmPlanCheck').checked=false;
     document.getElementById('confirmPlanCheck').disabled=false;
     document.getElementById('confirmPlan').hidden=false;
@@ -1003,6 +1004,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
 });
 document.getElementById('nextBackup').addEventListener('click',function(){if(backupReady)advanceWizardStep(3);});
 document.getElementById('confirmPlanCheck').addEventListener('change',function(){
+  if(this.checked)trackView('plan-confirm');
   document.getElementById('configureBtn').disabled=!(analysisDone&&this.checked);
   document.getElementById('aioPushBtn').disabled=!(analysisDone&&this.checked&&aioPushPlan);
 });
@@ -1109,10 +1111,17 @@ document.getElementById('languageOrderFold').addEventListener('click',function(e
   }
 });
 document.getElementById('resetLanguageOrder').addEventListener('click',function(){
-  resetLanguageOrder();
+  resetLanguageOrder();document.getElementById('languageOrderNotice').hidden=true;
   if(backupReady)clearReview('Cambiaste los idiomas: revisa nuevamente el plan.');
 });
-document.getElementById('language').addEventListener('change',function(){if(!languageOrderCustomized)resetLanguageOrder();});
+document.getElementById('language').addEventListener('change',function(){
+  if(!languageOrderCustomized)resetLanguageOrder();
+  // Con un orden propio de audio y subtítulos, las listas no siguen al idioma: se avisa y se ofrece cambiarlas.
+  document.getElementById('languageOrderNotice').hidden=!languageOrderCustomized;
+});
+document.getElementById('languageOrderUseNew').addEventListener('click',function(e){
+  e.preventDefault();document.getElementById('resetLanguageOrder').click();
+});
 document.getElementById('uiLanguage').addEventListener('change',function(){setTimeout(function(){if(languageOrderCustomized)renderLanguageOrder();else resetLanguageOrder();},0);});
 // Selector de idioma como texto «ES · EN» (01-dic-2026): maneja el <select id="uiLanguage">, que queda oculto.
 (function(){

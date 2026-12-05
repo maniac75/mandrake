@@ -10,7 +10,7 @@ import {
 } from './accounts.js';
 import { basicAuth, buildAioConfig, friendlyAioError, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import {
-  buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata, normalizeManifestUrl,
+  buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata, normalizeManifestUrl,
   presetAddon
 } from './services.js';
 import { buildStandaloneAddons, configChangePaths, createWatchlyAddon, isWatchlyAddon, normalizeOptions } from './plan.js';
@@ -486,6 +486,14 @@ async function handleRetrySkipped(body) {
   }
   if (options.watchly && !current.some(isWatchlyAddon)) {
     try { add(await createWatchlyAddon(options, auth)); } catch (error) { logError('Reintento de Watchly:', error); missing.push('Watchly'); }
+  }
+  if (options.stores) {
+    for (const entry of options.debrids || []) {
+      try {
+        const store = await buildStoreAddon(preset, entry);
+        if (!current.some(a => normalizeManifestUrl(a.transportUrl) === normalizeManifestUrl(store.transportUrl))) add(store);
+      } catch (error) { logError('Reintento de Store:', error.message); missing.push('Store (' + entry.service + ')'); }
+    }
   }
   if ((options.standaloneAddons || []).length) {
     const built = await buildStandaloneAddons(preset, options);
