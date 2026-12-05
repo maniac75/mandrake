@@ -28,7 +28,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 - **Customize after installing:** reorder add-ons and, in Stremio, hide or rename catalogs, with a safety backup first.
 - **Remember my keys (optional):** service keys saved encrypted in your own browser for the next run.
 - **Restore** any previous backup or an exported JSON.
-- **Check & update:** finds broken or retired add-ons and removes them; refreshes add-ons that have a new version from their same URL (your keys don't change); and updates your AIOStreams to the latest configuration while keeping your services and keys. It also tests a movie, checks your keys and when your Debrid expires, reconnects Watchly, removes duplicate add-ons and can rebuild AIOMetadata on its own. Always with a backup first.
+- **Check & update:** one button brings everything up to date (add-ons with a new version and your AIOStreams, each with a backup first), and you can change the result format there. In detail, it finds broken or retired add-ons and removes them; refreshes add-ons that have a new version from their same URL (your keys don't change); and updates your AIOStreams to the latest configuration while keeping your services and keys. It also tests a movie, checks your keys and when your Debrid expires, reconnects Watchly, removes duplicate add-ons and can rebuild AIOMetadata on its own. Always with a backup first.
 - **Daily add-on monitor:** a GitHub Action checks every add-on the wizard installs and opens an issue if one goes down.
 - **Posters with ratings:** free PostersPlus styles (no key, with live preview), RPDB with your own key, or your own pattern (private PostersPlus, Pictorium…).
 - **Nuvio quality badges:** a short guide to add a community Fusion badge pack.
