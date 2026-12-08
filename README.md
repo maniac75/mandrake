@@ -2,7 +2,7 @@
 
 A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account, take a verified backup, pick add-ons, review every change, then apply. Built for Spanish-speaking users (UI in Spanish and English).
 
-**Live:** <https://mandrake.maniac75.com> · **Beginner guide (ES):** <https://mandrake.maniac75.com/guia.html>
+**Live:** <https://mandrake.maniac75.com> · **Beginner guide (ES):** <https://mandrake.maniac75.com/guia.html> · **More by maniac75:** <https://maniac75.com>
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/maniac75)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-support-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/maniac75)
@@ -91,5 +91,6 @@ Asistente paso a paso para configurar **Stremio** y **Nuvio**: conecta tu cuenta
 - Tu contraseña no se guarda y el servidor no guarda nada: los respaldos quedan cifrados en tu navegador y vencen a los 30 días ([detalle](PRIVACY.md)).
 - Errores y sugerencias en [Issues](https://github.com/maniac75/stremio-nuvio-wizard/issues), sin pegar claves ni contraseñas.
 - ¿Te sirvió? Apóyalo en [Ko-fi](https://ko-fi.com/maniac75) o [GitHub Sponsors](https://github.com/sponsors/maniac75).
+- Más proyectos de maniac75: <https://maniac75.com/es/>.
 
 This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
