@@ -68,6 +68,8 @@ const SITE_PREFIX = '/_site';
 
 async function serveSite(request, env, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+  // El inglés pasó a ser la página principal (08-dic-2026): la dirección /en/ anterior lleva a la raíz.
+  if (url.pathname === '/en' || url.pathname === '/en/') return Response.redirect(url.origin + '/', 301);
   const target = new URL(url);
   target.pathname = SITE_PREFIX + url.pathname;
   let res = await env.ASSETS.fetch(new Request(target, request));
