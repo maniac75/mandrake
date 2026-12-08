@@ -26,11 +26,13 @@ async function allowed(limiter, key) {
   try { return (await limiter.limit({ key })).success; } catch { return true; }
 }
 
-// Mudanza (28-nov-2026): el wizard ahora es Mandrake y vive en NEW_ORIGIN. La dirección antigua
-// redirige todo, pero conserva su API y, con ?legacy=1, la página completa durante 30 días para
-// abrir los respaldos creados antes (están cifrados con la clave de la cuenta antigua).
+// Mudanzas: (28-nov-2026) el wizard pasó a ser Mandrake en wizard.mandrake-setup.workers.dev; (08-dic-2026)
+// pasó a su dominio propio, NEW_ORIGIN. Las direcciones anteriores redirigen todo, pero conservan su API.
+// Solo la más antigua, con ?legacy=1, muestra la página completa hasta el 28-dic para abrir los respaldos
+// creados antes del 28-nov (están cifrados con la clave de la cuenta antigua).
 const OLD_HOST = 'wizard.stremio-nuvio.workers.dev';
-const NEW_ORIGIN = 'https://wizard.mandrake-setup.workers.dev';
+const MOVED_HOSTS = new Set([OLD_HOST, 'wizard.mandrake-setup.workers.dev']);
+const NEW_ORIGIN = 'https://mandrake.maniac75.com';
 const LEGACY_UNTIL = Date.parse('2026-12-29T03:00:00Z');
 
 function redirectPage(target) {
@@ -50,10 +52,10 @@ function redirectPage(target) {
 }
 
 function legacyRedirect(request, url) {
-  if (url.hostname !== OLD_HOST || url.pathname.startsWith('/api/')) return null;
+  if (!MOVED_HOSTS.has(url.hostname) || url.pathname.startsWith('/api/')) return null;
   const cookie = request.headers.get('Cookie') || '';
   const wantsLegacy = url.searchParams.get('legacy') === '1' || /(?:^|;\s*)mandrake_legacy=1/.test(cookie);
-  if (wantsLegacy && Date.now() < LEGACY_UNTIL) return 'legacy';
+  if (url.hostname === OLD_HOST && wantsLegacy && Date.now() < LEGACY_UNTIL) return 'legacy';
   const target = NEW_ORIGIN + url.pathname + url.search;
   const accept = request.headers.get('Accept') || '';
   const isPage = request.method === 'GET' && accept.includes('text/html');

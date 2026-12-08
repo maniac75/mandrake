@@ -5,4 +5,4 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-BR86Obd6B4EVafDimyD8fy/NysXTzroWIGZk5gncXnY=' 'sha256-HrbzbKhD5CIBSex7TzxoO8pe2V/Ha/TosMbhoPR75+w=' 'sha256-kTm0fJ2N9rQHg1O8g85xZJSIHZR+CwpG4FT/T8wOQd8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://link.stremio.com; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-5hhML1LxlnZQde2LE+EHBKvl2bMRH/ZdC/1+KCGlRTo=' 'sha256-LEY8R/vKDuJIF6YUULXpnz8uyl4/G1lPZ9RXWUtqBs4=' 'sha256-kTm0fJ2N9rQHg1O8g85xZJSIHZR+CwpG4FT/T8wOQd8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://link.stremio.com; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'

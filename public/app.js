@@ -1302,8 +1302,8 @@ document.getElementById('language').addEventListener('change',function(){
 });
 if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEventListener('change',renderCollectionLayout);
 (function nameNews(){
-  // Novedad del nombre Mandrake: visible para todos hasta el 31-dic-2026; la ✕ la oculta en este navegador.
-  var news=document.getElementById('newsCard'),NEWS_KEY='mandrake-news-name-v1';
+  // Novedad de la dirección propia (08-dic-2026; antes, del nombre Mandrake): visible hasta el 31-dic-2026; la ✕ la oculta en este navegador.
+  var news=document.getElementById('newsCard'),NEWS_KEY='mandrake-news-domain-v1';
   var dismissed=false;try{dismissed=localStorage.getItem(NEWS_KEY)==='1';}catch(_){}
   if(news&&!dismissed&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2027-01-01T03:00:00Z')){
     news.hidden=false;

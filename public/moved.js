@@ -1,4 +1,4 @@
-// Llegada desde la dirección antigua (wizard.stremio-nuvio.workers.dev): conserva el idioma elegido allá y limpia la URL.
+// Llegada desde una dirección anterior (wizard.stremio-nuvio.workers.dev o wizard.mandrake-setup.workers.dev): conserva el idioma elegido allá y limpia la URL.
 (function(){
   try{
     var q=new URLSearchParams(location.search);

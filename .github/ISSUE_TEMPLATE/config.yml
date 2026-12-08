@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Beginner's guide (EN)
-    url: https://wizard.mandrake-setup.workers.dev/guide.html
+    url: https://mandrake.maniac75.com/guide.html
     about: Step-by-step help for setting up Stremio or Nuvio.
   - name: Guía para principiantes (ES)
-    url: https://wizard.mandrake-setup.workers.dev/guia.html
+    url: https://mandrake.maniac75.com/guia.html
     about: Ayuda paso a paso para configurar Stremio o Nuvio.
