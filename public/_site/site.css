@@ -1,0 +1,67 @@
+/* maniac75.com · estilo «Afiche» (el de Mandrake): papel, tinta y rojo. */
+@font-face{font-family:"Archivo Black";src:url(/fonts/archivo-black.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{color-scheme:light;--paper:#F3EDE2;--soft:#E9E1D2;--ink:#141210;--muted:#4D463E;--red:#C81D11;--redText:#B3170C;--hair:rgba(20,18,16,.28);
+--display:"Archivo Black","Arial Black",Impact,sans-serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--paper);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--ink)}a:hover{color:var(--redText)}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:32px;padding-right:32px}
+.red{color:var(--redText)}.muted{color:var(--muted)}
+h1,h2,h3,.kicker,.mark,.btn,.stamp,.langs,.letter{font-family:var(--display);font-weight:400}
+h1,h2,h3{margin:0;text-transform:uppercase}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-top:22px;padding-bottom:18px;border-bottom:4px solid var(--ink)}
+.mark{font-size:24px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}.mark span{color:var(--redText)}.mark.small{font-size:20px;margin-bottom:8px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;font-weight:600;font-size:16px}
+.nav a{text-decoration:none;padding:6px 0}.nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.langs{display:flex;gap:8px;align-items:center;font-size:13px;letter-spacing:.08em}
+.langs a{color:var(--muted);border-bottom:3px solid transparent;padding:6px 2px 2px}.langs a.on{color:var(--ink);border-bottom-color:var(--red)}
+.hero{position:relative;padding-top:72px;padding-bottom:88px}
+.kicker{font-size:14px;letter-spacing:.1em}
+.hero .kicker{margin-bottom:22px;padding-right:170px}
+h1{font-size:clamp(38px,8.8vw,116px);line-height:.9;letter-spacing:-.02em}h1 span{color:var(--red)}
+.heroRow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px;margin-top:40px}
+.lead{margin:0;max-width:560px;font-size:22px;line-height:1.4}
+.stamp{position:absolute;top:52px;right:32px;transform:rotate(7deg);border:3px solid var(--redText);color:var(--redText);font-size:13px;letter-spacing:.1em;padding:8px 14px;text-align:center;line-height:1.3}
+.btn{display:inline-block;background:transparent;color:var(--ink);font-size:16px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:16px 26px;border:3px solid var(--ink);transition:transform .12s ease,box-shadow .12s ease}
+.btn.primary{background:var(--red);color:#fff;box-shadow:6px 6px 0 var(--ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink);color:var(--ink)}.btn.primary:hover{color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:18px}
+.block{border-top:4px solid var(--ink);padding:20px 0 88px}
+.kicker.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:44px}
+.split{display:flex;flex-wrap:wrap;align-items:center;gap:48px 64px}.split.rev{flex-wrap:wrap-reverse}
+.col{flex:1 1 400px;min-width:0}
+h2{font-size:clamp(44px,7vw,88px);line-height:.9;letter-spacing:-.02em;margin-bottom:18px}
+.sub{margin:0 0 26px;font-size:22px;line-height:1.35;font-weight:500}
+.facts{list-style:none;margin:0 0 34px;padding:0;border-bottom:1px solid var(--hair)}
+.facts li{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--hair)}
+.sq{flex:none;width:12px;height:12px;background:var(--red);margin-top:8px}
+.poster{width:100%;border:3px solid var(--ink);box-shadow:14px 14px 0 var(--red);transform:rotate(1.2deg)}
+.phones{display:flex;justify-content:center;align-items:flex-start;gap:22px;padding:8px 0 20px}
+.phones img{width:44%;max-width:250px;border:3px solid var(--ink);border-radius:30px;box-shadow:10px 10px 0 var(--ink);transform:rotate(-3deg)}
+.phones img+img{box-shadow:10px 10px 0 var(--red);transform:rotate(2.5deg);margin-top:44px}
+.appHead{display:flex;align-items:center;gap:18px;margin-bottom:18px}.appHead h2{margin:0}
+.appHead img{width:76px;height:76px;border-radius:18px;border:3px solid var(--ink);flex:none}
+.facts+.note{margin:-12px 0 30px;font-size:15px;color:var(--muted)}
+#principios .kicker{margin-bottom:36px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px 48px}
+.letter{font-size:56px;line-height:1;color:var(--red);margin-bottom:14px}
+h3{font-size:24px;line-height:1.1;margin-bottom:10px}.three p{margin:0;color:var(--muted)}
+.dark{background:var(--ink);color:var(--paper)}
+.support{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:40px 64px;padding-top:80px;padding-bottom:80px}
+.support h2{font-size:clamp(40px,6.4vw,80px)}.support h2 span{color:#FF5A4D}
+.support p{margin:0;max-width:520px;font-size:20px;line-height:1.4;color:var(--soft)}
+.dark .btn{color:var(--paper);border-color:var(--paper)}.dark .btn.primary{box-shadow:6px 6px 0 var(--paper)}
+.dark .btn:hover{box-shadow:8px 8px 0 var(--red);color:var(--paper)}.dark .btn.primary:hover{box-shadow:8px 8px 0 var(--paper)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 48px;padding-top:36px;padding-bottom:48px;font-size:15px;color:var(--muted)}
+.foot p{margin:0;max-width:560px}.foot .nav{align-items:flex-start;font-size:15px}
+@media (max-width:720px){
+ body{font-size:17px}.wrap{padding-left:20px;padding-right:20px}
+ .stamp{display:none}.hero .kicker{padding-right:0}.hero{padding-top:48px;padding-bottom:64px}
+ .lead,.sub{font-size:19px}.block{padding-bottom:64px}.kicker.row{margin-bottom:30px}
+ .poster{box-shadow:8px 8px 0 var(--red)}.nav{gap:4px 20px}.btn{padding:14px 20px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}

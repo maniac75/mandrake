@@ -62,9 +62,35 @@ function legacyRedirect(request, url) {
   return isPage ? redirectPage(target) : Response.redirect(target, 301);
 }
 
+// maniac75.com (la raíz del dominio) es la página de inicio del autor: archivos estáticos en public/_site/.
+const SITE_HOST = 'maniac75.com';
+const SITE_PREFIX = '/_site';
+
+async function serveSite(request, env, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+  const target = new URL(url);
+  target.pathname = SITE_PREFIX + url.pathname;
+  let res = await env.ASSETS.fetch(new Request(target, request));
+  if (res.status === 404) {
+    const miss = new URL(url); miss.pathname = SITE_PREFIX + '/404.html'; miss.search = '';
+    const page = await env.ASSETS.fetch(new Request(miss, { headers: request.headers }));
+    if (page.ok) res = new Response(page.body, { status: 404, headers: page.headers });
+  }
+  // Las redirecciones de Static Assets (p. ej. /en → /en/) traen el prefijo interno: se quita.
+  const location = res.headers.get('Location');
+  if (location && location.startsWith(SITE_PREFIX)) {
+    const out = new Response(res.body, res);
+    out.headers.set('Location', location.slice(SITE_PREFIX.length) || '/');
+    return out;
+  }
+  return res;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.hostname === SITE_HOST) return serveSite(request, env, url);
+    if (url.pathname === SITE_PREFIX || url.pathname.startsWith(SITE_PREFIX + '/')) return reply(404, { error: 'No encontrado' });
     const moved = legacyRedirect(request, url);
     if (moved === 'legacy') {
       const res = await env.ASSETS.fetch(request);
