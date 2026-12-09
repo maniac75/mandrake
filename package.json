@@ -1,6 +1,6 @@
 {
   "name": "mandrake",
-  "version": "0.51.11",
+  "version": "0.51.12",
   "private": true,
   "type": "module",
   "description": "Step-by-step setup wizard for Stremio and Nuvio: connect your account, take a verified backup, choose add-ons and review before applying.",
