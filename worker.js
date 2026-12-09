@@ -88,8 +88,23 @@ async function serveSite(request, env, url) {
   return res;
 }
 
+// Contador público de instalaciones exitosas (09-dic-2026). Sólo un número en KV (STATS), sin datos de nadie.
+// Parte de 100: las instalaciones de antes de este contador (cuando el wizard se alojaba en el PC de maniac75
+// y en la dirección anterior), que no quedaron registradas con exactitud.
+const INSTALLS_BASE = 100;
+const INSTALLS_KEY = 'installs';
+async function readInstalls(env) {
+  if (!env.STATS) return null;
+  return INSTALLS_BASE + (Number(await env.STATS.get(INSTALLS_KEY)) || 0);
+}
+async function countInstall(env) {
+  if (!env.STATS) return;
+  try { await env.STATS.put(INSTALLS_KEY, String((Number(await env.STATS.get(INSTALLS_KEY)) || 0) + 1)); }
+  catch (error) { console.error('No se pudo sumar la instalación:', String(error?.message || error)); }
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === SITE_HOST) return serveSite(request, env, url);
     if (url.pathname === SITE_PREFIX || url.pathname.startsWith(SITE_PREFIX + '/')) return reply(404, { error: 'No encontrado' });
@@ -103,6 +118,10 @@ export default {
     }
     if (moved) return moved;
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (request.method === 'GET' && url.pathname === '/api/stats') {
+      const installs = await readInstalls(env).catch(() => null);
+      return reply(200, { installs }, { 'Cache-Control': 'public, max-age=300' });
+    }
 
     if (!configured) {
       if (!env.BACKUP_KEY) return reply(500, { error: 'Falta configurar BACKUP_KEY en el servidor' });
@@ -128,6 +147,7 @@ export default {
 
     // Sólo el código de país (2 letras) para las estadísticas anónimas; nada de ciudad ni IP.
     const result = await core.handleApi(request.method, url.pathname, body, { country: request.cf?.country });
+    if (request.method === 'POST' && url.pathname === '/api/configure' && result?.status === 200) ctx.waitUntil(countInstall(env));
     return result ? reply(result.status, result.body) : reply(404, { error: 'No encontrado' });
   }
 };

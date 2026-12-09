@@ -274,3 +274,6 @@ dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:v
 /* Perfil elegido aún sin aplicar: las acciones de abajo quedan atenuadas hasta cambiar de perfil. */
 .profilePending #connectedActions,.profilePending #profileCopyBtn{opacity:.45}
 .profilePending #profileNote{color:var(--redText)!important;font-weight:700}
+
+/* Contador público de instalaciones (v0.53.0) */
+.installCount{margin-top:6px;font-size:14px;font-weight:700;color:var(--good)}

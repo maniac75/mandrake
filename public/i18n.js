@@ -975,6 +975,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^(\d+) son propios de Stremio y no se revisan\.$/,'$1 belong to Stremio itself and are not checked.'],
     [/^Se reemplaza lo que ese perfil ya tenía de: (.*)\.$/,'Replaces what that profile already had of: $1.'],
     [/^Colecciones de inicio de Nuvio: (\d+) agregadas$/,'Nuvio home collections: $1 added'],
+    [/^✓ (Más de )?(\d+) instalaciones exitosas$/,function(m,a,b){return '✓ '+(a?'More than ':'')+b+' successful installs';}],
     [/^Ajustes de la app Nuvio: listos( \(con Debrid instantáneo\))?$/,function(m,a){return 'Nuvio app settings: ready'+(a?' (with Instant Debrid)':'');}],
     [/^Ajustes de la app Nuvio: no se pudieron aplicar \(([\s\S]*)\)$/,'Nuvio app settings: could not be applied ($1)'],
     [/^AIOStreams: Tamtaro (\S+) · formato (.*)$/,'AIOStreams: Tamtaro $1 · $2 format'],

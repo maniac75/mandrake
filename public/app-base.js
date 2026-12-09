@@ -743,6 +743,21 @@ function syncServiceSummary(){
   pill.className='pill '+(pending?'':bad?'bad':'good');
   pill.title=parts.filter(Boolean).map(function(el){return el.textContent;}).join(' · ');
 }
+// Contador público: redondeado hacia abajo (de 50 en 50, y de 100 en 100 desde 500) para que no cambie a cada rato.
+function installCountText(n){
+  if(!(n>=100))return '';
+  var step=n>=500?100:50,tier=Math.floor(n/step)*step;
+  return (n>tier?'Más de ':'')+tier+' instalaciones exitosas';
+}
+async function showInstallCount(){
+  var el=document.getElementById('installCount');if(!el)return;
+  try{
+    var d=await (await fetch('/api/stats')).json();
+    var text=installCountText(d&&d.installs);
+    if(text){el.textContent='✓ '+text;el.hidden=false;}
+  }catch(_){}
+}
+showInstallCount();
 async function health(){
   try{
     var r=await fetch('/api/health',{cache:'no-store'});
