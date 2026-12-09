@@ -492,6 +492,7 @@ La app no confirmó el orden y los catálogos	The app did not confirm the order 
 Idioma de la página	Page language
 Volver al inicio	Back to start
 Guía para principiantes ↗	Beginner’s guide ↗
+Más apps de maniac75 ↗	More apps by maniac75 ↗
 Configura Stremio o Nuvio paso a paso, con respaldo y revisión antes de aplicar.	Set up Stremio or Nuvio step by step, with a backup and a review before applying changes.
 Debridio en AIOStreams	Debridio in AIOStreams
 API key de Debridio	Debridio API key
@@ -728,6 +729,7 @@ Confirmar plan para aplicar	Confirm plan to apply
 Aplicación donde instalar	App to configure
 AuthKey de Stremio	Stremio AuthKey
 Mandrake · asistente de configuración para Stremio y Nuvio · creado por maniac75 · 2026	Mandrake · setup wizard for Stremio & Nuvio · created by maniac75 · 2026
+Mandrake · asistente de configuración para Stremio y Nuvio · creado por	Mandrake · setup wizard for Stremio & Nuvio · created by
 ✓ Servicios OK	✓ Services OK
 Opciones avanzadas (la mayoría no las necesita)	Advanced options (most people don't need these)
 Restaurar una configuración anterior (opcional)	Restore a previous setup (optional)
@@ -1273,7 +1275,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     // de la página: se vuelven a dibujar al cambiarlo (05-dic-2026).
     if(typeof renderLanguageOrder==='function')renderLanguageOrder();
     scan(document.body);
-    document.querySelectorAll('.guideTopLink').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
+    document.querySelectorAll('.guideTopLink:not(.appsTopLink)').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
+    document.querySelectorAll('.appsTopLink,.appsFooterLink').forEach(function(a){a.href=locale==='en'?'https://maniac75.com/':'https://maniac75.com/es/';});
     if(typeof syncFloatingNext==='function')syncFloatingNext();
   }
   selector.addEventListener('change',function(){setLanguage(this.value);});

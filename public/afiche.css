@@ -229,6 +229,11 @@ input,select,textarea,button,details,summary,option{color-scheme:light}
 .langSwitch button.active{color:var(--ink);border-bottom-color:var(--red)}
 .langSwitch button:hover{color:var(--redText)}
 .langSwitch button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+/* 08-dic-2026: la guía usa el mismo selector, con enlaces en vez de botones. */
+.langSwitch a{color:var(--muted)!important;text-decoration:none;padding:4px 2px;border-bottom:3px solid transparent}
+.langSwitch a.active{color:var(--ink)!important;border-bottom-color:var(--red)}
+.langSwitch a:hover{color:var(--redText)!important}
+.langSwitch a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #serviceStatus{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font-weight:700;white-space:normal!important;text-align:left;line-height:1.35!important;display:block}
 #serviceStatus:not(.bad){display:none!important}
 #serviceStatus.bad{color:var(--bad)!important}
