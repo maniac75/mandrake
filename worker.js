@@ -120,7 +120,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (request.method === 'GET' && url.pathname === '/api/stats') {
       const installs = await readInstalls(env).catch(() => null);
-      return reply(200, { installs }, { 'Cache-Control': 'public, max-age=300' });
+      return reply(200, { installs }, { 'Cache-Control': 'public, max-age=60' });
     }
 
     if (!configured) {

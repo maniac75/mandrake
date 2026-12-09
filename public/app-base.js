@@ -743,11 +743,10 @@ function syncServiceSummary(){
   pill.className='pill '+(pending?'':bad?'bad':'good');
   pill.title=parts.filter(Boolean).map(function(el){return el.textContent;}).join(' · ');
 }
-// Contador público: redondeado hacia abajo (de 50 en 50, y de 100 en 100 desde 500) para que no cambie a cada rato.
+// Contador público: el número exacto (decisión de maniac75), con punto de miles.
 function installCountText(n){
-  if(!(n>=100))return '';
-  var step=n>=500?100:50,tier=Math.floor(n/step)*step;
-  return (n>tier?'Más de ':'')+tier+' instalaciones exitosas';
+  if(!(n>=1))return '';
+  return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' instalaciones exitosas';
 }
 async function showInstallCount(){
   var el=document.getElementById('installCount');if(!el)return;
