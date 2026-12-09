@@ -2,13 +2,13 @@
 import { AIOMETA_BASE, AIO_BASE, isOwnAioBase, logError } from './config.js';
 import {
   accountBackups, accountOwnsBackup, addonSummary, backupCollection, backupLabel, buildNuvioCollections,
-  collectionFingerprint, fetchJson, fingerprintMatches, getAddonCollection, hashText, isArgentinaTvAddon,
-  pullNuvioCollections, pushNuvioCollections, readBackup, resolveStremioAuth, setAddonCollection, traktAuthUrl,
+  collectionFingerprint, fetchJson, fingerprintMatches, getAddonCollection, hashText, isArgentinaTvAddon, mergeNuvioSettings,
+  pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings, readBackup, resolveStremioAuth, setAddonCollection, traktAuthUrl,
   uniqueNuvioAddons
 } from './accounts.js';
 import { basicAuth, buildAioConfig, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import { validateMetadataOptions } from './services.js';
-import { addonPlan, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions } from './plan.js';
+import { addonPlan, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch } from './plan.js';
 
 async function handleAnalyze(body) {
   const options = normalizeOptions(body);
@@ -250,8 +250,9 @@ async function handleBackup(body) {
   const current = await getAddonCollection(auth);
   const aio = await readAioSnapshot(current, body.aioConfig);
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
+  const nuvioSettings = auth.platform === 'nuvio' ? await pullNuvioSettings(auth) : null;
   const backupId = await backupCollection(auth.identity, current, aio.snapshot,
-    auth.platform === 'nuvio' ? { nuvioCollections } : null);
+    auth.platform === 'nuvio' ? { nuvioCollections, nuvioSettings } : null);
   const verified = await readBackup(backupId);
   const fingerprint = collectionFingerprint(current);
 
@@ -366,6 +367,21 @@ async function handleConfigure(body) {
         collections = { applied: false, error: String(error?.message || error).slice(0, 160) };
       }
     }
+    // Ajustes de la app Nuvio: sólo si el respaldo alcanzó a guardar los ajustes anteriores.
+    let nuvioSettings = null;
+    const settingsPatch = auth.platform === 'nuvio' ? nuvioSettingsPatch(options) : null;
+    if (settingsPatch) {
+      try {
+        if (!preparedBackup.nuvioSettings) throw new Error('el respaldo no tiene los ajustes anteriores; vuelve a crear el respaldo');
+        const current = await pullNuvioSettings(auth);
+        if (!current) throw new Error('no se pudieron leer los ajustes actuales');
+        const platforms = await pushNuvioSettings(auth, mergeNuvioSettings(current, settingsPatch));
+        nuvioSettings = { applied: platforms.length > 0, platforms, instantDebrid: settingsPatch.instantDebrid };
+      } catch (error) {
+        logError('Ajustes Nuvio:', error);
+        nuvioSettings = { applied: false, error: String(error?.message || error).slice(0, 160) };
+      }
+    }
     const [aioStatus, metadataStatus] = await Promise.allSettled([
       fetchJson(new URL(built.aio.addon.transportUrl).origin + '/api/v1/status', {}, 10000),
       fetchJson(AIOMETA_BASE + '/api/config', {}, 10000)
@@ -374,6 +390,7 @@ async function handleConfigure(body) {
     return {
       ok: true,
       collections,
+      nuvioSettings,
       platform: auth.platform || 'stremio',
       profileId: auth.profileId || null,
       profiles: auth.platform === 'nuvio' ? (auth.profiles || []).map(p => ({ id: Number(p.profile_index), name: p.name || p.profile_name || ('Perfil ' + p.profile_index) })) : [],

@@ -494,6 +494,12 @@ Idioma de la página	Page language
 Volver al inicio	Back to start
 Guía para principiantes ↗	Beginner’s guide ↗
 Más apps de maniac75 ↗	More apps by maniac75 ↗
+Fijar colecciones arriba	Pin collections on top
+Las filas de colecciones aparecen primero en el inicio, antes que las de los complementos.	Collection rows come first on the home screen, before the add-on rows.
+Ajustes recomendados de la app Nuvio	Recommended Nuvio app settings
+Deja listos los ajustes del perfil: sigue el orden de los complementos, usa AIOMetadata para las fichas y activa los datos de TMDB (inicio moderno, imágenes, tráileres, «Más como esto» y sagas; en el teléfono, sólo con tu clave de TMDB). Sólo cambia esos ajustes; los demás quedan como están y los anteriores van en el respaldo.	Sets up the profile's settings: follows the add-on order, uses AIOMetadata for detail pages and turns on TMDB data (modern home, artwork, trailers, “More like this” and collections; on phones, only with your TMDB key). Only those settings change; the rest stay as they are and the previous ones go into the backup.
+Debrid instantáneo en Nuvio	Instant Debrid in Nuvio
+Con TorBox o Premiumize, Nuvio también usa tu clave para abrir los videos directamente. Se guarda en los ajustes de tu perfil de Nuvio.	With TorBox or Premiumize, Nuvio also uses your key to open videos directly. It is saved in your Nuvio profile settings.
 Configura Stremio o Nuvio paso a paso, con respaldo y revisión antes de aplicar.	Set up Stremio or Nuvio step by step, with a backup and a review before applying changes.
 Debridio en AIOStreams	Debridio in AIOStreams
 API key de Debridio	Debridio API key
@@ -969,6 +975,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^(\d+) son propios de Stremio y no se revisan\.$/,'$1 belong to Stremio itself and are not checked.'],
     [/^Se reemplaza lo que ese perfil ya tenía de: (.*)\.$/,'Replaces what that profile already had of: $1.'],
     [/^Colecciones de inicio de Nuvio: (\d+) agregadas$/,'Nuvio home collections: $1 added'],
+    [/^Ajustes de la app Nuvio: listos( \(con Debrid instantáneo\))?$/,function(m,a){return 'Nuvio app settings: ready'+(a?' (with Instant Debrid)':'');}],
+    [/^Ajustes de la app Nuvio: no se pudieron aplicar \(([\s\S]*)\)$/,'Nuvio app settings: could not be applied ($1)'],
     [/^AIOStreams: Tamtaro (\S+) · formato (.*)$/,'AIOStreams: Tamtaro $1 · $2 format'],
     [/^(AIOStreams|AIOMetadata): (en línea|sin respuesta)$/,function(m,a,b){return a+': '+translate(b);}],
     [/^Omitidos porque no respondieron: (.*)$/,'Skipped because they did not respond: $1'],

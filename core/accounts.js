@@ -384,6 +384,71 @@ async function pushNuvioCollections(auth, collections) {
   return data;
 }
 
+// Ajustes de la app Nuvio por perfil (09-dic-2026). Nuvio guarda un bloque de ajustes por perfil y por
+// plataforma (tv y mobile): { version, features: { grupo: { ajuste: { type, value } } } }.
+const NUVIO_SETTINGS_PLATFORMS = ['tv', 'mobile'];
+const NUVIO_SETTINGS_FALLBACK_VERSION = { tv: 1, mobile: 3 };
+
+function isPlainObject(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function normalizeNuvioSettingsRow(data) {
+  const row = Array.isArray(data) ? data[0] : data;
+  let value = isPlainObject(row) && 'settings_json' in row ? row.settings_json : (isPlainObject(row) && 'p_settings_json' in row ? row.p_settings_json : null);
+  if (typeof value === 'string') { try { value = JSON.parse(value); } catch { value = null; } }
+  return isPlainObject(value) ? value : {};
+}
+
+// Devuelve { tv, mobile } con los ajustes actuales del perfil, o null si alguno no se pudo leer
+// (en ese caso no se cambia nada, para no pisar ajustes que no se alcanzaron a respaldar).
+async function pullNuvioSettings(auth) {
+  try {
+    const out = {};
+    for (const platform of NUVIO_SETTINGS_PLATFORMS) {
+      out[platform] = normalizeNuvioSettingsRow(await nuvioRpc(auth, 'sync_pull_profile_settings_blob', { p_profile_id: auth.profileId, p_platform: platform }));
+    }
+    return out;
+  } catch (error) {
+    logError('No se pudieron leer los ajustes de Nuvio:', error);
+    return null;
+  }
+}
+
+async function pushNuvioSettings(auth, settings) {
+  const pushed = [];
+  for (const platform of NUVIO_SETTINGS_PLATFORMS) {
+    if (!isPlainObject(settings?.[platform])) continue;
+    const data = await nuvioRpc(auth, 'sync_push_profile_settings_blob', { p_profile_id: auth.profileId, p_platform: platform, p_settings_json: settings[platform] });
+    if (data?.success === false || data?.result?.success === false) throw new Error('Nuvio rechazó los ajustes de ' + platform);
+    pushed.push(platform);
+  }
+  return pushed;
+}
+
+function mergeSettingsObject(base, patch) {
+  const out = isPlainObject(base) ? deepClone(base) : {};
+  for (const [key, value] of Object.entries(patch || {})) {
+    out[key] = isPlainObject(value) && !('type' in value && 'value' in value) ? mergeSettingsObject(out[key], value) : deepClone(value);
+  }
+  return out;
+}
+
+// Combina los ajustes actuales con los del wizard: sólo cambia los ajustes indicados y conserva el resto.
+function mergeNuvioSettings(current, patch) {
+  const out = {};
+  for (const platform of NUVIO_SETTINGS_PLATFORMS) {
+    const base = isPlainObject(current?.[platform]) ? current[platform] : {};
+    const add = patch?.[platform];
+    if (!isPlainObject(add) || !Object.keys(add).length) continue;
+    const merged = deepClone(base);
+    merged.version = base.version ?? NUVIO_SETTINGS_FALLBACK_VERSION[platform];
+    merged.features = mergeSettingsObject(base.features, add);
+    out[platform] = merged;
+  }
+  return out;
+}
+
 function collectionKey(text) {
   return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
@@ -412,6 +477,7 @@ async function buildNuvioCollections(options, preset) {
     list.push(deepClone(data.nuvioFranchisesCollectionConfig));
   }
   list = applyCollectionLayout(list, options.nuvioCollectionLayout);
+  if (options.nuvioPinCollections) list = list.map(collection => ({ ...collection, pinToTop: true }));
   let messages = {};
   try { messages = await fetchJson(BOOTSTRAPPER_LOCALE_URL + bootstrapperLocale(options.language) + '.json', {}, 12000) || {}; } catch {}
   return translateNuvioCollections(list, messages);
@@ -590,6 +656,6 @@ export {
   accountBackups, accountOwnsBackup, addonSummary, assertPublicUrl, backupCollection, backupLabel,
   bootstrapperLocale, buildNuvioCollections, collectionFingerprint, deepClone, deepMerge, fetchJson,
   fingerprintMatches, getAddonCollection, handleNuvioCollectionsCatalog, handleTraktStatus, hashText,
-  isArgentinaTvAddon, normalizeCollectionLayout, nuvioUrlKey, pullNuvioCollections, pushNuvioCollections,
+  isArgentinaTvAddon, mergeNuvioSettings, normalizeCollectionLayout, nuvioUrlKey, pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings,
   randomSecret, readBackup, resolveStremioAuth, setAddonCollection, traktAuthUrl, uniqueNuvioAddons
 };

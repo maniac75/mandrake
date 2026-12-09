@@ -644,6 +644,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var details=[
       'Copia de seguridad: '+(localBackupLabel(d.backupLabel)||'guardada en este navegador'),
       d.collections?(d.collections.applied?'Colecciones de inicio de Nuvio: '+d.collections.count+' agregadas':'Colecciones de inicio de Nuvio: no se pudieron agregar'):'Colecciones de inicio de Nuvio: no aplica',
+      d.nuvioSettings?(d.nuvioSettings.applied?'Ajustes de la app Nuvio: listos'+(d.nuvioSettings.instantDebrid&&d.nuvioSettings.instantDebrid.length?' (con Debrid instantáneo)':''):'Ajustes de la app Nuvio: no se pudieron aplicar ('+d.nuvioSettings.error+')'):null,
       'AIOStreams: Tamtaro '+d.aio.templateVersion+' · formato '+resultFormatLabel(c.resultFormat),
       'Verificación '+platformName()+': '+(d.verification&&d.verification.collection?'correcta':'no confirmada'),
       'AIOStreams: '+(d.verification&&d.verification.aioOnline?'en línea':'sin respuesta'),
@@ -700,7 +701,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         '<div class="small" id="customizeResult"></div></details>'+
       traktGuideHtml(d.platform,!!(d.watchly&&(d.watchly.installed||d.watchly.reused)),d.trakt)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
-      '<details class="fold"><summary>Ver detalles de la instalación</summary><pre>'+esc(details.join('\n'))+'</pre></details>'+
+      '<details class="fold"><summary>Ver detalles de la instalación</summary><pre>'+esc(details.filter(Boolean).join('\n'))+'</pre></details>'+
       '<div class="actions">'+(lastRecovery?'<button class="secondary" id="downloadRecovery" type="button">Descargar JSON con credenciales AIOStreams</button>':'')+
       '<button class="secondary" id="downloadInstalledAfter" type="button">Descargar lista y URL de complementos</button>'+
       '<button class="secondary" id="showInstalledAfter" type="button">Ver complementos instalados</button>'+
@@ -731,7 +732,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         }
         var r={results:all};
         status.innerHTML=r.results.map(function(x){
-          return x.ok?'✓ '+esc(x.name)+': '+x.total+' complementos'+(x.collections?' y colecciones':'')+'.':'✗ '+esc(x.name)+': '+esc(x.error);
+          return x.ok?'✓ '+esc(x.name)+': '+x.total+' complementos'+(x.collections?' y colecciones':'')+(x.settings?', con los ajustes de la app':'')+'.':'✗ '+esc(x.name)+': '+esc(x.error);
         }).join('<br>');
       }catch(e){status.textContent='No se pudo aplicar: '+e.message;}
       finally{setBusy(otherProfilesButton,false);}

@@ -449,6 +449,39 @@ function languageList(value, allowed) {
   return [...new Set(value.map(String).filter(name => allowed.has(name)))].slice(0, 8);
 }
 
+// Ajustes recomendados de la app Nuvio (09-dic-2026). Sólo se indican los ajustes que el wizard cambia;
+// mergeNuvioSettings conserva todo lo demás que el usuario ya tenía.
+const NUVIO_INSTANT_DEBRID = ['torbox', 'premiumize'];
+function nuvioSettingsPatch(options) {
+  if (!options.nuvioSettings) return null;
+  const on = () => ({ type: 'boolean', value: true });
+  const text = value => ({ type: 'string', value: String(value) });
+  const tmdbFlags = names => Object.fromEntries(names.map(name => [name, on()]));
+  const tv = {
+    // Respeta el orden de complementos que arma el wizard y usa AIOMetadata para las fichas.
+    layout_settings: { follow_addons_order: on(), prefer_external_meta_addon_detail: on() },
+    tmdb_settings: tmdbFlags(['tmdb_enabled', 'tmdb_modern_home_enabled', 'tmdb_enrich_continue_watching', 'tmdb_use_artwork',
+      'tmdb_use_basic_info', 'tmdb_use_details', 'tmdb_use_release_dates', 'tmdb_use_credits', 'tmdb_use_productions',
+      'tmdb_use_networks', 'tmdb_use_episodes', 'tmdb_use_trailers', 'tmdb_use_more_like_this', 'tmdb_use_collections'])
+  };
+  const mobile = {};
+  // En el teléfono, Nuvio necesita una clave de TMDB propia para estos datos.
+  if (options.tmdbKey) {
+    mobile.tmdb_settings = { tmdb_api_key: text(options.tmdbKey), ...tmdbFlags(['tmdb_enabled', 'tmdb_use_artwork', 'tmdb_use_basic_info',
+      'tmdb_use_details', 'tmdb_use_credits', 'tmdb_use_trailers']) };
+  }
+  // «Debrid instantáneo»: Nuvio también resuelve los videos directo con TorBox o Premiumize.
+  const instant = options.nuvioInstantDebrid ? (options.debrids || []).filter(d => NUVIO_INSTANT_DEBRID.includes(d.service) && d.key) : [];
+  if (instant.length) {
+    const debrid = { debrid_enabled: on(), preferred_resolver_provider_id: text(instant[0].service) };
+    for (const d of instant) debrid[d.service + '_api_key'] = text(d.key);
+    tv.debrid_settings = debrid;
+    mobile.debrid_settings = deepCloneSettings(debrid);
+  }
+  return { tv, mobile, instantDebrid: instant.map(d => d.service) };
+}
+function deepCloneSettings(value) { return JSON.parse(JSON.stringify(value)); }
+
 function normalizeOptions(body) {
   const noDebrid = body.noDebrid === true;
   const supported = new Set(['torbox', 'realdebrid', 'premiumize', 'alldebrid', 'debridlink', 'easydebrid', 'offcloud', 'debrider']);
@@ -524,6 +557,9 @@ function normalizeOptions(body) {
     anime: body.anime === true,
     nuvioCollections: body.nuvioCollections !== false,
     nuvioCollectionLayout: normalizeCollectionLayout(body.nuvioCollectionLayout),
+    nuvioSettings: body.nuvioSettings !== false,
+    nuvioInstantDebrid: body.nuvioInstantDebrid !== false,
+    nuvioPinCollections: body.nuvioPinCollections === true,
     stores: noDebrid ? false : body.stores !== false,
     trailers: body.trailers !== false,
     subtitles: body.subtitles !== false,
@@ -564,5 +600,5 @@ function configChangePaths(before, after, prefix = '', out = []) {
 
 export {
   addonPlan, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
-  isWatchlyAddon, normalizeOptions
+  isWatchlyAddon, normalizeOptions, nuvioSettingsPatch
 };

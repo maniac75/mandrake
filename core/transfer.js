@@ -4,7 +4,7 @@ import { FACTORY_KEYS, PRESET_URL, isOwnAioBase, logError } from './config.js';
 import {
   accountOwnsBackup, addonSummary, backupCollection, backupLabel, buildNuvioCollections, collectionFingerprint,
   deepClone, fetchJson, fingerprintMatches, getAddonCollection, hashText, nuvioUrlKey, pullNuvioCollections,
-  pushNuvioCollections, readBackup, resolveStremioAuth, setAddonCollection, uniqueNuvioAddons
+  pullNuvioSettings, pushNuvioCollections, pushNuvioSettings, readBackup, resolveStremioAuth, setAddonCollection, uniqueNuvioAddons
 } from './accounts.js';
 import { basicAuth, buildAioConfig, parseAioManifest } from './aiostreams.js';
 import { presetAddon, validateMetadataOptions } from './services.js';
@@ -391,6 +391,7 @@ async function handleNuvioApplyProfiles(body) {
   const source = await getAddonCollection(auth);
   if (!findAioAddon(source)) throw new Error('Este perfil todavía no tiene AIOStreams. Configúralo primero con el wizard.');
   const sourceCollections = body.includeCollections === false ? null : await pullNuvioCollections(auth);
+  const sourceSettings = body.includeCollections === false ? null : await pullNuvioSettings(auth);
   const urls = list => uniqueNuvioAddons(list).map(a => String(a.transportUrl || ''));
   const results = [];
   for (const profileId of targets) {
@@ -400,7 +401,8 @@ async function handleNuvioApplyProfiles(body) {
     try {
       current = await getAddonCollection(target);
       const previousCollections = await pullNuvioCollections(target);
-      const backupId = await backupCollection(target.identity, current, null, { nuvioCollections: previousCollections });
+      const previousSettings = await pullNuvioSettings(target);
+      const backupId = await backupCollection(target.identity, current, null, { nuvioCollections: previousCollections, nuvioSettings: previousSettings });
       await setAddonCollection(target, source);
       const after = await getAddonCollection(target);
       if (JSON.stringify(urls(after)) !== JSON.stringify(urls(source))) {
@@ -412,8 +414,14 @@ async function handleNuvioApplyProfiles(body) {
         try { await pushNuvioCollections(target, sourceCollections); collections = true; }
         catch (error) { logError('Colecciones en perfil', profileId, error); }
       }
+      let settings = false;
+      // Los ajustes de la app se copian sólo si el respaldo del perfil alcanzó a guardar los anteriores.
+      if (sourceSettings && previousSettings) {
+        try { settings = (await pushNuvioSettings(target, sourceSettings)).length > 0; }
+        catch (error) { logError('Ajustes en perfil', profileId, error); }
+      }
       const backup = await readBackup(backupId);
-      results.push({ profileId, name, ok: true, backupId, backupLabel: backupLabel(backup), total: after.length, collections });
+      results.push({ profileId, name, ok: true, backupId, backupLabel: backupLabel(backup), total: after.length, collections, settings });
     } catch (error) {
       results.push({ profileId, name, ok: false, error: String(error?.message || error).slice(0, 200) });
     }
@@ -433,7 +441,12 @@ async function handleRestore(body) {
     try { await pushNuvioCollections(auth, backup.nuvioCollections); collectionsRestored = true; }
     catch (error) { logError('No se restauraron las colecciones Nuvio:', error); }
   }
-  return { ok: true, restored: backup.addons.length, createdAt: backup.createdAt, collectionsRestored,
+  let settingsRestored = false;
+  if (auth.platform === 'nuvio' && backup.nuvioSettings && typeof backup.nuvioSettings === 'object') {
+    try { settingsRestored = (await pushNuvioSettings(auth, backup.nuvioSettings)).length > 0; }
+    catch (error) { logError('No se restauraron los ajustes Nuvio:', error); }
+  }
+  return { ok: true, restored: backup.addons.length, createdAt: backup.createdAt, collectionsRestored, settingsRestored,
     aioConfig: backup.aioSnapshot?.config || null,
     aioHost: backup.aioSnapshot?.host || null };
 }
