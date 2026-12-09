@@ -67,6 +67,7 @@ Falta la sesión de Stremio para Watchly	The Stremio session for Watchly is miss
 Watchly no devolvió una URL de instalación	Watchly did not return an install URL
 El manifiesto de Watchly no es válido	The Watchly manifest is not valid
 El respaldo ya no corresponde a esta cuenta o su colección cambió	The backup no longer matches this account, or its add-on list changed
+Tus complementos cambiaron desde el respaldo. Creando uno nuevo antes de revisar…	Your add-ons changed since the backup. Creating a new one before reviewing…
 Para actualizar el AIOStreams existente, adjunta su exportación JSON en el respaldo o elige instalar uno nuevo.	To update the existing AIOStreams, attach its JSON export in the backup or choose to install a new one.
 La instancia no devolvió la configuración	The instance did not return the configuration
 No pude leer la configuración del AIOStreams instalado	Could not read the configuration of the installed AIOStreams

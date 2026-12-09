@@ -447,7 +447,26 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
   try{
     if(!await checkEnteredKeys(3)||!await checkEnteredKeys(4))throw new Error('Corrige las claves marcadas antes de revisar el plan.');
     c.preparedBackupId=preparedBackupId;
-    var d=await post('/api/analyze',c);
+    var d;
+    try{d=await post('/api/analyze',c);}
+    catch(stale){
+      // 09-dic-2026: si la lista de complementos cambió desde el respaldo (por ejemplo, se editó en la app
+      // mientras el wizard estaba abierto), se crea un respaldo nuevo y se revisa otra vez, una sola vez.
+      if(!/ya no corresponde a esta cuenta/.test(String(stale&&stale.message||'')))throw stale;
+      setBusy(btn,false);
+      box.className='result note show';
+      box.textContent='Tus complementos cambiaron desde el respaldo. Creando uno nuevo antes de revisar…';
+      var renewed=false;
+      setBusy(btn,true,'Respaldando…');
+      try{renewed=await runBackup(document.getElementById('backupBtn'),true);}catch(_){renewed=false;}
+      setBusy(btn,false);
+      if(!renewed||!backupReady||!preparedBackupId)throw stale;
+      maxWizardStep=5;showWizardStep(5);
+      box.className='result note';box.textContent='';
+      setBusy(btn,true,'Revisando…');
+      c=collect();c.preparedBackupId=preparedBackupId;
+      d=await post('/api/analyze',c);
+    }
     var summary=['Complementos actuales: '+d.count];
     var downNow=Array.from(document.querySelectorAll('input[data-down]')).map(function(i){var b=i.closest('.check').querySelector('label b');return b?b.textContent:i.value;});
     healthUnchecked=healthUnchecked.filter(function(x){return downNow.indexOf(x)>=0;});
