@@ -89,9 +89,9 @@ async function serveSite(request, env, url) {
 }
 
 // Contador público de instalaciones exitosas (09-dic-2026). Sólo un número en KV (STATS), sin datos de nadie.
-// Parte de 100: las instalaciones de antes de este contador (cuando el wizard se alojaba en el PC de maniac75
+// Parte de 139 (decisión de maniac75): las instalaciones de antes de este contador (cuando se alojaba en su PC
 // y en la dirección anterior), que no quedaron registradas con exactitud.
-const INSTALLS_BASE = 100;
+const INSTALLS_BASE = 139;
 const INSTALLS_KEY = 'installs';
 async function readInstalls(env) {
   if (!env.STATS) return null;

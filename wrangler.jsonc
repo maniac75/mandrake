@@ -17,8 +17,8 @@
     { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
     { "name": "KEY_LIMITER", "namespace_id": "1003", "simple": { "limit": 40, "period": 60 } }
   ],
-  // Contador público de instalaciones (v0.53.0). Crear con: npx wrangler kv namespace create STATS
-  "kv_namespaces": [{ "binding": "STATS", "id": "PENDIENTE" }],
+  // Contador público de instalaciones (v0.53.0), espacio KV de la cuenta Mandrake.
+  "kv_namespaces": [{ "binding": "STATS", "id": "f497157aa3eb4123bc7a74cc41785e74" }],
   "observability": { "enabled": true }
   // Secreto requerido:  npx wrangler secret put BACKUP_KEY   (32 bytes en base64)
 }
