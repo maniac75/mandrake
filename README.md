@@ -2,7 +2,7 @@
 
 A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account, take a verified backup, pick add-ons, review every change, then apply. Built for Spanish-speaking users (UI in Spanish and English).
 
-**Live:** <https://mandrake.maniac75.com> · **Beginner guide (ES):** <https://mandrake.maniac75.com/guia.html> · **More by maniac75:** <https://maniac75.com>
+**Live:** <https://mandrake.maniac75.com> · **Beginner guide (ES):** <https://mandrake.maniac75.com/guia> · **More by maniac75:** <https://maniac75.com>
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/maniac75)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-support-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/maniac75)
@@ -36,7 +36,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 - **Nuvio collections your way:** choose which home collections and folders to install, and in what order.
 - **Simkl and MyAnimeList (optional):** your lists as home rows in AIOMetadata, like Trakt. AIOMetadata also marks on them what you finish watching in Stremio and adds what you put in your Stremio library to "Plan to watch" (can be turned off).
 - **Trakt (optional):** one-click Trakt connect for your Stremio account (auto-detected), plus Trakt Up Next and Watchlist rows in AIOMetadata with a validated Token ID.
-- **Beginner's guide** in [English](https://mandrake.maniac75.com/guide.html) and [Spanish](https://mandrake.maniac75.com/guia.html).
+- **Beginner's guide** in [English](https://mandrake.maniac75.com/guide) and [Spanish](https://mandrake.maniac75.com/guia).
 
 ## How it works
 
@@ -87,7 +87,7 @@ If the wizard saved you time, you can support it on [Ko-fi](https://ko-fi.com/ma
 
 Asistente paso a paso para configurar **Stremio** y **Nuvio**: conecta tu cuenta, crea un respaldo verificado, elige complementos, revisa los cambios y aplica. Proyecto **no oficial** y sin relación con Stremio ni Nuvio; no aloja ni enlaza contenido, sólo configura complementos de terceros en tu propia cuenta.
 
-- Úsalo en <https://mandrake.maniac75.com> o sigue la [guía para principiantes](https://mandrake.maniac75.com/guia.html).
+- Úsalo en <https://mandrake.maniac75.com> o sigue la [guía para principiantes](https://mandrake.maniac75.com/guia).
 - Tu contraseña no se guarda y el servidor no guarda nada: los respaldos quedan cifrados en tu navegador y vencen a los 30 días ([detalle](PRIVACY.md)).
 - Errores y sugerencias en [Issues](https://github.com/maniac75/mandrake/issues), sin pegar claves ni contraseñas.
 - ¿Te sirvió? Apóyalo en [Ko-fi](https://ko-fi.com/maniac75) o [GitHub Sponsors](https://github.com/sponsors/maniac75).

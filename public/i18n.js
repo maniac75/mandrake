@@ -1273,7 +1273,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     // de la página: se vuelven a dibujar al cambiarlo (05-dic-2026).
     if(typeof renderLanguageOrder==='function')renderLanguageOrder();
     scan(document.body);
-    document.querySelectorAll('.guideTopLink').forEach(function(a){a.href=locale==='en'?'/guide.html':'/guia.html';});
+    document.querySelectorAll('.guideTopLink').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
     if(typeof syncFloatingNext==='function')syncFloatingNext();
   }
   selector.addEventListener('change',function(){setLanguage(this.value);});
