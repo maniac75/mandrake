@@ -493,6 +493,7 @@ La app no confirmó el orden y los catálogos	The app did not confirm the order 
 Idioma de la página	Page language
 Volver al inicio	Back to start
 Guía de uso ↗	User guide ↗
+Novedades	What’s new
 ¿Primera vez? Lee la	First time? Read the
 guía de uso	user guide
 (5 minutos) para sacarle el máximo provecho.	(5 minutes) to get the most out of it.

@@ -1,0 +1,85 @@
+# Changelog
+
+What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
+
+## 0.53 — 9 Dec 2026
+- **0.53.2:** a "What's new" link next to the version, pointing to this changelog.
+- **0.53.1:** the guide is now called **User guide**. The page invites first-time users to read it, and the final screen links to it under "What's next?".
+- **0.53.0:** a public counter of successful installs under the title.
+
+## 0.52 — 9 Dec 2026
+- **Nuvio app settings:** the wizard sets up the profile's own settings: it follows the add-on order, uses AIOMetadata for detail pages and turns on TMDB data. With TorBox or Premiumize it also turns on Nuvio's **Instant Debrid**. Only those settings change; the previous ones go into the backup and come back on restore.
+- **Pin collections on top:** an option to show the Nuvio home collections before the add-on rows.
+
+## 0.51 — 3 to 9 Dec 2026
+- **0.51.16:** if your add-ons changed since the backup, the plan makes a new backup and checks again instead of stopping.
+- **0.51.14 – 0.51.15:** the guides got the same ES · EN switch as the wizard, links to more apps by maniac75, and catch up with recent changes.
+- **0.51.9 – 0.51.13:** new address, **mandrake.maniac75.com** (old addresses redirect), and the repository is now maniac75/mandrake.
+- **0.51.4 – 0.51.8:** AIOStreams is built on the current Tamtaro template, with a **result format picker and live preview**, 4K results before 1080p, and a **"Bring everything up to date"** button in Check & update.
+- **0.51.0 – 0.51.3:** the chosen Stremio profile is kept when applying, and the version is shown on the page. Internal reorganization with no visible change.
+
+## 0.50 — 2 Dec 2026
+- Full review: unused code removed, English gaps filled, more automated tests.
+- Copying to a profile replaces the AIOStreams, AIOMetadata or Watchly it already had instead of leaving two.
+
+## 0.49 — 2 Dec 2026
+- **Stremio Pro profiles:** set up one profile or all of them, and copy a whole setup or chosen add-ons to another profile.
+
+## 0.48 — 2 Dec 2026
+- **Check & update tells you if everything works:** a test search, key and Debrid expiry checks, Watchly, duplicates, AIOMetadata and Nuvio.
+- The service warning says which service is down.
+
+## 0.47 — 2 Dec 2026
+- Simkl and MyAnimeList lists fill themselves from Stremio.
+- Copying to Nuvio or Stremio in three guided steps.
+- Watchly uses your own TMDB key.
+
+## 0.44 – 0.46 — 1 Dec 2026
+- **New look:** paper, ink and red, with clearer menus and fields.
+- **Quick install:** language and Debrid on one screen, straight to the plan.
+- Spanish installs prefer the original audio, then the dub.
+- A green check or red cross on each key as you type.
+
+## 0.37 – 0.43 — 1 Dec 2026
+- **Simple mode by default:** one topic per screen, with instructions on each.
+- **Automatic test after setup**, and missing add-ons are retried and installed automatically.
+- Your choices (never your keys) survive a page reload.
+- Readable type: bigger text and shorter explanations.
+
+## 0.35 – 0.36 — 1 Dec 2026
+- Richer subtitles: SubSense with English fallback, optional SubDL and SubSource keys, and optional SubMaker.
+
+## 0.33 – 0.34 — 30 Nov 2026
+- **Check & update:** refreshes your add-ons and updates AIOStreams while keeping your keys.
+- New AIOStreams installs run on a stable instance, with your own TMDB key.
+
+## 0.31 – 0.32 — 29 Nov 2026
+- **Automatic backup** right after connecting your account.
+- A plain-language plan before applying: what is kept, added and removed.
+
+## 0.29 – 0.30 — 28 Nov 2026
+- **New name: Mandrake.** The old address redirects.
+
+## 0.26 – 0.28 — 24 to 26 Nov 2026
+- Choose and order Nuvio collections and folders.
+- Simkl and MyAnimeList lists in AIOMetadata.
+- Subtitle Sync tip (an external tool, linked at its author's request).
+
+## 0.24 – 0.25 — 19 to 21 Nov 2026
+- **Sign in with Stremio's official site** (no password typed into the wizard), with QR code and email as alternatives.
+
+## 0.19 – 0.23 — 19 Nov 2026
+- 9 content languages, Watchly with a Trakt guide, and home customization after installing.
+- One-click Trakt connect for Stremio, plus Trakt Up Next and Watchlist rows.
+- Key checks for Premiumize, AllDebrid, Debrid-Link, EasyDebrid, Offcloud, Debrider, RPDB and Easynews.
+- Optional "remember my keys" in this browser.
+
+## 0.14 – 0.18 — 15 to 16 Nov 2026
+- Runs on Cloudflare Workers; the server keeps no copy of your backups.
+- Nuvio home collections and apply to several Nuvio profiles.
+- Copy between Stremio and Nuvio.
+- "Check my setup" and a daily add-on monitor.
+- The language follows your browser (Spanish or English).
+
+## 0.13 — 15 Nov 2026
+- First public release.
