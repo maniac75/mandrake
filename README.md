@@ -71,7 +71,7 @@ Passwords are used once to sign in and never stored. The server stores nothing; 
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/maniac75/stremio-nuvio-wizard/issues). Please never paste passwords, auth keys, Debrid keys or add-on URLs that contain them.
+Bug reports and ideas are welcome in [Issues](https://github.com/maniac75/mandrake/issues). Please never paste passwords, auth keys, Debrid keys or add-on URLs that contain them.
 
 ## Support
 
@@ -89,7 +89,7 @@ Asistente paso a paso para configurar **Stremio** y **Nuvio**: conecta tu cuenta
 
 - Úsalo en <https://mandrake.maniac75.com> o sigue la [guía para principiantes](https://mandrake.maniac75.com/guia.html).
 - Tu contraseña no se guarda y el servidor no guarda nada: los respaldos quedan cifrados en tu navegador y vencen a los 30 días ([detalle](PRIVACY.md)).
-- Errores y sugerencias en [Issues](https://github.com/maniac75/stremio-nuvio-wizard/issues), sin pegar claves ni contraseñas.
+- Errores y sugerencias en [Issues](https://github.com/maniac75/mandrake/issues), sin pegar claves ni contraseñas.
 - ¿Te sirvió? Apóyalo en [Ko-fi](https://ko-fi.com/maniac75) o [GitHub Sponsors](https://github.com/sponsors/maniac75).
 - Más proyectos de maniac75: <https://maniac75.com/es/>.
 
