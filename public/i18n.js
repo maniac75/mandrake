@@ -1178,27 +1178,27 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^✓ Guardado\. Cierra y vuelve a abrir (Stremio|Nuvio) para ver el nuevo orden\. El respaldo previo quedó guardado en este navegador\.$/,'✓ Saved. Close and reopen $1 to see the new order. The previous backup was saved in this browser.'],
     [/^No se pudo guardar: ([\s\S]*)$/,function(m,a){return 'Could not save: '+translate(a);}]
   );
-  // Mensajes compuestos: traduce la parte variable con el mismo diccionario.
+  // Compound messages: translate the variable part with the same dictionary.
   patterns.unshift(
     [/^([\s\S]+) Si la sesión guardada venció, vuelve a conectar la cuenta\.$/,function(m,a){return translate(a)+' If the saved session expired, connect the account again.';}],
     [/^No se pudo conectar: ([\s\S]+)$/,function(m,a){return 'Could not connect: '+translate(a);}]
   );
-  // Traduce un texto completo (diccionario exacto o patrón). Devuelve undefined si no hay traducción.
+  // Translates a full text (exact dictionary or pattern). Returns undefined if there's no translation.
   function translateWhole(core){
     var value=exact.get(core);
     if(value!==undefined)return value;
-    // Mensajes del servidor a los que la página les agrega el punto final.
+    // Server messages to which the page appends a final period.
     if(core.slice(-1)==='.'&&(value=exact.get(core.slice(0,-1)))!==undefined)return value+'.';
     for(var i=0;i<patterns.length;i++){
       if(patterns[i][0].test(core))return core.replace(patterns[i][0],patterns[i][1]);
     }
-    // Mensajes de estado con prefijo ✓/✗/ⓘ: traducir el resto y conservar el símbolo.
+    // Status messages prefixed with ✓/✗/ⓘ: translate the rest and keep the symbol.
     var mark=core.indexOf('\n')<0&&core.match(/^([✓✗ⓘ⚠]\uFE0F? )([\s\S]+)$/);
     if(mark){var rest=translate(mark[2]);if(rest!==mark[2])return mark[1]+rest;}
     return undefined;
   }
-  // Textos compuestos (varias líneas o varias frases en un mismo nodo): se traduce por partes,
-  // probando primero el tramo más largo, para que una frase suelta sin traducción no deje todo en español.
+  // Compound texts (several lines or sentences in one node): translated piece by piece,
+  // trying the longest span first, so one untranslated sentence doesn't leave everything in Spanish.
   function translateParts(core){
     if(core.indexOf('\n')>=0){
       var lines=core.split('\n'),changed=false;
@@ -1206,7 +1206,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
       return changed?out.join('\n'):undefined;
     }
     var parts=core.match(/[^.!?…]+[.!?…]+(?:\s+|$)|[^.!?…]+$/g);
-    // Si el corte no reconstruye el texto exacto (URLs, abreviaturas), no se toca.
+    // If the split doesn't rebuild the exact text (URLs, abbreviations), leave it alone.
     if(!parts||parts.length<2||parts.length>12||parts.join('')!==core)return undefined;
     var result='',any=false,i=0;
     while(i<parts.length){
@@ -1265,13 +1265,13 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
   var originalConfirm=window.confirm.bind(window), originalAlert=window.alert.bind(window);
   window.confirm=function(message){return originalConfirm(locale==='en'?translate(message):message);};
   window.alert=function(message){return originalAlert(locale==='en'?translate(message):message);};
-  // Idioma inicial: el elegido antes; si no hay, el del navegador (español → ES, cualquier otro → EN).
+  // Initial language: the one chosen before; otherwise the browser's (Spanish → ES, anything else → EN).
   var browserLangs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(x){return String(x||'').toLowerCase();});
   var stored=null;
   try{stored=localStorage.getItem('stremio-wizard-ui-language');}catch(_){}
   locale=stored==='en'||stored==='es'?stored:(browserLangs.some(function(x){return x.indexOf('es')===0;})?'es':'en');
   selector.value=locale;
-  // Idioma del contenido (paso 3): sigue al de la página mientras el usuario no lo cambie a mano.
+  // Content language (step 3): follows the page's until the user changes it by hand.
   var contentLanguage=document.getElementById('language'), contentLanguageTouched=window.contentLanguageRestored===true;
   if(contentLanguage)contentLanguage.addEventListener('change',function(e){if(e.isTrusted)contentLanguageTouched=true;});
   function syncContentLanguage(){
@@ -1280,16 +1280,16 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     var want=locale==='en'?'en':(spain?'es-ES':'es-MX');
     if(contentLanguage.value===want)return;
     contentLanguage.value=want;
-    // Avisa a app.js para que el orden de audio y subtítulos siga al idioma. Antes dependía de un
-    // temporizador que podía dispararse antes de que este archivo terminara de cargar.
+    // Notifies app.js so the audio and subtitle order follows the language. It used to rely on a
+    // timer that could fire before this file finished loading.
     contentLanguage.dispatchEvent(new Event('change'));
   }
   function setLanguage(next){
     locale=next==='en'?'en':'es';document.documentElement.lang=locale;
     syncContentLanguage();
     try{localStorage.setItem('stremio-wizard-ui-language',locale);}catch(_){}
-    // Los nombres de idioma de las listas de audio y subtítulos se arman en app.js según el idioma
-    // de la página: se vuelven a dibujar al cambiarlo (05-dic-2026).
+    // Language names in the audio and subtitle lists are built in app.js according to the page
+    // language: they're redrawn when it changes (2026-12-05).
     if(typeof renderLanguageOrder==='function')renderLanguageOrder();
     scan(document.body);
     document.querySelectorAll('.guideTopLink:not(.appsTopLink),.guideLink').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});

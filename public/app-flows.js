@@ -1,5 +1,5 @@
-// Mandrake · funciones de respaldo, copia entre perfiles y entre Stremio y Nuvio, y «Revisar y actualizar».
-// Sólo declara funciones: el estado y los eventos están en app.js, que se carga después de estos archivos.
+// Mandrake · backup, copying between profiles and between Stremio and Nuvio, and «Revisar y actualizar».
+// Only declares functions: state and events live in app.js, which loads after these files.
 function addonHost(u){try{return new URL(String(u).replace(/^stremio:\/\//,'https://')).host;}catch(_){return '';}}
 function syncKeepCount(){
   var el=document.getElementById('keepCount');if(!el)return;
@@ -13,10 +13,10 @@ function startAutoBackup(){
   var gen=authGeneration;
   say('Creando el respaldo de seguridad de tus complementos…');
   autoBackupPromise=runBackup(document.getElementById('backupBtn'),true).then(function(ok){
-    if(gen!==authGeneration)return false; // la cuenta cambió: no pisar el estado de la cuenta nueva
+    if(gen!==authGeneration)return false; // the account changed: don't overwrite the new account's state
     if(ok){
       say('✓ Respaldo de seguridad creado y verificado.');
-      // Copia propia opcional: el botón original queda en el paso 2, que ahora casi nadie ve.
+      // Optional own copy: the original button stays in step 2, which hardly anyone sees now.
       var dl=document.createElement('button');
       dl.type='button';dl.className='linkButton';dl.textContent='Descargar copia JSON';
       dl.addEventListener('click',function(){var j=document.getElementById('downloadJsonBackup');if(j)j.click();});
@@ -42,7 +42,7 @@ async function runBackup(btn,auto){
     var mode=document.getElementById('aioInstallMode').value;
     var gen=authGeneration;
     var d=await post('/api/backup',Object.assign({},authPayload(),{aioConfig:aioConfig}));
-    if(gen!==authGeneration)return false; // la cuenta o el perfil cambió mientras se respaldaba
+    if(gen!==authGeneration)return false; // the account or profile changed during the backup
     if(!d.verified)throw new Error('El servidor no confirmó la verificación');
     var partial=false;
     preparedBackupId=partial?'':d.backupId;
@@ -111,7 +111,7 @@ async function runBackup(btn,auto){
     return false;
   }finally{setBusy(btn,false);}
 }
-// ---- Copiar a otros perfiles de Stremio ----
+// ---- Copy to other Stremio profiles ----
 function otherProfiles(){return stremioProfilesList.filter(function(p){return p.id!==currentProfileId;});}
 function lockedHint(p){return p&&p.canManageAddons===false?' En Stremio, «'+p.name+'» no tiene permiso para administrar complementos: si el problema sigue, actívalo en los perfiles de Stremio (desde la cuenta principal) y vuelve a intentarlo.':'';}
 function afterInstallProfiles(box){
@@ -238,8 +238,8 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
   var panel=document.createElement('div');
   panel.className='note';
   panel.style.marginTop='18px';
-  // Rediseño 02-dic-2026 (pedido del autor: no se entendía qué hacer ni qué botón apretar): tres pasos numerados,
-  // un solo botón principal a la vez y, al terminar, «Listo» con botón para cerrar.
+  // Redesign 2026-12-02 (author's request: it wasn't clear what to do or which button to press): three numbered steps,
+  // one main button at a time and, when finished, «Listo» with a close button.
   panel.className='copyFlow';
   panel.innerHTML='<h3>Copiar a '+targetName+'</h3>'+
     '<p class="small">'+sourceName+' no se modifica. Antes de cambiar '+targetName+', el wizard la respalda.'+
@@ -389,11 +389,11 @@ async function leaveAccountStep(btn){
   if(!connected)return;
   if(!backupReady&&autoBackupPromise){setBusy(btn,true,'Terminando el respaldo…');try{await autoBackupPromise;}finally{setBusy(btn,false);}}
   if(backupReady){advanceWizardStep(3);return;}
-  // Si el respaldo automático falló, el paso 2 muestra el motivo y el botón para reintentar.
+  // If the automatic backup failed, step 2 shows the reason and the retry button.
   advanceWizardStep(2);
 }
-// Revisar mi configuración: detecta complementos caídos o retirados y permite quitarlos con respaldo.
-// ---- «Revisar y actualizar» ampliado (02-dic-2026): ¿está todo funcionando? ----
+// Review my setup: detects down or retired addons and lets the user remove them with a backup.
+// ---- Extended «Revisar y actualizar» (2026-12-02): is everything working? ----
 function reviewLine(mark,html){return '<div class="reviewLine">'+mark+' '+html+'</div>';}
 function reviewDate(iso){
   var dt=new Date(iso);if(!isFinite(dt))return '';

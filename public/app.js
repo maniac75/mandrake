@@ -1,5 +1,5 @@
-// Mandrake · estado de la página y cableado de eventos. Las funciones están en app-base.js, app-flows.js y app-extras.js,
-// que index.html carga antes que este archivo.
+// Mandrake · page state and event wiring. Functions live in app-base.js, app-flows.js and app-extras.js,
+// which index.html loads before this file.
 syncDocumentTitle();
 window.addEventListener('pageshow',syncDocumentTitle);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncDocumentTitle();});
@@ -19,7 +19,7 @@ var rememberedStorageKey = 'stremio-wizard-account-v1';
 var restoringRemembered = false;
 var currentWizardStep = 1;
 var currentPage=1,pendingPage=0,lastPagedStep=0;
-// Declarado aquí porque showWizardStep se llama al iniciar, antes de llegar al final del archivo.
+// Declared here because showWizardStep is called at startup, before the end of the file is reached.
 var viewedScreens={},SCREEN_NAMES={'1':'account','2':'backup','3.1':'preferences','3.2':'debrid','4.1':'subtitles','4.2':'metadata','4.3':'tracking','4.4':'extras','5':'review'};
 var FINAL_STEP_LABEL={3:'Continuar a complementos →',4:'Continuar a revisión →'};
 var maxWizardStep = 1;
@@ -49,17 +49,17 @@ var serviceApiLinks = {
 };
 var freeStandaloneAddons = new Set(['torrentsdb','cometa','animes']);
 var nuvioToken='';
-// Perfiles de Stremio Pro (02-dic-2026): el perfil elegido viaja en cada solicitud; el PIN sólo queda en la memoria de la página.
+// Stremio Pro profiles (2026-12-02): the chosen profile travels with each request; the PIN stays only in the page's memory.
 var stremioProfilesList=[],currentProfileId='',profileMode='one',profilePins={},profileError='';
-// Mientras la cuenta está conectada se usan las credenciales con las que se conectó, no lo que haya en los campos:
-// están ocultos y el autocompletado del navegador puede cambiarlos o vaciarlos sin que el usuario haga nada.
+// While the account is connected, the credentials it connected with are used, not whatever is in the fields:
+// they're hidden and browser autofill can change or clear them without the user doing anything.
 var sessionCreds=null;
 document.getElementById('stremioProfileSel').addEventListener('change',function(){
   syncProfilePick();
-  // Sin PIN que escribir no hay nada que confirmar: se cambia de perfil de inmediato.
+  // With no PIN to type there's nothing to confirm: switch profile immediately.
   if(profileChangePending()&&!document.querySelector('.profilePinInput'))document.getElementById('profileApplyBtn').click();
 });
-// Mientras el perfil elegido no sea el conectado, las acciones no parten: actuarían sobre el perfil anterior.
+// While the chosen profile isn't the connected one, actions don't start: they'd act on the previous profile.
 ['quickInstallBtn','nextAccount','checkSetupBtn','profileCopyBtn'].forEach(function(id){
   document.getElementById(id).addEventListener('click',function(e){
     if(!profileChangePending())return;
@@ -148,17 +148,17 @@ var TOKEN_INPUTS={trakttoken:'traktTokenKey',simkltoken:'simklTokenKey',maltoken
   });
   input.addEventListener('blur',function(){if(input.value.trim())validateKeyInput(input,service);});
 });
-// ---- Inicio de sesión con el enlace oficial de Stremio ----
-// En Stremio el método principal es «Entrar con Stremio»; correo y contraseña quedan como alternativa.
+// ---- Sign-in with Stremio's official link ----
+// On Stremio the main method is «Entrar con Stremio»; email and password remain as an alternative.
 var passwordLoginMode=false;
 document.getElementById('showPasswordLogin').addEventListener('click',function(){
   passwordLoginMode=!passwordLoginMode;syncPasswordLogin();
   if(passwordLoginMode)document.getElementById('email').focus();
 });
-// Inicio con el sitio de Stremio: vuelve a esta página con la AuthKey en el fragmento (#…),
-// que nunca llega al servidor; se borra de la barra de direcciones al leerla.
+// Sign-in via Stremio's site: returns to this page with the AuthKey in the fragment (#…),
+// which never reaches the server; it's removed from the address bar once read.
 var STREMIO_RETURN='#stremio-login';
-// Stremio no siempre entrega el correo en las sesiones aprobadas desde su sitio.
+// Stremio doesn't always provide the email for sessions approved from its site.
 var viaStremioSite=false;
 document.getElementById('stremioLoginBtn').addEventListener('click',function(){
   try{sessionStorage.setItem('wizard-stremio-login',JSON.stringify({remember:document.getElementById('rememberAccount').checked}));}catch(_){}
@@ -166,7 +166,7 @@ document.getElementById('stremioLoginBtn').addEventListener('click',function(){
   location.href='https://www.stremio.com/login?appName='+encodeURIComponent('Mandrake')+'&appCallback='+encodeURIComponent(callback);
 });
 var stremioLinkTimer=null;
-// Safari pausa los temporizadores en segundo plano: al volver a la pestaña, revisar de inmediato.
+// Safari pauses background timers: when returning to the tab, check immediately.
 var stremioLinkCheckNow=null;
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&stremioLinkCheckNow)stremioLinkCheckNow();});
 document.getElementById('stremioLinkBtn').addEventListener('click',async function(){
@@ -174,7 +174,7 @@ document.getElementById('stremioLinkBtn').addEventListener('click',async functio
   stopStremioLink();
   setBusy(btn,true,'Creando enlace…');
   try{
-    // Directo desde el navegador al servicio oficial de Stremio (permite CORS); el wizard no interviene.
+    // Straight from the browser to Stremio's official service (CORS allowed); the wizard isn't involved.
     var created=await (await fetch('https://link.stremio.com/api/v2/create?type=Create',{referrerPolicy:'no-referrer'})).json();
     var cr=created&&created.result;
     if(!cr||!cr.success||!/^[A-Za-z0-9]{3,12}$/.test(String(cr.code||'')))throw new Error('Stremio no entregó un enlace. Prueba con correo y contraseña.');
@@ -253,7 +253,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     }
     box.className='result note';
     box.textContent='';
-    // Si el servidor no pudo leer el correo de la cuenta, usa el que se escribió o se recordó.
+    // If the server couldn't read the account email, use the one typed or remembered.
     var typed=(document.getElementById('email').value||'').trim(),shown=d.account||'';
     if(!shown&&/^[^@\s]+@[^@\s]+$/.test(typed)){var at=typed.indexOf('@');shown=typed.slice(0,Math.min(2,Math.max(1,at-1)))+'•••'+typed.slice(at);}
     if(!shown&&viaStremioSite)shown='sesión iniciada en el sitio de Stremio';
@@ -281,7 +281,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
       restoringRemembered=false;
     }
     if(currentProfileId&&stremioProfilesList.length>1&&!(profileById(currentProfileId)||{}).isMaster){
-      // Falló el acceso al perfil (por ejemplo, PIN incorrecto): se vuelve al principal sin perder la sesión.
+      // Profile access failed (e.g. wrong PIN): go back to the main profile without losing the session.
       var failedId=currentProfileId,failedName=(profileById(currentProfileId)||{}).name||'';
       currentProfileId=masterProfile().id;profileMode='one';delete profilePins[failedId];
       profileError='No se pudo usar el perfil «'+failedName+'»: '+e.message+' Se volvió al perfil principal.';
@@ -293,8 +293,8 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     box.textContent=e.message+' Si la sesión guardada venció, vuelve a conectar la cuenta.';
   }finally{setBusy(btn,false);}
 });
-// Respaldo automático al conectar (29-nov-2026): un tercio de las visitas se iba en el paso 2.
-// El respaldo se crea solo; «Paso a paso» e «Instalación rápida» llevan directo a preferencias. El paso 2 queda para restaurar y opciones avanzadas.
+// Automatic backup on connect (2026-11-29): a third of visits dropped off at step 2.
+// The backup is created automatically; «Paso a paso» and «Instalación rápida» go straight to preferences. Step 2 remains for restore and advanced options.
 var autoBackupPromise=null,authGeneration=0;
 document.addEventListener('change',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('keepExisting'))syncKeepCount();});
 document.addEventListener('click',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('selectGroup'))setTimeout(syncKeepCount,0);});
@@ -402,8 +402,8 @@ document.querySelectorAll('.setupCard[data-step="3"], .setupCard[data-step="4"]'
 });
 ['email','password','authKey'].forEach(function(id){
   document.getElementById(id).addEventListener('input',function(){
-    // Conectado, estos campos están ocultos: un cambio aquí viene del autocompletado del navegador, no del usuario.
-    // Para usar otra cuenta está «Cambiar de cuenta».
+    // When connected these fields are hidden: a change here comes from browser autofill, not the user.
+    // To use another account there's «Cambiar de cuenta».
     if(connected)return;
     if(id!=='authKey')document.getElementById('authKey').value='';
   });
@@ -411,7 +411,7 @@ document.querySelectorAll('.setupCard[data-step="3"], .setupCard[data-step="4"]'
 var healthUnchecked=[];
 document.getElementById('reviewBtn').addEventListener('click',async function(){
   var btn=this,box=document.getElementById('analysisResult');
-  // Antes de armar el plan se comprueba qué servicios opcionales responden; los caídos se desmarcan y se avisa.
+  // Before building the plan, check which optional services respond; down ones are unchecked and the user is told.
   setBusy(btn,true,'Comprobando servicios…');
   healthUnchecked=healthUnchecked.concat(await refreshServiceHealth(9000)).filter(function(x,i,a){return a.indexOf(x)===i;});
   setBusy(btn,false);
@@ -420,8 +420,8 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
   previous.className='result note';
   previous.textContent='';
   if(!backupReady||!preparedBackupId){
-    // Tras aplicar una configuración el respaldo ya se usó: para volver a aplicar se crea uno nuevo aquí mismo,
-    // en vez de mandar al usuario a buscar el paso de respaldo.
+    // After applying a config the backup has been used: to apply again a new one is created right here,
+    // instead of sending the user to find the backup step.
     if(installationComplete&&lastRecovery&&!confirm('Vas a preparar una nueva aplicación y esta pantalla, con las credenciales de AIOStreams, se cerrará. ¿Ya las guardaste?'))return;
     box.className='result note show';
     box.textContent='Creando un respaldo nuevo antes de revisar…';
@@ -450,8 +450,8 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
     var d;
     try{d=await post('/api/analyze',c);}
     catch(stale){
-      // 09-dic-2026: si la lista de complementos cambió desde el respaldo (por ejemplo, se editó en la app
-      // mientras el wizard estaba abierto), se crea un respaldo nuevo y se revisa otra vez, una sola vez.
+      // 2026-12-09: if the addon list changed since the backup (e.g. it was edited in the app
+      // while the wizard was open), a new backup is created and it's reviewed again, only once.
       if(!/ya no corresponde a esta cuenta/.test(String(stale&&stale.message||'')))throw stale;
       setBusy(btn,false);
       box.className='result note show';
@@ -631,9 +631,9 @@ document.getElementById('configureBtn').addEventListener('click',async function(
   setBusy(btn,true,'Configurando…');
   document.getElementById('workHint').textContent='Aplicando cambios. No cierres esta pestaña.';
   try{
-    // Interruptor de prueba (?prueba=reintento): simula que los opcionales no respondieron, para ver el reintento automático.
+    // Test switch (?prueba=reintento): simulates optional addons not responding, to see the automatic retry.
     var d=await post('/api/configure',/[?&]prueba=reintento\b/.test(location.search)?Object.assign({},c,{simulateSkipped:true}):c);
-    // El borrador (sin claves) se conserva para que, al volver, las casillas sigan como se dejaron.
+    // The draft (without keys) is kept so that, on return, the checkboxes stay as they were left.
     saveDraft();trackView('done');
     lastConfigureOptions=c;
     lastBackupId=d.backupId;
@@ -712,7 +712,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var retryBtn=document.getElementById('retrySkippedBtn');
     if(retryBtn)retryBtn.addEventListener('click',retrySkipped);
     document.getElementById('setupTestBtn').addEventListener('click',runSetupTest);
-    // Si algo no respondió al aplicar, se termina de instalar solo antes de la prueba automática.
+    // If something didn't respond on apply, installation finishes automatically before the automatic test.
     if(d.skippedAddons&&d.skippedAddons.length)autoRetrySkipped().then(runSetupTest,runSetupTest);
     else runSetupTest();
 
@@ -724,7 +724,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       if(!confirm('¿Copiar la configuración de este perfil a '+targets.length+' perfil(es)? Sus complementos actuales se reemplazarán; cada uno queda respaldado antes del cambio.'))return;
       setBusy(otherProfilesButton,true,'Aplicando…');
       try{
-        // Un perfil por solicitud: Cloudflare limita las llamadas externas que puede hacer cada solicitud.
+        // One profile per request: Cloudflare limits the outbound calls each request can make.
         var all=[];
         for(var ti=0;ti<targets.length;ti++){
           status.textContent='Aplicando perfil '+(ti+1)+' de '+targets.length+'…';
@@ -754,7 +754,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       var storeButton=document.getElementById('storeAioCredentials');
       if(storeButton)storeButton.addEventListener('click',async function(){
         try{
-          // Chrome/Edge: abre el aviso nativo "¿Guardar contraseña?" del navegador.
+          // Chrome/Edge: opens the browser's native "Save password?" prompt.
           await navigator.credentials.store(new PasswordCredential({id:lastRecovery.uuid,password:lastRecovery.password,
             name:'AIOStreams'+(aioOrigin?' ('+new URL(aioOrigin).hostname+')':'')}));
           storeButton.textContent='Guardado en el navegador ✓';
@@ -775,7 +775,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       });
       var csvButton=document.getElementById('exportAioCsv');
       if(csvButton)csvButton.addEventListener('click',function(){
-        // Formato CSV de Chrome: lo importan Contraseñas de Apple, Chrome, Edge, 1Password y Bitwarden.
+        // Chrome CSV format: importable by Apple Passwords, Chrome, Edge, 1Password and Bitwarden.
         var cell=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';};
         var csv='name,url,username,password,note\r\n'+[
           'AIOStreams',aioOrigin||'',lastRecovery.uuid,lastRecovery.password,
@@ -885,8 +885,8 @@ document.getElementById('profileInput').addEventListener('change',async function
   }catch(e){alert('No se pudo importar: '+e.message);}
   finally{this.value='';}
 });
-// Instalación rápida: idioma y Debrid en una sola pantalla y luego el plan; lo demás queda con lo recomendado
-// (los valores del modo Simple, sin pedir TMDB). «Paso a paso» es el recorrido completo de siempre.
+// Quick install: language and Debrid on a single screen, then the plan; everything else uses the recommended
+// values (Simple mode's, without asking for TMDB). «Paso a paso» is the usual full walkthrough.
 var quickModeSaved=null;
 document.getElementById('quickExit').addEventListener('click',function(){setQuickMode(false);goToPage(1);});
 document.getElementById('quickInstallBtn').addEventListener('click',function(){setQuickMode(true);leaveAccountStep(this);});
@@ -957,7 +957,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     box.className='result note show '+(problems.length?'warn':'good');
     box.innerHTML=html;
     var refreshBtn=document.getElementById('refreshAddonsBtn');
-    // Actualiza los complementos marcados. Devuelve cuántos actualizó; lanza el error si falla.
+    // Updates the checked addons. Returns how many were updated; throws on failure.
     var runRefresh=async function(){
       var urls=Array.from(box.querySelectorAll('.refreshAddon:checked')).map(function(x){return x.value;});
       if(!urls.length)return 0;
@@ -1070,7 +1070,7 @@ document.getElementById('floatingNext').addEventListener('click',function(){
   var target=floatingAction();
   if(!target)return;
   if(target.disabled){
-    // Lleva al botón real y al primer campo vacío visible del paso.
+    // Scrolls to the real button and the step's first visible empty field.
     var card=target.closest('[data-step]');
     var empty=card&&Array.from(card.querySelectorAll('input:not([type=checkbox]):not([type=hidden]),select')).find(function(i){return i.getClientRects().length&&!i.value&&i.required;});
     (empty||target).scrollIntoView({behavior:'smooth',block:'center'});
@@ -1087,7 +1087,7 @@ document.addEventListener('change',function(){setTimeout(syncFloatingNext,0);});
 new MutationObserver(syncFloatingNext).observe(document.querySelector('.grid'),{
   subtree:true,attributes:true,attributeFilter:['hidden','disabled']
 });
-// ---- Idiomas de audio y subtítulos (avanzado) ----
+// ---- Audio and subtitle languages (advanced) ----
 var LANGUAGE_LABELS={
   'Latino':['Español latino','Latin American Spanish'],'Spanish':['Español (España)','Spanish (Spain)'],
   'English':['Inglés','English'],'Portuguese (Brazil)':['Portugués (Brasil)','Portuguese (Brazil)'],
@@ -1103,7 +1103,7 @@ var LANGUAGE_LABELS={
   'Telugu':['Telugu','Telugu'],'Malayalam':['Malayalam','Malayalam'],'Kannada':['Canarés','Kannada'],'Marathi':['Maratí','Marathi'],
   'Lithuanian':['Lituano','Lithuanian'],'Latvian':['Letón','Latvian'],'Estonian':['Estonio','Estonian']
 };
-// Igual que languageProfile() en el servidor.
+// Same as languageProfile() on the server.
 var LANGUAGE_DEFAULTS={
   'es-MX':{audio:['English','Latino','Spanish'],subtitle:['Latino','Spanish','English']},
   'es-ES':{audio:['English','Spanish'],subtitle:['Spanish','English']},
@@ -1137,14 +1137,14 @@ document.getElementById('resetLanguageOrder').addEventListener('click',function(
 });
 document.getElementById('language').addEventListener('change',function(){
   if(!languageOrderCustomized)resetLanguageOrder();
-  // Con un orden propio de audio y subtítulos, las listas no siguen al idioma: se avisa y se ofrece cambiarlas.
+  // With a custom audio and subtitle order, the lists don't follow the language: warn and offer to change them.
   document.getElementById('languageOrderNotice').hidden=!languageOrderCustomized;
 });
 document.getElementById('languageOrderUseNew').addEventListener('click',function(e){
   e.preventDefault();document.getElementById('resetLanguageOrder').click();
 });
 document.getElementById('uiLanguage').addEventListener('change',function(){setTimeout(function(){if(languageOrderCustomized)renderLanguageOrder();else resetLanguageOrder();},0);});
-// Selector de idioma como texto «ES · EN» (01-dic-2026): maneja el <select id="uiLanguage">, que queda oculto.
+// Language switcher as "ES · EN" text (2026-12-01): drives the hidden <select id="uiLanguage">.
 (function(){
   var sel=document.getElementById('uiLanguage'),btns=document.querySelectorAll('[data-ui-lang]');
   function mark(){btns.forEach(function(b){var on=b.dataset.uiLang===sel.value;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});}
@@ -1175,7 +1175,7 @@ document.addEventListener('input',function(e){
   customize.names[index][e.target.dataset.key]=e.target.value;
 });
 var traktPoll=null;
-// Al abrir la autorización, el wizard revisa solo cada 5 s durante 3 minutos.
+// Once the authorization is opened, the wizard checks on its own every 5 s for 3 minutes.
 document.addEventListener('click',function(e){
   if(!e.target.closest('#traktConnect'))return;
   var state=document.getElementById('traktState');
@@ -1234,7 +1234,7 @@ document.addEventListener('click',async function(e){
   }catch(err){result.textContent='No se pudo guardar: '+err.message;}
   finally{setBusy(btn,false);}
 });
-// ---- Punto de partida (configuraciones listas) ----
+// ---- Starting point (ready-made configs) ----
 var PRESET_HINTS={
   recommended:'Lo probado para la mayoría. Puedes ajustar cada opción después.',
   minimal:'Lo justo: AIOStreams, AIOMetadata y subtítulos, con pocas filas en el inicio.',
@@ -1242,9 +1242,9 @@ var PRESET_HINTS={
   http:'Sin torrents: sólo fuentes HTTP gratuitas. No necesitas Debrid y nadie ve tu IP, pero hay menos resultados.'
 };
 document.querySelectorAll('.presetBtn').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.dataset.preset);});});
-// Si el usuario sale del modo gratuito, «Solo HTTP» deja de aplicar.
+// If the user leaves free mode, «Solo HTTP» no longer applies.
 document.getElementById('withDebridBtn').addEventListener('click',function(){if(document.getElementById('startPreset').value==='http')markPreset('recommended');});
-// ---- Grupos de catálogos ----
+// ---- Catalog groups ----
 var CATALOG_GROUP_SIZE={trending:4,top10:19,streaming:20,genres:30,decades:12,studios:15,countries:26,themes:14,anime:10};
 document.getElementById('catalogGroups').addEventListener('change',function(){
   syncCatalogGroupsHint();
@@ -1252,7 +1252,7 @@ document.getElementById('catalogGroups').addEventListener('change',function(){
 });
 document.getElementById('kids').addEventListener('change',syncCatalogGroupsHint);
 document.getElementById('platform').addEventListener('change',syncCatalogGroupsHint);
-// ---- Restablecer la cuenta ----
+// ---- Reset the account ----
 document.getElementById('factoryBtn').addEventListener('click',async function(){
   if(!backupReady||!preparedBackupId)return;
   if(!confirm('¿Restablecer '+platformName()+' a los complementos oficiales? Se quitarán todos los demás, incluido AIOStreams. Tu respaldo permite volver atrás.'))return;
@@ -1270,11 +1270,11 @@ document.getElementById('factoryBtn').addEventListener('click',async function(){
   }catch(e){box.className='result note bad show';box.textContent='No se pudo restablecer: '+e.message;}
   finally{setBusy(btn,false);}
 });
-// ---- Recordar claves en este navegador (opcional) ----
-// Mismo cifrado que «Recordar cuenta»: AES-GCM con una llave no exportable guardada en IndexedDB.
+// ---- Remember keys in this browser (optional) ----
+// Same encryption as «Recordar cuenta»: AES-GCM with a non-exportable key stored in IndexedDB.
 var rememberedKeysStorage='stremio-wizard-keys-v1';
-// AIOStreams recordado (30-nov-2026): UUID, clave de edición y preferencias, cifrados con la clave no exportable
-// del navegador, para actualizarlo después sin escribir nada. Nunca se envían al servidor salvo al actualizar.
+// Remembered AIOStreams (2026-11-30): UUID, edit password and preferences, encrypted with the browser's
+// non-exportable key, to update it later without typing anything. Never sent to the server except when updating.
 var rememberedAioStorage='mandrake-aio-v1';
 document.getElementById('rememberKeys').addEventListener('change',function(){
   if(this.checked)saveRememberedKeys();
@@ -1286,7 +1286,7 @@ document.getElementById('forgetKeys').addEventListener('click',function(){
 initAccess();
 resetLanguageOrder();
 syncCatalogGroupsHint();
-// i18n.js se carga después y puede ajustar el idioma del contenido: se recalcula al terminar.
+// i18n.js loads afterwards and may adjust the content language: recompute when it finishes.
 setTimeout(function(){if(!languageOrderCustomized)resetLanguageOrder();},0);
 showWizardStep(1);
 addDebrid('torbox');
@@ -1296,7 +1296,7 @@ if((location.hash||'').indexOf(STREMIO_RETURN)===0)consumeStremioReturn();else r
 restoreRememberedKeys();
 health();
 refreshServiceHealth();
-// ---- Colecciones de Nuvio: elegir y ordenar ----
+// ---- Nuvio collections: choose and order ----
 var collectionLayout=null,collectionLayoutTouched=false,collectionCatalogLang='';
 document.getElementById('collectionLayoutFold').addEventListener('toggle',function(){if(this.open)loadCollectionCatalog();});
 document.getElementById('collectionLayoutList').addEventListener('change',function(e){
@@ -1323,14 +1323,14 @@ document.getElementById('language').addEventListener('change',function(){
 });
 if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEventListener('change',renderCollectionLayout);
 (function nameNews(){
-  // Novedad de la dirección propia (08-dic-2026; antes, del nombre Mandrake): visible hasta el 31-dic-2026; la ✕ la oculta en este navegador.
+  // Notice about the new own address (2026-12-08; previously, about the Mandrake name): visible until 2026-12-31; the ✕ hides it in this browser.
   var news=document.getElementById('newsCard'),NEWS_KEY='mandrake-news-domain-v1';
   var dismissed=false;try{dismissed=localStorage.getItem(NEWS_KEY)==='1';}catch(_){}
   if(news&&!dismissed&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2027-01-01T03:00:00Z')){
     news.hidden=false;
     document.getElementById('newsClose').addEventListener('click',function(){news.hidden=true;try{localStorage.setItem(NEWS_KEY,'1');}catch(_){}});
   }
-  // Respaldos anteriores a la mudanza: siguen en la dirección antigua hasta el 28-dic-2026.
+  // Backups from before the move: they remain at the old address until 2026-12-28.
   var legacy=document.getElementById('legacyBackupNote');
   if(legacy&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2026-12-29T03:00:00Z'))legacy.hidden=false;
 })();
@@ -1341,8 +1341,8 @@ if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEv
   sub.addEventListener('change',sync);sync();
   document.querySelectorAll('.selectGroup[data-group="subtitleAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
 })();
-// La clave de Gemini se pide junto a SubMaker (que la usa para traducir) y también en «Búsqueda con IA».
-// Es un solo dato: el campo de SubMaker es un espejo de #geminiKey, que es el que se valida y se envía.
+// The Gemini key is requested next to SubMaker (which uses it to translate) and also in «Búsqueda con IA».
+// It's a single value: the SubMaker field mirrors #geminiKey, which is the one validated and sent.
 (function(){
   var box=document.getElementById('subMaker'),wrap=document.getElementById('subMakerGemini');
   var mirror=document.getElementById('geminiKeySub'),main=document.getElementById('geminiKey');
@@ -1354,14 +1354,14 @@ if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEv
   mirror.addEventListener('input',function(){main.value=mirror.value;main.dispatchEvent(new Event('input'));});
   mirror.addEventListener('blur',function(){main.dispatchEvent(new Event('blur'));});
   main.addEventListener('input',function(){if(mirror.value!==main.value)mirror.value=main.value;});
-  // Copia también el color del texto y el ✓/✗ del campo (antes sólo el texto: en el espejo no se veía en verde).
+  // Also copies the field's text color and ✓/✗ (previously only the text: the mirror didn't show green).
   var copyStatus=function(){mirrorStatus.textContent=status.textContent;mirrorStatus.className=status.className;mirrorStatus.setAttribute('style',status.getAttribute('style')||'');
     if(main.dataset.keyCheck)mirror.dataset.keyCheck=main.dataset.keyCheck;else delete mirror.dataset.keyCheck;};
   if(window.MutationObserver){new MutationObserver(copyStatus).observe(status,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class','style']});
     new MutationObserver(copyStatus).observe(main,{attributes:true,attributeFilter:['data-key-check']});}
   copyStatus();
 })();
-// ---- Borrador: lo elegido (sin claves) se guarda en este navegador para no perderlo si la pestaña se recarga ----
+// ---- Draft: choices (without keys) are saved in this browser so they survive a tab reload ----
 var DRAFT_KEY='mandrake-draft',DRAFT_DAYS=7,draftTimer=0,draftLangTouched=false;
 ['change','click'].forEach(function(type){
   document.addEventListener(type,function(e){
@@ -1374,14 +1374,14 @@ var DRAFT_KEY='mandrake-draft',DRAFT_DAYS=7,draftTimer=0,draftLangTouched=false;
 });
 document.getElementById('draftReset').addEventListener('click',function(e){e.preventDefault();clearDraft();location.reload();});
 restoreDraft();
-// Reintentar lo que faltó: vuelve a pedir sólo los servicios que no respondieron al aplicar. Usa las opciones
-// y claves de esa aplicación, que siguen en memoria mientras la página esté abierta (el servidor no las guarda).
+// Retry what was missing: re-requests only the services that didn't respond on apply. Uses that apply's
+// options and keys, which stay in memory while the page is open (the server doesn't store them).
 var lastConfigureOptions=null,serviceHealth=null;
-// Salud de los servicios opcionales: si uno no responde, se avisa antes y no se deja elegir, en vez de fallar al aplicar.
+// Optional services health: if one doesn't respond, warn beforehand and don't allow choosing it, instead of failing on apply.
 var HEALTH_INPUTS={subsync:'#subSync',submaker:'#subMaker',watchly:'#watchly'};
 ['peerflix','cometa','animes','latinobrid','linkanol','jackettio','torrentsdb'].forEach(function(k){HEALTH_INPUTS[k]='.standaloneAddon[value="'+k+'"]';});
-// Prueba automática al terminar: el servidor pide una película conocida al AIOStreams y a un complemento de
-// subtítulos de la cuenta y devuelve sólo cuántos resultados hubo. No cambia nada.
+// Automatic test at the end: the server asks the AIOStreams and a subtitle addon on the account for a
+// well-known film and returns only how many results there were. Changes nothing.
 var setupTestRun=0;
 document.addEventListener('click',function(e){
   var el=e.target&&e.target.closest?e.target:null;if(!el)return;
@@ -1396,7 +1396,7 @@ document.addEventListener('click',function(e){
     else if(currentWizardStep===4){pendingPage='last';showWizardStep(3);}
   }
 },true);
-// Muestra un campo que quedó oculto (modo Simple, otra pantalla u otro paso), por ejemplo una clave rechazada.
+// Reveals a field that ended up hidden (Simple mode, another screen or step), e.g. a rejected key.
 document.getElementById('openSubKeys').addEventListener('click',function(e){e.preventDefault();var el=document.getElementById('subdlKey');revealField(el);document.getElementById('subsenseKeysFold').open=true;try{el.focus();}catch(_){}});
 document.getElementById('modeSimple').addEventListener('click',function(){setWizardMode('simple',true);});
 document.getElementById('modeCustom').addEventListener('click',function(){setWizardMode('custom',true);});

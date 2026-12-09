@@ -1,5 +1,5 @@
-// Mandrake · funciones de navegación, idiomas, personalización, claves recordadas, borrador, reintentos y pruebas.
-// Sólo declara funciones: el estado y los eventos están en app.js, que se carga después de estos archivos.
+// Mandrake · navigation, languages, customization, remembered keys, draft, retries and tests.
+// Only declares functions: state and events live in app.js, which loads after these files.
 function afterPreferences(){
   if(!isQuickMode()){advanceWizardStep(4);return;}
   advanceWizardStep(5);
@@ -19,10 +19,10 @@ function floatingAction(){
   }
   return id?document.getElementById(id):null;
 }
-// El botón real ya se ve en pantalla: no hace falta repetirlo flotando.
+// The real button is already on screen: no need for a floating copy.
 function targetOnScreen(target){
   var rects=target.getClientRects();if(!rects.length)return false;
-  // visualViewport descuenta las barras de Safari; basta con que asome parte del botón real.
+  // visualViewport excludes Safari's bars; it's enough for part of the real button to show.
   var r=rects[0],vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
   return r.bottom>0&&r.top<vh-40;
 }
@@ -69,8 +69,8 @@ function setLanguageOrder(audio,subtitle){
   if(!a.length&&!s.length){resetLanguageOrder();return;}
   var d=languageDefaults();
   languageOrder={audio:a.length?a:d.audio.slice(),subtitle:s.length?s:d.subtitle.slice()};
-  // Si lo recuperado es igual a lo de fábrica de su idioma, no es un orden propio: debe seguir
-  // al idioma principal cuando este cambie (05-dic-2026).
+  // If the restored value equals its language's default, it isn't a custom order: it must follow
+  // the main language when that changes (2026-12-05).
   var same=function(x,y){return x.length===y.length&&x.every(function(v,i){return v===y[i];});};
   languageOrderCustomized=!(same(languageOrder.audio,d.audio)&&same(languageOrder.subtitle,d.subtitle));
   renderLanguageOrder();
@@ -80,7 +80,7 @@ function languageOrderChanged(){
   renderLanguageOrder();
   if(backupReady)clearReview('Cambiaste los idiomas: revisa nuevamente el plan.');
 }
-// ---- Después de instalar: Watchly, Trakt y personalización del inicio ----
+// ---- After install: Watchly, Trakt and home customization ----
 function watchlyResultHtml(d){
   if(!d.watchly)return '';
   if(d.watchly.installed)return '<div class="note good"><b>Watchly instalado.</b> Tus filas de recomendaciones aparecerán en el inicio a medida que '+platformName()+' tenga historial. La primera carga puede tardar un par de minutos.</div>';
@@ -252,8 +252,8 @@ function forgetRememberedKeys(){
   document.getElementById('rememberKeysHint').textContent='Claves olvidadas en este navegador.';
   syncForgetKeys();
 }
-// Las claves recuperadas del navegador se comprueban igual que las escritas (pueden haber vencido o cambiado),
-// de a una para no saturar la validación.
+// Keys restored from the browser are checked just like typed ones (they may have expired or changed),
+// one at a time so as not to overload validation.
 async function validateRestoredKeys(){
   var list=Array.from(document.querySelectorAll('.debrid')).map(function(row){return [row.querySelector('.key'),row.querySelector('.service').value];});
   [['debridioKey','debridio'],['mdblistKey','mdblist'],['geminiKey','gemini'],['traktTokenKey','trakttoken'],['simklTokenKey','simkltoken'],['malTokenKey','maltoken'],['subdlKey','subdl'],['subsourceKey','subsource'],['tvdbKey','tvdb'],['rpdbKey','rpdb'],['tmdbKey','tmdb'],['tmdbToken','tmdbtoken']]
@@ -265,7 +265,7 @@ async function validateRestoredKeys(){
     if(service==='easynews'&&!input.closest('.debrid').querySelector('.secret').value)continue;
     try{
       var r=await validateKeyInput(input,service);
-      // Si el servicio o el límite de solicitudes no dejó comprobarla, se reintenta una vez un poco después.
+      // If the service or the rate limit prevented the check, retry once a bit later.
       if(r==='unknown'){await new Promise(function(ok){setTimeout(ok,4000);});input.dataset.checkedValue='';await validateKeyInput(input,service);}
     }catch(_){}
     await new Promise(function(ok){setTimeout(ok,250);});
@@ -323,7 +323,7 @@ async function loadCollectionCatalog(){
     var prev=collectionLayout;collectionCatalogLang=lang;
     var fresh=r.collections.map(function(c){return {id:c.id,title:c.title,requiresTmdb:c.requiresTmdb,on:true,
       folders:c.folders.map(function(f){return {id:f.id,title:f.title,on:true};})};});
-    if(prev){ // conservar selección y orden al cambiar de idioma
+    if(prev){ // keep selection and order when the language changes
       var byId={};fresh.forEach(function(c){byId[c.id]=c;});
       fresh=prev.map(function(p){var c=byId[p.id];if(!c)return null;c.on=p.on;
         var fon={};p.folders.forEach(function(f){fon[f.id]=f.on;});c.folders.forEach(function(f){if(f.id in fon)f.on=fon[f.id];});return c;}).filter(Boolean)
@@ -391,7 +391,7 @@ async function setupAioUpdate(d){
     var password=remembered?remembered.password:pass.value;
     if(!password){result.textContent='Escribe la clave de edición de AIOStreams.';pass.focus();return null;}
     var prefs=Object.assign({},remembered&&remembered.prefs?remembered.prefs:aioPrefsFromForm());
-    // Formato de resultados: el elegido aquí; sin elegir, el servidor conserva el que el AIOStreams ya tiene.
+    // Results format: the one chosen here; if none, the server keeps what the AIOStreams already has.
     var format=document.getElementById('aioUpdFormat').value;
     if(format)prefs.resultFormat=format;else delete prefs.resultFormat;
     return post('/api/aio-update',Object.assign({},authPayload(),{aioUuid:d.aioUuid,aioPassword:password,prefs:prefs,apply:apply,
@@ -415,7 +415,7 @@ async function setupAioUpdate(d){
     }catch(e){result.textContent=e.message;applyBtn.hidden=true;}
     finally{setBusy(previewBtn,false);}
   });
-  // Aplica la actualización. La usan el botón de este bloque y «Poner todo al día».
+  // Applies the update. Used by this block's button and «Poner todo al día».
   var applyNow=async function(){
     setBusy(applyBtn,true,'Actualizando…');
     try{
@@ -452,9 +452,9 @@ function restoreDraft(){
     var note=document.getElementById('draftNotice');if(note)note.hidden=false;
   }catch(_){clearDraft();}
 }
-// ---- Pantallas dentro de cada paso y modo Simple / Personalizado ----
-// Cada paso puede tener varias pantallas (section[data-page]). En modo Simple se ocultan las opciones
-// avanzadas ([data-adv]) y se saltan las pantallas avanzadas ([data-adv-page]); sus valores por defecto se aplican igual.
+// ---- Screens within each step and Simple / Custom mode ----
+// Each step can have several screens (section[data-page]). Simple mode hides the advanced
+// options ([data-adv]) and skips advanced screens ([data-adv-page]); their defaults still apply.
 function stepPages(step){
   var simple=document.body.classList.contains('simpleMode');
   return Array.from(document.querySelectorAll('section[data-step="'+step+'"][data-page]')).filter(function(sec){return !(simple&&sec.hasAttribute('data-adv-page'));});
@@ -465,7 +465,7 @@ function applyPages(){
   if(lastPagedStep!==step){currentPage=pendingPage==='last'?pages.length:1;lastPagedStep=step;}
   pendingPage=0;
   if(step===3&&document.body.classList.contains('quickMode')){
-    // Instalación rápida: las pantallas del paso se muestran juntas, con un solo botón hacia el plan.
+    // Quick install: the step's screens are shown together, with a single button to the plan.
     currentPage=pages.length;
     document.querySelectorAll('section[data-step="3"][data-page]').forEach(function(sec){sec.hidden=pages.indexOf(sec)<0;});
     var qnav=document.querySelector('.step-actions[data-step="3"]');
@@ -482,7 +482,7 @@ function applyPages(){
   }
   trackCurrentScreen();
 }
-// Pide al servidor que vuelva a consultar sólo lo que faltó. Devuelve {added, missing, total}.
+// Asks the server to re-query only what was missing. Returns {added, missing, total}.
 async function requestRetrySkipped(){
   var d=await post('/api/retry-skipped',Object.assign({},lastConfigureOptions,authPayload(),{simulateSkipped:false}));
   var total=document.getElementById('installedTotal');
@@ -506,7 +506,7 @@ function skippedNoteFailed(){
   document.getElementById('skippedIntro').textContent='Estos servicios no están respondiendo ahora. Lo demás quedó instalado y funciona. Puedes reintentar más tarde sin cerrar esta página: sólo se agregan los que faltan, con respaldo previo.';
   document.getElementById('retrySkippedBtn').hidden=false;
 }
-// Automático: hasta dos intentos (el segundo tras una pausa). El usuario sólo ve que la instalación termina.
+// Automatic: up to two attempts (the second after a pause). The user only sees the install finish.
 async function autoRetrySkipped(){
   if(!lastConfigureOptions||!document.getElementById('skippedNote'))return;
   var status=document.getElementById('retrySkippedStatus'),missing=null;
@@ -560,7 +560,7 @@ function applyServiceHealth(){
   });
   return unchecked;
 }
-// Devuelve los nombres de lo que estaba marcado y se desmarcó por no responder.
+// Returns the names of what was checked and got unchecked for not responding.
 async function refreshServiceHealth(maxMs){
   try{
     var load=fetch('/api/addon-health',{cache:'no-store'}).then(function(r){return r.json();});
@@ -600,7 +600,7 @@ async function runSetupTest(){
   }
   btn.hidden=false;
 }
-// Contador anónimo de pantallas: una vez por pantalla y por carga de la página, sin datos de la cuenta.
+// Anonymous screen counter: once per screen per page load, with no account data.
 function trackView(screen){
   if(!screen||viewedScreens[screen])return;
   viewedScreens[screen]=true;
@@ -610,7 +610,7 @@ function trackView(screen){
 function trackCurrentScreen(){
   var sec=document.querySelector('section[data-step="'+currentWizardStep+'"][data-page]:not([hidden])');
   var name=currentWizardStep===3&&document.body.classList.contains('quickMode')?'quick':SCREEN_NAMES[sec?currentWizardStep+'.'+sec.dataset.page:String(currentWizardStep)];
-  // Diferido: al iniciar, el modo Simple se aplica después de mostrar el primer paso.
+  // Deferred: on startup, Simple mode is applied after the first step is shown.
   setTimeout(function(){trackView(name);},0);
 }
 function goToPage(n){currentPage=n;applyPages();window.scrollTo({top:0,behavior:'smooth'});syncFloatingNext();}
@@ -639,8 +639,8 @@ function revealField(el){
   }
   for(var d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
 }
-// Formato de los resultados: nombre visible y vista previa. Los ejemplos vienen de format-previews.json,
-// generado con el motor de formatos de AIOStreams (scripts/build-format-previews.js).
+// Results format: display name and preview. Samples come from format-previews.json,
+// generated with AIOStreams' formatting engine (scripts/build-format-previews.js).
 var formatPreviews=null;
 function resultFormatLabel(id){
   var option=document.querySelector('#resultFormat option[value="'+String(id||'lightgdrive').replace(/[^a-z-]/g,'')+'"]');

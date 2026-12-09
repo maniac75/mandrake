@@ -9,7 +9,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    // La dirección antigua debe pasar por el worker para redirigir (ver worker.js).
+    // The old address must go through the worker to redirect (see worker.js).
     "run_worker_first": true
   },
   "ratelimits": [
@@ -17,8 +17,8 @@
     { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
     { "name": "KEY_LIMITER", "namespace_id": "1003", "simple": { "limit": 40, "period": 60 } }
   ],
-  // Contador público de instalaciones (v0.53.0), espacio KV de la cuenta Mandrake.
+  // Public install counter (v0.53.0), KV namespace on the Mandrake account.
   "kv_namespaces": [{ "binding": "STATS", "id": "f497157aa3eb4123bc7a74cc41785e74" }],
   "observability": { "enabled": true }
-  // Secreto requerido:  npx wrangler secret put BACKUP_KEY   (32 bytes en base64)
+  // Required secret:  npx wrangler secret put BACKUP_KEY   (32 bytes, base64)
 }

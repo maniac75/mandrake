@@ -1,4 +1,4 @@
-// «Revisar y actualizar», estado de servicios, pruebas y arreglos puntuales.
+// «Revisar y actualizar» (Review and update), service status, tests and targeted fixes.
 import {
   ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_BASE, AIO_PREF_KEYS, PRESET_URL, RETIRED_ADDONS,
   SUBMAKER_BASE, SUBSENSE_BASE, SUBSYNC_BASE, TAMTARO_URL, TEST_TITLE, WIZARD_VERSION, logError
@@ -45,7 +45,7 @@ async function computeHealth() {
       channel: aio.channel,
       tag: aio.tag,
       buildTime: aio.buildTime,
-      // ¿La instancia de AIOStreams trae claves TMDB propias? Si no, conviene la del usuario.
+      // Does the AIOStreams instance have its own TMDB keys? If not, the user's is better.
       tmdb: !!(aio.settings?.metadata?.tmdb?.accessToken || aio.settings?.metadata?.tmdb?.apiKey)
     } : { online: false },
     tamtaro,
@@ -62,8 +62,8 @@ function addonHost(addon) {
 
 function isSystemAddon(addon) {
   const url = normalizeManifestUrl(addon?.transportUrl);
-  if (!/^https:\/\//i.test(url)) return true;                 // http local, protocolos internos
-  if (addon?.flags?.protected) return true;                    // complementos protegidos de Stremio
+  if (!/^https:\/\//i.test(url)) return true;                 // local http, internal protocols
+  if (addon?.flags?.protected) return true;                    // Stremio's protected addons
   const host = addonHost(addon);
   return !host || /^(127\.|localhost|0\.0\.0\.0)/.test(host);
 }
@@ -92,9 +92,9 @@ async function checkInstalledAddon(addon) {
   }
 }
 
-// Actualizar complementos (30-nov-2026): Stremio guarda una copia del manifiesto de cada complemento al
-// instalarlo; si el autor agrega catálogos o funciones, no aparecen hasta reinstalar. Se relee el manifiesto
-// desde la MISMA dirección (que ya trae las claves del usuario) y se guarda la copia nueva, con respaldo previo.
+// Update addons (2026-11-30): Stremio stores a copy of each addon's manifest when
+// installing it; if the author adds catalogs or features, they don't appear until reinstalled. The manifest is re-read
+// from the SAME address (which already carries the user's keys) and the new copy is saved, with a prior backup.
 function manifestShape(m) {
   return JSON.stringify({
     resources: m?.resources || [], types: m?.types || [], idPrefixes: m?.idPrefixes || [],
@@ -105,8 +105,8 @@ function manifestShape(m) {
 
 function manifestUpdate(stored, live) {
   if (!stored || !live || String(stored.id || '') !== String(live.id || '')) return null;
-  // Un manifiesto que perdió todos sus catálogos suele ser un error temporal del servicio (Watchly lo entrega vacío
-  // si no pudo leer el historial): no se ofrece como «versión nueva» porque borraría las filas del inicio.
+  // A manifest that lost all its catalogs is usually a temporary service error (Watchly returns it empty
+  // if it couldn't read the history): it isn't offered as a "new version" because it would wipe the home rows.
   if ((stored.catalogs || []).length && !(live.catalogs || []).length) return null;
   const from = String(stored.version || ''), to = String(live.version || '');
   if (from !== to) return { from, to };
@@ -151,9 +151,9 @@ async function handleRefreshAddons(body) {
     total: after.length, backupId, backupLabel: backupLabel(backup) };
 }
 
-// Actualizar AIOStreams a la configuración más reciente del wizard conservando sus servicios y claves.
-// La URL instalada trae la contraseña cifrada, que AIOStreams no acepta para editar: hace falta la real
-// (recordada en el navegador, del gestor de contraseñas o escrita por el usuario). El wizard no la guarda.
+// Update AIOStreams to the wizard's latest config while keeping its services and keys.
+// The installed URL carries the encrypted password, which AIOStreams doesn't accept for editing: the real one is needed
+// (remembered by the browser, from the password manager or typed by the user). The wizard doesn't store it.
 function aioKeysFromConfig(config) {
   const services = Array.isArray(config?.services) ? config.services : [];
   const debrids = [];
@@ -197,7 +197,7 @@ async function handleAioUpdate(body) {
   }
   if (!live) throw new Error('AIOStreams no entregó su configuración.');
   const keys = aioKeysFromConfig(live);
-  // TMDB: se conservan las del usuario; si escribió nuevas en «Revisar y actualizar», esas mandan.
+  // TMDB: the user's keys are kept; if they typed new ones in «Revisar y actualizar», those win.
   const typedKey = String(body.tmdbKey || '').trim();
   const typedToken = String(body.tmdbToken || '').trim();
   if (typedKey && !/^[A-Za-z0-9]{20,64}$/.test(typedKey)) throw new Error('La clave de API de TMDB no tiene el formato esperado (la corta, de 32 caracteres).');
@@ -216,9 +216,9 @@ async function handleAioUpdate(body) {
   if (optionsBody.noDebrid) optionsBody.startPreset = prefs.startPreset === 'http' ? 'http' : 'recommended';
   const options = normalizeOptions(optionsBody);
   const built = await buildAioConfig(options);
-  // Formato de resultados: si no viene uno elegido en el wizard, se conserva el que ya tenía.
+  // Results format: if none was chosen in the wizard, keep the existing one.
   if (!('resultFormat' in prefs) && live.formatter && typeof live.formatter === 'object') built.config.formatter = deepClone(live.formatter);
-  // Conserva las dos credenciales de TMDB (token v4 y clave v3) y la de TVDB tal como estaban.
+  // Keeps both TMDB credentials (v4 token and v3 key) and the TVDB one as they were.
   if (tmdbV3) built.config.tmdbApiKey = tmdbV3;
   if (tmdbV4) built.config.tmdbAccessToken = tmdbV4;
   if (typeof live.tvdbApiKey === 'string' && live.tvdbApiKey.trim()) built.config.tvdbApiKey = live.tvdbApiKey;
@@ -244,7 +244,7 @@ async function handleAioUpdate(body) {
     }, 30000);
     const manifest = await fetchJson(normalizeManifestUrl(installed.transportUrl), {}, 30000);
     if (!manifest?.id) throw new Error('AIOStreams no respondió después de actualizar');
-    // Stremio guarda una copia del manifiesto: se refresca para que se vean los cambios.
+    // Stremio stores a copy of the manifest: refresh it so the changes show up.
     if (auth.platform !== 'nuvio') {
       const next = current.map(a => a === installed ? { ...deepClone(a), manifest } : deepClone(a));
       await setAddonCollection(auth, next);
@@ -262,8 +262,8 @@ async function handleCheckSetup(body) {
   const auth = await resolveStremioAuth(body);
   const addons = await getAddonCollection(auth);
   const list = auth.platform === 'nuvio' ? uniqueNuvioAddons(addons) : addons;
-  // Límite de subsolicitudes del plan gratuito: en Stremio revisa como máximo 40 complementos;
-  // en Nuvio los manifiestos ya se leyeron (hasta 24) y sólo se revisan unos pocos más.
+  // Free-plan subrequest limit: on Stremio, check at most 40 addons;
+  // on Nuvio the manifests were already read (up to 24) and only a few more are checked.
   const toCheck = auth.platform === 'nuvio' ? list.slice(0, 34) : list.slice(0, 40);
   const results = await Promise.all(toCheck.map(checkInstalledAddon));
   const counts = results.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
@@ -283,7 +283,7 @@ function isAioMetadataAddon(addon) {
   return /aiometadata/i.test(String(addon?.manifest?.name || '') + ' ' + String(addon?.manifest?.id || '') + ' ' + String(addon?.transportUrl || ''));
 }
 
-// Complementos repetidos: mismo id de manifiesto instalado más de una vez (se conserva el primero).
+// Duplicate addons: same manifest id installed more than once (the first is kept).
 function findDuplicateAddons(addons) {
   const groups = new Map();
   addons.forEach(a => {
@@ -297,7 +297,7 @@ function findDuplicateAddons(addons) {
     .map(([id, list]) => ({ id, name: String(list[0]?.manifest?.name || id).slice(0, 60), count: list.length }));
 }
 
-// Watchly guarda la sesión de Stremio del usuario; si vence, sus filas responden 401 en la app.
+// Watchly stores the user's Stremio session; if it expires, its rows return 401 in the app.
 async function checkWatchlyAccess(addon) {
   if (!addon) return { installed: false };
   const base = addonBaseUrl(addon);
@@ -320,7 +320,7 @@ async function checkWatchlyAccess(addon) {
   } finally { clearTimeout(timer); }
 }
 
-// Guarda una colección cambiada con respaldo previo y comprueba que quedó escrita.
+// Saves a changed collection with a prior backup and checks that it was written.
 async function saveCollectionWithBackup(auth, current, next) {
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
   const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
@@ -334,7 +334,7 @@ async function saveCollectionWithBackup(auth, current, next) {
   return { after, backupId, backupLabel: backupLabel(backup) };
 }
 
-// «Revisar y actualizar» (02-dic-2026): reconectar Watchly con la sesión actual.
+// «Revisar y actualizar» (2026-12-02): reconnect Watchly with the current session.
 async function handleWatchlyReconnect(body) {
   const options = normalizeOptions(body);
   const auth = await resolveStremioAuth(options);
@@ -349,8 +349,8 @@ async function handleWatchlyReconnect(body) {
   return { ok: true, watchly: check, backupId: saved.backupId, backupLabel: saved.backupLabel };
 }
 
-// «Revisar y actualizar»: AIOMetadata con una configuración nueva (la contraseña de la anterior no se guarda),
-// en el mismo lugar de la lista. No toca AIOStreams ni el resto.
+// «Revisar y actualizar»: AIOMetadata with a new config (the previous one's password isn't stored),
+// in the same place in the list. Doesn't touch AIOStreams or anything else.
 async function handleAioMetadataUpdate(body) {
   const options = normalizeOptions(body);
   const auth = await resolveStremioAuth(options);
@@ -369,7 +369,7 @@ async function handleAioMetadataUpdate(body) {
     tracking: { simkl: !!(options.simklTokenId && options.simklTrack), mal: !!(options.malTokenId && options.malTrack) } };
 }
 
-// Quita las copias repetidas (mismo id) y conserva la primera de cada una.
+// Removes duplicate copies (same id) and keeps the first of each.
 async function handleRemoveDuplicates(body) {
   const auth = await resolveStremioAuth(body);
   const current = await getAddonCollection(auth);
@@ -403,7 +403,7 @@ function hasSubtitleResource(addon) {
 
 function summarizeTestStreams(data) {
   const streams = Array.isArray(data?.streams) ? data.streams : [];
-  // AIOStreams marca sus avisos con streamData.type ('error' o 'statistic') y un externalUrl a su repositorio.
+  // AIOStreams marks its notices with streamData.type ('error' or 'statistic') and an externalUrl to its repo.
   const kind = s => String(s?.streamData?.type || '').toLowerCase();
   const isError = s => kind(s) === 'error' || /^\[❌\]/.test(String(s?.name || ''));
   const isNotice = s => isError(s) || kind(s) === 'statistic' || /github\.com\/Viren070\/AIOStreams/i.test(String(s?.externalUrl || ''));
@@ -447,9 +447,9 @@ async function handleTestSetup(body) {
     subtitles: subtitles ? { found: true, name: String(subAddon?.manifest?.name || addonHost(subAddon)).slice(0, 40), ...subtitles } : { found: false } };
 }
 
-// Reintentar lo que faltó: tras aplicar, vuelve a pedir sólo los servicios que no respondieron (SubSense con
-// las claves del usuario, SubSync, SubMaker, Watchly y los complementos opcionales elegidos) y agrega a la
-// cuenta los que ahora sí responden, con respaldo previo. No toca AIOStreams, AIOMetadata ni el resto.
+// Retry what was missing: after applying, re-requests only the services that didn't respond (SubSense with
+// the user's keys, SubSync, SubMaker, Watchly and the chosen optional addons) and adds to the
+// account those that now respond, with a prior backup. Doesn't touch AIOStreams, AIOMetadata or anything else.
 async function handleRetrySkipped(body) {
   const options = normalizeOptions(body);
   options.simulateSkipped = false;
@@ -515,7 +515,7 @@ async function handleRetrySkipped(body) {
   let after;
   try { await setAddonCollection(auth, next); after = await getAddonCollection(auth); }
   catch (error) {
-    // En Nuvio el guardado puede responder con error aunque haya escrito: se comprueba antes de darlo por fallido.
+    // On Nuvio the save may return an error even though it wrote: verify before treating it as failed.
     if (auth.platform !== 'nuvio') throw error;
     after = await getAddonCollection(auth);
   }
@@ -528,7 +528,7 @@ async function handleRetrySkipped(body) {
   return { ok: true, added, missing, total: after.length, backupId, backupLabel: backupLabel(backup) };
 }
 
-// Quita complementos elegidos (caídos o retirados), con respaldo previo verificado.
+// Removes chosen addons (down or retired), with a verified prior backup.
 async function handleRemoveAddons(body) {
   const auth = await resolveStremioAuth(body);
   const current = await getAddonCollection(auth);
@@ -552,7 +552,7 @@ async function handleRemoveAddons(body) {
     backupId, backupLabel: backupLabel(backup) };
 }
 
-// ---- Vigilante de complementos: revisa que cada servicio que el wizard instala responda ----
+// ---- Addon watchdog: checks that every service the wizard installs responds ----
 let ADDON_HEALTH_CACHE = null;
 
 async function checkAddonTarget(target) {
@@ -583,7 +583,7 @@ async function computeAddonHealth() {
     presetOk = false; presetError = String(error?.message || error).slice(0, 160);
   }
   const results = await Promise.all(targets.map(checkAddonTarget));
-  // Con muchas consultas a la vez, alguna puede agotar su tiempo esperando turno: las que fallan se repiten solas.
+  // With many requests at once, some may time out waiting their turn: failed ones are retried automatically.
   for (let i = 0; i < results.length; i++) {
     if (!results[i].ok && targets[i].url !== 'https://invalid.invalid/') results[i] = await checkAddonTarget(targets[i]);
   }

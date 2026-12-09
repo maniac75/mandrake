@@ -1,5 +1,5 @@
-/* Mandrake: estructura y base del wizard. El aspecto (colores, tipografía, bordes) lo define afiche.css, que se carga después
-   y también usan las guías. Antes esto era el <style> de index.html más polish.css. */
+/* Mandrake: wizard structure and base. The look (colors, typography, borders) is defined by afiche.css, which loads afterwards
+   and is also used by the guides. This used to be index.html's <style> plus polish.css. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font-size:17px;line-height:1.5;min-height:100vh}
@@ -157,10 +157,10 @@ dialog.toolDialog{width:min(740px,calc(100% - 24px));max-height:min(88vh,920px);
 .stremioLinkBox{margin:6px 0 14px}.altLogins{text-align:center;margin-top:10px;color:var(--muted)}#stremioLoginBtn{width:100%}.linkButton{padding:0;min-height:0;font:inherit;cursor:pointer}.stremioLinkPanel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.stremioLinkRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#stremioLinkQr{border-radius:10px;background:#fff;padding:6px}
 .connectedCard{margin:6px 0 14px}#connectedWho{margin-top:2px}.connectedCard .actions{margin-top:12px}.connectedCard .actions button{flex:1 1 auto}.connectedLinks{margin-top:14px}.connectedAsk{margin-top:12px}.connectedChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px;align-items:start}.connectedChoice button{width:100%}.connectedChoice .small{margin-top:7px}.connectedChoice:has(>button[hidden]),.connectedChoice:not(:has(>button)){display:none}@media(max-width:720px){.connectedChoices{grid-template-columns:1fr}}#connectedNotice:empty{display:none}#connectedNotice{margin-top:6px;color:var(--warn)}
 section.isConnected .stremioLinkBox,section.isConnected #passwordLoginRow,section.isConnected .accountControls,section.isConnected #accountHint{display:none!important}
-/* Disposición general */
+/* General layout */
 /* Compact account step */.tmdbCredit{margin-top:4px}
 
-/* Aviso no oficial y apoyo (15-nov-2026) */
+/* Unofficial notice and support (2026-11-15) */
 .supportCard{margin-top:14px;padding:18px;text-align:center}
 .supportCard h3{margin:0 0 6px;font-size:20px}
 .supportCard p{margin:0 auto 12px;max-width:560px}
@@ -178,7 +178,7 @@ section.isConnected .stremioLinkBox,section.isConnected #passwordLoginRow,sectio
 .pageCount{margin-left:auto}
 .rec-tag.tag-opt{display:none}
 
-/* ---- Ajustes que venían de polish.css ---- */
+/* ---- Tweaks carried over from polish.css ---- */
 body{background:linear-gradient(180deg,#e6f2f3 0,#f3f7fa 310px,#edf2f6 100%);background-attachment:scroll}.wrap{padding-top:28px}
 h1{font-size:clamp(30px,4vw,43px)}.subtitle{line-height:1.5}.statusbar{justify-content:flex-start}.pill.good{background:#e8f6ee}.pill.bad{background:#fff0f1}.steps button.active{border-color:#6bb8b5;background:#e8f6f5}.steps button.done span{background:#e0f4e9}
 input,textarea{border-color:#cbdce3;background:#fff;color:#173040}
@@ -211,7 +211,7 @@ footer{font-size:13px;line-height:1.5}
 .footerPrivacy div{margin-top:6px;color:#718893;font-size:13px;line-height:1.5}
 @media(max-width:720px){.footerPrivacy{display:block;margin:4px 0 0;text-align:center}}
 
-/* Aviso no oficial y apoyo (15-nov-2026) */
+/* Unofficial notice and support (2026-11-15) */
 .footerNote,.footerSupport{font-size:13px;line-height:1.5;opacity:.85;margin-top:6px}
 .footerSupport a{margin:0 2px}
 

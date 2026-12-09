@@ -1,4 +1,4 @@
-// Ajustes de la app Nuvio y «Fijar colecciones arriba» (09-dic-2026), sin red.
+// Nuvio app settings and «Fijar colecciones arriba» (2026-12-09), offline.
 import test from 'node:test';
 import assert from 'node:assert';
 import { mergeNuvioSettings, pullNuvioSettings, pushNuvioSettings, buildNuvioCollections } from '../core/accounts.js';
@@ -27,7 +27,7 @@ test('nuvio: ajustes recomendados, con y sin Debrid instantáneo', () => {
   assert.deepStrictEqual(tb.tv.debrid_settings.preferred_resolver_provider_id, { type: 'string', value: 'torbox' });
   assert.deepStrictEqual(tb.mobile.debrid_settings.torbox_api_key, { type: 'string', value: 'tb-key' });
   assert.strictEqual(tb.tv.layout_settings.follow_addons_order.value, true);
-  assert.strictEqual(tb.mobile.tmdb_settings, undefined, 'sin clave TMDB propia no se tocan los datos TMDB del teléfono');
+  assert.strictEqual(tb.mobile.tmdb_settings, undefined, 'without an own TMDB key the phone TMDB data is left untouched');
 
   const rd = nuvioSettingsPatch(normalizeOptions({ debrids: [{ service: 'realdebrid', key: 'rd' }], tmdbKey: 'abc', tmdbMode: 'personal' }));
   assert.deepStrictEqual(rd.instantDebrid, []);
@@ -50,9 +50,9 @@ test('nuvio: la combinación conserva los ajustes que el wizard no toca', () => 
   assert.strictEqual(merged.tv.features.tmdb_settings.tmdb_language.value, 'es');
   assert.strictEqual(merged.tv.features.tmdb_settings.tmdb_enabled.value, true);
   assert.strictEqual(merged.tv.version, 1);
-  assert.strictEqual(merged.mobile.version, 3, 'un bloque vacío recibe la versión conocida');
+  assert.strictEqual(merged.mobile.version, 3, 'an empty block gets the known version');
   assert.strictEqual(merged.mobile.features.debrid_settings.premiumize_api_key.value, 'pm');
-  assert.strictEqual(current.tv.features.tmdb_settings.tmdb_enabled.value, false, 'no modifica el original');
+  assert.strictEqual(current.tv.features.tmdb_settings.tmdb_enabled.value, false, 'does not modify the original');
 });
 
 test('nuvio: leer y guardar ajustes por plataforma; si una lectura falla no se cambia nada', async () => {

@@ -1,4 +1,4 @@
-// Cloudflare Worker: sirve la API del wizard. Los archivos de public/ los entrega Workers Static Assets.
+// Cloudflare Worker: serves the wizard API. Files in public/ are served by Workers Static Assets.
 import core from './core.js';
 
 const SECURITY_HEADERS = {
@@ -11,8 +11,8 @@ const SECURITY_HEADERS = {
 };
 
 const MAX_BODY = 3_000_000;
-// La validación de claves tiene su propio límite (02-dic-2026): al recuperar las claves guardadas se revisan
-// 10 o más de una vez, y con el límite de inicio de sesión (10/min) las últimas fallaban.
+// Key validation has its own rate limit (2026-12-02): restoring saved keys checks
+// 10 or more at once, and under the login limit (10/min) the last ones failed.
 const LOGIN_PATHS = new Set(['/api/connect', '/api/check-setup']);
 const KEY_PATHS = new Set(['/api/validate-key']);
 let configured = false;
@@ -26,10 +26,10 @@ async function allowed(limiter, key) {
   try { return (await limiter.limit({ key })).success; } catch { return true; }
 }
 
-// Mudanzas: (28-nov-2026) el wizard pasó a ser Mandrake en wizard.mandrake-setup.workers.dev; (08-dic-2026)
-// pasó a su dominio propio, NEW_ORIGIN. Las direcciones anteriores redirigen todo, pero conservan su API.
-// Solo la más antigua, con ?legacy=1, muestra la página completa hasta el 28-dic para abrir los respaldos
-// creados antes del 28-nov (están cifrados con la clave de la cuenta antigua).
+// Moves: (2026-11-28) the wizard became Mandrake at wizard.mandrake-setup.workers.dev; (2026-12-08)
+// it moved to its own domain, NEW_ORIGIN. The old addresses redirect everything but keep their API.
+// Only the oldest one, with ?legacy=1, shows the full page until Dec 28 so backups created before
+// Nov 28 can be opened (they are encrypted with the old account's key).
 const OLD_HOST = 'wizard.stremio-nuvio.workers.dev';
 const MOVED_HOSTS = new Set([OLD_HOST, 'wizard.mandrake-setup.workers.dev']);
 const NEW_ORIGIN = 'https://mandrake.maniac75.com';
@@ -38,7 +38,7 @@ const LEGACY_UNTIL = Date.parse('2026-12-29T03:00:00Z');
 function redirectPage(target) {
   const nonce = crypto.randomUUID().replace(/-/g, '');
   const safe = JSON.stringify(target).replace(/</g, '\\u003c');
-  // El idioma elegido vive en el navegador de la dirección antigua: se pasa a la nueva en la URL.
+  // The chosen language lives in the old address's browser storage: pass it to the new one in the URL.
   const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Mandrake</title>' +
     '<noscript><meta http-equiv="refresh" content="0;url=' + target.replace(/"/g, '&quot;') + '"></noscript></head>' +
@@ -62,13 +62,13 @@ function legacyRedirect(request, url) {
   return isPage ? redirectPage(target) : Response.redirect(target, 301);
 }
 
-// maniac75.com (la raíz del dominio) es la página de inicio del autor: archivos estáticos en public/_site/.
+// maniac75.com (the domain root) is the author's home page: static files in public/_site/.
 const SITE_HOST = 'maniac75.com';
 const SITE_PREFIX = '/_site';
 
 async function serveSite(request, env, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-  // El inglés pasó a ser la página principal (08-dic-2026): la dirección /en/ anterior lleva a la raíz.
+  // English became the main page (2026-12-08): the old /en/ address redirects to the root.
   if (url.pathname === '/en' || url.pathname === '/en/') return Response.redirect(url.origin + '/', 301);
   const target = new URL(url);
   target.pathname = SITE_PREFIX + url.pathname;
@@ -78,7 +78,7 @@ async function serveSite(request, env, url) {
     const page = await env.ASSETS.fetch(new Request(miss, { headers: request.headers }));
     if (page.ok) res = new Response(page.body, { status: 404, headers: page.headers });
   }
-  // Las redirecciones de Static Assets (p. ej. /en → /en/) traen el prefijo interno: se quita.
+  // Static Assets redirects (e.g. /en → /en/) carry the internal prefix: strip it.
   const location = res.headers.get('Location');
   if (location && location.startsWith(SITE_PREFIX)) {
     const out = new Response(res.body, res);
@@ -88,9 +88,9 @@ async function serveSite(request, env, url) {
   return res;
 }
 
-// Contador público de instalaciones exitosas (09-dic-2026). Sólo un número en KV (STATS), sin datos de nadie.
-// Parte de 139 (decisión de maniac75): las instalaciones de antes de este contador (cuando se alojaba en su PC
-// y en la dirección anterior), que no quedaron registradas con exactitud.
+// Public counter of successful installs (2026-12-09). Just a number in KV (STATS), no one's data.
+// Starts at 139 (maniac75's decision): installs made before this counter existed (when it was self-hosted
+// and at the previous address), which were not recorded exactly.
 const INSTALLS_BASE = 139;
 const INSTALLS_KEY = 'installs';
 async function readInstalls(env) {
@@ -145,7 +145,7 @@ export default {
       try { body = text ? JSON.parse(text) : {}; } catch { return reply(400, { error: 'JSON inválido' }); }
     }
 
-    // Sólo el código de país (2 letras) para las estadísticas anónimas; nada de ciudad ni IP.
+    // Only the country code (2 letters) for anonymous stats; no city or IP.
     const result = await core.handleApi(request.method, url.pathname, body, { country: request.cf?.country });
     if (request.method === 'POST' && url.pathname === '/api/configure' && result?.status === 200) ctx.waitUntil(countInstall(env));
     return result ? reply(result.status, result.body) : reply(404, { error: 'No encontrado' });

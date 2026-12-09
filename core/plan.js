@@ -1,4 +1,4 @@
-// Complementos opcionales, Watchly, lista final de complementos, opciones del formulario y plan de cambios.
+// Optional addons, Watchly, final addon list, form options and change plan.
 import {
   AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, MANAGED_IDS,
   POSTERSPLUS_STYLES, PRESET_URL, RESULT_FORMATS, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
@@ -16,11 +16,11 @@ async function buildStandaloneAddons(preset, options) {
   const out = [];
   const skipped = [];
   if (options.simulateSkipped) { const none = []; none.skipped = [...selected]; return none; }
-  // Un complemento opcional caído o retirado no debe impedir toda la configuración.
+  // A down or retired optional addon must not block the whole setup.
   const optional = async (addon, url) => {
     try { return await manifestAddon(addon, url); }
     catch (firstError) {
-      // Un segundo intento: muchas fallas son un tiempo de espera pasajero.
+      // A second attempt: many failures are a transient timeout.
       try { return await manifestAddon(addon, url); } catch {}
       const error = firstError;
       let host = 'complemento';
@@ -30,7 +30,7 @@ async function buildStandaloneAddons(preset, options) {
       return null;
     }
   };
-  // Jackettio sólo conoce los Debrid clásicos.
+  // Jackettio only knows the classic Debrid services.
   const classic = options.debrids.filter(d => CLASSIC_DEBRIDS.has(d.service));
   const primary = classic[0];
 
@@ -65,8 +65,8 @@ async function buildStandaloneAddons(preset, options) {
         sort: options.debrids.length ? 'qualitysize' : decoded.data.sort
       };
       for (const entry of options.debrids) data[entry.service] = entry.key;
-      // Sin filas propias (02-dic-2026): sus catálogos de la nube TorBox responden error 500 y los «Store» de
-      // StremThru ya muestran la nube Debrid. Las fuentes no cambian.
+      // No rows of its own (2026-12-02): its TorBox cloud catalogs return error 500 and StremThru's "Store"
+      // catalogs already show the Debrid cloud. Sources don't change.
       if (options.debrids.length) data.debridoptions = [...new Set([...(decoded.data.debridoptions || []), 'nocatalog'])];
       if (options.no4k) {
         data.qualityfilter = [
@@ -110,7 +110,7 @@ async function buildStandaloneAddons(preset, options) {
 
   if (selected.has('latinobrid')) {
     try {
-      // Latinobrid (stremx): español latino con TorBox, Premiumize u Offcloud.
+      // Latinobrid (stremx): Latin American Spanish with TorBox, Premiumize or Offcloud.
       const lbDebrid = options.debrids.find(d => ['torbox', 'premiumize', 'offcloud'].includes(d.service));
       if (lbDebrid) {
         const config = { service: lbDebrid.service, apiKey: lbDebrid.key, uncached: !options.cachedOnly, extraCatalogs: false };
@@ -292,15 +292,15 @@ function addonPlan(addon, options) {
   return { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
 }
 
-// Crea (o actualiza) la cuenta de Watchly de este usuario y devuelve su complemento.
-// Stremio: Watchly lee la biblioteca con la AuthKey. Nuvio: con la sesión de Nuvio del perfil elegido.
+// Creates (or updates) this user's Watchly account and returns its addon.
+// Stremio: Watchly reads the library with the AuthKey. Nuvio: with the Nuvio session of the chosen profile.
 async function createWatchlyAddon(options, auth) {
   const payload = {
     language: WATCHLY_LOCALES[options.language] || 'en-US',
     popularity: 'balanced',
     sorting_order: 'default'
   };
-  // Clave TMDB propia (v3): sin ella Watchly usa la clave compartida del servidor y sus filas pueden salir vacías.
+  // User's own TMDB key (v3): without it Watchly uses the server's shared key and its rows may come out empty.
   if (options.tmdbMode === 'personal' && options.tmdbKey && !options.tmdbKey.startsWith('eyJ')) payload.tmdb_api_key = options.tmdbKey;
   if (auth?.platform === 'nuvio') {
     if (!auth.nuvioSession?.refreshToken) throw new Error('Nuvio no entregó una sesión renovable para Watchly');
@@ -325,7 +325,7 @@ async function createWatchlyAddon(options, auth) {
   if (!/^https:\/\/[^/]+\/.+\/manifest\.json$/i.test(url)) throw new Error('Watchly no devolvió una URL de instalación');
   let manifest = await fetchJson(url, {}, 25000);
   if (!manifest?.id) throw new Error('El manifiesto de Watchly no es válido');
-  // Recién configurado, Watchly puede tardar unos segundos en armar sus filas: se espera y se vuelve a pedir una vez.
+  // Right after setup, Watchly may take a few seconds to build its rows: wait and request once more.
   if (!(manifest.catalogs || []).length) {
     await new Promise(r => setTimeout(r, 5000));
     const again = await fetchJson(url, {}, 25000).catch(() => null);
@@ -362,7 +362,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   let subsenseFallback = '';
   const earlySkipped = [];
   if (options.subtitles) {
-    // SubSense a veces tarda: se intenta dos veces antes de usar el del preset (que no lleva las claves del usuario).
+    // SubSense is sometimes slow: try twice before falling back to the preset one (which lacks the user's keys).
     let own = null, lastError = null;
     for (let attempt = 0; attempt < 2 && !own && !options.simulateSkipped; attempt++) {
       try { own = await buildSubSenseAddon(options); } catch (error) { lastError = error; }
@@ -400,7 +400,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
     metadataReused = true;
     console.warn('AIOMetadata conservado: la instancia rechazó su clave TMDB compartida.');
   }
-  // Watchly es opcional: si su servidor falla, se instala todo lo demás y se avisa.
+  // Watchly is optional: if its server fails, everything else is installed and the user is told.
   let watchly = null, watchlyReused = false;
   const skipped = [...(standalone.skipped || [])];
   if (subsenseFallback) skipped.push(subsenseFallback);
@@ -409,14 +409,14 @@ async function buildDesiredAddons(options, currentAddons, auth) {
     try { watchly = await createWatchlyAddon(options, auth); }
     catch (error) {
       logError('Watchly omitido:', error);
-      // Si ya tenía Watchly, se conserva el anterior en vez de perderlo.
+      // If Watchly was already installed, keep the previous one instead of losing it.
       const old = currentAddons.find(isWatchlyAddon);
       if (old) { watchly = deepClone(old); watchlyReused = true; }
       else skipped.push('Watchly');
     }
   }
   const aio = await createOrUpdateAio(options, currentAddons);
-  // Orden recomendado por las guías: las filas de Watchly antes que los catálogos de AIOMetadata.
+  // Order recommended by the guides: Watchly rows before AIOMetadata catalogs.
   const desired = [
     ...(options.trailers ? [staticDesired[1]] : []),
     staticDesired[0],
@@ -443,14 +443,14 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   return { desired: platformAddons, aio, metadataReused, skippedAddons: skipped, watchlyInstalled: !!watchly && !watchlyReused, watchlyReused };
 }
 
-// Lista ordenada de idiomas válidos (sin repetidos, máximo 8). Vacía = usar los del idioma principal.
+// Ordered list of valid languages (no duplicates, max 8). Empty = use the main language's defaults.
 function languageList(value, allowed) {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.map(String).filter(name => allowed.has(name)))].slice(0, 8);
 }
 
-// Ajustes recomendados de la app Nuvio (09-dic-2026). Sólo se indican los ajustes que el wizard cambia;
-// mergeNuvioSettings conserva todo lo demás que el usuario ya tenía.
+// Recommended Nuvio app settings (2026-12-09). Only the settings the wizard changes are listed;
+// mergeNuvioSettings keeps everything else the user already had.
 const NUVIO_INSTANT_DEBRID = ['torbox', 'premiumize'];
 function nuvioSettingsPatch(options) {
   if (!options.nuvioSettings) return null;
@@ -458,19 +458,19 @@ function nuvioSettingsPatch(options) {
   const text = value => ({ type: 'string', value: String(value) });
   const tmdbFlags = names => Object.fromEntries(names.map(name => [name, on()]));
   const tv = {
-    // Respeta el orden de complementos que arma el wizard y usa AIOMetadata para las fichas.
+    // Respects the addon order the wizard builds and uses AIOMetadata for detail pages.
     layout_settings: { follow_addons_order: on(), prefer_external_meta_addon_detail: on() },
     tmdb_settings: tmdbFlags(['tmdb_enabled', 'tmdb_modern_home_enabled', 'tmdb_enrich_continue_watching', 'tmdb_use_artwork',
       'tmdb_use_basic_info', 'tmdb_use_details', 'tmdb_use_release_dates', 'tmdb_use_credits', 'tmdb_use_productions',
       'tmdb_use_networks', 'tmdb_use_episodes', 'tmdb_use_trailers', 'tmdb_use_more_like_this', 'tmdb_use_collections'])
   };
   const mobile = {};
-  // En el teléfono, Nuvio necesita una clave de TMDB propia para estos datos.
+  // On phones, Nuvio needs the user's own TMDB key for this data.
   if (options.tmdbKey) {
     mobile.tmdb_settings = { tmdb_api_key: text(options.tmdbKey), ...tmdbFlags(['tmdb_enabled', 'tmdb_use_artwork', 'tmdb_use_basic_info',
       'tmdb_use_details', 'tmdb_use_credits', 'tmdb_use_trailers']) };
   }
-  // «Debrid instantáneo»: Nuvio también resuelve los videos directo con TorBox o Premiumize.
+  // "Instant Debrid": Nuvio also resolves videos directly with TorBox or Premiumize.
   const instant = options.nuvioInstantDebrid ? (options.debrids || []).filter(d => NUVIO_INSTANT_DEBRID.includes(d.service) && d.key) : [];
   if (instant.length) {
     const debrid = { debrid_enabled: on(), preferred_resolver_provider_id: text(instant[0].service) };
@@ -499,7 +499,7 @@ function normalizeOptions(body) {
     debrids.push(entry);
   }
 
-  // Easynews (Usenet) va aparte: usuario y contraseña, y se suma a un Debrid de torrents.
+  // Easynews (Usenet) is separate: username and password, and it adds to a torrent Debrid.
   const easynewsRow = !noDebrid && Array.isArray(body.debrids)
     ? body.debrids.find(x => String(x?.service || '') === 'easynews') : null;
   const easynews = easynewsRow && String(easynewsRow.key || '').trim() && String(easynewsRow.password || '')
@@ -512,8 +512,8 @@ function normalizeOptions(body) {
     email: String(body.email || '').trim(),
     password: String(body.password || ''),
     authKey: String(body.authKey || '').replaceAll('"', '').trim(),
-    // Perfil de Stremio Pro elegido (05-dic-2026): sin esto, analizar y aplicar actuaban sobre el
-    // perfil principal y el respaldo del perfil elegido no coincidía.
+    // Chosen Stremio Pro profile (2026-12-05): without this, analyze and apply acted on the
+    // main profile and the chosen profile's backup didn't match.
     stremioProfileId: String(body.stremioProfileId || ''),
     stremioPin: String(body.stremioPin || ''),
     platform: body.platform === 'nuvio' ? 'nuvio' : 'stremio',
@@ -526,7 +526,7 @@ function normalizeOptions(body) {
     catalogGroups: body.catalogGroups && typeof body.catalogGroups === 'object'
       ? Object.fromEntries(CATALOG_GROUPS.filter(g => g in body.catalogGroups).map(g => [g, body.catalogGroups[g] === true]))
       : null,
-    // «Solo HTTP»: modo gratuito sin torrents P2P (no expone la IP a otros usuarios).
+    // "HTTP only": free mode without P2P torrents (doesn't expose the IP to other users).
     httpOnly: body.startPreset === 'http' && body.noDebrid === true,
     resultFormat: Object.prototype.hasOwnProperty.call(RESULT_FORMATS, body.resultFormat) ? body.resultFormat : 'lightgdrive',
     instanceMode: 'recommended',

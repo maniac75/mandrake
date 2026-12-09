@@ -1,4 +1,4 @@
-// Red, cuentas de Stremio y Nuvio (sesión, perfiles, listas de complementos y colecciones) y respaldos cifrados.
+// Networking, Stremio and Nuvio accounts (session, profiles, addon lists and collections) and encrypted backups.
 import crypto from 'node:crypto';
 import {
   BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, NUVIO_API, NUVIO_PUBLIC_KEY, PRESET_URL,
@@ -109,7 +109,7 @@ async function stremioLogin(email, password) {
 }
 
 async function stremioUser(authKey) {
-  // Con type GetUser (como Stremio Web y AIOManager) la respuesta incluye el correo de la cuenta.
+  // With type GetUser (like Stremio Web and AIOManager) the response includes the account email.
   const data = await stremioPost('getUser', { type: 'GetUser', authKey });
   if (data?.error) throw new Error(data.error.message || 'No se pudo identificar la cuenta de Stremio');
   const user = data?.result?.user || data?.result || data?.user;
@@ -117,8 +117,8 @@ async function stremioUser(authKey) {
   return user;
 }
 
-// Perfiles de Stremio Pro (02-dic-2026). Cada perfil tiene su propia lista de complementos; Stremio entrega una
-// AuthKey por perfil (con PIN si el perfil lo tiene). Mismo método que Watchly v1.18.
+// Stremio Pro profiles (2026-12-02). Each profile has its own addon list; Stremio issues an
+// AuthKey per profile (with a PIN if the profile has one). Same method as Watchly v1.18.
 function stremioProfiles(user) {
   const prefs = user?.premiumPrefs || {};
   let raw = prefs.userProfiles || [];
@@ -170,8 +170,8 @@ async function resolveStremioAuth(body) {
   if (body?.platform === 'nuvio') {
     const email = String(body.email || '').trim(), password = String(body.password || '');
     if (!email || !password) throw new Error('Ingresa el correo y la contraseña de tu cuenta Nuvio');
-    // Reutiliza la sesión de Nuvio de la conexión anterior si sigue vigente y es del mismo correo:
-    // todos los usuarios del wizard salen por las mismas IP de Cloudflare y Nuvio limita los inicios de sesión.
+    // Reuse the Nuvio session from the previous connection if still valid and for the same email:
+    // all wizard users go out through the same Cloudflare IPs and Nuvio rate-limits logins.
     let login = reusableNuvioSession(body.nuvioToken, email);
     if (!login) try {
       login = await nuvioRequest('/auth/v1/token?grant_type=password', {
@@ -192,7 +192,7 @@ async function resolveStremioAuth(body) {
       method: 'POST', headers: { Authorization: 'Bearer ' + authKey }, body: '{}'
     });
     profiles = Array.isArray(profiles) ? profiles.filter(p => Number.isFinite(Number(p?.profile_index))) : [];
-    // Cuentas nuevas aún no sincronizan perfiles: Nuvio usa el perfil 1 por defecto (igual que el Bootstrapper).
+    // New accounts don't sync profiles yet: Nuvio uses profile 1 by default (same as the Bootstrapper).
     if (!profiles.length) profiles = [{ profile_index: 1, name: 'Principal' }];
     const requested = Number(body.profileId || profiles[0].profile_index);
     const profile = profiles.find(item => Number(item.profile_index) === requested);
@@ -202,7 +202,7 @@ async function resolveStremioAuth(body) {
     const profileName = String(profile.name || profile.profile_name || '');
     return { platform: 'nuvio', authKey, profileId: requested, profiles,
       identity: 'nuvio:user:' + payload.sub + ':profile:' + requested,
-      // Sólo para Watchly (opcional); nunca se devuelve al navegador.
+      // Only for Watchly (optional); never returned to the browser.
       nuvioSession: { refreshToken: String(login.refresh_token || ''), expiresAt: Number(login.expires_at || 0), profileName },
       legacyIdentities: [], mode: 'login' };
   }
@@ -219,7 +219,7 @@ async function resolveStremioAuth(body) {
   const profile = wanted ? profiles.find(p => p.id === wanted) : null;
   if (wanted && !profile) throw new Error('Ese perfil de Stremio ya no existe. Vuelve a conectar la cuenta.');
   if (profile && !profile.isMaster) {
-    // canManageAddons es el permiso del perfil dentro de la app; el dueño de la cuenta igual puede intentar cambiarlo (si Stremio lo rechaza, se informa).
+    // canManageAddons is the profile's permission inside the app; the account owner can still try to change it (if Stremio rejects it, we report it).
     const profileKey = await stremioProfileKey(authKey, profile.id, body?.stremioPin);
     return {
       authKey: profileKey, masterAuthKey: authKey,
@@ -243,13 +243,13 @@ async function resolveStremioAuth(body) {
   };
 }
 
-// Igual que Stremio Web (isTraktAuthenticated): hay token de Trakt y no venció.
+// Same as Stremio Web (isTraktAuthenticated): there is a Trakt token and it hasn't expired.
 function traktActive(user) {
   const trakt = user?.trakt;
   return !!trakt && (Date.now() / 1000) < (Number(trakt.created_at) + Number(trakt.expires_in));
 }
 
-// Stremio Web abre esta dirección para autorizar Trakt Scrobbling en la cuenta (useTraktAuth.ts).
+// Stremio Web opens this address to authorize Trakt Scrobbling on the account (useTraktAuth.ts).
 function traktAuthUrl(userId) {
   return 'https://www.strem.io/trakt/auth/' + encodeURIComponent(userId);
 }
@@ -265,7 +265,7 @@ function accountOwnsBackup(auth, backup) {
     .some(identity => backup.accountHash === hashText(identity));
 }
 
-// Los respaldos viven en el navegador del usuario; aquí sólo se validan los que envía.
+// Backups live in the user's browser; here we only validate the ones it sends.
 async function accountBackups(auth, tokens) {
   const list = Array.isArray(tokens) ? tokens.slice(0, 12) : [];
   const out = [];
@@ -287,8 +287,8 @@ async function getAddonCollection(auth) {
       headers: { Authorization: 'Bearer ' + authKey }
     });
     if (!Array.isArray(rows)) throw new Error('Nuvio no devolvió los complementos del perfil');
-    // Cada manifiesto es una subsolicitud; el plan gratuito permite 50 por invocación.
-    // Se leen como máximo 24; el resto usa el nombre guardado en Nuvio.
+    // Each manifest is a subrequest; the free plan allows 50 per invocation.
+    // At most 24 are read; the rest use the name stored in Nuvio.
     const MAX_MANIFESTS = 24;
     return Promise.all(rows.map(async (row, index) => {
       const url = String(row.transportUrl || row.url || '');
@@ -344,7 +344,7 @@ function uniqueNuvioAddons(addons) {
   });
 }
 
-// Traducciones disponibles en el Bootstrapper (src/locales): es, pt, fr, it, de, nl y en.
+// Translations available in the Bootstrapper (src/locales): es, pt, fr, it, de, nl and en.
 function bootstrapperLocale(language) {
   const base = String(language || 'en').split('-')[0];
   return ['es', 'pt', 'fr', 'it', 'de', 'nl'].includes(base) ? base : 'en';
@@ -356,7 +356,7 @@ async function nuvioRpc(auth, fn, body) {
   });
 }
 
-// Devuelve las colecciones actuales del perfil (o null si no se pudieron leer).
+// Returns the profile's current collections (or null if they couldn't be read).
 async function pullNuvioCollections(auth) {
   try {
     const data = await nuvioRpc(auth, 'sync_pull_collections', { p_profile_id: auth.profileId });
@@ -384,8 +384,8 @@ async function pushNuvioCollections(auth, collections) {
   return data;
 }
 
-// Ajustes de la app Nuvio por perfil (09-dic-2026). Nuvio guarda un bloque de ajustes por perfil y por
-// plataforma (tv y mobile): { version, features: { grupo: { ajuste: { type, value } } } }.
+// Nuvio app settings per profile (2026-12-09). Nuvio stores one settings block per profile and per
+// platform (tv and mobile): { version, features: { group: { setting: { type, value } } } }.
 const NUVIO_SETTINGS_PLATFORMS = ['tv', 'mobile'];
 const NUVIO_SETTINGS_FALLBACK_VERSION = { tv: 1, mobile: 3 };
 
@@ -400,8 +400,8 @@ function normalizeNuvioSettingsRow(data) {
   return isPlainObject(value) ? value : {};
 }
 
-// Devuelve { tv, mobile } con los ajustes actuales del perfil, o null si alguno no se pudo leer
-// (en ese caso no se cambia nada, para no pisar ajustes que no se alcanzaron a respaldar).
+// Returns { tv, mobile } with the profile's current settings, or null if either couldn't be read
+// (in that case nothing is changed, so settings that weren't backed up aren't overwritten).
 async function pullNuvioSettings(auth) {
   try {
     const out = {};
@@ -434,7 +434,7 @@ function mergeSettingsObject(base, patch) {
   return out;
 }
 
-// Combina los ajustes actuales con los del wizard: sólo cambia los ajustes indicados y conserva el resto.
+// Merges the current settings with the wizard's: only changes the listed settings and keeps the rest.
 function mergeNuvioSettings(current, patch) {
   const out = {};
   for (const platform of NUVIO_SETTINGS_PLATFORMS) {
@@ -453,7 +453,7 @@ function collectionKey(text) {
   return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 
-// Traduce títulos con los textos del Bootstrapper (misma lógica que su translateCollections).
+// Translates titles with the Bootstrapper's strings (same logic as its translateCollections).
 function translateNuvioCollections(collections, messages) {
   const suffix = messages.nuvio_collection_suffix || 'Collection';
   return collections.map(collection => {
@@ -483,7 +483,7 @@ async function buildNuvioCollections(options, preset) {
   return translateNuvioCollections(list, messages);
 }
 
-// Orden y selección elegidos por el usuario: [{ id, folders: [idCarpeta…] }]. Sin diseño, se usa el del preset.
+// Order and selection chosen by the user: [{ id, folders: [folderId…] }]. Without a layout, the preset's is used.
 function applyCollectionLayout(list, layout) {
   if (!Array.isArray(layout) || !layout.length) return list;
   const byId = new Map(list.map(c => [String(c.id), c]));
@@ -507,7 +507,7 @@ function normalizeCollectionLayout(value) {
   return clean.length ? clean : [];
 }
 
-// Lista de colecciones disponibles (traducidas) para que el usuario elija y ordene.
+// List of available (translated) collections for the user to pick and order.
 async function handleNuvioCollectionsCatalog(body) {
   const data = await fetchJson(PRESET_URL, {}, 20000);
   const list = deepClone(data.nuvioCollectionsConfig || []);
@@ -565,7 +565,7 @@ async function gunzipBytes(bytes) {
   return Buffer.from(await new Response(stream).arrayBuffer());
 }
 
-// Formato: "b2." + base64url(iv[12] | tag[16] | AES-256-GCM(gzip(JSON)))
+// Format: "b2." + base64url(iv[12] | tag[16] | AES-256-GCM(gzip(JSON)))
 async function encryptBackup(payload) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', backupKey(), iv);
@@ -587,8 +587,8 @@ async function decryptBackup(token) {
   return JSON.parse((await gunzipBytes(plain)).toString('utf8'));
 }
 
-// Huella de la colección: sólo URLs, estado y orden. No incluye el contenido de los manifiestos,
-// que Stremio puede refrescar entre dos lecturas y provocaba falsos «la colección cambió».
+// Collection fingerprint: only URLs, state and order. It excludes manifest contents,
+// which Stremio may refresh between two reads, causing false "the collection changed" errors.
 function collectionFingerprint(addons) {
   const list = Array.isArray(addons) ? addons : [];
   const content = list.map((addon, index) => ({
@@ -607,7 +607,7 @@ function legacyFingerprint(addons) {
   return crypto.createHash('sha256').update(JSON.stringify(content)).digest('hex');
 }
 
-// Acepta huellas nuevas y las de respaldos creados antes del cambio.
+// Accepts new fingerprints and those from backups created before the change.
 function fingerprintMatches(stored, addons) {
   if (!stored) return false;
   return stored === collectionFingerprint(addons) || stored === legacyFingerprint(addons);

@@ -1,11 +1,11 @@
 name: Addon health
 
-# Revisa una vez al día que los complementos que instala el wizard respondan.
-# Si alguno falla dos veces seguidas (con 3 minutos de diferencia), abre o actualiza un issue;
-# cuando todos vuelven a responder, lo cierra.
+# Checks once a day that the addons the wizard installs respond.
+# If any fails twice in a row (3 minutes apart), opens or updates an issue;
+# when they all respond again, closes it.
 on:
   schedule:
-    - cron: "17 11 * * *"   # 08:17 en Chile (verano)
+    - cron: "17 11 * * *"   # 11:17 UTC daily
   workflow_dispatch:
 
 permissions:
@@ -70,8 +70,8 @@ jobs:
               core.info('All addons OK');
             }
 
-      # La configuración de AIOStreams sale de la plantilla Tamtaro vigente: si la plantilla cambia de forma que
-      # el wizard ya no pueda armarla o AIOStreams la rechace, se abre un issue aparte.
+      # The AIOStreams config comes from the current Tamtaro template: if the template changes in a way that
+      # the wizard can no longer build it or AIOStreams rejects it, a separate issue is opened.
       - name: Check Tamtaro template and update issue
         if: always()
         uses: actions/github-script@v7

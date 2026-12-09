@@ -1,4 +1,4 @@
-// Pruebas básicas sin red: opciones, extracción de claves y comparación de manifiestos.
+// Basic offline tests: options, key extraction and manifest comparison.
 import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ test('normalizeOptions: formato de resultados válido o el recomendado', () => {
   assert.strictEqual(core._normalizeOptions({}).resultFormat, 'lightgdrive');
   assert.strictEqual(core._normalizeOptions({ resultFormat: 'tamtaro-appletv' }).resultFormat, 'tamtaro-appletv');
   assert.strictEqual(core._normalizeOptions({ resultFormat: 'constructor' }).resultFormat, 'lightgdrive');
-  // La opción antigua «Tamtaro predeterminada» ya no existe: se ignora.
+  // The old «Tamtaro predeterminada» option no longer exists: it's ignored.
   assert.strictEqual(core._normalizeOptions({ profileMode: 'tamtaro' }).profileMode, undefined);
 });
 test('languageProfile: el pase libre es para el idioma propio, no para el inglés', () => {

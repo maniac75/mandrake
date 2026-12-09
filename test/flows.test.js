@@ -1,5 +1,5 @@
-// Flujos completos del servidor con Stremio y los servicios simulados (sin red):
-// perfiles de Stremio Pro, copia entre perfiles y las acciones de «Revisar y actualizar».
+// Full server flows with Stremio and mocked services (offline):
+// Stremio Pro profiles, copying between profiles and the «Revisar y actualizar» actions.
 import test from 'node:test';
 import assert from 'node:assert';
 import crypto from 'node:crypto';
@@ -12,7 +12,7 @@ const mk = (id, url, extra = {}) => ({ transportUrl: url, transportName: 'http',
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 const api = async (path, body) => { const r = await core.handleApi('POST', path, body); return { status: r.status, ...r.body }; };
 
-// Sustituye fetch durante una prueba; lo que no esté simulado responde 500 (nunca sale a la red).
+// Replaces fetch during a test; anything not mocked returns 500 (never hits the network).
 async function withFetch(handler, run) {
   const original = globalThis.fetch, log = console.log, err = console.error;
   console.log = () => {}; console.error = () => {};
@@ -30,7 +30,7 @@ function stremioWithProfiles() {
       mk('aiometadata', 'https://aiometadata.elfhosted.com/stremio/M/manifest.json'),
       mk('com.bimal.watchly', 'https://watchly.elfhosted.com/MASTER/manifest.json', { catalogs: [{ type: 'movie', id: 'w' }] }),
       mk('tpb', 'https://tpb.example.com/manifest.json')],
-    // «Niños» ya tenía un AIOStreams propio (otro id, porque el id incluye su configuración).
+    // «Niños» already had its own AIOStreams (different id, because the id includes its config).
     PK_kids: [mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json'), mk('kidsonly', 'https://kids.example.com/manifest.json'),
       mk('aiostreams.old', 'https://aio.example.com/stremio/OLD/E/manifest.json', { name: 'AIOStreams' })],
     PK_ana: [mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json')]
@@ -75,7 +75,7 @@ test('perfiles: copia completa con Watchly propio, copia parcial y copia sin AIO
   await withFetch(s.handler, async () => {
     const src = { platform: 'stremio', authKey: 'K' };
     const fp = (await api('/api/connect', src)).sourceFingerprint;
-    // Completa, a un perfil sin permiso de complementos en la app (se intenta igual).
+    // Full copy, to a profile without addon permission in the app (attempted anyway).
     const ana = { ...src, stremioProfileId: 'ana' };
     let pre = await api('/api/transfer-preview', { source: src, target: ana, sourceFingerprint: fp });
     assert.strictEqual(pre.count, 5);
@@ -83,21 +83,21 @@ test('perfiles: copia completa con Watchly propio, copia parcial y copia sin AIO
     assert.strictEqual(done.watchly, 'own');
     assert.ok(s.colls.PK_ana.some(a => a.transportUrl === 'https://watchly.elfhosted.com/T_PK_ana/manifest.json'));
     assert.deepStrictEqual(s.watchlySessions, ['PK_ana']);
-    assert.strictEqual(s.colls.K[3].transportUrl, 'https://watchly.elfhosted.com/MASTER/manifest.json', 'el origen no cambia');
-    // Parcial: dos elegidos + lo que el perfil ya tenía.
+    assert.strictEqual(s.colls.K[3].transportUrl, 'https://watchly.elfhosted.com/MASTER/manifest.json', 'the source does not change');
+    // Partial: two chosen + what the profile already had.
     const kids = { ...src, stremioProfileId: 'kids', stremioPin: '1234' };
     const some = ['https://aio.example.com/stremio/U/E/manifest.json', 'https://aiometadata.elfhosted.com/stremio/M/manifest.json'];
     pre = await api('/api/transfer-preview', { source: src, target: kids, sourceFingerprint: fp, includeUrls: some });
     assert.deepStrictEqual(pre.targetOnly.map(a => a.name), ['kidsonly']);
-    assert.deepStrictEqual(pre.replaced, ['AIOStreams'], 'el AIOStreams que tenía el perfil se reemplaza, no se duplica');
+    assert.deepStrictEqual(pre.replaced, ['AIOStreams'], 'the profile\'s existing AIOStreams is replaced, not duplicated');
     done = await api('/api/transfer-apply', { source: src, target: kids, sourceFingerprint: fp, backupId: pre.backupId, includeUrls: some });
     assert.deepStrictEqual(s.colls.PK_kids.map(a => a.manifest.id).sort(), ['aiometadata', 'aiostreams', 'com.linvo.cinemeta', 'kidsonly']);
-    // Parcial sin AIOStreams entre los elegidos (antes fallaba con un error interno).
+    // Partial without AIOStreams among the chosen (used to fail with an internal error).
     const fp2 = (await api('/api/connect', src)).sourceFingerprint;
     pre = await api('/api/transfer-preview', { source: src, target: ana, sourceFingerprint: fp2, includeUrls: ['https://tpb.example.com/manifest.json'] });
     assert.strictEqual(pre.status, 200);
     assert.ok(pre.backupId);
-    // El mismo perfil como destino se rechaza.
+    // The same profile as target is rejected.
     const same = await api('/api/transfer-preview', { source: src, target: src, sourceFingerprint: fp2 });
     assert.match(same.error, /perfil distinto/);
   });
@@ -126,7 +126,7 @@ test('revisar: reconectar Watchly y quitar repetidos, con respaldo, y la comprob
     const w = await api('/api/watchly-reconnect', { ...auth, language: 'es-MX', watchly: true, tmdbMode: 'personal', tmdbKey });
     assert.strictEqual(w.watchly.status, 'ok');
     assert.strictEqual(watchlyPayload.tmdb_api_key, tmdbKey);
-    assert.strictEqual(coll[1].transportUrl, 'https://watchly.elfhosted.com/NEWTOK/manifest.json', 'Watchly queda en el mismo lugar');
+    assert.strictEqual(coll[1].transportUrl, 'https://watchly.elfhosted.com/NEWTOK/manifest.json', 'Watchly stays in the same place');
     const d = await api('/api/remove-duplicates', { ...auth, ids: ['tpb'] });
     assert.strictEqual(d.removed, 1);
     assert.deepStrictEqual(coll.filter(a => a.manifest.id === 'tpb').map(a => a.transportUrl), ['https://tpb.example.com/a/manifest.json']);
@@ -140,7 +140,7 @@ test('utilidades: vencimiento del Debrid y complementos repetidos', () => {
   assert.strictEqual(core.debridExpiry('premiumize', { premium_until: 1900000000 }), new Date(1900000000000).toISOString());
   assert.strictEqual(core.debridExpiry('alldebrid', { data: { user: { premiumUntil: 0 } } }), null);
   assert.strictEqual(core.debridExpiry('offcloud', {}), null);
-  // Los complementos protegidos de Stremio (Cinemeta) no cuentan como repetidos.
+  // Stremio's protected addons (Cinemeta) don't count as duplicates.
   const cinemeta = { ...mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json'), flags: { protected: true } };
   const dups = core.findDuplicateAddons([cinemeta, { ...cinemeta }, mk('x', 'https://a/manifest.json'), mk('x', 'https://b/manifest.json')]);
   assert.deepStrictEqual(dups.map(d => [d.id, d.count]), [['x', 2]]);

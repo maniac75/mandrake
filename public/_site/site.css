@@ -1,4 +1,4 @@
-/* maniac75.com · estilo «Afiche» (el de Mandrake): papel, tinta y rojo. */
+/* maniac75.com · «Afiche» (poster) style (Mandrake's): paper, ink and red. */
 @font-face{font-family:"Archivo Black";src:url(/fonts/archivo-black.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 :root{color-scheme:light;--paper:#F3EDE2;--soft:#E9E1D2;--ink:#141210;--muted:#4D463E;--red:#C81D11;--redText:#B3170C;--hair:rgba(20,18,16,.28);
 --display:"Archivo Black","Arial Black",Impact,sans-serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}

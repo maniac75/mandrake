@@ -1,4 +1,4 @@
-// Idioma: «/» es inglés (principal) y «/es/» español. En la primera visita a «/», un navegador en español pasa a «/es/».
+// Language: "/" is English (main) and "/es/" Spanish. On the first visit to "/", a Spanish-language browser goes to "/es/".
 (function(){
   var KEY='maniac75-lang',saved=null;
   try{saved=localStorage.getItem(KEY);}catch(_){}

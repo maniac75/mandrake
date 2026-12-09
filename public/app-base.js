@@ -1,5 +1,5 @@
-// Mandrake · funciones base: pasos del wizard, cuenta recordada, formulario, sesión, perfiles, claves y estado de servicios.
-// Sólo declara funciones: el estado y los eventos están en app.js, que se carga después de estos archivos.
+// Mandrake · base functions: wizard steps, remembered account, form, session, profiles, keys and service status.
+// Only declares functions: state and events live in app.js, which loads after these files.
 function syncDocumentTitle(){document.title='Mandrake — Stremio & Nuvio';}
 function showWizardStep(step){
   step=Number(step);
@@ -46,7 +46,7 @@ async function rememberedCryptoKey(){
   try{localStorage.removeItem('stremio-wizard-local-crypto-v1');}catch(_){}
   var key=await keyStore('readonly',function(store){return store.get('remember-v2');});
   if(!key){
-    // Clave no exportable: el navegador la usa, pero ningún script puede leerla ni copiarla.
+    // Non-exportable key: the browser uses it, but no script can read or copy it.
     key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
     await keyStore('readwrite',function(store){return store.put(key,'remember-v2');});
   }
@@ -215,11 +215,11 @@ function buildWizardProfile(){
   return profile;
 }
 function exportWizardProfile(){downloadJsonFile('Stremio-Wizard-perfil-sin-claves.json',buildWizardProfile());}
-// Aplica un perfil sin claves (importado de un archivo o recuperado del borrador de este navegador).
+// Applies a keyless profile (imported from a file or restored from this browser's draft).
 function applyWizardProfile(p){
   ['language','resultFormat','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle'].forEach(function(id){
     var el=document.getElementById(id);
-    // instanceMode es un campo oculto de valor fijo: sólo se restauran los selectores.
+    // instanceMode is a hidden fixed-value field: only the selectors are restored.
     if(el&&el.options&&p[id]&&Array.from(el.options).some(function(x){return x.value===p[id];}))el.value=p[id];
   });
   setLanguageOrder(p.audioLanguages,p.subtitleLanguages);
@@ -284,7 +284,7 @@ function syncDebridMode(markChanged){
   document.getElementById('debridioField').hidden=free;
 
   if(markChanged&&backupReady)clearReview('Cambiaste el modo de streaming: revisa nuevamente el plan.');
-  // Un servicio marcado como caído sigue sin poder elegirse aunque cambie el modo.
+  // A service marked as down stays unselectable even if the mode changes.
   document.querySelectorAll('input[data-down]').forEach(function(input){input.checked=false;input.disabled=true;});
   syncFloatingNext();
 }
@@ -342,7 +342,7 @@ function syncProfilePick(){
     btn.hidden=v===currentProfileId&&profileMode!=='all';
     btn.textContent='Usar este perfil';
   }
-  // Lo elegido en la lista todavía no es el perfil conectado: se avisa y las acciones de abajo esperan.
+  // The selection in the list isn't the connected profile yet: warn, and the actions below wait.
   var pending=profileChangePending();
   if(pending&&needPin.length){
     var now=profileById(currentProfileId);
@@ -370,7 +370,7 @@ function syncPlatform(){
   syncPasswordLogin();
   var collectionsField=document.getElementById('nuvioCollectionsField');
   if(collectionsField)collectionsField.hidden=!nuvio;
-  // Streailer y WatchHub son propios de Stremio: en Nuvio no se instalan, así que no se muestran.
+  // Streailer and WatchHub are Stremio-only: they aren't installed on Nuvio, so they aren't shown.
   ['trailers','removeWatchHub'].forEach(function(id){
     var input=document.getElementById(id);
     if(input&&input.closest('.check'))input.closest('.check').hidden=nuvio;
@@ -514,13 +514,13 @@ function clearReview(message){
   }
   if(message) document.getElementById('workHint').textContent=message;
 }
-// Tarjeta de cuenta conectada: reemplaza las formas de entrar y lleva el botón para continuar.
+// Connected-account card: replaces the sign-in options and holds the continue button.
 function showConnectedCard(platform,account,notice){
   var section=document.querySelector('section[data-step="1"]'),card=document.getElementById('connectedCard');
   var name=platform==='nuvio'?'Nuvio':'Stremio';
   document.getElementById('connectedText').textContent='Conectado a '+name;
   document.getElementById('connectedWho').textContent=account?(account.indexOf('@')>0?'Cuenta: '+account:account.charAt(0).toUpperCase()+account.slice(1)):'';
-  // Cada botón va con su explicación debajo: qué hace cada camino y qué hace «Revisar y actualizar».
+  // Each button has its explanation below: what each path does and what «Revisar y actualizar» does.
   var choiceNext=document.getElementById('choiceNext'),choiceCheck=document.getElementById('choiceCheck');
   var choiceQuick=document.getElementById('choiceQuick');
   choiceQuick.insertBefore(document.getElementById('quickInstallBtn'),choiceQuick.firstChild);
@@ -715,10 +715,10 @@ function posterPatternProblem(value){
 }
 function syncPostersPlusPreview(){
   var style=document.getElementById('postersPlusStyle').value;
-  // The Shawshank Redemption: mismo título para comparar estilos.
+  // The Shawshank Redemption: same title to compare styles.
   document.getElementById('postersPlusPreview').src='https://postersplus.elfhosted.com/p/'+encodeURIComponent(style)+'/movie/tt0111161.jpg';
 }
-// En modo Simple no hay selector de TMDB: los campos están a la vista y el modo se deduce de si tienen algo.
+// In Simple mode there's no TMDB selector: the fields are visible and the mode is inferred from whether they're filled.
 function syncSimpleTmdb(){
   if(!document.body.classList.contains('simpleMode'))return;
   var select=document.getElementById('tmdbMode');
@@ -736,14 +736,14 @@ function syncServiceSummary(){
   if(!pill)return;
   var bad=parts.some(function(el){return el&&/\bbad\b/.test(el.className);});
   var pending=parts.some(function(el){return el&&!/\b(good|bad)\b/.test(el.className);});
-  // Nombra los servicios que fallan (pedido del autor, 02-dic-2026: «¿cómo sé qué servicios están fallando?»).
+  // Names the failing services (author's request, 2026-12-02: "how do I know which services are failing?").
   var labels={accessStatus:'inicio de sesión',wizardStatus:'servidor del wizard',aioStatus:'AIOStreams (servidor donde se crea)',tamStatus:'plantilla Tamtaro'};
   var failing=parts.filter(function(el){return el&&/\bbad\b/.test(el.className);}).map(function(el){return labels[el.id]||el.textContent;});
   pill.textContent=pending?'Comprobando…':bad?'⚠ No responde: '+failing.join(', ')+'. Puede que la instalación falle; inténtalo en unos minutos.':'✓ Servicios OK';
   pill.className='pill '+(pending?'':bad?'bad':'good');
   pill.title=parts.filter(Boolean).map(function(el){return el.textContent;}).join(' · ');
 }
-// Contador público: el número exacto (decisión de maniac75), con punto de miles.
+// Public counter: the exact number (maniac75's decision), with a dot as thousands separator.
 function installCountText(n){
   if(!(n>=1))return '';
   return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' instalaciones exitosas';

@@ -1,4 +1,4 @@
-// Pasos principales: conectar, respaldar, analizar y aplicar la configuración.
+// Main steps: connect, back up, analyze and apply the config.
 import { AIOMETA_BASE, AIO_BASE, isOwnAioBase, logError } from './config.js';
 import {
   accountBackups, accountOwnsBackup, addonSummary, backupCollection, backupLabel, buildNuvioCollections,
@@ -175,7 +175,7 @@ async function handleAnalyze(body) {
   };
 }
 
-// Muestra con qué cuenta se conectó sin exponer el correo completo en pantalla.
+// Shows which account is connected without exposing the full email on screen.
 function maskEmail(value) {
   const m = String(value || '').trim().match(/^([^@\s]{1,64})@([^@\s]{1,255})$/);
   if (!m) return '';
@@ -194,7 +194,7 @@ async function handleConnect(body) {
     stremioProfiles: auth.stremioProfiles || [], stremioProfileId: auth.stremioProfileId || '',
     ...(body.rememberOnDevice === true && auth.platform !== 'nuvio' ? { authKey: auth.masterAuthKey || auth.authKey } : {}),
     account: maskEmail(auth.platform === 'nuvio' ? body.email : auth.accountEmail),
-    // Sesión temporal de Nuvio (≈1 h) para no iniciar sesión en cada paso; queda sólo en la memoria de la página.
+    // Temporary Nuvio session (≈1 h) to avoid logging in at every step; kept only in the page's memory.
     ...(auth.platform === 'nuvio' ? { nuvioToken: auth.authKey } : {}),
     count: addons.length,
     addons: addonSummary(addons),
@@ -344,7 +344,7 @@ async function handleConfigure(body) {
     try { await setAddonCollection(auth, finalAddons); }
     catch (error) {
       if (auth.platform !== 'nuvio') throw error;
-      // El RPC puede devolver 500 después de haber escrito; comprueba antes de restaurar.
+      // The RPC may return 500 after having written; check before restoring.
       try {
         const afterError = await getAddonCollection(auth);
         if (JSON.stringify(afterError.map(a => a.transportUrl)) !==
@@ -367,7 +367,7 @@ async function handleConfigure(body) {
         collections = { applied: false, error: String(error?.message || error).slice(0, 160) };
       }
     }
-    // Ajustes de la app Nuvio: sólo si el respaldo alcanzó a guardar los ajustes anteriores.
+    // Nuvio app settings: only if the backup managed to save the previous settings.
     let nuvioSettings = null;
     const settingsPatch = auth.platform === 'nuvio' ? nuvioSettingsPatch(options) : null;
     if (settingsPatch) {

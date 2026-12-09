@@ -1,5 +1,5 @@
-// Núcleo del wizard, independiente del entorno (Node o Cloudflare Workers): rutas de la API y punto de entrada.
-// El código está repartido por tema en core/*.js.
+// Wizard core, independent of the runtime (Node or Cloudflare Workers): API routes and entry point.
+// The code is split by topic across core/*.js.
 import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus } from './core/accounts.js';
 import { customAddonFromUrl, debridExpiry, handleValidateKey } from './core/services.js';
@@ -49,7 +49,7 @@ const ROUTES = {
   }
 };
 
-// Devuelve { status, body } o null si la ruta no es de la API.
+// Returns { status, body }, or null if the route is not an API route.
 async function handleApi(method, pathname, body, context) {
   if (method === 'GET' && pathname === '/api/health') return { status: 200, body: await handleHealth() };
   if (method === 'GET' && pathname === '/api/addon-health') return { status: 200, body: await handleAddonHealth() };
@@ -63,7 +63,7 @@ async function handleApi(method, pathname, body, context) {
     recordStep(pathname, body, true, started, null, context);
     return result;
   } catch (error) {
-    // No registrar URLs completas: pueden llevar claves Debrid o tokens.
+    // Never log full URLs: they may contain Debrid keys or tokens.
     const safe = String(error?.message || error).replace(/https?:\/\/([^\/\s'"]+)[^\s'"]*/g, 'https://$1/…');
     logError(new Date().toISOString(), method, pathname, safe);
     recordStep(pathname, body, false, started, error, context);
@@ -71,8 +71,8 @@ async function handleApi(method, pathname, body, context) {
   }
 }
 
-// Contadores anónimos por paso: sólo el paso, la app, si funcionó y un tipo de error genérico.
-// Nunca se registran correos, contraseñas, claves, URLs ni el texto del error.
+// Anonymous per-step counters: only the step, the app, whether it worked and a generic error type.
+// Emails, passwords, keys, URLs and error text are never logged.
 function errorType(error) {
   const m = String(error?.message || error || '').toLowerCase();
   if (/abort|timeout|timed out|tiempo de espera/.test(m)) return 'timeout';
@@ -89,8 +89,8 @@ function errorType(error) {
   return 'other';
 }
 
-// Contador anónimo de pantallas vistas: sólo el nombre de la pantalla (de una lista fija), el modo,
-// la app y el país. Sirve para saber en qué pantalla se abandona el asistente. Sin cuenta, IP ni claves.
+// Anonymous screen-view counter: only the screen name (from a fixed list), the mode,
+// the app and the country. Shows on which screen people abandon the wizard. No account, IP or keys.
 const VIEW_SCREENS = ['account', 'backup', 'quick', 'preferences', 'debrid', 'subtitles', 'metadata', 'tracking', 'extras', 'review', 'plan', 'plan-details', 'plan-confirm', 'done'];
 
 function recordView(body, context) {
@@ -114,7 +114,7 @@ function recordStep(pathname, body, ok, started, error, context) {
 }
 
 export default { configure, handleApi, WIZARD_VERSION,
-  // Sólo para las pruebas (test/):
+  // For tests only (test/):
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems };

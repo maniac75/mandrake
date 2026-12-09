@@ -1,7 +1,7 @@
-// Genera public/format-previews.json: cómo se ve un resultado de ejemplo en cada formato de resultados.
-// Usa el motor de formatos del propio AIOStreams (POST /api/v1/format), con la configuración que arma el
-// wizard y un resultado ficticio de una película libre. Se ejecuta a mano al cambiar los formatos o cuando
-// la plantilla Tamtaro cambia los suyos:  node scripts/build-format-previews.js
+// Generates public/format-previews.json: how a sample result looks in each results format.
+// Uses AIOStreams' own formatting engine (POST /api/v1/format), with the config the wizard
+// builds and a fake result for a free film. Run it by hand when the formats change or when
+// the Tamtaro template changes its own:  node scripts/build-format-previews.js
 import { writeFileSync } from 'node:fs';
 import { buildAioConfig } from '../core/aiostreams.js';
 import { normalizeOptions } from '../core/plan.js';

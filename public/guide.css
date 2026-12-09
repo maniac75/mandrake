@@ -1,4 +1,4 @@
-/* Mandrake: estructura de las guías (guia.html y guide.html). El aspecto lo define afiche.css, que se carga después. */
+/* Mandrake: guide structure (guia.html and guide.html). The look is defined by afiche.css, which loads afterwards. */
 :root{--teal:#087f86;--pale:#e9f6f4;--amber:#fff6e8}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#e4f2f2,#f3f7f9 460px,#edf3f6);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}a:focus-visible,button:focus-visible{outline:3px solid #52b9b7;outline-offset:3px}
 .shell{width:min(1160px,calc(100% - 32px));margin:auto}.topbar{padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-size:15px;letter-spacing:-.02em;text-decoration:none}.toplink{font-size:14px;font-weight:750;text-decoration:none}

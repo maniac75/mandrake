@@ -1,4 +1,4 @@
-// Copia entre Stremio, Nuvio y perfiles; orden del inicio, restablecer y restaurar.
+// Copying between Stremio, Nuvio and profiles; home order, reset and restore.
 import crypto from 'node:crypto';
 import { FACTORY_KEYS, PRESET_URL, isOwnAioBase, logError } from './config.js';
 import {
@@ -20,7 +20,7 @@ function recordTransferActivity(activity) {
   }
 }
 
-// Complementos que sólo existen en el destino (no vienen del origen ni son los integrados que se omiten).
+// Addons that exist only in the target (not from the source, nor the skipped built-ins).
 function wizardCoreKind(addon) {
   if (findAioAddon([addon])) return 'aiostreams';
   if (isAioMetadataAddon(addon)) return 'aiometadata';
@@ -82,18 +82,18 @@ async function transferContext(body) {
   const targetAuth = await resolveStremioAuth(body.target);
   if (profileCopy && targetAuth.identity === sourceAuth.identity) throw new Error('Elige un perfil distinto al de origen');
   const targetCurrent = await getAddonCollection(targetAuth);
-  // Copia a otro perfil: el usuario puede elegir qué complementos copiar (por defecto, todos).
+  // Copy to another profile: the user can choose which addons to copy (all by default).
   const include = profileCopy && Array.isArray(body.includeUrls) ? new Set(body.includeUrls.map(u => nuvioUrlKey({ transportUrl: String(u) }))) : null;
   const chosen = include ? source.filter(a => include.has(nuvioUrlKey(a))) : source;
   if (include && !chosen.length) throw new Error('Elige al menos un complemento para copiar');
-  // Entre perfiles, un AIOStreams, AIOMetadata o Watchly que el destino ya tenía se reemplaza por el que se copia:
-  // sus ids incluyen la configuración, así que sin esto el perfil quedaría con dos (y resultados duplicados).
+  // Between profiles, an AIOStreams, AIOMetadata or Watchly the target already had is replaced by the copied one:
+  // their ids include the config, so without this the profile would end up with two (and duplicate results).
   const replaced = profileCopy ? targetCurrent.filter(a => {
     const kind = wizardCoreKind(a);
     return kind && chosen.some(c => wizardCoreKind(c) === kind && nuvioUrlKey(c) !== nuvioUrlKey(a));
   }) : [];
   const targetBase = replaced.length ? targetCurrent.filter(a => !replaced.includes(a)) : targetCurrent;
-  // Con selección parcial, lo demás que ya tiene el otro perfil se conserva siempre.
+  // With a partial selection, everything else the other profile already has is always kept.
   const keepUrls = include ? transferTargetOnly(chosen, targetBase).map(a => a.transportUrl) : body.keepTargetUrls;
   const desired = transferDesired(chosen, targetBase, targetPlatform, keepUrls);
   if (!include && !findAioAddon(desired)) throw new Error('El origen no contiene AIOStreams; no se copiará una lista incompleta.');
@@ -146,7 +146,7 @@ async function handleTransferApply(body) {
       !fingerprintMatches(backup.fingerprint, targetCurrent)) {
     throw new Error('La segunda cuenta cambió después del respaldo. Revisa el plan de nuevo.');
   }
-  // Cada perfil de Stremio recibe su propio Watchly (Watchly separa los perfiles por la sesión del perfil), para que sus recomendaciones salgan de lo que ve ese perfil.
+  // Each Stremio profile gets its own Watchly (Watchly separates profiles by the profile session), so its recommendations come from what that profile watches.
   let watchlyNote = null;
   if (context.profileCopy) {
     const index = desired.findIndex(isWatchlyAddon);
@@ -280,9 +280,9 @@ async function handleAioPush(body) {
   }
 }
 
-// Ordena complementos y, en Stremio, oculta o renombra catálogos.
-// Antes de configurar: exige el respaldo preparado. Después de instalar: exige la huella que devolvió
-// la instalación (la cuenta no cambió desde entonces) y crea un respaldo de seguridad antes de escribir.
+// Orders addons and, on Stremio, hides or renames catalogs.
+// Before setup: requires the prepared backup. After install: requires the fingerprint returned by
+// the install (the account hasn't changed since) and creates a safety backup before writing.
 async function handleOrganize(body) {
   const auth = await resolveStremioAuth(body);
   const current = await getAddonCollection(auth);
@@ -307,7 +307,7 @@ async function handleOrganize(body) {
       order.some(i => !Number.isInteger(i) || i < 0 || i >= current.length)) {
     throw new Error('El orden de complementos no es válido');
   }
-  // Nuvio guarda sólo la URL de cada complemento: los catálogos se eligen dentro de la app.
+  // Nuvio stores only each addon's URL: catalogs are chosen inside the app.
   const catalogChoices = nuvio ? {} : (body.catalogChoices || {});
   const catalogNames = nuvio ? {} : (body.catalogNames || {});
   const edited = current.map((addon, index) => {
@@ -365,7 +365,7 @@ async function handleFactoryReset(body) {
     throw new Error('Crea un respaldo nuevo de la colección actual antes de restablecer');
   }
   const preset = await fetchJson(PRESET_URL, {}, 20000);
-  // En Nuvio no tiene sentido el complemento de archivos locales del PC.
+  // On Nuvio the PC local-files addon makes no sense.
   const keys = auth.platform === 'nuvio' ? FACTORY_KEYS.filter(k => k !== 'localfiles') : FACTORY_KEYS;
   const desired = keys.map(key => presetAddon(preset, key, 'en'));
   try {
@@ -381,7 +381,7 @@ async function handleFactoryReset(body) {
   }
 }
 
-// Copia los complementos (y opcionalmente las colecciones) de un perfil de Nuvio a otros perfiles de la misma cuenta.
+// Copies addons (and optionally collections) from one Nuvio profile to other profiles on the same account.
 async function handleNuvioApplyProfiles(body) {
   const auth = await resolveStremioAuth({ ...body, platform: 'nuvio' });
   const known = new Map((auth.profiles || []).map(p => [Number(p.profile_index), p.name || p.profile_name || ('Perfil ' + p.profile_index)]));
@@ -415,7 +415,7 @@ async function handleNuvioApplyProfiles(body) {
         catch (error) { logError('Colecciones en perfil', profileId, error); }
       }
       let settings = false;
-      // Los ajustes de la app se copian sólo si el respaldo del perfil alcanzó a guardar los anteriores.
+      // App settings are copied only if the profile's backup managed to save the previous ones.
       if (sourceSettings && previousSettings) {
         try { settings = (await pushNuvioSettings(target, sourceSettings)).length > 0; }
         catch (error) { logError('Ajustes en perfil', profileId, error); }

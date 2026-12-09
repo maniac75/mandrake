@@ -1,18 +1,18 @@
-/* Mandrake · estilo «Afiche» (aprobado 01-dic-2026).
-   Papel, tinta y rojo; títulos en Archivo Black; sin cajas: el orden lo dan las rayas.
-   Se carga después de las hojas anteriores y manda sobre ellas en los dos temas.
-   Solo tema claro (el oscuro se quitó el 01-dic-2026). */
+/* Mandrake · «Afiche» (poster) style (approved 2026-12-01).
+   Paper, ink and red; headings in Archivo Black; no boxes: rules provide the structure.
+   Loaded after the earlier stylesheets and overrides them in both themes.
+   Light theme only (the dark one was removed on 2026-12-01). */
 
 @font-face{font-family:"Archivo Black";src:url(/fonts/archivo-black.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 
-/* ---- Fichas de color ---- */
+/* ---- Color tokens ---- */
 :root{
-  color-scheme:light; /* solo claro; el Modo oscuro adaptable de Safari 27.3 puede oscurecerla si el usuario lo activa */
+  color-scheme:light; /* light only; Safari 27.3's adaptive Dark Mode may darken it if the user turns it on */
   --paper:#F3EDE2;--soft:#E9E1D2;--ink:#141210;--muted:#4D463E;--rule:#141210;--hair:rgba(20,18,16,.28);
   --red:#C81D11;--redText:#B3170C;--onRed:#FFFFFF;--good:#0B6B3A;--bad:#B3170C;--warn:#8A5A00;
   --field:#FFFCF6;--display:"Archivo Black","Arial Black",Impact,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  /* variables de las hojas anteriores, para lo que aún las use */
+  /* variables from the earlier stylesheets, for whatever still uses them */
   --bg:var(--paper);--panel:transparent;--panel2:var(--soft);--line:var(--hair);--line2:var(--hair);--text:var(--ink);
   --accent:var(--redText);--accent2:var(--redText);--accent3:var(--redText);--shadow:none;
 }
@@ -28,7 +28,7 @@ a:hover,.link:hover{color:var(--redText)!important}
 b,strong{color:inherit}
 pre{background:var(--soft)!important;color:var(--ink)!important;border:0!important;border-radius:0!important}
 
-/* ---- Títulos ---- */
+/* ---- Headings ---- */
 h1,h2,h3,.section-kicker,.connectedTitle,.dialogHeader h2,.successBanner h2{font-family:var(--display)!important;font-weight:400!important;letter-spacing:-.01em}
 h1{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;text-transform:uppercase;font-size:clamp(40px,6vw,72px)!important;line-height:.9!important;margin:0 0 8px!important}
 h1 a{color:inherit!important;text-decoration:none!important}
@@ -36,7 +36,7 @@ h2{color:var(--ink)!important;text-transform:uppercase;font-size:clamp(28px,4.2v
 h3{color:var(--ink)!important;font-size:21px!important;line-height:1.15!important}
 .section-kicker{color:var(--redText)!important;text-transform:uppercase;letter-spacing:.08em!important;font-size:14px!important}
 
-/* ---- Cabecera: sin caja, una raya gruesa abajo ---- */
+/* ---- Header: no box, a thick rule below ---- */
 header{background:transparent!important;border:0!important;border-bottom:4px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:8px 0 22px!important}
 header:before,.card:before{display:none!important}
 .pill{background:transparent!important;border:2px solid var(--rule)!important;border-radius:0!important;color:var(--ink)!important;font-weight:700!important;box-shadow:none!important;backdrop-filter:none!important}
@@ -47,7 +47,7 @@ header:before,.card:before{display:none!important}
 .uiLanguage select option{background:var(--paper)!important;color:var(--ink)!important}
 .uiLanguage::after{color:var(--ink)!important}
 
-/* ---- Pasos: texto con raya; el actual en rojo, los hechos tachados ---- */
+/* ---- Steps: text with a rule; current in red, completed ones struck through ---- */
 .steps{gap:4px 22px!important;border-bottom:1px solid var(--hair);padding-bottom:2px}
 .steps button{background:transparent!important;border:0!important;border-bottom:4px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.03em;padding:8px 2px!important;min-height:44px}
 .steps button span{background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important}
@@ -56,11 +56,11 @@ header:before,.card:before{display:none!important}
 .steps button.done b{text-decoration:line-through;text-decoration-thickness:2px}
 .steps button:disabled{opacity:.55!important}
 
-/* ---- Pantallas: nada de cajas; una raya gruesa arriba de cada tema ---- */
+/* ---- Screens: no boxes; a thick rule above each section ---- */
 .card,.card.full{background:transparent!important;border:0!important;border-top:4px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:26px 0 10px!important;overflow:visible!important}
 .card:not(.setupCard):has(>.fold){padding:14px 0!important}
 
-/* ---- Recuadros de explicación y resultados: rayas finas arriba y abajo ---- */
+/* ---- Explanation and result boxes: thin rules above and below ---- */
 .note,.result,.pageIntro,.backupCallout,.crossAppCard,.planOverview,.transferExtras{
   background:transparent!important;border:0!important;border-top:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important;padding:14px 0!important}
 .pageIntro b{font-family:var(--display);font-weight:400}
@@ -69,7 +69,7 @@ header:before,.card:before{display:none!important}
 .result.warn,.skippedNote.isWarning{border-top:3px solid var(--warn)!important}
 .downNote{color:var(--warn)!important}
 
-/* ---- Campos: una línea, sin caja ---- */
+/* ---- Fields: a single line, no box ---- */
 label,.platformLabel{color:var(--ink)!important;font-weight:700!important}
 input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),textarea,select:not(.uiLanguage select){
   background-color:transparent!important;color:var(--ink)!important;border:0!important;border-bottom:3px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding-left:2px!important}
@@ -81,12 +81,12 @@ select option{background:var(--paper);color:var(--ink)}
 input[type=checkbox],input[type=radio]{accent-color:var(--red)!important;box-shadow:none!important}
 .keyStatus{font-weight:600}
 
-/* ---- Casillas: renglones, no tarjetas ---- */
+/* ---- Checkboxes: rows, not cards ---- */
 .check{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:14px 0!important}
 .check:hover{background:var(--soft)!important}
 .check.freeUnavailable,.check.serviceDown{opacity:.6}
 
-/* ---- Botones ---- */
+/* ---- Buttons ---- */
 button,a.button,.supportButtons a{border-radius:0!important;transition:transform .08s,box-shadow .08s}
 button.primary,a.button.primary,button.floatingNext,.supportButtons .kofi{
   background:var(--red)!important;color:var(--onRed)!important;border:0!important;box-shadow:5px 5px 0 var(--rule)!important;
@@ -104,7 +104,7 @@ button:disabled{opacity:.45!important;box-shadow:none!important;transform:none!i
 button.floatingNext{box-shadow:5px 5px 0 var(--rule)!important}
 button.floatingNext .fnStep{color:var(--onRed)!important;opacity:.85}
 
-/* ---- Selectores de dos o más opciones (app, modo, Debrid, punto de partida) ---- */
+/* ---- Selectors with two or more options (app, mode, Debrid, starting point) ---- */
 .platformSwitch,.debridModeSwitch,.modeSwitch,.presetSwitch{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:12px!important}
 button.platformChoice,.debridModeSwitch button,.modeSwitch button,.presetSwitch button{
   background:transparent!important;color:var(--ink)!important;border:3px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;
@@ -112,12 +112,12 @@ button.platformChoice,.debridModeSwitch button,.modeSwitch button,.presetSwitch 
 button.platformChoice.selected,.debridModeSwitch button.active,.modeSwitch button.active,.presetSwitch button.active{background:var(--ink)!important;color:var(--paper)!important}
 button.platformChoice.selected{transform:rotate(-1deg)}
 
-/* ---- Etiquetas: sello torcido ---- */
+/* ---- Tags: tilted stamp ---- */
 .badge,.rec-tag{border-radius:0!important;border:0!important;background:var(--ink)!important;color:var(--paper)!important;font-weight:800!important;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-2deg);display:inline-block}
 .tag-rec{background:var(--red)!important;color:var(--onRed)!important}
 .tag-es,.tag-redundant{background:transparent!important;color:var(--ink)!important;border:2px solid var(--rule)!important}
 
-/* ---- Plegables: un renglón con «Abrir / Cerrar» ---- */
+/* ---- Collapsibles: a row with «Abrir / Cerrar» ---- */
 .fold,.fold.optionDisclosure,.card:not(.setupCard):has(>.fold) .fold.optionDisclosure{
   background:transparent!important;border:0!important;border-top:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 .fold+.fold{border-top:0!important}
@@ -126,12 +126,12 @@ button.platformChoice.selected{transform:rotate(-1deg)}
 .fold.optionDisclosure:hover{background:transparent!important}
 .fold[open]{padding-bottom:14px!important}
 
-/* ---- Cuenta conectada ---- */
+/* ---- Connected account ---- */
 .connectedCard{background:transparent!important;border:0!important;border-top:3px solid var(--good)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding:16px 0!important}
 .connectedTitle{color:var(--good)!important;font-size:20px!important;text-transform:uppercase}
 .connectedAsk{font-family:var(--display);font-weight:400!important;text-transform:uppercase;font-size:15px!important}
 
-/* ---- Pantalla final ---- */
+/* ---- Final screen ---- */
 .successBanner{background:transparent!important;border:0!important;border-top:4px solid var(--good)!important;border-radius:0!important;box-shadow:none!important;padding:18px 0!important}
 .successBanner h2{text-transform:uppercase}
 .successIcon{background:var(--good)!important;color:var(--paper)!important;border-radius:0!important;box-shadow:none!important;transform:rotate(-4deg)}
@@ -141,7 +141,7 @@ button.platformChoice.selected{transform:rotate(-1deg)}
 .supportCard{background:transparent!important;border:0!important;border-top:4px solid var(--red)!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important}
 .supportCard h3,.supportCard p{color:var(--ink)!important}
 
-/* ---- Listas, ordenadores y otros ---- */
+/* ---- Lists, sorters and others ---- */
 .langList li,.debrid,.customize .orderRow,.catalogRow{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important}
 .debrid>div{background:transparent!important}
 .langList button{border-radius:0!important}
@@ -150,11 +150,11 @@ dialog.toolDialog{background:var(--paper)!important;color:var(--ink)!important;b
 dialog.toolDialog::backdrop{background:rgba(20,18,16,.55)!important;backdrop-filter:none!important}
 .spinner{border-color:currentColor!important;border-right-color:transparent!important}
 
-/* ---- Pie ---- */
+/* ---- Footer ---- */
 footer{color:var(--muted)!important;border-top:4px solid var(--rule)!important;padding-top:18px!important;text-align:left!important}
 .footerPrivacy summary{color:var(--muted)!important}
 
-/* ---- Guías (guia.html / guide.html) ---- */
+/* ---- Guides (guia.html / guide.html) ---- */
 .hero,.panel,.toc,.tile,.callout,.addonList li,.referralRow{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .hero{border-bottom:4px solid var(--rule)!important;padding-left:0!important;padding-right:0!important}
 .panel{border-top:4px solid var(--rule)!important;padding-left:0!important;padding-right:0!important}
@@ -173,14 +173,14 @@ footer{color:var(--muted)!important;border-top:4px solid var(--rule)!important;p
 .shareFeedback{background:var(--ink)!important;color:var(--paper)!important;border-radius:0!important}
 code{background:var(--soft)!important;color:var(--ink)!important;border-radius:0!important}
 
-/* ---- Ajustes tras revisar las capturas ---- */
+/* ---- Tweaks after reviewing the screenshots ---- */
 #newsCard{background:transparent!important;border:0!important;border-top:3px solid var(--red)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;padding:14px 40px 14px 0!important;color:var(--ink)!important}
 #newsCard b{font-family:var(--display);font-weight:400}
 label .small,.check label .small,.check label div.small{font-weight:400!important}
 .crossAppCard>b,.crossAppCard b{color:var(--ink)!important;font-family:var(--display);font-weight:400!important;text-transform:uppercase}
 .successBanner p{color:var(--ink)!important}
 #skippedTitle{font-family:var(--display);font-weight:400}
-/* guías */
+/* guides */
 .hero h1 span{color:var(--muted)!important;font-family:var(--body)!important;text-transform:none!important;letter-spacing:0!important;font-weight:700!important}
 .lead,.panel p,.panel ol,.panel ul,.addonList li,.altDebrid span,.mini,.affiliate,.langNote,.toc strong,.path,.footer{color:var(--muted)!important}
 .panel p,.panel ol,.panel ul,.addonList li{color:var(--ink)!important}
@@ -193,8 +193,8 @@ label .small,.check label .small,.check label div.small{font-weight:400!importan
 
 .topbar select,.topbarActions select{border-bottom:0!important}
 
-/* v0.45.1: en el teléfono, «Quitar» de cada servicio Debrid es un enlace chico a la derecha, no una caja roja vacía;
-   y la fila de pasos cabe en 360 px. */
+/* v0.45.1: on phones, each Debrid service's «Quitar» is a small link on the right, not an empty red box;
+   and the steps row fits in 360 px. */
 .debrid>.remove .removeText{display:none}
 @media(max-width:780px){
   .debrid>.remove{width:auto!important;height:auto!important;min-height:0!important;justify-self:end;border:0!important;padding:2px 0!important;margin:-2px 0 0!important;font-family:inherit!important;font-size:15px!important;text-transform:none!important;letter-spacing:0!important;text-decoration:underline;text-underline-offset:3px}
@@ -202,8 +202,8 @@ label .small,.check label .small,.check label div.small{font-weight:400!importan
 }
 @media(max-width:400px){.steps{gap:4px 12px!important}.steps button{letter-spacing:0!important}}
 
-/* v0.46.1 (pedido del autor, 01-dic): los menús y campos se distinguen del papel. Fondo más claro
-   (en oscuro, más claro que el fondo) y borde completo; el menú, además, con su flecha. */
+/* v0.46.1 (author's request, Dec 1): menus and fields stand out from the paper. Lighter background
+   (in dark, lighter than the background) and a full border; the menu also gets its arrow. */
 input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),textarea,
 select:not(.uiLanguage select):not(.languageMenu select):not(.topbar select):not(.topbarActions select){
   background-color:var(--field)!important;border:2px solid var(--rule)!important;padding-left:12px!important;min-height:48px}
@@ -212,14 +212,14 @@ select:not(.uiLanguage select):not(.languageMenu select):not(.topbar select):not
   border-color:var(--red)!important;background-color:var(--field)!important}
 select:not(.uiLanguage select):not(.languageMenu select):not(.topbar select):not(.topbarActions select){background-position:right 12px center!important;padding-right:42px!important}
 
-/* v0.46.2: cada clave muestra ✓ verde si el servicio la aceptó y ✗ roja si la rechazó, dentro del campo y con borde de color. */
+/* v0.46.2: each key shows a green ✓ if the service accepted it and a red ✗ if it rejected it, inside the field with a colored border. */
 input[data-key-check=valid]:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]){border-color:var(--good)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%230B6B3A' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:44px!important}
 input[data-key-check=invalid]:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]){border-color:var(--bad)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23B3170C' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:44px!important}
 [style*="var(--good)"]{color:var(--good)!important}[style*="var(--bad)"]{color:var(--bad)!important}[style*="var(--warn)"]{color:var(--warn)!important}
-/* Controles nativos siempre en claro. */
+/* Native controls always light. */
 input,select,textarea,button,details,summary,option{color-scheme:light}
 
-/* v0.46.7: cabecera limpia. Idioma como texto «ES · EN»; «Servicios OK» solo aparece si algo falla, como línea roja sin caja. */
+/* v0.46.7: clean header. Language as "ES · EN" text; «Servicios OK» only appears if something fails, as a red line without a box. */
 .uiLanguage{display:none!important}
 .topLine{display:flex;justify-content:flex-end;align-items:center;gap:22px;flex-wrap:wrap;margin:0 0 9px}
 .topLine .guideTopLink{margin:0!important}
@@ -229,7 +229,7 @@ input,select,textarea,button,details,summary,option{color-scheme:light}
 .langSwitch button.active{color:var(--ink);border-bottom-color:var(--red)}
 .langSwitch button:hover{color:var(--redText)}
 .langSwitch button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-/* 08-dic-2026: la guía usa el mismo selector, con enlaces en vez de botones. */
+/* 2026-12-08: the guide uses the same switcher, with links instead of buttons. */
 .langSwitch a{color:var(--muted)!important;text-decoration:none;padding:4px 2px;border-bottom:3px solid transparent}
 .langSwitch a.active{color:var(--ink)!important;border-bottom-color:var(--red)}
 .langSwitch a:hover{color:var(--redText)!important}
@@ -238,10 +238,10 @@ input,select,textarea,button,details,summary,option{color-scheme:light}
 #serviceStatus:not(.bad){display:none!important}
 #serviceStatus.bad{color:var(--bad)!important}
 .statusbar:not(:has(#serviceStatus.bad)){display:none!important}
-/* guías: el menú de idioma como texto, sin caja */
+/* guides: the language menu as text, no box */
 .languageMenu summary{border:0!important;background:none!important;box-shadow:none!important;font-family:var(--display);letter-spacing:.04em;color:var(--ink)!important;padding:0 2px!important}
 
-/* v0.47.2: copia a la otra app en tres pasos, con el cierre siempre a mano. */
+/* v0.47.2: copy to the other app in three steps, with the close button always at hand. */
 dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:var(--paper);margin:-22px -22px 10px;padding:16px 22px 12px;border-bottom:2px solid var(--rule)}
 @media(max-width:550px){dialog.toolDialog .dialogHeader{top:-16px;margin:-16px -16px 10px;padding:12px 16px 10px}}
 .copyFlow{margin-top:14px}
@@ -256,26 +256,26 @@ dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:v
 .copyStep .linkButton{font-size:15px}
 .copyDone{font-size:17px!important;font-weight:700;color:var(--ink);border-top:4px solid var(--good);padding-top:12px}
 
-/* v0.48.0: diagnóstico en «Revisar y actualizar». */
+/* v0.48.0: diagnostics in «Revisar y actualizar». */
 .reviewDiag{margin:0 0 18px}
 .reviewDiag h3{font-family:var(--display);font-size:22px;margin:0 0 4px}
 .reviewBlock{border-top:3px solid var(--rule);padding:12px 0 4px;margin-top:10px}
 .reviewBlock>b{font-size:17px}
 .reviewLine{margin:4px 0;line-height:1.45}
 
-/* v0.49.0: perfiles de Stremio Pro. */
+/* v0.49.0: Stremio Pro profiles. */
 .profilePick{margin:12px 0 4px;border-top:2px solid var(--rule);padding-top:10px}
 .profilePick label{font-weight:700}
-/* Vista previa del formato de resultados: imita una fila de la lista de fuentes de Stremio. */
+/* Results format preview: mimics a row of Stremio's stream list. */
 .formatPreview{display:grid;gap:8px}
 .formatRow{display:grid;grid-template-columns:minmax(96px,28%) 1fr;gap:14px;align-items:center;padding:12px 14px;background:#1b1a22;color:#f2f1f5;border-radius:10px;font-family:var(--body);font-size:14px;line-height:1.45}
 .formatName{white-space:pre-wrap;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .formatDesc{white-space:pre-wrap;overflow-wrap:anywhere;color:#d9d7e0}
-/* Perfil elegido aún sin aplicar: las acciones de abajo quedan atenuadas hasta cambiar de perfil. */
+/* Chosen profile not applied yet: the actions below stay dimmed until the profile switches. */
 .profilePending #connectedActions,.profilePending #profileCopyBtn{opacity:.45}
 .profilePending #profileNote{color:var(--redText)!important;font-weight:700}
 
-/* Contador público de instalaciones (v0.53.0) */
+/* Public install counter (v0.53.0) */
 .installCount{margin-top:6px;font-size:14px;font-weight:700;color:var(--good)}
 .guideInvite{margin-top:4px;font-size:14px}
 .guideInvite a,.guideNext a{font-weight:700}

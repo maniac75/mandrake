@@ -1,12 +1,12 @@
-// Constantes del wizard, clave de respaldos y registro de errores. No depende de ningún otro módulo.
+// Wizard constants, backup key and error logging. Depends on no other module.
 
 const BACKUP_RETENTION_DAYS = 30;
 
-let BACKUP_KEY = null;          // Buffer de 32 bytes, lo entrega configure()
+let BACKUP_KEY = null;          // 32-byte Buffer, provided by configure()
 
-let RESOLVE_HOST = null;        // opcional (Node): resuelve DNS para bloquear IP privadas
+let RESOLVE_HOST = null;        // optional (Node): resolves DNS to block private IPs
 
-// Registro sin URLs completas: pueden llevar claves Debrid o tokens.
+// Logging without full URLs: they may contain Debrid keys or tokens.
 function logError(...parts) {
   console.error(...parts.map(p => String(p?.message || p).replace(/https?:\/\/([^\/\s'"]+)[^\s'"]*/g, 'https://$1/…')));
 }
@@ -20,8 +20,8 @@ function configure(options) {
   if (options.resolveHost) RESOLVE_HOST = options.resolveHost;
 }
 
-// AIOStreams nuevos se crean en la versión estable de Midnight. Los creados antes en la nightly
-// (misma operadora y mismas funciones) se siguen actualizando donde están.
+// New AIOStreams instances are created on Midnight's stable version. Those created earlier on nightly
+// (same operator, same features) keep being updated where they are.
 const AIO_BASE = 'https://aiostreamsfortheweebsstable.midnightignite.me';
 
 const AIO_FAMILY = new Set([AIO_BASE, 'https://aiostreamsfortheweebs.midnightignite.me']);
@@ -36,17 +36,17 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '0.53.2';
+const WIZARD_VERSION = '0.53.3';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
-// Clave pública de aplicación de Nuvio; el usuario conserva sus credenciales.
+// Nuvio's public app key; the user keeps their own credentials.
 const NUVIO_PUBLIC_KEY = 'sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
 
-// Idiomas del contenido. Coinciden con los del preset del Bootstrapper (complementos y traducciones).
+// Content languages. They match the Bootstrapper preset's (addons and translations).
 const CONTENT_LANGUAGES = ['es-MX', 'es-ES', 'en', 'pt-BR', 'pt-PT', 'fr', 'it', 'de', 'nl'];
 
-// Idiomas de audio y subtítulos que acepta AIOStreams (nombres exactos de su lista).
+// Audio and subtitle languages accepted by AIOStreams (exact names from its list).
 const AIO_AUDIO_LANGUAGES = new Set([
   'English', 'Japanese', 'Chinese', 'Russian', 'Arabic', 'Portuguese', 'Portuguese (Brazil)', 'Spanish', 'Latino',
   'French', 'German', 'Italian', 'Korean', 'Hindi', 'Bengali', 'Punjabi', 'Marathi', 'Gujarati', 'Tamil', 'Telugu',
@@ -55,7 +55,7 @@ const AIO_AUDIO_LANGUAGES = new Set([
   'Croatian', 'Slovenian', 'Dutch', 'Danish', 'Finnish', 'Swedish', 'Norwegian', 'Malay'
 ]);
 
-// Códigos de OpenSubtitles que usa la plantilla Tamtaro para cada idioma.
+// OpenSubtitles codes the Tamtaro template uses for each language.
 const SUBTITLE_CODES = {
   English: 'en', Spanish: 'es', Latino: 'ea', Portuguese: 'pt-pt', 'Portuguese (Brazil)': 'pt-br', French: 'fr',
   German: 'de', Italian: 'it', Dutch: 'nl', Japanese: 'ja', Korean: 'ko', Chinese: 'zh-cn', Russian: 'ru',
@@ -66,10 +66,10 @@ const SUBTITLE_CODES = {
   Kannada: 'kn', Marathi: 'mr', Lithuanian: 'lt', Latvian: 'lv', Estonian: 'et'
 };
 
-// Watchly: recomendaciones según lo que ves (instancia pública de ElfHosted, código abierto).
+// Watchly: recommendations based on what you watch (public ElfHosted instance, open source).
 const WATCHLY_BASE = 'https://watchly.elfhosted.com';
 
-// PostersPlus: pósteres con notas y premios, instancia pública y gratuita de ElfHosted (sólo estilos predefinidos).
+// PostersPlus: posters with ratings and awards, free public ElfHosted instance (preset styles only).
 const POSTERSPLUS_BASE = 'https://postersplus.elfhosted.com';
 
 const POSTERSPLUS_STYLES = new Set(['bar_sash', 'bar_notch', 'ratingbar_sash', 'ratingbar_notch', 'clean_sash',
@@ -91,7 +91,7 @@ const MANAGED_IDS = new Set([
   'community.argentinatv'
 ]);
 
-// ---- Colecciones de inicio de Nuvio (filas y carpetas de la pantalla principal) ----
+// ---- Nuvio home collections (rows and folders on the main screen) ----
 const BOOTSTRAPPER_LOCALE_URL = 'https://raw.githubusercontent.com/DryKillLogic/stremio-account-bootstrapper/main/src/locales/';
 
 const REMOVE = Symbol('remove');
@@ -104,14 +104,14 @@ const AIO_HOSTS = new Set([
   'aio.atbphosting.com', 'aiostreams.12312023.xyz'
 ]);
 
-// Grupos de catálogos de AIOMetadata (preset del Bootstrapper) para elegirlos antes de instalar.
+// AIOMetadata catalog groups (Bootstrapper preset) to choose before installing.
 const CATALOG_GROUPS = ['trending', 'top10', 'streaming', 'genres', 'decades', 'studios', 'countries', 'themes', 'anime'];
 
 const STUDIO_CATALOGS = /20th_century|a24|blumhouse|dreamworks|illumination|lionsgate|lucas_films|mgm|paramount|pixar|sony_pictures|universal_pictures|walt_disney|warner_bros/;
 
 const COUNTRY_CATALOGS = /(argentina|brazil|china|france|germany|india|italy|japan|mexico|south_korea|spain|united_kingdom|united_states)(_movies|_shows)?$/;
 
-// SubSync: corrige subtítulos desfasados por la velocidad del video (23,976 / 25 fps). Sin cuentas ni claves.
+// SubSync: fixes subtitles out of sync due to video frame rate (23.976 / 25 fps). No accounts or keys.
 const SUBSYNC_BASE = 'https://aa70b04b669d-subsync.baby-beamup.club';
 
 const SUBSYNC_CODES = { English: 'eng', Spanish: 'spa', Latino: 'spa', Portuguese: 'por', 'Portuguese (Brazil)': 'pob',
@@ -120,8 +120,8 @@ const SUBSYNC_CODES = { English: 'eng', Spanish: 'spa', Latino: 'spa', Portugues
   Swedish: 'swe', Norwegian: 'nor', Danish: 'dan', Finnish: 'fin', Hebrew: 'heb', Czech: 'cze', Hungarian: 'hun',
   Ukrainian: 'ukr', Bulgarian: 'bul', Vietnamese: 'vie', Thai: 'tha', Indonesian: 'ind', Slovenian: 'slv', Slovak: 'slo' };
 
-// SubSense: agregador de subtítulos. Se arma con los idiomas elegidos (más inglés de respaldo) y, si el
-// usuario las da, sus claves gratuitas de SubDL y SubSource, que SubSense cifra en su propio servidor.
+// SubSense: subtitle aggregator. Built with the chosen languages (plus English as fallback) and, if the
+// user provides them, their free SubDL and SubSource keys, which SubSense encrypts on its own server.
 const SUBSENSE_BASE = 'https://subsense.nepiraw.com';
 
 const SUBSENSE_CODES = { English: 'en', Spanish: 'es', Latino: 'es', Portuguese: 'pt', 'Portuguese (Brazil)': 'pt',
@@ -130,8 +130,8 @@ const SUBSENSE_CODES = { English: 'en', Spanish: 'es', Latino: 'es', Portuguese:
   Hebrew: 'he', Czech: 'cs', Hungarian: 'hu', Romanian: 'ro', Ukrainian: 'uk', Vietnamese: 'vi', Thai: 'th',
   Indonesian: 'id', Bulgarian: 'bg', Croatian: 'hr', Serbian: 'sr' };
 
-// SubMaker (instancia pública de ElfHosted): busca subtítulos en varias fuentes y, con una clave de Gemini,
-// ofrece «Traducir a …» con IA cuando no existen en el idioma elegido. Español latino = «spn».
+// SubMaker (public ElfHosted instance): searches several subtitle sources and, with a Gemini key,
+// offers AI "Translate to …" when none exist in the chosen language. Latin American Spanish = "spn".
 const SUBMAKER_BASE = 'https://submaker.elfhosted.com';
 
 const SUBMAKER_CODES = { English: 'eng', Spanish: 'spa', Latino: 'spn', Portuguese: 'por', 'Portuguese (Brazil)': 'pob',
@@ -140,11 +140,11 @@ const SUBMAKER_CODES = { English: 'eng', Spanish: 'spa', Latino: 'spn', Portugue
 
 const FREE_STANDALONE_ADDONS = new Set(['torrentsdb', 'cometa', 'animes']);
 
-// Restablece la cuenta a los complementos oficiales (igual que el preset «factory» del Bootstrapper).
-// Exige el respaldo preparado de la colección actual; si algo falla, vuelve a la colección anterior.
+// Resets the account to the official addons (same as the Bootstrapper's "factory" preset).
+// Requires the prepared backup of the current collection; if anything fails, reverts to the previous collection.
 const FACTORY_KEYS = ['cinemeta-unmodified', 'stremiochannels', 'watchhub', 'publicdomains', 'opensubtitlesv3', 'localfiles'];
 
-// ---- Revisar mi configuración: detecta complementos caídos o retirados en la cuenta del usuario ----
+// ---- Review my setup: detects down or retired addons in the user's account ----
 const RETIRED_ADDONS = [
   { match: id => id === 'com.stremio.thepiratebay.plus', name: 'ThePirateBay+', reason: 'retired' },
   { match: (id, host) => id === 'com.stremify' || host === 'stremify.hayd.uk', name: 'Stremify', reason: 'retired' },
@@ -154,8 +154,8 @@ const RETIRED_ADDONS = [
 
 const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'resultFormat', 'anime', 'no4k', 'cachedOnly'];
 
-// Formatos de la lista de resultados. «builtin» es un formato propio de AIOStreams; «tamtaro», uno de los
-// que arma la plantilla Tamtaro (opción formatterChoice).
+// Results list formats. "builtin" is one of AIOStreams' own formats; "tamtaro", one of those
+// built by the Tamtaro template (formatterChoice option).
 const RESULT_FORMATS = {
   lightgdrive: { builtin: 'lightgdrive' },
   minimalisticgdrive: { builtin: 'minimalisticgdrive' },
@@ -165,8 +165,8 @@ const RESULT_FORMATS = {
   'tamtaro-nuvio': { tamtaro: 'Tamtaro (Nuvio P2P Instant)' }
 };
 
-// Probar la configuración: pide a AIOStreams y a un complemento de subtítulos de la cuenta una película
-// conocida y cuenta lo que devuelven. No cambia nada y no devuelve enlaces ni nombres de archivos.
+// Test the setup: asks AIOStreams and a subtitle addon on the account for a well-known
+// film and counts what they return. Changes nothing and returns no links or file names.
 const TEST_TITLE = { id: 'tt0111161', name: 'The Shawshank Redemption' };
 
 const ADDON_HEALTH_STATIC = [

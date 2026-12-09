@@ -1,4 +1,4 @@
-// Validación de claves y configuración de AIOMetadata, subtítulos (SubSense, SubSync, SubMaker) y utilidades de URL de complementos.
+// Key validation and config for AIOMetadata, subtitles (SubSense, SubSync, SubMaker) and addon URL utilities.
 import crypto from 'node:crypto';
 import {
   AIOMETA_BASE, BOOTSTRAPPER_LOCALE_URL, COUNTRY_CATALOGS, POSTERSPLUS_BASE, STUDIO_CATALOGS, SUBMAKER_BASE,
@@ -7,7 +7,7 @@ import {
 import { bootstrapperLocale, deepClone, deepMerge, fetchJson, randomSecret } from './accounts.js';
 import { languageProfile } from './aiostreams.js';
 
-// Patrón propio de pósteres (PostersPlus privado, Pictorium, instancia propia…): https y un ID del título.
+// Custom poster pattern (private PostersPlus, Pictorium, own instance…): https and a title ID.
 function validPosterPattern(pattern) {
   let url;
   try { url = new URL(pattern.replace(/\{[a-z_|?]+\}/gi, 'x')); } catch { return false; }
@@ -54,11 +54,11 @@ async function handleValidateKey(body) {
     let url, options = { signal: controller.signal, redirect: 'manual', headers: { Accept: 'application/json' } };
     const bearer = () => { options.headers.Authorization = 'Bearer ' + key; };
     if (service === 'tmdb' && (key.startsWith('eyJ') || key.length > 80)) {
-      // El token de lectura (v4) sirve en TMDB, pero AIOMetadata sólo acepta la clave de API corta (v3).
+      // The read token (v4) works on TMDB, but AIOMetadata only accepts the short API key (v3).
       return { status: 'invalid', message: 'Ese es el «Token de acceso de lectura» (el largo). Pega la «Clave de API» corta, de 32 caracteres, que aparece en la misma página de TMDB.' };
     }
     if (service === 'subdl' || service === 'subsource') {
-      // SubSense valida la clave contra el servicio y es quien la usará.
+      // SubSense validates the key against the service and is the one that will use it.
       const res = await fetch(SUBSENSE_BASE + '/api/' + service + '/validate', {
         method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ apiKey: key })
@@ -83,8 +83,8 @@ async function handleValidateKey(body) {
       url = 'https://generativelanguage.googleapis.com/v1beta/models';
       options.headers['x-goog-api-key'] = key;
     } else if (service === 'debridio') {
-      // Debridio no publica un endpoint de verificación: su manifiesto responde 403
-      // («Subscription is inactive») si la clave no existe o la suscripción venció.
+      // Debridio doesn't publish a verification endpoint: its manifest returns 403
+      // ("Subscription is inactive") if the key doesn't exist or the subscription expired.
       const config = Buffer.from(JSON.stringify({ api_key: key, provider: 'torbox', providerKey: '' })).toString('base64');
       url = 'https://addon.debridio.com/' + config + '/manifest.json';
     } else if (service === 'torbox') {
@@ -104,14 +104,14 @@ async function handleValidateKey(body) {
     } else if (service === 'debrider') {
       url = 'https://debrider.app/api/v1/account'; bearer();
     } else if (service === 'trakttoken' || service === 'simkltoken' || service === 'maltoken') {
-      // Token ID que entrega AIOMetadata tras autorizar Trakt; su API dice a qué usuario pertenece.
+      // Token ID that AIOMetadata issues after authorizing Trakt; its API tells which user it belongs to.
       url = AIOMETA_BASE + '/api/oauth/token/info';
       options = { ...options, method: 'POST', headers: { ...options.headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ tokenId: key }) };
     } else if (service === 'rpdb') {
       url = 'https://api.ratingposterdb.com/' + encodeURIComponent(key) + '/isValid';
     } else {
-      // Easynews: una búsqueda mínima con usuario y contraseña; 401 = credenciales rechazadas.
+      // Easynews: a minimal search with username and password; 401 = credentials rejected.
       url = 'https://members.easynews.com/2.0/search/solr-search/?gps=test&pby=1';
       options.headers.Authorization = 'Basic ' + Buffer.from(key + ':' + secret).toString('base64');
     }
@@ -163,7 +163,7 @@ async function handleValidateKey(body) {
   }
 }
 
-// Fecha de término de la suscripción Debrid (ISO), si el servicio la informa. Se muestra en «Revisar y actualizar».
+// Debrid subscription end date (ISO), if the service reports it. Shown in «Revisar y actualizar».
 function debridExpiry(service, result) {
   const iso = v => { const d = new Date(v); return Number.isFinite(d.getTime()) && d.getTime() > 0 ? d.toISOString() : null; };
   const unix = v => (Number(v) > 0 ? iso(Number(v) * 1000) : null);
@@ -213,11 +213,11 @@ async function configureAioMetadata(preset, options) {
   config.apiKeys.tmdb = options.tmdbMode === 'personal' ? options.tmdbKey : '';
   config.apiKeys.tvdb = options.tvdbMode === 'personal' ? options.tvdbKey : '';
   config.apiKeys.rpdb = options.rpdbMode === 'personal' ? options.rpdbKey : '';
-  // MDBList (opcional): búsqueda MDBList y registro de lo visto en la cuenta del usuario.
+  // MDBList (optional): MDBList search and watch tracking on the user's account.
   config.apiKeys.mdblist = options.mdblistKey || '';
-  // Búsqueda con IA (opcional): AIOMetadata usa Gemini con la clave del usuario.
+  // AI search (optional): AIOMetadata uses Gemini with the user's key.
   config.apiKeys.gemini = options.geminiKey || '';
-  // Trakt (opcional): Token ID de AIOMetadata y catálogos personales de Trakt.
+  // Trakt (optional): AIOMetadata Token ID and personal Trakt catalogs.
   if (options.traktTokenId) {
     config.apiKeys.traktTokenId = options.traktTokenId;
     config.catalogs = Array.isArray(config.catalogs) ? config.catalogs : [];
@@ -229,7 +229,7 @@ async function configureAioMetadata(preset, options) {
   } else {
     delete config.apiKeys.traktTokenId;
   }
-  // Simkl y MyAnimeList (opcionales): mismo mecanismo de Token ID que Trakt.
+  // Simkl and MyAnimeList (optional): same Token ID mechanism as Trakt.
   for (const [key, rows] of [
     ['simklTokenId', [['simklWatching', { id: 'simkl.watchlist.all.watching', type: 'all', name: 'Simkl Watching', metadata: { status: 'watching' } }],
       ['simklPlan', { id: 'simkl.watchlist.all.plantowatch', type: 'all', name: 'Simkl Plan to Watch', metadata: { status: 'plantowatch' } }],
@@ -248,9 +248,9 @@ async function configureAioMetadata(preset, options) {
       }
     }
   }
-  // Seguimiento de lo que se ve (pedido del autor, 02-dic-2026): AIOMetadata recibe de Stremio los eventos del
-  // reproductor y de la biblioteca (recursos «player» y «library» del manifiesto) y los anota en Simkl / MyAnimeList.
-  // «Cuenta como visto» = al terminarlo (playbackReporting), pasado el 80 % del video.
+  // Watch tracking (author's request, 2026-12-02): AIOMetadata receives Stremio's player
+  // and library events (the manifest's "player" and "library" resources) and logs them to Simkl / MyAnimeList.
+  // "Counts as watched" = when finished (playbackReporting), past 80% of the video.
   const trackSimkl = !!options.simklTokenId && options.simklTrack;
   const trackMal = !!options.malTokenId && options.malTrack;
   config.simklWatchTracking = trackSimkl;
@@ -275,7 +275,7 @@ async function configureAioMetadata(preset, options) {
     config.posterRatingProvider = 'rpdb';
     delete config.customPosterUrlPattern;
   } else if (options.rpdbMode === 'postersplus') {
-    // Por ID de IMDb; un título sin IMDb conserva su póster normal.
+    // By IMDb ID; a title without IMDb keeps its normal poster.
     config.posterRatingProvider = 'custom';
     config.customPosterUrlPattern = POSTERSPLUS_BASE + '/p/' + options.postersPlusStyle + '/{type}/{imdb_id}.jpg';
   } else if (options.rpdbMode === 'custom') {
@@ -317,8 +317,8 @@ function catalogGroup(catalog) {
   return 'themes';
 }
 
-// Marcado: conserva lo que el preset activa en ese grupo (o activa todo si el preset no activa nada).
-// Desmarcado: apaga el grupo completo.
+// Checked: keeps what the preset enables in that group (or enables everything if the preset enables nothing).
+// Unchecked: disables the whole group.
 function applyCatalogGroups(catalogs, groups) {
   if (!groups || !Array.isArray(catalogs)) return catalogs;
   const defaultsOn = {};

@@ -1,5 +1,5 @@
-// Genera public/_headers (cabeceras de seguridad y CSP con hashes de los scripts inline).
-// Ejecutar después de editar index.html o guia.html:  node scripts/build-headers.js
+// Generates public/_headers (security headers and CSP with hashes of the inline scripts).
+// Run after editing index.html or guia.html:  node scripts/build-headers.js
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';

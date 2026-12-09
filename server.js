@@ -1,4 +1,4 @@
-// Servidor Node opcional (auto-alojamiento). La versión pública corre en Cloudflare Workers (worker.js).
+// Optional Node server (self-hosting). The public version runs on Cloudflare Workers (worker.js).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

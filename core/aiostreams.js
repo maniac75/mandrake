@@ -1,4 +1,4 @@
-// AIOStreams: plantilla Tamtaro, armado de la configuración y creación o actualización en la instancia.
+// AIOStreams: Tamtaro template, config building, and creation or update on the instance.
 import { AIO_BASE, AIO_HOSTS, REMOVE, RESULT_FORMATS, SUBTITLE_CODES, TAMTARO_URL, isOwnAioBase, logError } from './config.js';
 import { deepClone, fetchJson, randomSecret } from './accounts.js';
 import { findAioAddon } from './setup.js';
@@ -231,12 +231,12 @@ function subtitleCodesFor(names) {
   return codes.length ? codes : ['en'];
 }
 
-// Perfil de idioma para AIOStreams. options.audioLanguages / subtitleLanguages (avanzado) reemplazan
-// el orden por defecto del idioma principal.
+// Language profile for AIOStreams. options.audioLanguages / subtitleLanguages (advanced) replace
+// the default order for the main language.
 function languageProfile(language, options) {
   const map = {
-    // Español: audio original primero (casi siempre inglés) y el doblaje después; subtítulos en español
-    // (pedido del autor, 01-dic-2026: la mayoría de las películas son en inglés y prefiere el audio original).
+    // Spanish: original audio first (almost always English) and the dub after; Spanish subtitles
+    // (author's request, 2026-12-01: most films are in English and he prefers the original audio).
     'es-MX': { required: ['English', 'Latino', 'Spanish'], subtitles: ['Latino', 'Spanish', 'English'] },
     'es-ES': { required: ['English', 'Spanish'], subtitles: ['Spanish', 'English'] },
     'en': { required: ['English'], subtitles: ['English'] },
@@ -251,12 +251,12 @@ function languageProfile(language, options) {
   const audio = options?.audioLanguages?.length ? options.audioLanguages : base.required;
   const subtitles = options?.subtitleLanguages?.length ? options.subtitleLanguages : base.subtitles;
   const codes = subtitleCodesFor(subtitles);
-  // es-MX conserva su lista probada de códigos (incluye «sp»).
+  // es-MX keeps its tested list of codes (includes "sp").
   return {
     required: [...audio],
     subtitles: [...subtitles],
     primary: audio[0],
-    // Idioma propio del usuario (el primero que no sea inglés): sus versiones pasan los filtros de calidad.
+    // The user's own language (the first non-English one): its versions pass the quality filters.
     passthrough: audio.find(name => name !== 'English') || audio[0],
     subtitleCodes: language === 'es-MX' && !options?.subtitleLanguages?.length ? ['ea', 'es', 'sp', 'en'] : codes
   };
@@ -282,8 +282,8 @@ function buildTamtaroInputs(template, options) {
     subtitleLanguages: lang.subtitleCodes
   };
   inputs.formatterChoice = RESULT_FORMATS[options.resultFormat]?.tamtaro || 'Tamtaro (Default)';
-  // Orden de Tamtaro con la resolución por delante: todo el 4K antes que el 1080p (su opción «None»);
-  // dentro de cada resolución ordenan la calidad y el puntaje de Tamtaro.
+  // Tamtaro's order with resolution first: all 4K before 1080p (its "None" option);
+  // within each resolution, quality and Tamtaro's score decide the order.
   inputs.sortingP2P = { ...(inputs.sortingP2P || {}), '1080PRemuxBoost': 'none' };
   inputs.sorting = {
     ...(inputs.sorting || {}),
@@ -340,10 +340,10 @@ async function buildAioConfig(options) {
   }
   config = resolveCredentials(config, credentialValues);
 
-  // La configuración es la plantilla Tamtaro vigente, tal cual, más los ajustes de idioma del wizard.
+  // The config is the current Tamtaro template as-is, plus the wizard's language settings.
   if (/^es-/.test(options.language) && !options.audioLanguages?.length) {
-    // «Original» (el idioma original según los datos de la película, cuando AIOStreams los tiene) va primero;
-    // sin esos datos manda el inglés. Las versiones dobladas siguen apareciendo, más abajo.
+    // "Original" (the original language per the film's metadata, when AIOStreams has it) goes first;
+    // without that data English wins. Dubbed versions still show up, further down.
     const order = ['Original', ...languageProfile(options.language, options).required, 'Dual Audio', 'Multi', 'Dubbed', 'Unknown'];
     config.requiredLanguages = [...order];
     config.preferredLanguages = [...order];
@@ -370,14 +370,14 @@ async function buildAioConfig(options) {
     if (!configured) throw new Error('La plantilla AIOStreams no incluyó Debridio; no se aplicaron cambios.');
   }
 
-  // Los subtítulos de OpenSubtitles V3+ dentro de AIOStreams siguen el idioma elegido
-  // (el perfil base trae los de español latino).
+  // OpenSubtitles V3+ subtitles inside AIOStreams follow the chosen language
+  // (the base profile ships with Latin American Spanish).
   const subtitleCodes = languageProfile(options.language, options).subtitleCodes;
   for (const preset of config.presets || []) {
     if (preset?.type === 'opensubtitles-v3-plus' && preset.options) preset.options.language = [...subtitleCodes];
   }
 
-  // Portugués de Brasil: Brazuca Torrents suma fuentes locales (igual que el Bootstrapper).
+  // Brazilian Portuguese: Brazuca Torrents adds local sources (same as the Bootstrapper).
   if (options.language === 'pt-BR') {
     config.presets = config.presets || [];
     if (!config.presets.some(p => p?.type === 'brazuca-torrents')) {
@@ -394,17 +394,17 @@ async function buildAioConfig(options) {
   if (options.easynews) {
     config.services.push({ id: 'easynews', enabled: true,
       credentials: { username: options.easynews.username, password: options.easynews.password } });
-    // El perfil recomendado no trae la búsqueda de Easynews: se toma de la plantilla Tamtaro.
+    // The recommended profile lacks the Easynews search: it is taken from the Tamtaro template.
     config.presets = config.presets || [];
     for (const preset of generatedEasynews) {
       if (!config.presets.some(p => p?.type === preset.type)) config.presets.push(deepClone(preset));
     }
   }
-  // Formato de los resultados: uno propio de AIOStreams, o el de Tamtaro que la plantilla ya dejó armado.
+  // Results format: one of AIOStreams' own, or the Tamtaro one the template already set up.
   const builtinFormat = (RESULT_FORMATS[options.resultFormat] || RESULT_FORMATS.lightgdrive).builtin;
   if (builtinFormat) config.formatter = { id: builtinFormat };
-  // El orden de los resultados es el de la plantilla Tamtaro: su lista sortCriteria y los tipos de fuente
-  // preferidos van juntos (el orden por tipo es ascendente sobre esa lista), así que no se toca ninguno.
+  // Results order follows the Tamtaro template: its sortCriteria list and preferred stream types
+  // go together (type ordering is ascending over that list), so neither is touched.
   if (!hasDebrid) {
     config.presets = (config.presets || []).filter(preset => preset?.type !== 'hdhub');
     for (const preset of config.presets || []) {
@@ -417,13 +417,13 @@ async function buildAioConfig(options) {
     config.excludeUncachedFromServices = [];
     config.excludeUncachedFromStreamTypes = [];
   }
-  // AIOStreams separa la clave corta (v3) del token de lectura (v4); por si llegara un token, va en su campo.
+  // AIOStreams separates the short key (v3) from the read token (v4); if a token arrives, it goes in its own field.
   delete config.tmdbApiKey; delete config.tmdbAccessToken;
   if (options.tmdbMode === 'personal' && options.tmdbKey) {
     if (options.tmdbKey.startsWith('eyJ')) config.tmdbAccessToken = options.tmdbKey;
     else config.tmdbApiKey = options.tmdbKey;
   }
-  // Token de lectura (v4) opcional: AIOStreams lo usa además de la clave corta.
+  // Optional read token (v4): AIOStreams uses it in addition to the short key.
   if (options.tmdbMode === 'personal' && options.tmdbToken) config.tmdbAccessToken = options.tmdbToken;
   if (options.tvdbMode === 'personal' && options.tvdbKey) config.tvdbApiKey = options.tvdbKey;
   else delete config.tvdbApiKey;
@@ -445,7 +445,7 @@ async function buildAioConfig(options) {
   };
 }
 
-// Traduce los rechazos de AIOStreams más comunes a un mensaje que el usuario pueda resolver.
+// Translates the most common AIOStreams rejections into a message the user can act on.
 function friendlyAioError(error) {
   const m = String(error?.message || error || '');
   if (/TMDB/i.test(m) && /(401|unauthori[sz]ed|invalid|validate)/i.test(m)) {
@@ -501,9 +501,9 @@ async function rollbackAioChange(rollback) {
   }
 }
 
-// Vigilancia de la plantilla Tamtaro: el wizard la usa tal como esté publicada, así que un cambio suyo puede
-// romper las instalaciones. Comprueba que la plantilla siga teniendo las opciones que el wizard fija, que la
-// configuración resultante conserve el orden esperado y que AIOStreams la acepte (motor de formatos, sin cuenta).
+// Tamtaro template watch: the wizard uses it exactly as published, so a change to it can
+// break installs. Checks that the template still has the options the wizard sets, that the
+// resulting config keeps the expected order and that AIOStreams accepts it (formatting engine, no account).
 function tamtaroContractProblems(template) {
   const problems = [];
   const inputs = template?.metadata?.inputs || [];
