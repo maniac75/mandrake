@@ -492,7 +492,13 @@ Tus complementos cambiaron desde la instalación. Vuelve a conectar la cuenta an
 La app no confirmó el orden y los catálogos	The app did not confirm the order and catalogs
 Idioma de la página	Page language
 Volver al inicio	Back to start
-Guía para principiantes ↗	Beginner’s guide ↗
+Guía de uso ↗	User guide ↗
+¿Primera vez? Lee la	First time? Read the
+guía de uso	user guide
+(5 minutos) para sacarle el máximo provecho.	(5 minutes) to get the most out of it.
+¿Qué sigue?	What’s next?
+Lee en la	Read in the
+cómo mantenerlo al día con «Revisar y actualizar», usar perfiles y volver atrás con el respaldo si algo no te gusta.	how to keep it up to date with “Check & update”, use profiles and go back with the backup if you don’t like something.
 Más apps de maniac75 ↗	More apps by maniac75 ↗
 Fijar colecciones arriba	Pin collections on top
 Las filas de colecciones aparecen primero en el inicio, antes que las de los complementos.	Collection rows come first on the home screen, before the add-on rows.
@@ -1285,7 +1291,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     // de la página: se vuelven a dibujar al cambiarlo (05-dic-2026).
     if(typeof renderLanguageOrder==='function')renderLanguageOrder();
     scan(document.body);
-    document.querySelectorAll('.guideTopLink:not(.appsTopLink)').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
+    document.querySelectorAll('.guideTopLink:not(.appsTopLink),.guideLink').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
     document.querySelectorAll('.appsTopLink,.appsFooterLink').forEach(function(a){a.href=locale==='en'?'https://maniac75.com/':'https://maniac75.com/es/';});
     if(typeof syncFloatingNext==='function')syncFloatingNext();
   }
