@@ -33,7 +33,8 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 - **Posters with ratings:** free PostersPlus styles (no key, with live preview), RPDB with your own key, or your own pattern (private PostersPlus, Pictorium…).
 - **Nuvio quality badges:** a short guide to add a community Fusion badge pack.
 - **Optional MDBList key** for watch tracking and MDBList search in AIOMetadata.
-- **Nuvio collections your way:** choose which home collections and folders to install, and in what order.
+- **Nuvio collections your way:** choose which home collections and folders to install, in what order, and whether they're pinned on top.
+- **Nuvio app settings:** sets up the profile's own settings (add-on order, detail pages from AIOMetadata, TMDB data) and, with TorBox or Premiumize, turns on Nuvio's Instant Debrid. Only those settings change; the previous ones go into the backup and come back on restore.
 - **Simkl and MyAnimeList (optional):** your lists as home rows in AIOMetadata, like Trakt. AIOMetadata also marks on them what you finish watching in Stremio and adds what you put in your Stremio library to "Plan to watch" (can be turned off).
 - **Trakt (optional):** one-click Trakt connect for your Stremio account (auto-detected), plus Trakt Up Next and Watchlist rows in AIOMetadata with a validated Token ID.
 - **Beginner's guide** in [English](https://mandrake.maniac75.com/guide) and [Spanish](https://mandrake.maniac75.com/guia).
