@@ -510,8 +510,7 @@ Con TorBox o Premiumize, Nuvio también usa tu clave para abrir los videos direc
 Configura Stremio o Nuvio paso a paso, con respaldo y revisión antes de aplicar.	Set up Stremio or Nuvio step by step, with a backup and a review before applying changes.
 Debridio en AIOStreams	Debridio in AIOStreams
 API key de Debridio	Debridio API key
-Sólo si tienes una cuenta de Debridio, que es un servicio aparte. Si no sabes qué es, déjalo vacío: no hace falta.	Only if you have a Debridio account, which is a separate service. If you don't know what it is, leave it empty: you don't need it.
-Obtener API key de Debridio	Get a Debridio API key
+Debridio está cerrando: ya no acepta cuentas nuevas y cada cuenta deja de funcionar cuando vence su suscripción. Si todavía tienes una activa, pega aquí tu clave; si no, déjalo vacío.	Debridio is shutting down: it no longer accepts new accounts, and each account stops working when its subscription expires. If you still have an active one, paste your key here; otherwise leave it empty.
 Creado por	Created by
 Cuenta	Account
 Respaldo	Backup
