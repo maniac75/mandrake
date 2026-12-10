@@ -401,8 +401,9 @@ async function buildAioConfig(options) {
     }
   }
   // Results format: one of AIOStreams' own, or the Tamtaro one the template already set up.
-  const builtinFormat = (RESULT_FORMATS[options.resultFormat] || RESULT_FORMATS.lightgdrive).builtin;
-  if (builtinFormat) config.formatter = { id: builtinFormat };
+  const chosenFormat = RESULT_FORMATS[options.resultFormat] || RESULT_FORMATS.lightgdrive;
+  if (chosenFormat.builtin) config.formatter = { id: chosenFormat.builtin };
+  else if (chosenFormat.custom) config.formatter = { id: 'custom', definitions: { custom: { ...chosenFormat.custom } } };
   // Results order follows the Tamtaro template: its sortCriteria list and preferred stream types
   // go together (type ordering is ascending over that list), so neither is touched.
   if (!hasDebrid) {

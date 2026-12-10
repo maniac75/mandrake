@@ -155,9 +155,20 @@ const RETIRED_ADDONS = [
 const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'resultFormat', 'anime', 'no4k', 'cachedOnly'];
 
 // Results list formats. "builtin" is one of AIOStreams' own formats; "tamtaro", one of those
-// built by the Tamtaro template (formatterChoice option).
+// built by the Tamtaro template (formatterChoice option); "custom", a template of our own.
+// lightgdrive-compact: AIOStreams' Light Google Drive with size and languages on one line
+// (4 lines instead of 5), because some TV apps cut off the fifth line.
+const LIGHTGDRIVE_COMPACT = {
+  name: `{stream.proxied["🕵️ "||""]}{stream.private["🔑 "||""]}{stream.type::=p2p["[P2P] "||""]}{?[{service.shortName}?}{stream.library["☁️"||""]}{service.cached["⚡] "||"⏳] "]}{addon.name}{? {stream.resolution}?}{stream.seadexBest[" (Best)"||""]}{stream.seadex::and::stream.seadexBest::isfalse[" (SeaDex Alt.)"||""]}{stream.rseMatched::exists::and::stream.seadex::isfalse::and::stream.rseMatched::string::~T1::or::stream.rseMatched::string::~T2::or::stream.rseMatched::string::~T3::or::stream.rseMatched::string::~T4::or::stream.rseMatched::string::~T5::or::stream.rseMatched::string::~T6::or::stream.rseMatched::string::~T7::or::stream.rseMatched::string::~T8[" ({stream.rseMatched::first})"||""]}{stream.regexMatched::exists::and::stream.rseMatched::exists::isfalse::and::stream.seadex::isfalse[" ({stream.regexMatched})"||""]}`,
+  description: `{?📁 {stream.title::title}?}{? ({stream.year})?}{? {stream.seasonEpisode::join(' • ')}?}
+{?🎥 {stream.quality} ?}{?🎞️ {stream.encode} ?}{?🏷️ {stream.releaseGroup}?}{?📡 {stream.network} ?}{stream.editions::exists[" 🏆 {stream.editions::join(' • ')}"||""]}
+{?📺 {stream.visualTags::join(' • ')} ?}{?🎧 {stream.audioTags::join(' • ')} ?}{?🔊 {stream.audioChannels::join(' • ')}?}
+{stream.size::>0["📦 {stream.size::sbytes} "||""]}{stream.folderSize::>0["/ {stream.folderSize::sbytes} "||""]}{stream.duration::>0["⏱️ {stream.duration::time} "||""]}{?📅 {stream.age} ?}{?🔍 {stream.indexer} ?}{?🌐 {stream.languageEmojis::join(' / ')}?}{stream.subtitles::exists["📝 {stream.subtitleEmojis::join(' / ')}"||""]}
+{?ℹ️ {stream.message}?}`
+};
 const RESULT_FORMATS = {
   lightgdrive: { builtin: 'lightgdrive' },
+  'lightgdrive-compact': { custom: LIGHTGDRIVE_COMPACT },
   minimalisticgdrive: { builtin: 'minimalisticgdrive' },
   'tamtaro-default': { tamtaro: 'Tamtaro (Default)' },
   'tamtaro-minimalist': { tamtaro: 'Tamtaro (Minimalist)' },

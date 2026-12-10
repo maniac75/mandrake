@@ -560,6 +560,7 @@ Stremio en TV, teléfono o computador	Stremio on a TV, phone or computer
 Con menos texto	With less text
 Otras apps	Other apps
 Light Google Drive (recomendado)	Light Google Drive (recommended)
+Light Google Drive en 4 líneas	Light Google Drive in 4 lines
 Google Drive minimalista	Minimalistic Google Drive
 Tamtaro minimalista	Tamtaro Minimalist
 Tamtaro para Apple TV	Tamtaro for Apple TV
