@@ -116,3 +116,15 @@ test('la prueba de configuración cuenta resultados sin incluir errores ni estad
   const subs = core._summarizeTestSubtitles({ subtitles: [{ lang: 'spa' }, { lang: 'spa' }, { lang: 'eng' }, { lang: 'https://example.com/?k=1' }] });
   assert.deepEqual(subs, { count: 4, langs: ['spa', 'eng'] });
 });
+
+test('failure reason is a short fixed code and never carries error text', () => {
+  const reason = core._errorReason;
+  const rejected = Object.assign(new Error('Profile of jane@example.com is full'), { service: 'stremio', reason: 'stremio_set_rejected', upstreamCode: 12 });
+  assert.strictEqual(reason(rejected), 'stremio:stremio_set_rejected:code_12');
+  const http = Object.assign(new Error('user jane@example.com token abc123'), { service: 'nuvio', httpStatus: 500 });
+  assert.strictEqual(reason(http), 'nuvio:http_500');
+  assert.strictEqual(reason(new Error('Stremio está limitando los intentos')), 'rate_limit');
+  assert.strictEqual(reason(new Error('something about jane@example.com')), 'unclassified');
+  const sneaky = Object.assign(new Error('x'), { service: 'jane@example.com', reason: 'https://evil', upstreamCode: 'jane@example.com', httpStatus: '500' });
+  assert.strictEqual(reason(sneaky), 'unclassified');
+});

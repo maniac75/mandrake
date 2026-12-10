@@ -72,7 +72,7 @@ async function handleApi(method, pathname, body, context) {
 }
 
 // Anonymous per-step counters: only the step, the app, whether it worked and a generic error type.
-// Emails, passwords, keys, URLs and error text are never logged.
+// Emails, passwords, keys, URLs and error text are never logged (see errorReason for the short failure code).
 function errorType(error) {
   const m = String(error?.message || error || '').toLowerCase();
   if (/abort|timeout|timed out|tiempo de espera/.test(m)) return 'timeout';
@@ -87,6 +87,34 @@ function errorType(error) {
   if (/stremio/.test(m)) return 'stremio';
   if (/429|too many|demasiad/.test(m)) return 'rate_limit';
   return 'other';
+}
+
+// Short, fixed failure reason for the same counters: which service answered, its HTTP status, a code
+// from a fixed list, and the upstream error code only if it is a short plain identifier. Never the error text.
+const KNOWN_REASONS = [
+  [/stremio rechazó la colección/i, 'stremio_set_rejected'],
+  [/nuvio rechazó los complementos/i, 'nuvio_set_rejected'],
+  [/no devolvió una colección válida/i, 'stremio_get_invalid'],
+  [/no entregó acceso a ese perfil/i, 'stremio_profile_access'],
+  [/ese perfil de stremio ya no existe/i, 'stremio_profile_gone'],
+  [/respaldo pertenece a otra cuenta/i, 'backup_other_account'],
+  [/respuesta no json/i, 'non_json'],
+  [/no tiene perfiles/i, 'nuvio_no_profile'],
+  [/limitando|rate limit|429|too many/i, 'rate_limit'],
+  [/abort|timeout|timed out|tiempo de espera/i, 'timeout'],
+  [/correo o contraseña|incorrect|invalid_grant|unauthorized/i, 'bad_credentials'],
+  [/authkey/i, 'bad_authkey']
+];
+function errorReason(error) {
+  const parts = [];
+  const label = value => /^[a-z_]{1,24}$/.test(String(value || '')) ? String(value) : '';
+  if (label(error?.service)) parts.push(error.service);
+  if (Number.isInteger(error?.httpStatus) && error.httpStatus >= 100 && error.httpStatus < 600) parts.push('http_' + error.httpStatus);
+  const known = label(error?.reason) || (KNOWN_REASONS.find(([re]) => re.test(String(error?.message || error || ''))) || [])[1];
+  if (known) parts.push(known);
+  const code = String(error?.upstreamCode ?? '');
+  if (/^[A-Za-z0-9_]{1,20}$/.test(code)) parts.push('code_' + code);
+  return parts.join(':') || 'unclassified';
 }
 
 // Anonymous screen-view counter: only the screen name (from a fixed list), the mode,
@@ -109,12 +137,12 @@ function recordStep(pathname, body, ok, started, error, context) {
     const country = /^[A-Z]{2}$/.test(String(context?.country || '')) ? context.country : null;
     console.log(JSON.stringify({ event: 'step', step: String(pathname).replace(/^\/api\//, ''),
       platform: platform === 'nuvio' || platform === 'stremio' ? platform : null, country,
-      ok, ms: Date.now() - started, ...(ok ? {} : { error: errorType(error) }) }));
+      ok, ms: Date.now() - started, ...(ok ? {} : { error: errorType(error), reason: errorReason(error) }) }));
   } catch {}
 }
 
 export default { configure, handleApi, WIZARD_VERSION,
   // For tests only (test/):
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
-  _normalizeOptions: normalizeOptions, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
+  _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems };

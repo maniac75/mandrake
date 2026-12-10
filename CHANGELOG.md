@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.53 — 9 Dec 2026
+- **0.53.5:** failed setups now log a short anonymous reason code (service, HTTP status, fixed code), so failures can be diagnosed. Privacy policy updated.
 - **0.53.4:** every key field now uses the same link under the box (Trakt, Simkl and MyAnimeList included). Debridio is shutting down, so its field stays for existing users but no longer links to sign-up. The guide lists every Debrid service the wizard accepts.
 - **0.53.3:** code comments translated to English. No change in how the wizard works.
 - **0.53.2:** a "What's new" link next to the version, pointing to this changelog.

@@ -34,6 +34,17 @@ async function assertPublicUrl(url) {
   }
 }
 
+// Which service answered, as a fixed label: never the host itself (it can be a user's own server).
+function upstreamService(url) {
+  const host = (() => { try { return new URL(url).host; } catch { return ''; } })();
+  if (/(^|\.)strem\.io$/.test(host)) return 'stremio';
+  if (/(^|\.)nuvio\.tv$/.test(host)) return 'nuvio';
+  if (/aiostreams|midnight/i.test(host)) return 'aiostreams';
+  if (/aiometadata/i.test(host)) return 'aiometadata';
+  if (/elfhosted\.com$/.test(host)) return 'elfhosted';
+  return 'other';
+}
+
 async function fetchJson(url, options, timeoutMs) {
   await assertPublicUrl(url);
   const controller = new AbortController();
@@ -46,7 +57,11 @@ async function fetchJson(url, options, timeoutMs) {
     catch { throw new Error('Respuesta no JSON desde ' + new URL(url).host); }
     if (!response.ok) {
       const detail = body?.detail || body?.error?.message || body?.message || body?.msg || body?.error_description || body?.error || ('HTTP ' + response.status);
-      throw new Error(String(detail));
+      const error = new Error(String(detail));
+      // For the anonymous failure reason (core.js errorReason): only the status and which service answered.
+      error.httpStatus = response.status;
+      error.service = upstreamService(url);
+      throw error;
     }
     return body;
   } finally {
@@ -532,7 +547,7 @@ async function setAddonCollection(auth, addons) {
       method: 'POST', headers: { Authorization: 'Bearer ' + authKey },
       body: JSON.stringify({ p_profile_id: auth.profileId, p_addons: payload })
     });
-    if (data?.success === false) throw new Error('Nuvio rechazó los complementos');
+    if (data?.success === false) throw Object.assign(new Error('Nuvio rechazó los complementos'), { service: 'nuvio', reason: 'nuvio_set_rejected' });
     return data;
   }
   const data = await stremioPost('addonCollectionSet', {
@@ -541,11 +556,18 @@ async function setAddonCollection(auth, addons) {
     addons
   });
   if (data?.error) {
-    throw new Error(data.error.message || data.error.code || 'Stremio rechazó la colección');
+    const error = new Error(data.error.message || data.error.code || 'Stremio rechazó la colección');
+    error.service = 'stremio';
+    error.reason = 'stremio_set_rejected';
+    error.upstreamCode = data.error.code;
+    throw error;
   }
   if (data?.result?.success === false || data?.success === false) {
     const detail = data?.result?.error || data?.error || 'Stremio rechazó la colección';
-    throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+    const error = new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+    error.service = 'stremio';
+    error.reason = 'stremio_set_rejected';
+    throw error;
   }
   return data;
 }
