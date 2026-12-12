@@ -3,6 +3,8 @@ name: Addon health
 # Checks once a day that the addons the wizard installs respond.
 # If any fails twice in a row (3 minutes apart), opens or updates an issue;
 # when they all respond again, closes it.
+# If the DISCORD_WEBHOOK secret is set, it also posts in the Mandrake Discord
+# when a problem is first found and when it is fixed (not on every daily repeat).
 on:
   schedule:
     - cron: "17 11 * * *"   # 11:17 UTC daily
@@ -22,8 +24,19 @@ jobs:
     steps:
       - name: Check addons and update issue
         uses: actions/github-script@v7
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         with:
           script: |
+            const hook = process.env.DISCORD_WEBHOOK;
+            const discord = async (content) => {
+              if (!hook) return;
+              try {
+                const res = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+                if (!res.ok) core.warning('Discord post returned HTTP ' + res.status);
+              } catch (e) { core.warning('Discord post failed: ' + e.message); }
+            };
             const endpoint = 'https://mandrake.maniac75.com/api/addon-health';
             const fetchHealth = async () => {
               const res = await fetch(endpoint + '?t=' + Date.now(), { headers: { 'cache-control': 'no-cache' } });
@@ -60,12 +73,14 @@ jobs:
                 await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
               } else {
                 await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['addon-down'] });
+                await discord(`⚠️ **Not responding right now:** ${names}. This is on the service's side, not your setup. We'll post here when it's back.`);
               }
               core.warning('Failing: ' + names);
             } else if (existing) {
               await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number,
                 body: `All addons are responding again (${new Date().toISOString()}). Closing.\n\n${table}` });
               await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, state: 'closed' });
+              await discord('✅ **All services are responding again.**');
             } else {
               core.info('All addons OK');
             }
@@ -75,8 +90,19 @@ jobs:
       - name: Check Tamtaro template and update issue
         if: always()
         uses: actions/github-script@v7
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         with:
           script: |
+            const hook = process.env.DISCORD_WEBHOOK;
+            const discord = async (content) => {
+              if (!hook) return;
+              try {
+                const res = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+                if (!res.ok) core.warning('Discord post returned HTTP ' + res.status);
+              } catch (e) { core.warning('Discord post failed: ' + e.message); }
+            };
             const endpoint = 'https://mandrake.maniac75.com/api/template-health';
             const check = async () => {
               try {
@@ -97,12 +123,16 @@ jobs:
               const list = (result.problems || []).map(p => '- ' + p).join('\n');
               const body = `@${context.repo.owner} the daily check could not build a valid AIOStreams setup from the current Tamtaro template${result.template ? ' (' + result.template + ')' : ''} (failed twice, 3 minutes apart). New installs may be failing.\n\nChecked at ${new Date().toISOString()}.\n\n${list}`;
               if (existing) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
-              else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['addon-down'] });
+              else {
+                await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['addon-down'] });
+                await discord('⚠️ **New AIOStreams setups may fail right now:** the AIOStreams template changed and the wizard is being updated. Your current setup keeps working.');
+              }
               core.warning('Template check failed: ' + (result.problems || []).join(' | '));
             } else if (existing) {
               await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number,
                 body: `The Tamtaro template (${result.template}) builds a valid setup again (${new Date().toISOString()}). Closing.` });
               await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, state: 'closed' });
+              await discord('✅ **New AIOStreams setups work again.**');
             } else {
               core.info('Tamtaro template OK: ' + result.template);
             }
