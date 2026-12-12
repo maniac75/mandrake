@@ -583,12 +583,12 @@ async function runSetupTest(){
   try{
     var d=await postRaw('/api/test-setup',authPayload());
     if(run!==setupTestRun||!document.getElementById('setupTestStatus'))return;
-    var html='',a=d.aio||{},s=d.subtitles||{},free=isFreeMode();
+    var html='',a=d.aio||{},s=d.subtitles||{},free=isFreeMode(),none=document.getElementById('startPreset').value==='nostreams';
     if(!a.found)html+=setupTestLine('ⓘ',document.getElementById('startPreset').value==='nostreams'?'Modo sin fuentes: el wizard no instaló AIOStreams, así que no se probaron fuentes de video.':'No se encontró AIOStreams entre tus complementos.');
     else if(!a.ok)html+=setupTestLine('⚠',a.reason==='timeout'?'AIOStreams tardó demasiado en responder. Suele pasar la primera vez: prueba de nuevo en un minuto.':'AIOStreams no respondió a la prueba. Prueba de nuevo en un minuto.');
     else if(a.count>0)html+=setupTestLine('✓','AIOStreams encontró '+a.count+' fuentes para «'+d.title+'» en '+Math.max(1,Math.round(a.ms/1000))+' s.')+
       (a.failed?setupTestLine('ⓘ',a.failed+' de sus fuentes internas no respondieron esta vez; es normal que alguna falle.'):'');
-    else html+=setupTestLine('⚠',free
+    else html+=setupTestLine('⚠',none?'Tu AIOStreams (el wizard no lo cambió) respondió sin fuentes para «'+d.title+'».':free
       ?'AIOStreams respondió, pero sin fuentes para «'+d.title+'». En modo gratuito puede pasar: prueba con otra película en '+platformName()+'.'
       :'AIOStreams respondió, pero sin fuentes para «'+d.title+'». Lo más probable es una clave Debrid mal copiada o una cuenta Debrid vencida: revísala y vuelve a aplicar.')+
       (a.failed?setupTestLine('ⓘ',a.failed+' de sus fuentes internas devolvieron error.'):'');

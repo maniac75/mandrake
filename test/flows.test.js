@@ -168,3 +168,35 @@ test('no sources: the plan keeps the stream addons and does not add an AIOStream
     assert.strictEqual(normal.plans.find(p => p.id === 'aiostreams').action, 'replace');
   });
 });
+
+test('no sources: installing keeps the old AIOStreams and creates none', async () => {
+  const s = stremioWithProfiles();
+  const calls = [];
+  const handler = (u, body) => {
+    calls.push(u);
+    if (u.endsWith('/api/config')) return J({ hasBuiltInTmdb: true, hasBuiltInTvdb: true });
+    if (u.endsWith('/public/preset.json')) return J({ aioMetadataConfig: { config: { catalogs: [] } },
+      languages: { en: { cinemeta: mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json') } } });
+    if (u.endsWith('/api/config/save')) return J({ success: true, installUrl: 'https://aiometadata.elfhosted.com/stremio/NEW/manifest.json' });
+    if (u === 'https://aiometadata.elfhosted.com/stremio/NEW/manifest.json') return J({ id: 'aiometadata.new', name: 'AIOMetadata', version: '1', catalogs: [], resources: ['meta'], types: [] });
+    if (/bootstrapper.*locales|\/locales\//.test(u)) return J({});
+    return s.handler(u, body);
+  };
+  await withFetch(handler, async () => {
+    const base = { platform: 'stremio', authKey: 'K', language: 'es-MX', startPreset: 'nostreams',
+      trailers: false, subtitles: false, openSubtitles: false, watchly: false };
+    const backup = await api('/api/backup', base);
+    assert.strictEqual(backup.status, 200, backup.error);
+    const plan = await api('/api/analyze', { ...base, preparedBackupId: backup.backupId });
+    assert.strictEqual(plan.status, 200, plan.error);
+    assert.strictEqual(plan.aioPreview, null);
+    const keep = plan.plans.filter(p => p.keep).map(p => p.index - 1);
+    const done = await api('/api/configure', { ...base, preparedBackupId: backup.backupId, keepIndices: keep });
+    assert.strictEqual(done.status, 200, done.error);
+    assert.strictEqual(done.aio, null);
+    const urls = s.colls.K.map(a => a.transportUrl);
+    assert.ok(urls.includes('https://aio.example.com/stremio/U/E/manifest.json'));
+    assert.strictEqual(urls.filter(u => /aiostreams|aio\./.test(u)).length, 1);
+  });
+  if (process.env.SHOW_CALLS) console.error(calls.join('\n'));
+});

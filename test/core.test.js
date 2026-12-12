@@ -162,3 +162,12 @@ test('no sources: no Debrid, no stream addons, and existing stream addons are ke
   assert.strictEqual(core._addonPlan(subs, { ...o, subtitles: true }).action, 'replace');
   assert.strictEqual(core._addonPlan(aio, core._normalizeOptions({})).action, 'replace');
 });
+
+test('no sources: trailers and WatchHub keep their own rule even though they offer streams', () => {
+  const o = core._normalizeOptions({ startPreset: 'nostreams', trailers: false, removeWatchHub: true });
+  const mk = (id, name) => ({ transportUrl: 'https://x.example.com/' + id + '/manifest.json', manifest: { id, name, resources: ['stream'] } });
+  assert.strictEqual(core._addonPlan(mk('org.streailer.trailer', 'Streailer'), o).action, 'remove');
+  assert.strictEqual(core._addonPlan(mk('org.streailer.trailer', 'Streailer'), { ...o, trailers: true }).action, 'replace');
+  assert.strictEqual(core._addonPlan(mk('com.stremio.watchhub', 'WatchHub'), o).action, 'remove');
+  assert.strictEqual(core._addonPlan(mk('stremthru.store.tb', 'Store | TB'), o).keep, true);
+});

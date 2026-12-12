@@ -73,7 +73,7 @@ footer{margin-top:28px}
 .presetSwitch{display:grid;grid-template-columns:repeat(5,1fr);border-radius:15px}
 .presetSwitch button{padding:9px 4px;min-height:0}
 .presetSwitch button.active{box-shadow:inset 0 0 0 1px rgba(84,225,200,.45)}
-@media(max-width:520px){.presetSwitch{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.presetSwitch{grid-template-columns:1fr 1fr}.presetSwitch button:last-child:nth-child(odd){grid-column:1/-1}}
 .langList{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 .langList li{display:flex;align-items:center;gap:8px;padding:6px 8px;color:var(--text)}
 .langList li span{flex:1}.langList li b{color:var(--accent);min-width:1.4em}

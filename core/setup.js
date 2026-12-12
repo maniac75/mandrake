@@ -8,7 +8,7 @@ import {
 } from './accounts.js';
 import { basicAuth, buildAioConfig, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import { validateMetadataOptions } from './services.js';
-import { addonPlan, providesStreams, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch } from './plan.js';
+import { addonPlan, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch } from './plan.js';
 
 async function handleAnalyze(body) {
   const options = normalizeOptions(body);
@@ -330,7 +330,7 @@ async function handleConfigure(body) {
       if (installingArgentinaTv && isArgentinaTvAddon(addon)) return false;
       if (selected ? !selected.has(index) : (
         // "No sources": without an explicit choice, stream addons (AIOStreams included) are kept.
-        (isManagedAddon(addon) && !(options.noStreams && providesStreams(addon))) ||
+        (isManagedAddon(addon) && !addonPlan(addon, options).keep) ||
         (options.removeWatchHub && String(addon?.manifest?.id || '') === 'com.stremio.watchhub')
       )) return false;
       const key = identity(addon);

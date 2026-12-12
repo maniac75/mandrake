@@ -1087,6 +1087,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudieron quitar: ([\s\S]+)$/,function(m,a){return 'Could not remove them: '+translate(a);}],
     [/^ⓘ (\d+) de sus fuentes internas no respondieron esta vez; es normal que alguna falle\.$/,'ⓘ $1 of its internal sources did not answer this time; it is normal for one to fail.'],
     [/^ⓘ (\d+) de sus fuentes internas devolvieron error\.$/,'ⓘ $1 of its internal sources returned an error.'],
+    [/^⚠ Tu AIOStreams \(el wizard no lo cambió\) respondió sin fuentes para «(.+)»\.$/,'⚠ Your AIOStreams (the wizard did not change it) answered with no sources for “$1”.'],
     [/^⚠ AIOStreams respondió, pero sin fuentes para «(.+)»\. En modo gratuito puede pasar: prueba con otra película en (.+)\.$/,'⚠ AIOStreams answered, but with no sources for “$1”. That can happen in free mode: try another movie in $2.'],
     [/^⚠ AIOStreams respondió, pero sin fuentes para «(.+)»\. Lo más probable es una clave Debrid mal copiada o una cuenta Debrid vencida: revísala y vuelve a aplicar\.$/,'⚠ AIOStreams answered, but with no sources for “$1”. The most likely cause is a mistyped Debrid key or an expired Debrid account: check it and apply again.'],
     [/^ⓘ Subtítulos: (.+) no respondió a la prueba\.$/,'ⓘ Subtitles: $1 did not answer the test.'],

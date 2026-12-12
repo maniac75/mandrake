@@ -222,10 +222,12 @@ function addonPlan(addon, options) {
   const low = name.toLowerCase();
   const url = String(addon?.transportUrl || '').toLowerCase();
 
-  if (options.noStreams && providesStreams(addon)) {
-    return { action: 'ask', keep: true, reason: 'Modo sin fuentes: el wizard no toca tus complementos de video. Tú decides si conservarlo.' };
-  }
+  // "No sources": video addons (AIOStreams, Stores, anything else with streams) are offered to keep, ticked.
+  // Addons with their own rule below (trailers, subtitles, WatchHub) still follow the form.
+  const keepStream = options.noStreams && providesStreams(addon)
+    ? { action: 'ask', keep: true, reason: 'Modo sin fuentes: el wizard no toca tus complementos de video. Tú decides si conservarlo.' } : null;
   if (low.startsWith('aiostreams') || url.includes('aiostreams')) {
+    if (keepStream) return keepStream;
     return { action: 'replace', reason: options.aioInstallMode === 'new'
       ? 'Se instalará otro AIOStreams en el servidor recomendado; el anterior no se modificará y su URL está en el respaldo.'
       : options.instanceMode === 'keep'
@@ -272,6 +274,7 @@ function addonPlan(addon, options) {
     return { action: 'remove', reason: 'Argentina TV fue retirado.' };
   }
   if (low.startsWith('store |') || (id.includes('stremthru') && low.includes('store'))) {
+    if (keepStream) return keepStream;
     return options.stores
       ? { action: 'replace', reason: 'Se recrea según los Debrid seleccionados.' }
       : { action: 'remove', reason: 'Stores están desactivados.' };
@@ -304,6 +307,7 @@ function addonPlan(addon, options) {
   if (id === 'com.stremio.watchhub' && options.removeWatchHub) {
     return { action: 'remove', reason: 'WatchHub está marcado para eliminar.' };
   }
+  if (keepStream) return keepStream;
   return { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
 }
 
