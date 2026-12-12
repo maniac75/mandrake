@@ -13,3 +13,6 @@
 .iconAction{display:inline-grid;place-items:center;width:34px;height:34px;padding:7px;cursor:pointer;text-decoration:none}.iconAction svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.iconAction.whatsapp{color:#13845e}.iconAction.whatsapp:hover{color:#086645}
 .shareFeedback{position:fixed;z-index:50;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap}.shareFeedback:empty{display:none}
 @media(max-width:680px){.topbar{gap:8px}.topbar .brand{flex-basis:100%}.topbarActions{width:100%;margin-left:0;justify-content:flex-end}.topbarActions .toplink{font-size:14px;margin-left:3px}}
+.panel p.resultSample,.panel p.resultSample b{color:#f2f2f2!important}
+.resultSample{background:#16171c;border-radius:12px;padding:12px 14px;line-height:1.55;font-size:15px;max-width:420px}
+.resultSample b{display:block;margin-bottom:4px}
