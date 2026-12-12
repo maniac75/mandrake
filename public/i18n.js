@@ -168,10 +168,6 @@ Trakt en Nuvio se conecta dentro de la app	In Nuvio, Trakt is connected inside t
 abrir subtitlesync.stream	open subtitlesync.stream
 ¿Tienes respaldos creados antes del 28-nov-2026? Siguen en la dirección anterior hasta el 28-dic-2026:	Have backups made before 28 Nov 2026? They stay at the previous address until 28 Dec 2026:
 abrir la dirección anterior	open the previous address
-Novedad: Mandrake estrena dirección propia.	News: Mandrake has its own address.
-Es la misma herramienta de siempre, ahora en su propio dominio:	Same tool as always, now on its own domain:
-. Guárdala en tus favoritos. Los links anteriores te seguirán trayendo aquí.	. Bookmark it. The old links will keep bringing you here.
-Si habías guardado tu cuenta o tus claves en este navegador, tendrás que escribirlas una vez más. ¡Gracias por usarlo!	If you had saved your account or keys in this browser, you'll need to enter them once more. Thanks for using it!
 Cerrar	Close
 Creando el respaldo de seguridad de tus complementos…	Creating the safety backup of your add-ons…
 Terminando el respaldo…	Finishing the backup…

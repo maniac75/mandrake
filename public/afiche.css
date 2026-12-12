@@ -174,8 +174,6 @@ footer{color:var(--muted)!important;border-top:4px solid var(--rule)!important;p
 code{background:var(--soft)!important;color:var(--ink)!important;border-radius:0!important}
 
 /* ---- Tweaks after reviewing the screenshots ---- */
-#newsCard{background:transparent!important;border:0!important;border-top:3px solid var(--red)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;padding:14px 40px 14px 0!important;color:var(--ink)!important}
-#newsCard b{font-family:var(--display);font-weight:400}
 label .small,.check label .small,.check label div.small{font-weight:400!important}
 .crossAppCard>b,.crossAppCard b{color:var(--ink)!important;font-family:var(--display);font-weight:400!important;text-transform:uppercase}
 .successBanner p{color:var(--ink)!important}

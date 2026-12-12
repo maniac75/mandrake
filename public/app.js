@@ -1324,13 +1324,6 @@ document.getElementById('language').addEventListener('change',function(){
 });
 if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEventListener('change',renderCollectionLayout);
 (function nameNews(){
-  // Notice about the new own address (2026-12-08; previously, about the Mandrake name): visible until 2026-12-31; the ✕ hides it in this browser.
-  var news=document.getElementById('newsCard'),NEWS_KEY='mandrake-news-domain-v1';
-  var dismissed=false;try{dismissed=localStorage.getItem(NEWS_KEY)==='1';}catch(_){}
-  if(news&&!dismissed&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2027-01-01T03:00:00Z')){
-    news.hidden=false;
-    document.getElementById('newsClose').addEventListener('click',function(){news.hidden=true;try{localStorage.setItem(NEWS_KEY,'1');}catch(_){}});
-  }
   // Backups from before the move: they remain at the old address until 2026-12-28.
   var legacy=document.getElementById('legacyBackupNote');
   if(legacy&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2026-12-29T03:00:00Z'))legacy.hidden=false;
