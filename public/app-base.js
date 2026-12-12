@@ -225,7 +225,7 @@ function applyWizardProfile(p){
   });
   setLanguageOrder(p.audioLanguages,p.subtitleLanguages);
   if(p.catalogGroups&&typeof p.catalogGroups==='object')document.querySelectorAll('.catalogGroup').forEach(function(x){if(x.value in p.catalogGroups)x.checked=p.catalogGroups[x.value]===true;});
-  if(['recommended','minimal','full','http'].indexOf(p.startPreset)>=0)markPreset(p.startPreset);
+  if(['recommended','minimal','full','http','nostreams'].indexOf(p.startPreset)>=0)markPreset(p.startPreset);
   ['kids','anime','no4k','cachedOnly','removeWatchHub','trailers','subtitles','openSubtitles','subSync','subMaker','stores','watchly'].forEach(function(id){
     if(typeof p[id]==='boolean')document.getElementById(id).checked=p[id];
   });

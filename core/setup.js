@@ -8,7 +8,7 @@ import {
 } from './accounts.js';
 import { basicAuth, buildAioConfig, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import { validateMetadataOptions } from './services.js';
-import { addonPlan, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch } from './plan.js';
+import { addonPlan, providesStreams, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch } from './plan.js';
 
 async function handleAnalyze(body) {
   const options = normalizeOptions(body);
@@ -22,6 +22,7 @@ async function handleAnalyze(body) {
         !fingerprintMatches(prepared.fingerprint, addons)) {
       throw new Error('El respaldo ya no corresponde a esta cuenta o su colección cambió');
     }
+    if (!options.noStreams) {
     const proposed = await buildAioConfig(options);
     aioPreview = {
       resultFormat: options.resultFormat,
@@ -70,6 +71,7 @@ async function handleAnalyze(body) {
       aioPreview.push = { available: false, reason: 'Elegiste una instalación nueva. Aplicar en ' + (options.platform === 'nuvio' ? 'Nuvio' : 'Stremio') + ' creará otro AIOStreams sin modificar el anterior' };
     } else if (aioPreview.instance.changing) {
       aioPreview.push = { available: false, reason: 'Elegiste cambiar de instancia. Configurar ' + (options.platform === 'nuvio' ? 'Nuvio' : 'Stremio') + ' hará la migración' };
+    }
     }
   }
 
@@ -126,7 +128,7 @@ async function handleAnalyze(body) {
     if (!present) additions.push({ name, action:'add', reason });
   };
 
-  addIfMissing(!!aio, 'AIOStreams', 'Se creará el AIOStreams optimizado con Tamtaro y los Debrid seleccionados.');
+  if (!options.noStreams) addIfMissing(!!aio, 'AIOStreams', 'Se creará el AIOStreams optimizado con Tamtaro y los Debrid seleccionados.');
   addIfMissing(
     [...names].some(n => n.startsWith('aiometadata')),
     'AIOMetadata',
@@ -306,7 +308,7 @@ async function handleConfigure(body) {
     throw new Error('La cuenta cambió después del respaldo. Vuelve a crear el respaldo antes de configurar');
   }
 
-  if (options.aioInstallMode === 'update' && findAioAddon(current) &&
+  if (!options.noStreams && options.aioInstallMode === 'update' && findAioAddon(current) &&
       !preparedBackup.aioSnapshot) {
     throw new Error('Para actualizar el AIOStreams existente, respalda primero sus ajustes o elige una instalación nueva.');
   }
@@ -327,7 +329,8 @@ async function handleConfigure(body) {
     const preserved = current.filter((addon, index) => {
       if (installingArgentinaTv && isArgentinaTvAddon(addon)) return false;
       if (selected ? !selected.has(index) : (
-        isManagedAddon(addon) ||
+        // "No sources": without an explicit choice, stream addons (AIOStreams included) are kept.
+        (isManagedAddon(addon) && !(options.noStreams && providesStreams(addon))) ||
         (options.removeWatchHub && String(addon?.manifest?.id || '') === 'com.stremio.watchhub')
       )) return false;
       const key = identity(addon);
@@ -383,7 +386,7 @@ async function handleConfigure(body) {
       }
     }
     const [aioStatus, metadataStatus] = await Promise.allSettled([
-      fetchJson(new URL(built.aio.addon.transportUrl).origin + '/api/v1/status', {}, 10000),
+      built.aio ? fetchJson(new URL(built.aio.addon.transportUrl).origin + '/api/v1/status', {}, 10000) : Promise.resolve(null),
       fetchJson(AIOMETA_BASE + '/api/config', {}, 10000)
     ]);
 
@@ -401,13 +404,14 @@ async function handleConfigure(body) {
       preserved: finalAddons.length - managedCount,
       addons: addonSummary(installed),
       verification: { collection: true,
-        aioOnline: aioStatus.status === 'fulfilled',
+        aioOnline: built.aio ? aioStatus.status === 'fulfilled' : null,
         metadataOnline: metadataStatus.status === 'fulfilled' },
-      aio: {
+      noStreams: options.noStreams,
+      aio: built.aio ? {
         mode: built.aio.mode,
         templateVersion: built.aio.templateVersion,
         recovery: built.aio.recovery
-      },
+      } : null,
       metadataReused: built.metadataReused,
       skippedAddons: built.skippedAddons,
       watchly: options.watchly ? { installed: built.watchlyInstalled, reused: built.watchlyReused } : null,

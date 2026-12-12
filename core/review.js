@@ -213,6 +213,8 @@ async function handleAioUpdate(body) {
     tmdbMode: tmdbV3 || tmdbV4 ? 'personal' : 'instance', tmdbKey: tmdbV3, tmdbToken: tmdbV4,
     tvdbMode: keys.tvdbKey ? 'personal' : 'instance', tvdbKey: keys.tvdbKey
   });
+  // This flow updates an existing AIOStreams, so the "no sources" starting point never applies here.
+  if (optionsBody.startPreset === 'nostreams') optionsBody.startPreset = 'recommended';
   if (optionsBody.noDebrid) optionsBody.startPreset = prefs.startPreset === 'http' ? 'http' : 'recommended';
   const options = normalizeOptions(optionsBody);
   const built = await buildAioConfig(options);

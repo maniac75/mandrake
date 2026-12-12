@@ -149,17 +149,21 @@ function markPreset(name){
   document.getElementById('startPreset').value=name;
   document.querySelectorAll('.presetBtn').forEach(function(b){b.classList.toggle('active',b.dataset.preset===name);b.setAttribute('aria-pressed',b.dataset.preset===name?'true':'false');});
   document.getElementById('presetHint').textContent=PRESET_HINTS[name]||'';
+  // "No sources": the Debrid screen only explains that nothing is needed there.
+  var none=name==='nostreams';
+  document.body.classList.toggle('noStreamsMode',none);
+  var note=document.getElementById('noStreamsNote');if(note)note.hidden=!none;
 }
 function setChecked(id,value){var el=document.getElementById(id);if(el&&!el.disabled)el.checked=value;}
 function applyPreset(name){
   var groups={recommended:['trending','streaming','genres'],minimal:['trending','streaming'],
-    full:['trending','streaming','genres','decades','studios','themes','anime'],http:['trending','streaming','genres']}[name];
-  if(name==='http'){document.getElementById('debridMode').value='free';syncDebridMode(true);}
-  else if(isFreeMode()&&document.getElementById('startPreset').value==='http'){document.getElementById('debridMode').value='debrid';syncDebridMode(true);}
+    full:['trending','streaming','genres','decades','studios','themes','anime'],http:['trending','streaming','genres'],nostreams:['trending','streaming','genres']}[name];
+  if(name==='http'||name==='nostreams'){document.getElementById('debridMode').value='free';syncDebridMode(true);}
+  else if(isFreeMode()&&['http','nostreams'].indexOf(document.getElementById('startPreset').value)>=0){document.getElementById('debridMode').value='debrid';syncDebridMode(true);}
   setChecked('kids',false);setChecked('no4k',false);document.getElementById('maxSizeGb').value='0';setChecked('cachedOnly',false);setChecked('removeWatchHub',true);
   setChecked('anime',name==='full');
   setChecked('trailers',name!=='minimal');setChecked('subtitles',true);setChecked('openSubtitles',name!=='minimal');
-  setChecked('stores',name!=='minimal'&&name!=='http');
+  setChecked('stores',name!=='minimal'&&name!=='http'&&name!=='nostreams');
   document.querySelectorAll('.standaloneAddon').forEach(function(x){
     if(x.disabled)return;
     x.checked=name==='full'&&(x.value==='jackettio'||x.value==='torrentsdb');
@@ -580,7 +584,7 @@ async function runSetupTest(){
     var d=await postRaw('/api/test-setup',authPayload());
     if(run!==setupTestRun||!document.getElementById('setupTestStatus'))return;
     var html='',a=d.aio||{},s=d.subtitles||{},free=isFreeMode();
-    if(!a.found)html+=setupTestLine('ⓘ','No se encontró AIOStreams entre tus complementos.');
+    if(!a.found)html+=setupTestLine('ⓘ',document.getElementById('startPreset').value==='nostreams'?'Modo sin fuentes: el wizard no instaló AIOStreams, así que no se probaron fuentes de video.':'No se encontró AIOStreams entre tus complementos.');
     else if(!a.ok)html+=setupTestLine('⚠',a.reason==='timeout'?'AIOStreams tardó demasiado en responder. Suele pasar la primera vez: prueba de nuevo en un minuto.':'AIOStreams no respondió a la prueba. Prueba de nuevo en un minuto.');
     else if(a.count>0)html+=setupTestLine('✓','AIOStreams encontró '+a.count+' fuentes para «'+d.title+'» en '+Math.max(1,Math.round(a.ms/1000))+' s.')+
       (a.failed?setupTestLine('ⓘ',a.failed+' de sus fuentes internas no respondieron esta vez; es normal que alguna falle.'):'');

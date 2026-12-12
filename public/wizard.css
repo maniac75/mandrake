@@ -70,7 +70,7 @@ footer{margin-top:28px}
 .steps button{flex:1;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;white-space:nowrap}
 .steps button span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%}.steps button b{font:inherit;font-weight:inherit}
 .step-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:3px 0 15px}
-.presetSwitch{display:grid;grid-template-columns:repeat(4,1fr);border-radius:15px}
+.presetSwitch{display:grid;grid-template-columns:repeat(5,1fr);border-radius:15px}
 .presetSwitch button{padding:9px 4px;min-height:0}
 .presetSwitch button.active{box-shadow:inset 0 0 0 1px rgba(84,225,200,.45)}
 @media(max-width:520px){.presetSwitch{grid-template-columns:1fr 1fr}}
@@ -237,3 +237,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;padding:1
   .optGroup>.grid,#otherTrackers{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   #otherTrackers>.optTitle,#otherTrackers>.small,#otherTrackers>#trackerSyncChoices{grid-column:1/-1}
 }
+/* "No sources" starting point: the Debrid screen shows only its note. */
+body.noStreamsMode #withDebridBtn,body.noStreamsMode #noDebridBtn,body.noStreamsMode #freeModeNote,body.noStreamsMode #freeAddonNotice{display:none!important}
+/* ...and the options that only affect video sources are hidden. */
+body.noStreamsMode #resultFormatFold,body.noStreamsMode #maxSizeField,body.noStreamsMode .check:has(#no4k),body.noStreamsMode .check:has(#cachedOnly),body.noStreamsMode .check:has(#stores),body.noStreamsMode .optGroup:has(#spanishAddons),body.noStreamsMode .optGroup:has(#advancedAddons){display:none!important}

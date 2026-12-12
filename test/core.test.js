@@ -145,3 +145,20 @@ test('applyMaxSize: caps the global and the per-resolution ranges, in bytes', ()
   assert.deepStrictEqual(capped.resolution['1080p'].movies, [1e9, 8e9]);
   assert.deepStrictEqual(core._applyMaxSize({}, 5).size.global, { movies: [0, 5e9], series: [0, 5e9] });
 });
+
+test('no sources: no Debrid, no stream addons, and existing stream addons are kept by default', () => {
+  const o = core._normalizeOptions({ startPreset: 'nostreams', debrids: [{ service: 'torbox', key: 'abcdefgh12345678' }], stores: true, standaloneAddons: ['torrentsdb', 'animes'] });
+  assert.strictEqual(o.noStreams, true);
+  assert.strictEqual(o.noDebrid, true);
+  assert.deepStrictEqual(o.debrids, []);
+  assert.strictEqual(o.stores, false);
+  assert.deepStrictEqual(o.standaloneAddons, []);
+  assert.strictEqual(core._normalizeOptions({ startPreset: 'recommended' }).noStreams, false);
+  const aio = { transportUrl: 'https://aio.example.com/stremio/U/E/manifest.json', manifest: { id: 'aiostreams.x', name: 'AIOStreams', resources: ['stream'] } };
+  const other = { transportUrl: 'https://t.example.com/manifest.json', manifest: { id: 'x.streams', name: 'Some streams', resources: [{ name: 'stream', types: ['movie'] }] } };
+  const subs = { transportUrl: 'https://s.example.com/manifest.json', manifest: { id: 'com.subsense.nepiraw', name: 'SubSense', resources: ['subtitles'] } };
+  assert.deepStrictEqual([core._addonPlan(aio, o).action, core._addonPlan(aio, o).keep], ['ask', true]);
+  assert.strictEqual(core._addonPlan(other, o).keep, true);
+  assert.strictEqual(core._addonPlan(subs, { ...o, subtitles: true }).action, 'replace');
+  assert.strictEqual(core._addonPlan(aio, core._normalizeOptions({})).action, 'replace');
+});

@@ -580,6 +580,13 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Sin fuentes	No sources
+Modo sin fuentes.	No-sources mode.
+Aquí no necesitas Debrid: el wizard no instala AIOStreams y tus complementos de video quedan como están. Para instalar fuentes, vuelve atrás y elige otro punto de partida.	You don't need Debrid here: the wizard does not install AIOStreams and your video addons stay as they are. To install sources, go back and choose another starting point.
+Sólo catálogos, fichas y subtítulos. No instala AIOStreams ni toca tus complementos de video: úsalo si ya tienes tus fuentes armadas.	Only catalogs, metadata and subtitles. It does not install AIOStreams or touch your video addons: use it if your sources are already set up.
+Modo sin fuentes: el wizard no toca tus complementos de video. Tú decides si conservarlo.	No-sources mode: the wizard does not touch your video addons. You decide whether to keep it.
+AIOStreams: no se instaló (modo sin fuentes)	AIOStreams: not installed (no-sources mode)
+Modo sin fuentes: el wizard no instaló AIOStreams, así que no se probaron fuentes de video.	No-sources mode: the wizard did not install AIOStreams, so video sources were not tested.
 Filas en el inicio de Nuvio: Ver ahora, Géneros, Décadas y más. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.	Home rows in Nuvio: Watch now, Genres, Decades and more. Replaces the profile's current collections, which stay in the backup.
 Deja listo el perfil: orden de los complementos, fichas de AIOMetadata y datos de TMDB. Los ajustes anteriores van en el respaldo.	Gets the profile ready: addon order, AIOMetadata details and TMDB data. The previous settings go in the backup.
 Con TorBox o Premiumize, Nuvio usa tu clave para abrir los videos directamente.	With TorBox or Premiumize, Nuvio uses your key to open videos directly.

@@ -153,3 +153,18 @@ test('complementos sueltos: una clave que el wizard ya no ofrece se ignora sin s
     assert.deepStrictEqual(out.skipped, []);
   });
 });
+
+test('no sources: the plan keeps the stream addons and does not add an AIOStreams', async () => {
+  const s = stremioWithProfiles();
+  // The metadata instance is asked for its settings before the plan is built.
+  const handler = (u, body) => u.endsWith('/api/config') ? J({ hasBuiltInTmdb: true, hasBuiltInTvdb: true }) : s.handler(u, body);
+  await withFetch(handler, async () => {
+    const plan = await api('/api/analyze', { platform: 'stremio', authKey: 'K', language: 'es-MX', startPreset: 'nostreams' });
+    assert.strictEqual(plan.status, 200, plan.error);
+    const aio = plan.plans.find(p => p.id === 'aiostreams');
+    assert.deepStrictEqual([aio.action, aio.keep], ['ask', true]);
+    assert.ok(!plan.additions.some(a => a.name === 'AIOStreams'));
+    const normal = await api('/api/analyze', { platform: 'stremio', authKey: 'K', language: 'es-MX', noDebrid: true });
+    assert.strictEqual(normal.plans.find(p => p.id === 'aiostreams').action, 'replace');
+  });
+});

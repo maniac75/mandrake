@@ -208,12 +208,23 @@ function isManagedAddon(addon) {
   return false;
 }
 
+// True for AIOStreams and for any addon whose manifest offers streams.
+function providesStreams(addon) {
+  const name = String(addon?.manifest?.name || '').toLowerCase();
+  const url = String(addon?.transportUrl || '').toLowerCase();
+  if (name.startsWith('aiostreams') || url.includes('aiostreams')) return true;
+  return (addon?.manifest?.resources || []).some(r => (typeof r === 'string' ? r : r?.name) === 'stream');
+}
+
 function addonPlan(addon, options) {
   const id = String(addon?.manifest?.id || '');
   const name = String(addon?.manifest?.name || '');
   const low = name.toLowerCase();
   const url = String(addon?.transportUrl || '').toLowerCase();
 
+  if (options.noStreams && providesStreams(addon)) {
+    return { action: 'ask', keep: true, reason: 'Modo sin fuentes: el wizard no toca tus complementos de video. Tú decides si conservarlo.' };
+  }
   if (low.startsWith('aiostreams') || url.includes('aiostreams')) {
     return { action: 'replace', reason: options.aioInstallMode === 'new'
       ? 'Se instalará otro AIOStreams en el servidor recomendado; el anterior no se modificará y su URL está en el respaldo.'
@@ -419,14 +430,14 @@ async function buildDesiredAddons(options, currentAddons, auth) {
       else skipped.push('Watchly');
     }
   }
-  const aio = await createOrUpdateAio(options, currentAddons);
+  const aio = options.noStreams ? null : await createOrUpdateAio(options, currentAddons);
   // Order recommended by the guides: Watchly rows before AIOMetadata catalogs.
   const desired = [
     ...(options.trailers ? [staticDesired[1]] : []),
     staticDesired[0],
     ...(watchly ? [watchly] : []),
     metadata,
-    aio.addon,
+    ...(aio ? [aio.addon] : []),
     ...staticDesired.slice(options.trailers ? 2 : 1),
     ...standalone,
     ...stores,
@@ -487,7 +498,9 @@ function nuvioSettingsPatch(options) {
 function deepCloneSettings(value) { return JSON.parse(JSON.stringify(value)); }
 
 function normalizeOptions(body) {
-  const noDebrid = body.noDebrid === true;
+  // "No sources" starting point: only catalogs, metadata and subtitles; the user's stream addons stay as they are.
+  const noStreams = body.startPreset === 'nostreams';
+  const noDebrid = body.noDebrid === true || noStreams;
   const supported = new Set(['torbox', 'realdebrid', 'premiumize', 'alldebrid', 'debridlink', 'easydebrid', 'offcloud', 'debrider']);
   const rawDebrids = !noDebrid && Array.isArray(body.debrids) ? body.debrids
     .map(x => ({
@@ -523,6 +536,7 @@ function normalizeOptions(body) {
     platform: body.platform === 'nuvio' ? 'nuvio' : 'stremio',
     profileId: Number(body.profileId || 1),
     noDebrid,
+    noStreams,
     language: CONTENT_LANGUAGES.includes(body.language) ? body.language : 'es-MX',
     audioLanguages: languageList(body.audioLanguages, AIO_AUDIO_LANGUAGES),
     subtitleLanguages: languageList(body.subtitleLanguages, new Set(Object.keys(SUBTITLE_CODES))),
@@ -581,7 +595,7 @@ function normalizeOptions(body) {
     customAddons: custom.map(normalizeManifestUrl).filter(Boolean),
     standaloneAddons: Array.isArray(body.standaloneAddons)
       ? [...new Set(body.standaloneAddons.map(String).filter(Boolean))]
-          .filter(key => !noDebrid || FREE_STANDALONE_ADDONS.has(key))
+          .filter(key => !noStreams && (!noDebrid || FREE_STANDALONE_ADDONS.has(key)))
       : [],
     keepIndices: Array.isArray(body.keepIndices)
       ? body.keepIndices.filter(x => Number.isInteger(x) && x >= 0)
@@ -604,6 +618,6 @@ function configChangePaths(before, after, prefix = '', out = []) {
 }
 
 export {
-  addonPlan, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
+  addonPlan, providesStreams, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
   isWatchlyAddon, normalizeOptions, nuvioSettingsPatch
 };

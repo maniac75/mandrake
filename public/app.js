@@ -539,7 +539,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       asks.forEach(function(p){
         var key=addonIdentity(p),duplicate=!!(key&&seenAsk[key]);
         if(key)seenAsk[key]=true;
-        html+='<div class="check" style="margin:7px 0"><input class="keepExisting" type="checkbox" '+'value="'+(p.index-1)+'" data-addon-id="'+esc(key)+'"><label style="flex:1"><b>'+esc(p.name)+'</b> '+(duplicate?'<span class="rec-tag tag-redundant">ID REPETIDO · ELIGE UNO</span>':'<span class="rec-tag tag-rec">AGREGAR AL PERFIL</span>')+'<div class="small" title="'+esc(p.url||'')+'">'+esc(addonHost(p.url)||'Sin URL')+'</div><div class="small">'+esc(p.reason)+'</div></label></div>';
+        html+='<div class="check" style="margin:7px 0"><input class="keepExisting" type="checkbox" '+(p.keep?'checked ':'')+'value="'+(p.index-1)+'" data-addon-id="'+esc(key)+'"><label style="flex:1"><b>'+esc(p.name)+'</b> '+(duplicate?'<span class="rec-tag tag-redundant">ID REPETIDO · ELIGE UNO</span>':'<span class="rec-tag tag-rec">AGREGAR AL PERFIL</span>')+'<div class="small" title="'+esc(p.url||'')+'">'+esc(addonHost(p.url)||'Sin URL')+'</div><div class="small">'+esc(p.reason)+'</div></label></div>';
       });
       html+='</div>';
     }
@@ -645,9 +645,9 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       'Copia de seguridad: '+(localBackupLabel(d.backupLabel)||'guardada en este navegador'),
       d.collections?(d.collections.applied?'Colecciones de inicio de Nuvio: '+d.collections.count+' agregadas':'Colecciones de inicio de Nuvio: no se pudieron agregar'):'Colecciones de inicio de Nuvio: no aplica',
       d.nuvioSettings?(d.nuvioSettings.applied?'Ajustes de la app Nuvio: listos'+(d.nuvioSettings.instantDebrid&&d.nuvioSettings.instantDebrid.length?' (con Debrid instantáneo)':''):'Ajustes de la app Nuvio: no se pudieron aplicar ('+d.nuvioSettings.error+')'):null,
-      'AIOStreams: Tamtaro '+d.aio.templateVersion+' · formato '+resultFormatLabel(c.resultFormat),
+      d.aio?'AIOStreams: Tamtaro '+d.aio.templateVersion+' · formato '+resultFormatLabel(c.resultFormat):'AIOStreams: no se instaló (modo sin fuentes)',
       'Verificación '+platformName()+': '+(d.verification&&d.verification.collection?'correcta':'no confirmada'),
-      'AIOStreams: '+(d.verification&&d.verification.aioOnline?'en línea':'sin respuesta'),
+      d.aio?'AIOStreams: '+(d.verification&&d.verification.aioOnline?'en línea':'sin respuesta'):'',
       'AIOMetadata: '+(d.verification&&d.verification.metadataOnline?'en línea':'sin respuesta')].concat(
       d.skippedAddons&&d.skippedAddons.length?['Omitidos porque no respondieron: '+d.skippedAddons.join(', ')]:[]
     );
@@ -1239,11 +1239,12 @@ var PRESET_HINTS={
   recommended:'Lo probado para la mayoría. Puedes ajustar cada opción después.',
   minimal:'Lo justo: AIOStreams, AIOMetadata y subtítulos, con pocas filas en el inicio.',
   full:'Todo lo recomendado más anime, fuentes adicionales y más filas en el inicio.',
-  http:'Sin torrents: sólo fuentes HTTP gratuitas. No necesitas Debrid y nadie ve tu IP, pero hay menos resultados.'
+  http:'Sin torrents: sólo fuentes HTTP gratuitas. No necesitas Debrid y nadie ve tu IP, pero hay menos resultados.',
+  nostreams:'Sólo catálogos, fichas y subtítulos. No instala AIOStreams ni toca tus complementos de video: úsalo si ya tienes tus fuentes armadas.'
 };
 document.querySelectorAll('.presetBtn').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.dataset.preset);});});
 // If the user leaves free mode, «Solo HTTP» no longer applies.
-document.getElementById('withDebridBtn').addEventListener('click',function(){if(document.getElementById('startPreset').value==='http')markPreset('recommended');});
+document.getElementById('withDebridBtn').addEventListener('click',function(){if(['http','nostreams'].indexOf(document.getElementById('startPreset').value)>=0)markPreset('recommended');});
 // ---- Catalog groups ----
 var CATALOG_GROUP_SIZE={trending:4,top10:19,streaming:20,genres:30,decades:12,studios:15,countries:26,themes:14,anime:10};
 document.getElementById('catalogGroups').addEventListener('change',function(){
