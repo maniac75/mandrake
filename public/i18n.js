@@ -579,10 +579,10 @@ Quitar 4K	Remove 4K
 El número indica el orden en que aparecerán en el inicio. Usa las flechas para cambiarlo.	The number shows the order in which they will appear on the home screen. Use the arrows to change it.
 Volver al orden recomendado	Back to the recommended order
 Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
-Listas de la comunidad en español	Spanish community lists
-Películas, series, documentales y «El Peliculote del día». Las mantiene un tercero: pueden cambiar.	Movies, series, documentaries and “El Peliculote del día” (in Spanish). A third party maintains them: they may change.
-Las listas de la comunidad son de	The community lists belong to
-, que las crea y mantiene. ¡Gracias!	, which creates and maintains them. Thank you!
+Listas en español	Spanish lists
+De la comunidad Stremio & Nuvio ESP.	From the Stremio & Nuvio ESP community.
+Las listas en español (películas, series, documentales y «El Peliculote del día») son de	The Spanish lists (movies, series, documentaries and “El Peliculote del día”) belong to
+, que las crea y mantiene: pueden cambiar. ¡Gracias!	, which creates and maintains them: they may change. Thank you!
 Sin fuentes	No sources
 Modo sin fuentes.	No-sources mode.
 Aquí no necesitas Debrid: el wizard no instala AIOStreams y tus complementos de video quedan como están. Para instalar fuentes, vuelve atrás y elige otro punto de partida.	You don't need Debrid here: the wizard does not install AIOStreams and your video addons stay as they are. To install sources, go back and choose another starting point.
