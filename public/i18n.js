@@ -580,6 +580,9 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Tamaño máximo por archivo	Maximum file size
+Sin límite	No limit
+Oculta los resultados de AIOStreams (y de Cometa o TorrentsDB, si los agregas) que pesen más que esto. Útil con internet lento o un equipo modesto. Vale para películas y episodios.	Hides AIOStreams results (and those from Cometa or TorrentsDB, if you add them) larger than this. Useful with slow internet or a modest device. Applies to movies and episodes.
 Oculta resultados 2160p/4K para ahorrar ancho de banda o usar equipos más modestos.	Hides 2160p/4K results to save bandwidth or use less powerful devices.
 Sólo en caché	Cached only
 Muestra sólo archivos ya disponibles en el Debrid; evita esperar descargas nuevas.	Shows only files already cached by your Debrid service; avoids waiting for new downloads.

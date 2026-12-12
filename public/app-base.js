@@ -206,7 +206,7 @@ function buildWizardProfile(){
     noDebrid:c.noDebrid,
     debridServices:c.noDebrid?[]:Array.from(document.querySelectorAll('.debrid .service')).map(function(x){return x.value;}),
     tmdbMode:c.tmdbMode,tvdbMode:c.tvdbMode,rpdbMode:c.rpdbMode,postersPlusStyle:c.postersPlusStyle,
-    kids:c.kids,anime:c.anime,no4k:c.no4k,
+    kids:c.kids,anime:c.anime,no4k:c.no4k,maxSizeGb:c.maxSizeGb,
     cachedOnly:c.cachedOnly,removeWatchHub:c.removeWatchHub,
     trailers:c.trailers,subtitles:c.subtitles,openSubtitles:c.openSubtitles,subSync:c.subSync,subMaker:c.subMaker,
     stores:c.stores,standaloneAddons:c.standaloneAddons,
@@ -217,7 +217,8 @@ function buildWizardProfile(){
 function exportWizardProfile(){downloadJsonFile('Stremio-Wizard-perfil-sin-claves.json',buildWizardProfile());}
 // Applies a keyless profile (imported from a file or restored from this browser's draft).
 function applyWizardProfile(p){
-  ['language','resultFormat','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle'].forEach(function(id){
+  if(p.maxSizeGb!==undefined)p.maxSizeGb=String(p.maxSizeGb);
+  ['language','resultFormat','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle','maxSizeGb'].forEach(function(id){
     var el=document.getElementById(id);
     // instanceMode is a hidden fixed-value field: only the selectors are restored.
     if(el&&el.options&&p[id]&&Array.from(el.options).some(function(x){return x.value===p[id];}))el.value=p[id];
@@ -236,6 +237,8 @@ function applyWizardProfile(p){
   syncDebridMode(false);
   syncMetadataModes();
   ['subtitles','subMaker'].forEach(function(id){document.getElementById(id).dispatchEvent(new Event('change'));});
+  // The format preview is always in view now: redraw it for the restored format.
+  if(typeof renderFormatPreview==='function')renderFormatPreview();
 }
 function isFreeMode(){return document.getElementById('debridMode').value==='free';}
 function rememberCheckboxState(input,free){
@@ -442,6 +445,7 @@ function collect(){
     nuvioSettings:!!(document.getElementById('nuvioSettings')&&document.getElementById('nuvioSettings').checked),
     nuvioInstantDebrid:!!(document.getElementById('nuvioInstantDebrid')&&document.getElementById('nuvioInstantDebrid').checked),
     no4k:document.getElementById('no4k').checked,
+    maxSizeGb:Number(document.getElementById('maxSizeGb').value)||0,
     cachedOnly:free?false:document.getElementById('cachedOnly').checked,
     removeWatchHub:document.getElementById('removeWatchHub').checked,
     trailers:document.getElementById('trailers').checked,

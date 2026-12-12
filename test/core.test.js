@@ -128,3 +128,20 @@ test('failure reason is a short fixed code and never carries error text', () => 
   const sneaky = Object.assign(new Error('x'), { service: 'jane@example.com', reason: 'https://evil', upstreamCode: 'jane@example.com', httpStatus: '500' });
   assert.strictEqual(reason(sneaky), 'unclassified');
 });
+
+test('maxSizeGb: only the offered values, otherwise no limit', () => {
+  assert.strictEqual(core._normalizeOptions({}).maxSizeGb, 0);
+  assert.strictEqual(core._normalizeOptions({ maxSizeGb: '10' }).maxSizeGb, 10);
+  assert.strictEqual(core._normalizeOptions({ maxSizeGb: 7 }).maxSizeGb, 0);
+  assert.strictEqual(core._normalizeOptions({ maxSizeGb: 'x' }).maxSizeGb, 0);
+});
+
+test('applyMaxSize: caps the global and the per-resolution ranges, in bytes', () => {
+  const template = () => ({ size: { global: { movies: [0, 100e9], series: [0, 100e9] }, resolution: { '2160p': { movies: [0, 100e9] }, '1080p': { movies: [1e9, 8e9] } } } });
+  assert.deepStrictEqual(core._applyMaxSize(template(), 0), template());
+  const capped = core._applyMaxSize(template(), 10).size;
+  assert.deepStrictEqual(capped.global, { movies: [0, 10e9], series: [0, 10e9] });
+  assert.deepStrictEqual(capped.resolution['2160p'].movies, [0, 10e9]);
+  assert.deepStrictEqual(capped.resolution['1080p'].movies, [1e9, 8e9]);
+  assert.deepStrictEqual(core._applyMaxSize({}, 5).size.global, { movies: [0, 5e9], series: [0, 5e9] });
+});

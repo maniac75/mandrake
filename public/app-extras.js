@@ -156,7 +156,7 @@ function applyPreset(name){
     full:['trending','streaming','genres','decades','studios','themes','anime'],http:['trending','streaming','genres']}[name];
   if(name==='http'){document.getElementById('debridMode').value='free';syncDebridMode(true);}
   else if(isFreeMode()&&document.getElementById('startPreset').value==='http'){document.getElementById('debridMode').value='debrid';syncDebridMode(true);}
-  setChecked('kids',false);setChecked('no4k',false);setChecked('cachedOnly',false);setChecked('removeWatchHub',true);
+  setChecked('kids',false);setChecked('no4k',false);document.getElementById('maxSizeGb').value='0';setChecked('cachedOnly',false);setChecked('removeWatchHub',true);
   setChecked('anime',name==='full');
   setChecked('trailers',name!=='minimal');setChecked('subtitles',true);setChecked('openSubtitles',name!=='minimal');
   setChecked('stores',name!=='minimal'&&name!=='http');
@@ -202,7 +202,7 @@ async function getRememberedAio(uuid){var map=await readRememberedAioMap();retur
 async function forgetRememberedAio(uuid){var map=await readRememberedAioMap();delete map[uuid];await writeRememberedAioMap(map);}
 function aioPrefsFromForm(){
   var c=collect(),out={};
-  ['language','audioLanguages','subtitleLanguages','startPreset','resultFormat','anime','no4k','cachedOnly'].forEach(function(k){if(k in c)out[k]=c[k];});
+  ['language','audioLanguages','subtitleLanguages','startPreset','resultFormat','anime','no4k','cachedOnly','maxSizeGb'].forEach(function(k){if(k in c)out[k]=c[k];});
   return out;
 }
 async function aioPasswordFromBrowser(uuid){

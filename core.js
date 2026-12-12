@@ -4,7 +4,7 @@ import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus } from './core/accounts.js';
 import { customAddonFromUrl, debridExpiry, handleValidateKey } from './core/services.js';
 import { buildStandaloneAddons, normalizeOptions } from './core/plan.js';
-import { handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
+import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
 import {
   handleAioPush, handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
@@ -145,4 +145,4 @@ export default { configure, handleApi, WIZARD_VERSION,
   // For tests only (test/):
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
-  _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems };
+  _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize };

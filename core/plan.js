@@ -1,6 +1,6 @@
 // Optional addons, Watchly, final addon list, form options and change plan.
 import {
-  AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, MANAGED_IDS,
+  AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, MANAGED_IDS, MAX_SIZE_CHOICES,
   POSTERSPLUS_STYLES, PRESET_URL, RESULT_FORMATS, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
 } from './config.js';
 import { deepClone, fetchJson, isArgentinaTvAddon, normalizeCollectionLayout } from './accounts.js';
@@ -68,6 +68,8 @@ async function buildStandaloneAddons(preset, options) {
       // No rows of its own (2026-12-02): its TorBox cloud catalogs return error 500 and StremThru's "Store"
       // catalogs already show the Debrid cloud. Sources don't change.
       if (options.debrids.length) data.debridoptions = [...new Set([...(decoded.data.debridoptions || []), 'nocatalog'])];
+      // TorrentsDB takes the size cap in megabytes (MiB).
+      if (options.maxSizeGb) data.sizefilter = options.maxSizeGb * 1024;
       if (options.no4k) {
         data.qualityfilter = [
           ...(decoded.data.qualityfilter || []),
@@ -91,6 +93,8 @@ async function buildStandaloneAddons(preset, options) {
         cachedOnly: options.cachedOnly,
         enableTorrent: classic.length === 0,
         maxResultsPerResolution: 10,
+        // Comet takes the cap in bytes (GiB), 0 for none.
+        maxSize: options.maxSizeGb ? options.maxSizeGb * 1024 * 1024 * 1024 : 0,
         languages: {
           ...(decoded.data.languages || {}),
           required: ['es'],
@@ -571,6 +575,7 @@ function normalizeOptions(body) {
     subsourceKey: /^[A-Za-z0-9_-]{8,128}$/.test(String(body.subsourceKey || '').trim()) ? String(body.subsourceKey).trim() : '',
     kids: body.kids === true,
     no4k: body.no4k === true,
+    maxSizeGb: MAX_SIZE_CHOICES.includes(Number(body.maxSizeGb)) ? Number(body.maxSizeGb) : 0,
     cachedOnly: noDebrid ? false : body.cachedOnly === true,
     removeWatchHub: body.removeWatchHub !== false,
     customAddons: custom.map(normalizeManifestUrl).filter(Boolean),

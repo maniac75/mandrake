@@ -152,7 +152,9 @@ const RETIRED_ADDONS = [
   { match: id => id === 'community.argentinatv', name: 'Argentina TV', reason: 'retired' }
 ];
 
-const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'resultFormat', 'anime', 'no4k', 'cachedOnly'];
+const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'resultFormat', 'anime', 'no4k', 'cachedOnly', 'maxSizeGb'];
+// File size caps offered (GB); 0 means no limit.
+const MAX_SIZE_CHOICES = [2, 5, 10, 15, 20, 25, 30];
 
 // Results list formats. "builtin" is one of AIOStreams' own formats; "tamtaro", one of those
 // built by the Tamtaro template (formatterChoice option); "custom", a template of our own.
@@ -203,7 +205,7 @@ const ADDON_HEALTH_PRESET = [
 
 export {
   ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BASE, AIO_HOSTS,
-  AIO_PREF_KEYS, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
+  AIO_PREF_KEYS, MAX_SIZE_CHOICES, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
   CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, MANAGED_IDS, NUVIO_API,
   NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
   STREMIO_API, STUDIO_CATALOGS, SUBMAKER_BASE, SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE,

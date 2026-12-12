@@ -323,6 +323,32 @@ function buildTamtaroInputs(template, options) {
   return inputs;
 }
 
+// File size cap: AIOStreams keeps a [min, max] range in bytes for movies, series and anime,
+// one global set and one per resolution. A per-resolution range wins over the global one, so the
+// cap is applied to the global ranges and to every per-resolution range the template has.
+function applyMaxSize(config, gb) {
+  const cap = Number(gb) * 1e9;
+  if (!(cap > 0)) return config;
+  const clamp = range => [
+    Array.isArray(range) && range[0] > 0 && range[0] < cap ? range[0] : 0,
+    Array.isArray(range) && range[1] > 0 ? Math.min(range[1], cap) : cap
+  ];
+  const size = { ...(config.size || {}) };
+  const global = { ...(size.global || {}) };
+  global.movies = clamp(global.movies);
+  global.series = clamp(global.series);
+  if (global.anime) global.anime = clamp(global.anime);
+  size.global = global;
+  if (size.resolution) {
+    size.resolution = Object.fromEntries(Object.entries(size.resolution).map(([name, ranges]) => [
+      name,
+      Object.fromEntries(Object.entries(ranges || {}).map(([kind, range]) => [kind, clamp(range)]))
+    ]));
+  }
+  config.size = size;
+  return config;
+}
+
 async function buildAioConfig(options) {
   const hasDebrid = options.debrids.length > 0;
   const document = await fetchJson(TAMTARO_URL);
@@ -439,6 +465,7 @@ async function buildAioConfig(options) {
   }
   if (options.cachedOnly && hasDebrid) config.excludeUncached = true;
   else if (!hasDebrid) config.excludeUncached = false;
+  applyMaxSize(config, options.maxSizeGb);
 
   return {
     config: dedupeConfig(config),
@@ -645,6 +672,6 @@ async function createOrUpdateAio(options, currentAddons) {
 }
 
 export {
-  basicAuth, buildAioConfig, createOrUpdateAio, handleTemplateHealth, tamtaroContractProblems, friendlyAioError, languageProfile, parseAioManifest,
+  applyMaxSize, basicAuth, buildAioConfig, createOrUpdateAio, handleTemplateHealth, tamtaroContractProblems, friendlyAioError, languageProfile, parseAioManifest,
   rollbackAioChange
 };

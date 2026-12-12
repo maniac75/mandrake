@@ -218,3 +218,21 @@ footer{font-size:13px;line-height:1.5}
 a.button{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;font-size:16px;font-weight:700;text-decoration:none}
 .skippedNote.isWarning{background:#fff8ea;border-color:#ecd9a8;color:#5b4a1c}
 .skippedNote.isDone{background:#eef9f3;border-color:#b8e3cb}
+/* Options in view (no dropdowns): each former fold is a titled group. */
+.optGroup{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.optGroup[hidden]{display:none!important}
+.optGroup>.optTitle{margin:0 0 8px;font-size:18px}
+.optGroup .checks{margin-top:5px}
+.optGroup>.actions{margin:0 0 8px}
+@media(min-width:781px){
+  section[data-step="3"] .checks,section[data-step="4"] .checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  #maxSizeField select{max-width:260px}
+  section[data-step] .checks>.check:only-child{grid-column:1/-1}
+  #languageOrderFold{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  #languageOrderFold>.optTitle,#languageOrderFold>.small,#languageOrderFold>.actions{grid-column:1/-1}
+  #languageOrderFold>.langOrder{margin-top:0!important}
+  #resultFormatFold .formatPreview{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #resultFormatFold .formatPreview .formatRow{margin:0}
+  .optGroup>.grid,#otherTrackers{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  #otherTrackers>.optTitle,#otherTrackers>.small,#otherTrackers>#trackerSyncChoices{grid-column:1/-1}
+}

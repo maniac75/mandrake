@@ -1314,7 +1314,7 @@ document.getElementById('collectionLayoutList').addEventListener('click',functio
   var tmp=collectionLayout[i];collectionLayout[i]=collectionLayout[j];collectionLayout[j]=tmp;collectionLayoutTouched=true;renderCollectionLayout();
 });
 document.getElementById('resultFormat').addEventListener('change',renderFormatPreview);
-document.getElementById('resultFormatFold').addEventListener('toggle',function(e){if(e.target.open)renderFormatPreview();});
+renderFormatPreview();
 document.getElementById('collectionLayoutReset').addEventListener('click',function(){
   collectionLayout=null;collectionLayoutTouched=false;collectionCatalogLang='';loadCollectionCatalog();
 });
