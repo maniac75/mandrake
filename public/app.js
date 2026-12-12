@@ -1246,7 +1246,7 @@ document.querySelectorAll('.presetBtn').forEach(function(b){b.addEventListener('
 // If the user leaves free mode, «Solo HTTP» no longer applies.
 document.getElementById('withDebridBtn').addEventListener('click',function(){if(['http','nostreams'].indexOf(document.getElementById('startPreset').value)>=0)markPreset('recommended');});
 // ---- Catalog groups ----
-var CATALOG_GROUP_SIZE={trending:4,top10:19,streaming:20,genres:30,decades:12,studios:15,countries:26,themes:14,anime:10};
+var CATALOG_GROUP_SIZE={trending:4,top10:19,streaming:20,genres:30,decades:12,studios:15,countries:26,themes:14,anime:10,community:4};
 document.getElementById('catalogGroups').addEventListener('change',function(){
   syncCatalogGroupsHint();
   if(backupReady)clearReview('Cambiaste los catálogos: revisa nuevamente el plan.');

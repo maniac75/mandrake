@@ -1,7 +1,7 @@
 // Key validation and config for AIOMetadata, subtitles (SubSense, SubSync, SubMaker) and addon URL utilities.
 import crypto from 'node:crypto';
 import {
-  AIOMETA_BASE, BOOTSTRAPPER_LOCALE_URL, COUNTRY_CATALOGS, POSTERSPLUS_BASE, STUDIO_CATALOGS, SUBMAKER_BASE,
+  AIOMETA_BASE, BOOTSTRAPPER_LOCALE_URL, COMMUNITY_LISTS, COUNTRY_CATALOGS, POSTERSPLUS_BASE, STUDIO_CATALOGS, SUBMAKER_BASE,
   SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE, SUBSYNC_CODES, logError
 } from './config.js';
 import { bootstrapperLocale, deepClone, deepMerge, fetchJson, randomSecret } from './accounts.js';
@@ -270,6 +270,13 @@ async function configureAioMetadata(preset, options) {
     config.search.ai_provider = 'gemini';
     config.search.engineEnabled = { ...(config.search.engineEnabled || {}), 'gemini.search': true };
   }
+  // Community lists go last and never on a Kids profile (nobody here has reviewed their content).
+  if (!options.kids && options.catalogGroups?.community) {
+    config.catalogs = Array.isArray(config.catalogs) ? config.catalogs : [];
+    for (const catalog of communityCatalogs()) {
+      if (!config.catalogs.some(c => c.id === catalog.id && c.type === catalog.type)) config.catalogs.push(catalog);
+    }
+  }
   const ratingPosters = ['personal', 'postersplus', 'custom'].includes(options.rpdbMode);
   if (options.rpdbMode === 'personal') {
     config.posterRatingProvider = 'rpdb';
@@ -300,6 +307,15 @@ async function configureAioMetadata(preset, options) {
   }
   const manifest = await fetchJson(response.installUrl, {}, 30000);
   return { transportUrl: response.installUrl, transportName: 'http', manifest };
+}
+
+// Same shape AIOMetadata's own "add a TMDB list" form produces.
+function communityCatalogs() {
+  return COMMUNITY_LISTS.map(list => ({
+    id: 'tmdb.list.' + list.id + (list.type === 'movie' ? '.movies' : list.type === 'series' ? '.series' : ''),
+    type: list.type, name: list.name, enabled: true, showInHome: true, source: 'tmdb', cacheTTL: 7200,
+    metadata: { listId: list.id, listName: list.name, url: 'https://www.themoviedb.org/list/' + list.id }
+  }));
 }
 
 function catalogGroup(catalog) {

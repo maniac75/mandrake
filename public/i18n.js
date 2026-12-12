@@ -576,6 +576,10 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Listas de la comunidad en español	Spanish community lists
+Películas, series, documentales y «El Peliculote del día». Las mantiene un tercero: pueden cambiar.	Movies, series, documentaries and “El Peliculote del día” (in Spanish). A third party maintains them: they may change.
+Las listas de la comunidad son de	The community lists belong to
+, que las crea y mantiene. ¡Gracias!	, which creates and maintains them. Thank you!
 Sin fuentes	No sources
 Modo sin fuentes.	No-sources mode.
 Aquí no necesitas Debrid: el wizard no instala AIOStreams y tus complementos de video quedan como están. Para instalar fuentes, vuelve atrás y elige otro punto de partida.	You don't need Debrid here: the wizard does not install AIOStreams and your video addons stay as they are. To install sources, go back and choose another starting point.

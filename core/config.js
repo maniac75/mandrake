@@ -105,7 +105,17 @@ const AIO_HOSTS = new Set([
 ]);
 
 // AIOMetadata catalog groups (Bootstrapper preset) to choose before installing.
-const CATALOG_GROUPS = ['trending', 'top10', 'streaming', 'genres', 'decades', 'studios', 'countries', 'themes', 'anime'];
+const CATALOG_GROUPS = ['trending', 'top10', 'streaming', 'genres', 'decades', 'studios', 'countries', 'themes', 'anime', 'community'];
+
+// Optional home rows from public TMDB lists kept by the "Stremio & Nuvio ESP" community guide
+// (https://stremio-and-nuvio-esp.gitbook.io/docs/addons-adicionales/catalogos-propios). Off by default:
+// a third party maintains them, so they can change or disappear. AIOMetadata reads them as `tmdb.list.<id>`.
+const COMMUNITY_LISTS = [
+  { id: '8635033', type: 'movie', name: 'Stremio & Nuvio ESP · Películas' },
+  { id: '8667886', type: 'series', name: 'Stremio & Nuvio ESP · Series' },
+  { id: '8701359', type: 'all', name: 'Stremio & Nuvio ESP · Documentales' },
+  { id: '8713827', type: 'movie', name: 'Stremio & Nuvio ESP · El Peliculote del día' }
+];
 
 const STUDIO_CATALOGS = /20th_century|a24|blumhouse|dreamworks|illumination|lionsgate|lucas_films|mgm|paramount|pixar|sony_pictures|universal_pictures|walt_disney|warner_bros/;
 
@@ -205,7 +215,7 @@ const ADDON_HEALTH_PRESET = [
 
 export {
   ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BASE, AIO_HOSTS,
-  AIO_PREF_KEYS, MAX_SIZE_CHOICES, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
+  AIO_PREF_KEYS, MAX_SIZE_CHOICES, COMMUNITY_LISTS, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
   CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, MANAGED_IDS, NUVIO_API,
   NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
   STREMIO_API, STUDIO_CATALOGS, SUBMAKER_BASE, SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE,

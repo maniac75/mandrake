@@ -200,3 +200,28 @@ test('no sources: installing keeps the old AIOStreams and creates none', async (
   });
   if (process.env.SHOW_CALLS) console.error(calls.join('\n'));
 });
+
+test('community lists: added last only when the group is ticked, never for Kids', async () => {
+  const saved = [];
+  const handler = (u, body) => {
+    if (u.endsWith('/public/preset.json')) return J({ aioMetadataConfig: { config: {}, catalogs: {
+      standard: [{ id: 'tmdb.trending', type: 'movie', name: 'Trending', enabled: true, source: 'tmdb' }],
+      kids: [{ id: 'tmdb.kids', type: 'movie', name: 'Kids', enabled: true, source: 'tmdb' }] } } });
+    if (u.endsWith('/api/config/save')) { saved.push(body.config.catalogs); return J({ success: true, installUrl: 'https://aiometadata.elfhosted.com/stremio/N/manifest.json' }); }
+    if (u.endsWith('/stremio/N/manifest.json')) return J({ id: 'aiometadata.n', name: 'AIOMetadata', version: '1', catalogs: [], resources: ['meta'], types: [] });
+    if (u.includes('/locales/')) return J({});
+    return null;
+  };
+  await withFetch(handler, async () => {
+    const preset = await (await fetch('https://x/public/preset.json')).json();
+    for (const body of [{ catalogGroups: { community: true } }, { catalogGroups: { community: false } }, {}, { kids: true, catalogGroups: { community: true } }]) {
+      await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX', ...body }));
+    }
+  });
+  const ids = saved.map(list => list.map(c => c.id));
+  assert.deepStrictEqual(ids[0], ['tmdb.trending', 'tmdb.list.8635033.movies', 'tmdb.list.8667886.series', 'tmdb.list.8701359', 'tmdb.list.8713827.movies']);
+  assert.deepStrictEqual(saved[0][1].metadata.listId, '8635033');
+  assert.deepStrictEqual(ids[1], ['tmdb.trending']);
+  assert.deepStrictEqual(ids[2], ['tmdb.trending']);
+  assert.deepStrictEqual(ids[3], ['tmdb.kids']);
+});
