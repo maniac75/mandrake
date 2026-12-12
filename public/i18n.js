@@ -1205,7 +1205,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^¿Actualizar la configuración completa de AIOStreams en (.*?)\? Se guardará una copia antes del cambio\. La URL y los demás complementos se conservarán\.$/,'Update the full AIOStreams setup on $1? A backup will be saved before the change. The URL and other addons will be kept.']
   );
   patterns.push(
-    [/^Unas (\d+) filas\.( Stremio puede ocultar filas si hay demasiadas; conviene dejar menos de 110\.)?$/,function(m,a,b){return 'About '+a+' rows.'+(b?' Stremio may hide rows if there are too many; keep it under 110.':'');}],
+    [/^Unas (\d+) filas\.( Son demasiadas para Stremio: deja 100 o menos, o no mostrará todas \(y sobre unas 140 no deja instalar\)\.)?$/,function(m,a,b){return 'About '+a+' rows.'+(b?' Too many for Stremio: keep 100 or fewer, or it will not show them all (and above about 140 it refuses to install).':'');}],
     [/^¿Restablecer (Stremio|Nuvio) a los complementos oficiales\? Se quitarán todos los demás, incluido AIOStreams\. Tu respaldo permite volver atrás\.$/,'Reset $1 to the official addons? All others will be removed, including AIOStreams. Your backup lets you go back.'],
     [/^✓ (Stremio|Nuvio) quedó con (\d+) complementos oficiales\. Para volver atrás, usa «Restaurar respaldo anterior»\. Para configurar de nuevo, crea otro respaldo\.$/,'✓ $1 now has $2 official addons. To go back, use “Restore previous backup”. To set it up again, create another backup.'],
     [/^No se pudo restablecer: ([\s\S]*)$/,function(m,a){return 'Could not reset: '+translate(a);}],

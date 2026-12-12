@@ -183,8 +183,9 @@ function syncCatalogGroupsHint(){
   document.getElementById('catalogGroupsFold').hidden=kids;
   var total=0;document.querySelectorAll('.catalogGroup:checked').forEach(function(x){total+=CATALOG_GROUP_SIZE[x.value]||0;});
   var hint=document.getElementById('catalogGroupsHint');
-  hint.textContent='Unas '+total+' filas.'+(total>110&&platformName()==='Stremio'?' Stremio puede ocultar filas si hay demasiadas; conviene dejar menos de 110.':'');
-  hint.style.color=total>110&&platformName()==='Stremio'?'var(--warn)':'';
+  var many=total>100&&platformName()==='Stremio';
+  hint.textContent='Unas '+total+' filas.'+(many?' Son demasiadas para Stremio: deja 100 o menos, o no mostrará todas (y sobre unas 140 no deja instalar).':'');
+  hint.style.color=many?'var(--warn)':'';
 }
 async function readRememberedAioMap(){
   var saved=localStorage.getItem(rememberedAioStorage);if(!saved)return {};
