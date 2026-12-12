@@ -565,7 +565,6 @@ Extra opcional: Subtitle Sync	Optional extra: Subtitle Sync
 Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles.	Fits subtitles to the exact file you are watching. You set it up separately, with a free OpenSubtitles account.
 Abrir subtitlesync.stream ↗	Open subtitlesync.stream ↗
 el wizard no guarda esta clave, ni en sus respaldos. Guárdala antes de cerrar esta página.	the wizard doesn't keep this key, not even in its backups. Save it before closing this page.
-Descargar JSON	Download JSON
 Recordar en este navegador	Remember in this browser
 Trakt en Stremio	Trakt in Stremio
 Trakt en Nuvio	Trakt in Nuvio

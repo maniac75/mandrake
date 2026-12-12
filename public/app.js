@@ -665,7 +665,6 @@ document.getElementById('configureBtn').addEventListener('click',async function(
           '<button class="linkButton" id="copyAioCredentials" type="button">Copiar ambos</button>'+
           (window.PasswordCredential&&navigator.credentials?'<button class="linkButton" id="storeAioCredentials" type="button">Guardar en el navegador</button>':'')+
           '<button class="linkButton" id="exportAioCsv" type="button">Descargar para gestor de contraseñas</button>'+
-          '<button class="linkButton" id="downloadRecovery" type="button">Descargar JSON</button>'+
           '<button class="linkButton" id="rememberAioBtn" type="button">Recordar en este navegador</button>'+
         '</div>'+
         '<p class="small" id="aioSaveHint" hidden></p>'+
@@ -688,7 +687,6 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
       '<div class="note subtitleSyncTip"><b>Extra opcional: Subtitle Sync</b><div class="small">Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream" target="_blank" rel="noopener">Abrir subtitlesync.stream ↗</a></div></div>'+
       '<div class="actions"><button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
-      '<div class="linkrow"><button class="linkButton" id="showInstalledAfter" type="button">Ver complementos instalados</button><button class="linkButton" id="downloadInstalledAfter" type="button">Descargar lista y URL de complementos</button></div>'+
       '<div class="supportCard"><h3>☕ ¿Te ahorró tiempo?</h3><p>Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.</p>'+
         '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
         '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>';
@@ -783,13 +781,13 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       URL.revokeObjectURL(a.href);
     });
 
-    document.getElementById('downloadInstalledAfter').addEventListener('click',downloadInstalledList);
+
     latestSourceFingerprint=d.sourceFingerprint||'';
     startCustomizer(d.addons,d.platform);
     var copyAfter=document.getElementById('copyAfterSuccess');
     if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
     afterInstallProfiles(box);
-    document.getElementById('showInstalledAfter').addEventListener('click',function(){showWizardStep(2);});
+
     backupReady=false;
     preparedBackupId='';
     clearReview();
