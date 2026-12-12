@@ -245,3 +245,7 @@ body.noStreamsMode #resultFormatFold,body.noStreamsMode #maxSizeField,body.noStr
 .cgMove{display:flex;gap:4px;margin-left:6px;align-self:flex-start}
 .cgMove button{min-width:30px;min-height:30px;padding:2px 6px;line-height:1}
 #catalogOrderReset{margin-left:6px;padding:4px 10px;min-height:0}
+/* Final screen: the key actions are small links, not a wall of buttons. */
+.credentialActions.linkrow{display:flex!important;gap:6px 16px;grid-template-columns:none}
+.credentialActions.linkrow button{width:auto!important;flex:0 0 auto}
+.setupTest .small{margin:0}

@@ -655,35 +655,29 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     if(lastRecovery){
       recoveryHtml='<div class="aioCredentialsCard" aria-label="Credenciales de AIOStreams">'+
         '<h3>Guarda esta clave para editar AIOStreams</h3>'+
-        '<p>Estas son las credenciales de administración del AIOStreams que acaba de crear el wizard. Las necesitarás para volver a entrar y cambiar su configuración más adelante.</p>'+
         '<div class="credentialGrid">'+
           '<div class="credentialBox"><span class="small">UUID de AIOStreams</span><code class="credentialValue">'+esc(lastRecovery.uuid)+'</code></div>'+
           '<div class="credentialBox"><span class="small">Clave de edición / contraseña</span><code class="credentialValue">'+esc(lastRecovery.password)+'</code></div>'+
         '</div>'+
-        '<div class="credentialActions">'+
-          '<button class="secondary" id="copyAioUuid" type="button">Copiar UUID</button>'+
-          '<button class="secondary" id="copyAioPassword" type="button">Copiar clave</button>'+
-          '<button class="secondary" id="copyAioCredentials" type="button">Copiar ambos</button>'+
-          (window.PasswordCredential&&navigator.credentials?'<button class="primary" id="storeAioCredentials" type="button">Guardar en el navegador</button>':'')+
-          '<button class="secondary" id="exportAioCsv" type="button">Descargar para gestor de contraseñas</button>'+
-          '<button class="secondary" id="rememberAioBtn" type="button">Recordar en este navegador para actualizarlo después</button>'+
+        '<div class="credentialActions linkrow">'+
+          '<button class="linkButton" id="copyAioUuid" type="button">Copiar UUID</button>'+
+          '<button class="linkButton" id="copyAioPassword" type="button">Copiar clave</button>'+
+          '<button class="linkButton" id="copyAioCredentials" type="button">Copiar ambos</button>'+
+          (window.PasswordCredential&&navigator.credentials?'<button class="linkButton" id="storeAioCredentials" type="button">Guardar en el navegador</button>':'')+
+          '<button class="linkButton" id="exportAioCsv" type="button">Descargar para gestor de contraseñas</button>'+
+          '<button class="linkButton" id="downloadRecovery" type="button">Descargar JSON</button>'+
+          '<button class="linkButton" id="rememberAioBtn" type="button">Recordar en este navegador</button>'+
         '</div>'+
         '<p class="small" id="aioSaveHint" hidden></p>'+
-        '<div class="credentialWarning"><b>Importante:</b> el wizard no guarda esta contraseña en el servidor ni en sus respaldos. Se mantiene sólo durante esta sesión y en el JSON que descargues. <b>Antes de cerrar o recargar esta página, guárdala en un gestor de contraseñas o en otro lugar seguro.</b></div>'+
+        '<div class="credentialWarning"><b>Importante:</b> el wizard no guarda esta clave, ni en sus respaldos. Guárdala antes de cerrar esta página.</div>'+
       '</div>';
     }
     box.className='result note good show';
     box.innerHTML='<div class="successBanner" role="status"><div class="successIcon" aria-hidden="true">✓</div><div><h2>¡Lo lograste! '+platformName()+' está configurado</h2><p>Se instalaron <span id="installedTotal">'+d.total+'</span> complementos: '+d.managed+' configurados por el wizard y '+d.preserved+' conservados. La colección quedó verificada en tu cuenta.</p></div></div>'+
       recoveryHtml+
       (d.skippedAddons&&d.skippedAddons.length?'<div class="note skippedNote" id="skippedNote"><b id="skippedTitle">Terminando la instalación…</b><div class="small" id="skippedIntro">Algunos servicios tardaron en responder. El wizard los está instalando ahora; no tienes que hacer nada.</div><ul class="small" id="skippedList">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="actions"><button class="primary" id="retrySkippedBtn" type="button" hidden>Reintentar lo que faltó</button></div><div class="small" id="retrySkippedStatus" role="status"></div></div>':'')+
-      '<div class="note setupTest" id="setupTest"><b>Prueba automática</b><div class="small" id="setupTestStatus" role="status"></div><div class="actions"><button class="secondary" id="setupTestBtn" type="button" hidden>Probar de nuevo</button></div></div>'+
-      '<div class="note howToCheck"><b>Cómo comprobar que funciona:</b> abre '+platformName()+' (si ya estaba abierto, ciérralo y vuelve a abrirlo), busca una película conocida y entra a su ficha. Deberían aparecer enlaces de AIOStreams en la lista de fuentes. Si no aparece nada, espera un minuto y vuelve a intentar.'+
-        (d.collections&&d.collections.applied?' En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.':'')+'</div>'+
-      '<div class="note guideNext"><b>¿Qué sigue?</b><div class="small">Lee en la <a class="guideLink" href="'+(document.documentElement.lang==='en'?'/guide':'/guia')+'" target="_blank" rel="noopener">guía de uso</a> cómo mantenerlo al día con «Revisar y actualizar», usar perfiles y volver atrás con el respaldo si algo no te gusta.</div><div class="small">¿Dudas? Pregunta en el <a class="link" href="https://discord.gg/twSRxppYfG" target="_blank" rel="noopener noreferrer">Discord de Mandrake</a>.</div></div>'+
-      '<div class="note subtitleSyncTip"><b>↗ Extra opcional: Subtitle Sync</b><div class="small">Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. El wizard no lo instala: se configura en su propia página con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream" target="_blank" rel="noopener">Abrir subtitlesync.stream</a></div></div>'+
-      '<div class="supportCard"><h3>☕ ¿Te ahorró tiempo?</h3><p>Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.</p>'+
-        '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
-        '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>'+
+      '<div class="note setupTest" id="setupTest"><div class="small" id="setupTestStatus" role="status"></div><button class="linkButton" id="setupTestBtn" type="button" hidden>Probar de nuevo</button></div>'+
+      (d.collections&&d.collections.applied?'<div class="small" style="margin:10px 0">En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.</div>':'')+
       (d.platform==='nuvio'&&Array.isArray(d.profiles)&&d.profiles.length>1?
         '<div class="note nuvioProfiles"><b>¿Tienes más perfiles en Nuvio?</b><div class="small">Copia esta misma configuración a otros perfiles de la cuenta. Antes de cambiar cada perfil, el wizard guarda su respaldo.</div>'+
         '<div class="checks">'+d.profiles.filter(function(p){return p.id!==d.profileId;}).map(function(p){
@@ -692,11 +686,12 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus"></div></div>':'')+
       watchlyResultHtml(d)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
-      '<div class="actions">'+(lastRecovery?'<button class="secondary" id="downloadRecovery" type="button">Descargar JSON con credenciales AIOStreams</button>':'')+
-      '<button class="secondary" id="downloadInstalledAfter" type="button">Descargar lista y URL de complementos</button>'+
-      '<button class="secondary" id="showInstalledAfter" type="button">Ver complementos instalados</button>'+
-       '<button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
-      (lastRecovery?'<p class="small">El JSON contiene otra copia del UUID, la clave de edición y la URL de instalación de AIOStreams. Guárdalo también en privado. El respaldo de '+platformName()+' permite restaurar la colección anterior, pero <b>no guarda esta clave de AIOStreams</b>.</p>':'<p class="small">Guarda la lista de URL para reinstalar los complementos más adelante. El respaldo de '+platformName()+' permite restaurar la colección anterior.</p>');
+      '<div class="note subtitleSyncTip"><b>Extra opcional: Subtitle Sync</b><div class="small">Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream" target="_blank" rel="noopener">Abrir subtitlesync.stream ↗</a></div></div>'+
+      '<div class="actions"><button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
+      '<div class="linkrow"><button class="linkButton" id="showInstalledAfter" type="button">Ver complementos instalados</button><button class="linkButton" id="downloadInstalledAfter" type="button">Descargar lista y URL de complementos</button></div>'+
+      '<div class="supportCard"><h3>☕ ¿Te ahorró tiempo?</h3><p>Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.</p>'+
+        '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
+        '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>';
 
     var retryBtn=document.getElementById('retrySkippedBtn');
     if(retryBtn)retryBtn.addEventListener('click',retrySkipped);

@@ -83,7 +83,7 @@ function languageOrderChanged(){
 // ---- After install: Watchly, Trakt and home customization ----
 function watchlyResultHtml(d){
   if(!d.watchly)return '';
-  if(d.watchly.installed)return '<div class="note good"><b>Watchly instalado.</b> Tus filas de recomendaciones aparecerán en el inicio a medida que '+platformName()+' tenga historial. La primera carga puede tardar un par de minutos.</div>';
+  if(d.watchly.installed)return ''; // it worked: nothing to say
   if(d.watchly.reused)return '<div class="note"><b>Watchly no respondió</b>, así que se conservó el Watchly que ya tenías. Puedes volver a intentarlo más tarde.</div>';
   return '<div class="note bad"><b>Watchly no respondió y no se instaló.</b> El resto quedó configurado. Puedes intentarlo más tarde repitiendo el wizard con Watchly marcado.</div>';
 }
