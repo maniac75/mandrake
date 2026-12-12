@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.54 — 12 Dec 2026
+- **0.54.2:** your personal lists (Trakt, Simkl, MyAnimeList) are now one more item in the home catalog order. They start first and can be moved with the arrows like any other group.
 - **0.54.1:** no more collapsible menus anywhere on the wizard pages, and shorter texts. The home catalog groups show only their titles, in columns that read top to bottom. Connecting Trakt for Stremio moved to the “Tracking and recommendations” page. The final screen is much shorter: small links for the AIOStreams key, fewer instructions, and other Stremio profiles before the Nuvio button. The home-row reorder on the final screen was removed; addons can still be reordered in step 1.
 - **0.54.0:** every option is now **in view**: the collapsible menus are gone, texts are shorter and the pages are more compact. New options: a **maximum file size** (hides results heavier than the limit), a fifth starting point, **No sources** (only catalogs, metadata and subtitles; your video addons stay as they are), **ordering the home catalog groups** with arrows, and optional home rows from the **Stremio & Nuvio ESP** community lists (thanks to them). The guides gained a **“How to read a result”** section. The notice about the new address was removed.
 
