@@ -204,7 +204,7 @@ section[data-step="1"]>.field:first-of-type .platformLabel{text-align:center}
 @media(max-width:720px){.accountControls{width:100%;grid-template-columns:minmax(0,1fr)}.accountControls #connectBtn{display:block;width:100%}}
 footer{font-size:13px;line-height:1.5}
 .footerPrivacy{display:block;margin:5px 0 0;text-align:left}
-.footerPrivacy div{margin-top:6px;color:#718893;font-size:13px;line-height:1.5}
+.footerPrivacy div{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.5}
 
 
 /* Unofficial notice and support (2026-11-15) */
