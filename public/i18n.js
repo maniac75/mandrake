@@ -371,7 +371,7 @@ Clave de Gemini (opcional)	Gemini key (optional)
 Google rechazó la clave de Gemini.	Google rejected the Gemini key.
 Clave de Gemini verificada.	Gemini key verified.
 Catálogos de inicio (opcional)	Home catalogs (optional)
-Elige qué grupos de filas de AIOMetadata quieres ver. Los marcados por defecto son los recomendados. Después de instalar puedes ocultar o renombrar filas sueltas.	Choose which groups of AIOMetadata rows you want. The ones checked by default are recommended. After installing you can hide or rename single rows.
+Elige qué grupos de filas quieres ver en el inicio y en qué orden.	Choose which groups of rows you want on your home screen, and in what order.
 Tendencias y novedades	Trending and new
 Plataformas de streaming	Streaming services
 Géneros	Genres
@@ -430,7 +430,7 @@ Ver estilos en PostersPlus ↗	See styles on PostersPlus ↗
 TMDB y TVDB pueden usar las claves internas de la instancia, sin mostrarlas ni guardarlas en el wizard. PostersPlus es gratis; RPDB requiere una clave propia.	TMDB and TVDB can use the instance's built-in keys, without showing or storing them in the wizard. PostersPlus is free; RPDB needs your own key.
 Cambiaste el estilo de pósteres: revisa nuevamente el plan.	You changed the poster style: review the plan again.
 Sellos de calidad en la lista de fuentes (opcional)	Quality badges in the sources list (optional)
-Nuvio puede mostrar sellos de imagen, como 4K, Dolby Vision, Atmos o el idioma, en cada fuente. Se activan dentro de la app con un paquete de sellos de la comunidad.	Nuvio can show image badges, like 4K, Dolby Vision, Atmos or the language, on each source. You turn them on inside the app with a community badge pack.
+Nuvio puede mostrar sellos (4K, Dolby Vision, Atmos, idioma) en cada fuente, con un paquete de la comunidad.	Nuvio can show badges (4K, Dolby Vision, Atmos, language) on each source, using a community pack.
 Arma tu paquete en	Build your pack on
 y copia el enlace.	and copy the link.
 En Nuvio, abre Perfil › Diseño › Fuentes.	In Nuvio, open Profile › Layout › Streams.
@@ -455,7 +455,6 @@ Watchly no respondió	Watchly did not respond
 , así que se conservó el Watchly que ya tenías. Puedes volver a intentarlo más tarde.	, so the Watchly you already had was kept. You can try again later.
 Watchly no respondió y no se instaló.	Watchly did not respond and was not installed.
 El resto quedó configurado. Puedes intentarlo más tarde repitiendo el wizard con Watchly marcado.	Everything else was set up. You can try again later by running the wizard with Watchly checked.
-Cambiar el orden de las filas del inicio (opcional)	Change the order of your home rows (optional)
 En Stremio, las filas del inicio salen agrupadas por complemento, en el orden de esta lista. «Subir» o «Bajar» mueve juntas todas las filas de ese complemento.	In Stremio, home rows are grouped by addon, in the order of this list. “Move up” or “Move down” moves all of that addon's rows together.
 «Ver sus filas» muestra las filas de cada complemento: desmarca las que no quieras ver o cámbiales el nombre.	“View its rows” shows each addon's rows: uncheck the ones you do not want or rename them.
 El orden de las filas dentro de un mismo complemento no se cambia aquí: lo define ese complemento.	The order of rows inside one addon is not changed here: that addon defines it.
@@ -467,7 +466,7 @@ Series	Series
 Vuelve a conectar la cuenta para personalizar.	Connect the account again to customize.
 Deja al menos un catálogo marcado en cada complemento.	Keep at least one catalog checked in each addon.
 Conectar Trakt (opcional)	Connect Trakt (optional)
-Trakt guarda lo que ves y lo sincroniza entre apps y dispositivos. La autorización la das tú directamente en Trakt; el wizard nunca ve esa cuenta.	Trakt keeps track of what you watch and syncs it across apps and devices. You authorize it directly on Trakt; the wizard never sees that account.
+Trakt guarda lo que ves y lo sincroniza entre apps. Autorizas directamente en Trakt; el wizard no ve esa cuenta.	Trakt keeps what you watch and syncs it across apps. You authorize directly on Trakt; the wizard doesn't see that account.
 En Nuvio, abre Ajustes › Integraciones, elige Trakt e inicia sesión.	In Nuvio, open Settings › Integrations, choose Trakt and sign in.
 Watchly no necesita Trakt: arma sus recomendaciones con tu historial de Stremio, que ya quedó conectado.	Watchly doesn't need Trakt: it builds its recommendations from your Stremio history, which is already connected.
 Watchly no necesita Trakt: arma sus recomendaciones con tu historial de Nuvio, que ya quedó conectado.	Watchly doesn't need Trakt: it builds its recommendations from your Nuvio history, which is already connected.
@@ -567,7 +566,6 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
-El número indica el orden en que aparecerán en el inicio. Usa las flechas para cambiarlo.	The number shows the order in which they will appear on the home screen. Use the arrows to change it.
 Volver al orden recomendado	Back to the recommended order
 Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
 Listas en español	Spanish lists
@@ -979,7 +977,7 @@ Se recrea según los Debrid seleccionados.	Recreated for the selected Debrid ser
 Stores están desactivados.	Stores are turned off.
 WatchHub está marcado para eliminar.	WatchHub is marked for removal.
 Complemento ajeno al wizard: tú decides si conservarlo.	Addon outside the wizard: you decide whether to keep it.
-Ver cambios automáticos	View automatic changes
+Cambios automáticos	Automatic changes
 El AIOStreams anterior no se modificó.	The previous AIO was not changed.
 El AIOStreams anterior no se modificará.	The previous AIO will not be changed.
 El servidor no confirmó la verificación	The server did not confirm verification
@@ -1098,7 +1096,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Así quedará tu (Stremio|Nuvio)$/,'How your $1 will look'],
     [/^La clave fue rechazada por (.*?)\.$/,'The key was rejected by $1.'],
     [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
-    [/^Ver complementos instalados \((.*)\)$/,'View installed addons ($1)'],
+    [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
     [/^Actualiza de una vez (.*)\. Antes de cada cambio se guarda un respaldo\. Si prefieres ir por partes, usa los bloques de más abajo\.$/,function(m,a){return 'Updates in one go: '+a.replace(/(\d+) complementos? con versión nueva/,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' with a new version';}).replace(' y ',' and ').replace('tu AIOStreams (plantilla Tamtaro vigente; conserva tus servicios, claves y formato)','your AIOStreams (current Tamtaro template; keeps your services, keys and format)')+'. A backup is saved before each change. If you\'d rather go step by step, use the blocks below.';}],
     [/^(?:✓|✗|⚠) (?:\d+ complementos? actualizados?\.|Los complementos ya estaban al día\.|AIOStreams actualizado\.|AIOStreams: |Complementos: )[\s\S]*$/,function(m){return m
       .replace(/(\d+) complementos? actualizados?\./g,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' updated.';})
@@ -1115,7 +1113,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Servicios AIOStreams actuales: (.*)$/,'Current AIO services: $1'],
     [/^AIOStreams no detectado → se creará uno nuevo\.$/,'No AIOStreams found → a new one will be created.'],
     [/^Instancia AIOStreams: (.*?) → (\S+) \((.*)\)\.$/,function(m,a,b,c){return 'AIOStreams instance: '+translate(a)+' → '+b+' ('+translate(c)+').';}],
-    [/^Ver cambios automáticos \((.*)\)$/,'View automatic changes ($1)'],
+    [/^Cambios automáticos \((.*)\)$/,'Automatic changes ($1)'],
     [/^Verificación (Stremio|Nuvio): (.*)$/,function(m,a,b){return a+' check: '+translate(b);}],
     [/^Complementos protegidos: (.*)$/,'Addons protected: $1'],
     [/^Respaldo verificado\. (.*)$/,function(m,a){return 'Backup verified. '+translate(a);}],
@@ -1134,8 +1132,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^La colección instalada no coincide con el plan; se restaurará la anterior$/,'The installed addon list does not match the plan; the previous list will be restored'],
     [/^AIOStreams destino (.*)$/,'Target AIO $1'],
     [/^Creado: (.*)$/,'Created: $1'],
-    [/^Se creará un AIOStreams nuevo y se reemplazará su entrada en Stremio\. Puedes abrir «Ver cambios automáticos» para revisar cada complemento; la URL anterior queda en el respaldo\.$/,'A new AIO will be created and replace its Stremio entry. Open “View automatic changes” to review each addon; the old URL remains in the backup.'],
-    [/^Se creará un AIOStreams nuevo y se reemplazará su entrada en tu perfil de Nuvio\. Puedes abrir «Ver cambios automáticos» para revisar cada complemento; la URL anterior queda en el respaldo\.$/,'A new AIO will be created and replace its entry in your Nuvio profile. Open “View automatic changes” to review each addon; the old URL remains in the backup.']
+    [/^Se creará un AIOStreams nuevo y se reemplazará su entrada en Stremio\. En «Cambios automáticos» puedes revisar cada complemento; la URL anterior queda en el respaldo\.$/,'A new AIO will be created and replace its Stremio entry. See “Automatic changes” to review each addon; the old URL remains in the backup.'],
+    [/^Se creará un AIOStreams nuevo y se reemplazará su entrada en tu perfil de Nuvio\. En «Cambios automáticos» puedes revisar cada complemento; la URL anterior queda en el respaldo\.$/,'A new AIO will be created and replace its entry in your Nuvio profile. See “Automatic changes” to review each addon; the old URL remains in the backup.']
   ];
   patterns.unshift(...checkPatterns);
   patterns.push(

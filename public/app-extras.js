@@ -90,23 +90,23 @@ function watchlyResultHtml(d){
 function traktGuideHtml(platform,watchly,trakt){
   var watchlyStep=watchly?'<li>Watchly no necesita Trakt: arma sus recomendaciones con tu historial de '+(platform==='nuvio'?'Nuvio':'Stremio')+', que ya quedó conectado.</li>':'';
   if(platform==='nuvio'){
-    return '<details class="fold"><summary>Conectar Trakt (opcional)</summary>'+
-      '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps y dispositivos. La autorización la das tú directamente en Trakt; el wizard nunca ve esa cuenta.</div>'+
-      '<ol class="small"><li>En Nuvio, abre Ajustes › Integraciones, elige Trakt e inicia sesión.</li>'+watchlyStep+'</ol></details>';
+    return '<div class="optGroup"><h3 class="optTitle">Conectar Trakt (opcional)</h3>'+
+      '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps. Autorizas directamente en Trakt; el wizard no ve esa cuenta.</div>'+
+      '<ol class="small"><li>En Nuvio, abre Ajustes › Integraciones, elige Trakt e inicia sesión.</li>'+watchlyStep+'</ol></div>';
   }
   var connected=trakt&&trakt.connected;
-  return '<details class="fold" id="traktFold"'+(connected?'':' open')+'><summary>Conectar Trakt (opcional)</summary>'+
-    '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps y dispositivos. La autorización la das tú directamente en Trakt; el wizard nunca ve esa cuenta.</div>'+
+  return '<div class="optGroup" id="traktFold"><h3 class="optTitle">Conectar Trakt (opcional)</h3>'+
+    '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps. Autorizas directamente en Trakt; el wizard no ve esa cuenta.</div>'+
     '<div class="small" id="traktState">'+(connected?'✓ Trakt ya está conectado a tu cuenta de Stremio.':'Trakt todavía no está conectado a tu cuenta de Stremio.')+'</div>'+
     (connected?'':(trakt&&trakt.authUrl?'<div class="actions"><a class="button primary" id="traktConnect" href="'+esc(trakt.authUrl)+'" target="_blank" rel="noopener noreferrer">Conectar Trakt</a><button class="secondary" id="traktCheck" type="button">Ya lo autoricé, comprobar</button></div>':''))+
-    (watchlyStep?'<ol class="small">'+watchlyStep+'</ol>':'')+'</details>';
+    (watchlyStep?'<ol class="small">'+watchlyStep+'</ol>':'')+'</div>';
 }
 function fusionBadgesHtml(){
-  return '<details class="fold"><summary>Sellos de calidad en la lista de fuentes (opcional)</summary>'+
-    '<div class="small" style="margin:8px 0">Nuvio puede mostrar sellos de imagen, como 4K, Dolby Vision, Atmos o el idioma, en cada fuente. Se activan dentro de la app con un paquete de sellos de la comunidad.</div>'+
+  return '<div class="optGroup"><h3 class="optTitle">Sellos de calidad en la lista de fuentes (opcional)</h3>'+
+    '<div class="small" style="margin:8px 0">Nuvio puede mostrar sellos (4K, Dolby Vision, Atmos, idioma) en cada fuente, con un paquete de la comunidad.</div>'+
     '<ol class="small"><li>Arma tu paquete en <a class="link" href="https://farizmohd70.github.io/FR-Badges/" target="_blank" rel="noopener noreferrer">FR-Badges ↗</a> y copia el enlace.</li>'+
     '<li>En Nuvio, abre Perfil › Diseño › Fuentes.</li>'+
-    '<li>Pega el enlace en «Fusion badge URLs» y borra la caché.</li></ol></details>';
+    '<li>Pega el enlace en «Fusion badge URLs» y borra la caché.</li></ol></div>';
 }
 function startCustomizer(addons,platform){
   customize={addons:Array.isArray(addons)?addons:[],order:[],catalogs:{},names:{},platform:platform==='nuvio'?'nuvio':'stremio'};

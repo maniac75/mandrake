@@ -136,7 +136,7 @@ function showInstalledAddons(addons){
     '<div class="small">Puedes guardar nombres y URL para reinstalarlos manualmente. Las URL pueden incluir claves privadas.</div>'+
     '<div class="actions"><button class="secondary" id="downloadInstalled">Descargar lista de complementos y URL</button></div>';
   if(repeated.length)html+='<p class="small" style="color:var(--warn)">⚠ '+repeated.length+' ID de complemento repetido'+(repeated.length===1?'':'s')+'. Revisa las variantes antes de conservarlas.</p>';
-  html+='<details class="installedDisclosure"><summary>Ver complementos instalados ('+installedAddons.length+')</summary>';
+  html+='<div class="installedDisclosure"><div class="small" style="margin-top:12px"><b>Complementos instalados ('+installedAddons.length+')</b></div>';
   installedAddons.forEach(function(a){
     var key=addonIdentity(a),dup=key&&counts[key]>1;
     html+='<div class="check" style="margin-top:8px;display:block"><b>'+esc(a.index+'. '+a.name)+'</b>'+
@@ -144,7 +144,7 @@ function showInstalledAddons(addons){
       '<div class="small">ID: '+esc(a.id||'Sin ID')+'</div><div class="small" style="overflow-wrap:anywhere">URL: '+esc(a.url||'No disponible')+'</div>'+
       (a.url?'<button class="secondary copyAddonUrl" type="button" data-index="'+(a.index-1)+'" style="margin-top:8px;padding:7px 11px">Copiar URL</button>':'')+'</div>';
   });
-  html+='</details>';
+  html+='</div>';
   box.className='result note show';
   box.innerHTML=html;
   document.getElementById('downloadInstalled').addEventListener('click',downloadInstalledList);
@@ -390,7 +390,7 @@ function syncPlatform(){
   });
   document.getElementById('accountHint').textContent='Este paso no cambia tus complementos.';
   document.getElementById('applyIntro').textContent='Comprueba qué se añadirá, reemplazará o conservará antes de cambiar '+platformName()+'.';
-  document.getElementById('confirmPlanHint').textContent='Se creará un AIOStreams nuevo y se reemplazará su entrada en '+(nuvio?'tu perfil de Nuvio':'Stremio')+'. Puedes abrir «Ver cambios automáticos» para revisar cada complemento; la URL anterior queda en el respaldo.';
+  document.getElementById('confirmPlanHint').textContent='Se creará un AIOStreams nuevo y se reemplazará su entrada en '+(nuvio?'tu perfil de Nuvio':'Stremio')+'. En «Cambios automáticos» puedes revisar cada complemento; la URL anterior queda en el respaldo.';
   var applyButton=document.getElementById('configureBtn');
   applyButton.dataset.original='Aplicar en '+platformName();
   if(!applyButton.dataset.busy)applyButton.textContent=applyButton.dataset.original;

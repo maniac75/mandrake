@@ -518,7 +518,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       '</ul></div>';
     html+='<details class="fold" id="planTech"><summary>Detalles técnicos</summary><pre>'+esc(summary.join('\n'))+'</pre></details>';
     setTimeout(function(){var tech=document.getElementById('planTech');if(tech)tech.addEventListener('toggle',function(){if(tech.open)trackView('plan-details');});},0);
-    html+='<details class="fold" id="planDetails"><summary>Ver cambios automáticos ('+(additions.length+fixed.length)+')</summary>';
+    html+='<div class="optGroup" id="planDetails"><h3 class="optTitle">Cambios automáticos ('+(additions.length+fixed.length)+')</h3>';
 
     additions.forEach(function(p){
       html+='<div class="check" style="margin:7px 0;align-items:flex-start"><div style="min-width:25px">＋</div><div><b>'+esc(p.name)+'</b> <span class="badge">AGREGAR</span><div class="small">'+esc(p.reason)+'</div></div></div>';
@@ -530,7 +530,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       html+='<div class="check" style="margin:7px 0;align-items:flex-start"><div style="min-width:25px">'+icon+'</div><div><b>'+esc(p.name)+'</b> <span class="badge">'+action+'</span> '+(p.duplicate?'<span class="rec-tag tag-redundant">ID REPETIDO</span>':'')+'<div class="small">'+esc(p.reason)+'</div></div></div>';
     });
 
-    html+='</details>';
+    html+='</div>';
     if(asks.length){
       html+='<h3>Tus otros complementos: marca los que quieres conservar</h3>';
       html+='<div class="small" style="margin-bottom:8px">Los marcados se vuelven a agregar con su misma configuración. Los que no marques se quitan, pero siguen en tu respaldo. Si hay variantes con el mismo ID, elige sólo una.</div>';
@@ -691,15 +691,6 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         }).join('')+'</div>'+
         '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus"></div></div>':'')+
       watchlyResultHtml(d)+
-      '<details class="fold customize" id="customizeFold"><summary>Cambiar el orden de las filas del inicio (opcional)</summary>'+
-        '<div class="small" style="margin:8px 0">'+(d.platform==='nuvio'
-          ?'Sube o baja complementos: el orden define qué filas y fuentes aparecen primero. En Nuvio, los catálogos de cada complemento se eligen dentro de la app.'
-          :'El wizard ya dejó un orden recomendado: no necesitas cambiar nada.')+
-        ' Antes de guardar se crea un respaldo de seguridad.</div>'+
-        (d.platform==='nuvio'?'':'<ul class="small customizeHow"><li>En Stremio, las filas del inicio salen agrupadas por complemento, en el orden de esta lista. «Subir» o «Bajar» mueve juntas todas las filas de ese complemento.</li><li>«Ver sus filas» muestra las filas de cada complemento: desmarca las que no quieras ver o cámbiales el nombre.</li><li>El orden de las filas dentro de un mismo complemento no se cambia aquí: lo define ese complemento.</li></ul>')+
-        '<div id="customizeList"></div>'+
-        '<div class="actions"><button class="primary" id="customizeSave" type="button">Guardar orden y catálogos</button></div>'+
-        '<div class="small" id="customizeResult"></div></details>'+
       traktGuideHtml(d.platform,!!(d.watchly&&(d.watchly.installed||d.watchly.reused)),d.trakt)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
       '<details class="fold"><summary>Ver detalles de la instalación</summary><pre>'+esc(details.filter(Boolean).join('\n'))+'</pre></details>'+
@@ -941,14 +932,14 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
           '<div><label for="aioUpdUuid">UUID de AIOStreams</label><input id="aioUpdUuid" autocomplete="username" spellcheck="false" value="'+esc(d.aioUuid||'')+'" readonly></div>'+
           '<div><label for="aioUpdPass">Clave de edición / contraseña</label><input id="aioUpdPass" type="password" autocomplete="current-password"></div>'+
         '</div>'+
-        '<details class="fold" id="aioTmdbFold" style="margin:8px 0"><summary>Claves de TMDB (si AIOStreams te las pide)</summary>'+
+        '<div id="aioTmdbFold" style="margin:12px 0"><div class="small"><b>Claves de TMDB (si AIOStreams te las pide)</b></div>'+
           '<div class="small">Déjalas en blanco para conservar las que ya tiene. Están en <a class="link" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer noopener">tu página de API de TMDB ↗</a>.</div>'+
           '<div class="grid"><div><label for="aioUpdTmdbKey">Clave de API (la corta)</label><input id="aioUpdTmdbKey" type="password" autocomplete="off"><div class="small keyStatus" id="aioUpdTmdbKeyStatus" role="status"></div></div>'+
-          '<div><label for="aioUpdTmdbToken">Token de lectura (el largo, «eyJ…»)</label><input id="aioUpdTmdbToken" type="password" autocomplete="off"><div class="small keyStatus" id="aioUpdTmdbTokenStatus" role="status"></div></div></div></details>'+
-        '<details class="fold" id="aioFormatFold" style="margin:8px 0"><summary>Formato de los resultados</summary>'+
+          '<div><label for="aioUpdTmdbToken">Token de lectura (el largo, «eyJ…»)</label><input id="aioUpdTmdbToken" type="password" autocomplete="off"><div class="small keyStatus" id="aioUpdTmdbTokenStatus" role="status"></div></div></div></div>'+
+        '<div id="aioFormatFold" style="margin:12px 0"><div class="small"><b>Formato de los resultados</b></div>'+
           '<div class="small">Cómo se ve cada resultado en la lista de fuentes. Si no eliges nada, tu AIOStreams conserva el que ya tiene.</div>'+
           '<div class="field"><label for="aioUpdFormat">Formato</label><select id="aioUpdFormat"><option value="">Conservar el que tengo</option>'+document.getElementById('resultFormat').innerHTML+'</select></div>'+
-          '<div class="formatPreview notranslate" id="aioUpdFormatPreview" translate="no" hidden></div></details>'+
+          '<div class="formatPreview notranslate" id="aioUpdFormatPreview" translate="no" hidden></div></div>'+
         '<div class="check" id="aioRememberRow" hidden><input id="aioUpdRemember" type="checkbox" checked><label for="aioUpdRemember">Recordar en este navegador para la próxima vez (cifrado)</label></div>'+
         '<div class="actions"><button class="secondary" id="aioFromBrowser" type="button" hidden>Usar la guardada en el navegador</button><button class="secondary" id="aioPreviewBtn" type="button">Ver qué cambia</button><button class="primary" id="aioApplyBtn" type="button" hidden>Actualizar AIOStreams</button></div>'+
         '<div id="aioUpdateResult" class="small"></div></div>';

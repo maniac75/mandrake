@@ -279,7 +279,7 @@
   <div class="field"><label for="mdblistKey">MDBList <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Con tu clave gratuita de MDBList, AIOMetadata registra ahí lo que ves y tus pendientes. En Nuvio, la misma clave muestra notas de IMDb y Rotten Tomatoes (Ajustes → Integraciones → MDBList). Opcional.</div><input id="mdblistKey" type="password" autocomplete="off" placeholder="Clave API de MDBList (opcional)"><div class="linkrow"><a class="link" href="https://mdblist.com/preferences/" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="mdblistKeyStatus" role="status"></div></div>
   <div class="field"><label for="geminiKey">Búsqueda con IA (Gemini) <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Busca escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio, que también sirve para SubMaker.</div><input id="geminiKey" type="password" autocomplete="off" placeholder="Clave de Gemini (opcional)"><div class="linkrow"><a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="geminiKeyStatus" role="status"></div></div>
   <div class="optGroup" id="catalogGroupsFold"><h3 class="optTitle">Catálogos de inicio</h3>
-  <div class="small" style="margin:8px 0">Elige qué grupos de filas de AIOMetadata quieres ver. Los marcados por defecto son los recomendados. Después de instalar puedes ocultar o renombrar filas sueltas.</div>
+  <div class="small" style="margin:8px 0">Elige qué grupos de filas quieres ver en el inicio y en qué orden.</div>
   <div class="checks" id="catalogGroups">
     <div class="check"><input class="catalogGroup" type="checkbox" value="trending" id="cgTrending" checked><label for="cgTrending"><b>Tendencias y novedades</b></label></div>
     <div class="check"><input class="catalogGroup" type="checkbox" value="streaming" id="cgStreaming" checked><label for="cgStreaming"><b>Plataformas de streaming</b></label></div>
@@ -292,7 +292,7 @@
     <div class="check"><input class="catalogGroup" type="checkbox" value="anime" id="cgAnime"><label for="cgAnime"><b>Anime (MyAnimeList)</b></label></div>
     <div class="check"><input class="catalogGroup" type="checkbox" value="community" id="cgCommunity"><label for="cgCommunity"><b>Listas en español</b></label></div>
   </div>
-  <div class="small" id="catalogOrderHint" style="margin-top:8px">El número indica el orden en que aparecerán en el inicio. Usa las flechas para cambiarlo. <button class="secondary" id="catalogOrderReset" type="button" hidden>Volver al orden recomendado</button></div>
+  <div class="small" id="catalogOrderHint" style="margin-top:8px"><button class="secondary" id="catalogOrderReset" type="button" hidden>Volver al orden recomendado</button></div>
   <div class="small" id="communityCredit" style="margin-top:8px">Las listas en español (películas, series, documentales y «El Peliculote del día») son de <a class="link" href="https://stremio-and-nuvio-esp.gitbook.io/" target="_blank" rel="noreferrer noopener">Stremio &amp; Nuvio ESP ↗</a>, que las crea y mantiene: pueden cambiar. ¡Gracias!</div>
   <div class="small" id="catalogGroupsHint" style="margin-top:8px"></div>
   </div>
