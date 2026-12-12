@@ -580,6 +580,28 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Filas en el inicio de Nuvio: Ver ahora, Géneros, Décadas y más. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.	Home rows in Nuvio: Watch now, Genres, Decades and more. Replaces the profile's current collections, which stay in the backup.
+Deja listo el perfil: orden de los complementos, fichas de AIOMetadata y datos de TMDB. Los ajustes anteriores van en el respaldo.	Gets the profile ready: addon order, AIOMetadata details and TMDB data. The previous settings go in the backup.
+Con TorBox o Premiumize, Nuvio usa tu clave para abrir los videos directamente.	With TorBox or Premiumize, Nuvio uses your key to open videos directly.
+Las guarda cifradas en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal.	Stores them encrypted in this browser, never on the server. Use it only on a personal device.
+Corrige el desfase que crece durante la película. Sin cuentas ni claves. Es nuevo: si no te convence, desactívalo.	Fixes the drift that grows during the movie. No accounts or keys. It is new: turn it off if you don't like it.
+Más subtítulos de otras fuentes, con español latino aparte. Con una clave de Gemini, además traduce con IA.	More subtitles from other sources, with Latin American Spanish listed separately. With a Gemini key it also translates with AI.
+Filas con recomendaciones según lo que ves, como «Porque viste…». Solo lee tu historial, nunca tu contraseña.	Rows with recommendations based on what you watch, such as “Because you watched…”. It only reads your history, never your password.
+Muy útil para castellano. Se configura en español y usa tu Debrid.	Very useful for Castilian Spanish. Set up in Spanish and uses your Debrid.
+Comet enfocado en contenido hispano; prioriza español.	Comet focused on Hispanic content; prioritizes Spanish.
+Sólo español latino, del equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish only, from the Cometa team. Requires TorBox or Premiumize.
+Elige el idioma de tu contenido: fichas y subtítulos quedan en ese idioma. En español, el audio prefiere el original y después el doblaje.	Choose your content language: metadata and subtitles will use it. In Spanish, audio prefers the original and then the dub.
+Di si tienes un servicio Debrid y pega su clave. Con Debrid los videos parten al instante; sin él se usan fuentes gratuitas.	Say whether you have a Debrid service and paste its key. With Debrid, videos start instantly; without it, free sources are used.
+Se instalan SubSense y OpenSubtitles PRO, sin claves. Con las claves gratuitas de SubDL y SubSource aparecen muchos más subtítulos en español latino.	SubSense and OpenSubtitles PRO are installed, no keys needed. With the free SubDL and SubSource keys you get many more Latin American Spanish subtitles.
+Se instala AIOMetadata: títulos, sinopsis, pósteres y filas de inicio en tu idioma. Recomendado: tu clave y tu token gratuitos de TMDB, para que AIOStreams compruebe que cada resultado sea el título correcto.	AIOMetadata is installed: titles, plots, posters and home rows in your language. Recommended: your free TMDB key and token, so AIOStreams can check that each result is the right title.
+Conecta Trakt, Simkl o MyAnimeList para ver «Continuar viendo» y tus listas en el inicio, y activa Watchly si quieres recomendaciones. Todo es opcional.	Connect Trakt, Simkl or MyAnimeList to see “Continue watching” and your lists on the home screen, and turn on Watchly if you want recommendations. Everything is optional.
+Tráileres, catálogos de tu Debrid y fuentes adicionales. Todo es opcional: AIOStreams ya incluye las fuentes principales.	Trailers, your Debrid catalogs and extra sources. Everything is optional: AIOStreams already includes the main sources.
+Idiomas de audio y subtítulos	Audio and subtitle languages
+Catálogos de inicio	Home catalogs
+Recomendaciones personalizadas	Personalized recommendations
+Complementos en español	Spanish-language addons
+Fuentes adicionales	Extra sources
+Agregar un complemento por URL	Add an addon by URL
 Tamaño máximo por archivo	Maximum file size
 Sin límite	No limit
 Oculta los resultados de AIOStreams (y de Cometa o TorrentsDB, si los agregas) que pesen más que esto. Útil con internet lento o un equipo modesto. Vale para películas y episodios.	Hides AIOStreams results (and those from Cometa or TorrentsDB, if you add them) larger than this. Useful with slow internet or a modest device. Applies to movies and episodes.

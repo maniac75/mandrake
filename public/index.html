@@ -144,11 +144,7 @@
 <section class="card full setupCard locked" data-step="3" data-page="1" hidden>
   <div class="quickOnly quickIntro"><h2>Instalación rápida</h2><div class="small">Elige el idioma y tu Debrid. Todo lo demás queda con lo recomendado: subtítulos, fichas y catálogos. Antes de instalar verás el plan y nada cambia hasta que lo apruebes. <button class="linkButton" type="button" id="quickExit">Prefiero elegir paso a paso</button></div></div>
   <h2 class="noQuick">2 · Preferencias</h2>
-  <div class="note pageIntro">
-    <div><b>Qué harás:</b> Elegir el idioma de tu contenido.</div>
-    <div><b>Para qué sirve:</b> El wizard deja las fichas y los subtítulos en ese idioma. En español, el audio prefiere el original (casi siempre inglés) y después el doblaje.</div>
-    <div><b>Qué necesitas:</b> Nada. En modo Simple, lo demás queda con lo recomendado.</div>
-  </div>
+  <div class="note pageIntro">Elige el idioma de tu contenido: fichas y subtítulos quedan en ese idioma. En español, el audio prefiere el original y después el doblaje.</div>
   <div class="field noQuick" id="modeField"><div class="platformLabel">¿Cuánto quieres decidir?</div><div class="debridModeSwitch modeSwitch" role="group" aria-label="Modo del asistente"><button class="active" type="button" id="modeSimple">Simple</button><button type="button" id="modeCustom">Personalizado</button></div><div class="small" id="modeHint" style="margin-top:7px"></div></div>
   <div class="note" id="backupNotice" role="status" style="margin-bottom:15px"></div>
   <div class="small" id="draftNotice" hidden style="margin:-6px 0 14px">Recuperamos lo que habías elegido en este navegador (sin claves). <a class="link" href="#" id="draftReset">Empezar de cero</a></div>
@@ -178,7 +174,7 @@
     <div class="small" id="presetHint" style="margin-top:7px">Lo probado para la mayoría. Puedes ajustar cada opción después.</div>
   </div>
   <input id="instanceMode" type="hidden" value="recommended">
-  <div class="optGroup" id="languageOrderFold"><h3 class="optTitle">Idiomas de audio y subtítulos (avanzado)</h3>
+  <div class="optGroup" id="languageOrderFold"><h3 class="optTitle">Idiomas de audio y subtítulos</h3>
   <div class="small" style="margin:8px 0 12px">Por defecto se usan los del idioma principal (en español, el audio original va primero). Suma otros idiomas y ordénalos: el primero es el preferido. La versión original, multi y dual se siguen mostrando.</div>
   <div class="langOrder" data-kind="audio">
     <div class="platformLabel">Audio, en orden de preferencia</div>
@@ -193,7 +189,6 @@
   <div class="actions"><button class="secondary" type="button" id="resetLanguageOrder">Volver a los del idioma principal</button></div>
   </div>
   <div class="optGroup"><h3 class="optTitle">Preferencias adicionales de contenido</h3>
-  <div class="actions" style="margin:0 0 10px"><button class="secondary selectGroup" type="button" data-group="contentPreferences" data-checked="true">Seleccionar todos</button><button class="secondary selectGroup" type="button" data-group="contentPreferences" data-checked="false">Borrar selección</button></div>
   <div class="checks" id="contentPreferences">
     <div class="check"><input id="kids" type="checkbox"><label for="kids"><b>Perfil Kids</b><div class="small">Catálogos infantiles y filtro de edad más estricto en AIOMetadata.</div></label></div>
     <div class="check"><input id="anime" type="checkbox"><label for="anime"><b>Anime / Kitsu</b><div class="small">Agrega Kitsu para catálogos, metadata y búsquedas de anime.</div></label></div>
@@ -202,15 +197,15 @@
     <div class="check"><input id="removeWatchHub" type="checkbox" checked><label for="removeWatchHub"><b>Quitar WatchHub</b><div class="small">Elimina el complemento oficial de enlaces a servicios comerciales; no afecta tu biblioteca.</div></label></div>
   <div class="field" id="maxSizeField"><label for="maxSizeGb">Tamaño máximo por archivo</label><select id="maxSizeGb"><option value="0" selected>Sin límite</option><option value="2">2 GB</option><option value="5">5 GB</option><option value="10">10 GB</option><option value="15">15 GB</option><option value="20">20 GB</option><option value="25">25 GB</option><option value="30">30 GB</option></select><div class="small">Oculta los resultados de AIOStreams (y de Cometa o TorrentsDB, si los agregas) que pesen más que esto. Útil con internet lento o un equipo modesto. Vale para películas y episodios.</div></div>
   </div></div>
-  <div class="field" id="nuvioCollectionsField" hidden><div class="check"><input id="nuvioCollections" type="checkbox" checked><label for="nuvioCollections"><b>Colecciones de inicio en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Agrega filas al inicio de Nuvio: Ver ahora, Géneros, Décadas, Temáticas e Internacional; con tu clave de TMDB, también Franquicias. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.</div></label></div>
+  <div class="field" id="nuvioCollectionsField" hidden><div class="check"><input id="nuvioCollections" type="checkbox" checked><label for="nuvioCollections"><b>Colecciones de inicio en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Filas en el inicio de Nuvio: Ver ahora, Géneros, Décadas y más. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.</div></label></div>
   <details class="fold" id="collectionLayoutFold"><summary>Elegir y ordenar colecciones</summary>
   <div class="small" style="margin:8px 0">Marca las colecciones que quieres, ordénalas con las flechas y abre cada una para elegir sus carpetas. Si no cambias nada, se instalan todas en el orden recomendado.</div>
   <ul class="collectionLayout" id="collectionLayoutList"><li class="small">Abriendo la lista…</li></ul>
   <div class="actions"><button class="secondary" type="button" id="collectionLayoutReset">Restablecer orden y selección</button></div>
   </details>
   <div class="check"><input id="nuvioPinCollections" type="checkbox"><label for="nuvioPinCollections"><b>Fijar colecciones arriba</b> <span class="rec-tag">OPCIONAL</span><div class="small">Las filas de colecciones aparecen primero en el inicio, antes que las de los complementos.</div></label></div>
-  <div class="check"><input id="nuvioSettings" type="checkbox" checked><label for="nuvioSettings"><b>Ajustes recomendados de la app Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Deja listos los ajustes del perfil: sigue el orden de los complementos, usa AIOMetadata para las fichas y activa los datos de TMDB (inicio moderno, imágenes, tráileres, «Más como esto» y sagas; en el teléfono, sólo con tu clave de TMDB). Sólo cambia esos ajustes; los demás quedan como están y los anteriores van en el respaldo.</div></label></div>
-  <div class="check"><input id="nuvioInstantDebrid" type="checkbox" checked><label for="nuvioInstantDebrid"><b>Debrid instantáneo en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Con TorBox o Premiumize, Nuvio también usa tu clave para abrir los videos directamente. Se guarda en los ajustes de tu perfil de Nuvio.</div></label></div>
+  <div class="check"><input id="nuvioSettings" type="checkbox" checked><label for="nuvioSettings"><b>Ajustes recomendados de la app Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Deja listo el perfil: orden de los complementos, fichas de AIOMetadata y datos de TMDB. Los ajustes anteriores van en el respaldo.</div></label></div>
+  <div class="check"><input id="nuvioInstantDebrid" type="checkbox" checked><label for="nuvioInstantDebrid"><b>Debrid instantáneo en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Con TorBox o Premiumize, Nuvio usa tu clave para abrir los videos directamente.</div></label></div>
   </div>
   <div class="optGroup" id="resultFormatFold"><h3 class="optTitle">Formato de los resultados</h3>
   <div class="small" style="margin:8px 0 12px">Cómo se ve cada resultado en la lista de fuentes. Solo cambia el aspecto: los resultados y su orden son los mismos.</div>
@@ -228,12 +223,8 @@
 
 <section class="card full setupCard locked" data-step="3" data-page="2" hidden>
   <h2>Fuentes de streaming</h2>
-  <div class="note pageIntro">
-    <div><b>Qué harás:</b> Decir si tienes un servicio Debrid y pegar su clave.</div>
-    <div><b>Para qué sirve:</b> Con Debrid los videos parten al instante y en mejor calidad. Sin Debrid se usan fuentes gratuitas.</div>
-    <div><b>Qué necesitas:</b> La clave (API key) de tu servicio, o elegir «No tengo Debrid».</div>
-  </div>
-  <div class="check rememberKeys" style="margin:0 0 4px"><input id="rememberKeys" type="checkbox"><label for="rememberKeys"><b>Recordar mis claves en este navegador</b><div class="small">Guarda tus claves cifradas en este navegador, nunca en el servidor, para no escribirlas de nuevo. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.</div></label></div>
+  <div class="note pageIntro">Di si tienes un servicio Debrid y pega su clave. Con Debrid los videos parten al instante; sin él se usan fuentes gratuitas.</div>
+  <div class="check rememberKeys" style="margin:0 0 4px"><input id="rememberKeys" type="checkbox"><label for="rememberKeys"><b>Recordar mis claves en este navegador</b><div class="small">Las guarda cifradas en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal.</div></label></div>
   <div class="actions" style="margin:6px 0 18px"><button class="secondary" id="forgetKeys" type="button" hidden>Olvidar claves guardadas</button><span class="small" id="rememberKeysHint" role="status"></span></div>
   <div class="small" style="margin-bottom:12px">Un <b>Debrid</b> es un servicio pagado (como TorBox o Real-Debrid) que entrega el video rápido y sin cortes. Sin Debrid también funciona, con menos resultados y más esperas.</div>
   <div class="debridModeSwitch" role="group" aria-label="Modo de streaming">
@@ -257,18 +248,13 @@
 
 <section class="card full setupCard locked" data-step="4" data-page="1" data-adv-page hidden>
   <h2>3 · Subtítulos</h2>
-  <div class="note pageIntro">
-    <div><b>Qué se instala:</b> SubSense y OpenSubtitles PRO, que buscan subtítulos en tu idioma y en inglés.</div>
-    <div><b>Para qué sirve:</b> Que casi todo lo que veas tenga subtítulos.</div>
-    <div><b>Qué necesitas:</b> Nada. Con las claves gratuitas de SubDL y SubSource aparecen muchos más en español latino.</div>
-  </div>
+  <div class="note pageIntro">Se instalan SubSense y OpenSubtitles PRO, sin claves. Con las claves gratuitas de SubDL y SubSource aparecen muchos más subtítulos en español latino.</div>
   <div data-adv>
-  <div class="actions" style="margin:0 0 10px"><button class="secondary selectGroup" type="button" data-group="subtitleAddons" data-checked="true">Seleccionar todos</button><button class="secondary selectGroup" type="button" data-group="subtitleAddons" data-checked="false">Borrar selección</button></div>
   <div class="checks" id="subtitleAddons">
     <div class="check"><input id="subtitles" type="checkbox" checked><label for="subtitles"><b>SubSense</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Busca subtítulos en varias fuentes y los reúne en un solo complemento.</div></label></div>
     <div class="check"><input id="openSubtitles" type="checkbox" checked><label for="openSubtitles"><b>OpenSubtitles PRO</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Segundo proveedor de subtítulos para ampliar cobertura y servir de respaldo.</div></label></div>
-    <div class="check"><input id="subSync" type="checkbox"><label for="subSync"><b>SubSync</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Corrige el desfase que va creciendo durante la película, cuando el subtítulo fue hecho para otra velocidad de video. No pide cuentas ni claves. Es un complemento nuevo: si no te convence, desactívalo.</div></label></div>
-    <div class="check"><input id="subMaker" type="checkbox"><label for="subMaker"><b>SubMaker</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Más subtítulos de otras fuentes, con español latino aparte. Al marcarlo, aquí abajo puedes agregar una clave de Gemini para que además traduzca con IA.</div></label></div>
+    <div class="check"><input id="subSync" type="checkbox"><label for="subSync"><b>SubSync</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Corrige el desfase que crece durante la película. Sin cuentas ni claves. Es nuevo: si no te convence, desactívalo.</div></label></div>
+    <div class="check"><input id="subMaker" type="checkbox"><label for="subMaker"><b>SubMaker</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Más subtítulos de otras fuentes, con español latino aparte. Con una clave de Gemini, además traduce con IA.</div></label></div>
   </div>
   <div class="field" id="subMakerGemini" hidden style="margin-top:12px"><label for="geminiKeySub">Traducción con IA para SubMaker (Gemini)</label><div class="small" style="margin-bottom:8px">Con una clave gratuita de Google AI Studio, SubMaker traduce con IA («Make …») cuando no hay subtítulos en tu idioma; tarda 1 a 3 minutos. Sin clave, sólo busca. Es la misma clave de «Búsqueda con IA»: basta escribirla una vez.</div><input id="geminiKeySub" type="password" autocomplete="off" placeholder="Clave de Gemini (opcional)"><div class="linkrow"><a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="geminiKeySubStatus" role="status"></div></div>
   </div>
@@ -281,11 +267,7 @@
 
 <section class="card full setupCard locked" data-step="4" data-page="2" hidden>
   <h2><span class="simpleOnly">3 · </span>Fichas y pósteres</h2>
-  <div class="note pageIntro">
-    <div><b>Qué se instala:</b> AIOMetadata, que muestra títulos, sinopsis, pósteres y filas de inicio en tu idioma.</div>
-    <div><b>Para qué sirve:</b> Con tu clave de TMDB, además, AIOStreams comprueba que cada resultado sea el título correcto.</div>
-    <div><b>Qué necesitas:</b> Recomendado: tu clave y tu token gratuitos de TMDB.</div>
-  </div>
+  <div class="note pageIntro">Se instala AIOMetadata: títulos, sinopsis, pósteres y filas de inicio en tu idioma. Recomendado: tu clave y tu token gratuitos de TMDB, para que AIOStreams compruebe que cada resultado sea el título correcto.</div>
   <div class="small simpleOnly simpleTip">Los subtítulos ya vienen incluidos (SubSense y OpenSubtitles), sin claves. ¿Quieres más, sobre todo en español latino? <a class="link" href="#" id="openSubKeys">Agrega las claves gratuitas de SubDL y SubSource</a></div>
   <div class="field"><label for="tmdbMode">TMDB <span class="rec-tag tag-rec">RECOMENDADO</span></label><select id="tmdbMode" class="metadataMode"><option value="instance">Clave integrada de AIOMetadata</option><option value="personal">Usar mi propia clave</option></select><div class="small" id="tmdbAioHint" hidden>Con la clave integrada, tu AIOStreams queda sin TMDB y no puede comprobar que cada resultado sea el título correcto. Recomendado: usa tu propia clave (gratis, 2 minutos).</div><div id="tmdbOwn" class="metadataOwn" hidden><label for="tmdbKey">Clave de API de TMDB (la corta, 32 caracteres)</label><input id="tmdbKey" type="password" autocomplete="off" placeholder="Clave de API corta (32 caracteres)"><div class="small keyStatus" id="tmdbKeyStatus" role="status"></div><div style="margin-top:8px"><label for="tmdbToken">Token de acceso de lectura de TMDB (el largo, empieza con «eyJ») <span class="rec-tag tag-rec">RECOMENDADO</span></label><input id="tmdbToken" type="password" autocomplete="off" placeholder="eyJ…"><div class="small keyStatus" id="tmdbTokenStatus" role="status"></div></div><div class="small">Los dos están en la misma página de TMDB. AIOMetadata usa la clave y AIOStreams usa los dos.</div>
     <details class="fold" id="tmdbHowTo"><summary>Cómo obtenerlos (gratis, unos 2 minutos)</summary>
@@ -302,7 +284,7 @@
   <div class="field"><label for="rpdbMode">Pósteres con notas <span class="rec-tag tag-opt">OPCIONAL VISUAL</span></label><select id="rpdbMode" class="metadataMode"><option value="none">Pósteres normales</option><option value="postersplus">PostersPlus (gratis, sin clave)</option><option value="personal">RPDB (con mi propia clave)</option><option value="custom">Patrón propio (PostersPlus privado u otro)</option></select><div id="posterPatternOwn" class="metadataOwn" hidden><label for="posterPattern">Patrón de URL de pósteres</label><input id="posterPattern" type="text" autocomplete="off" spellcheck="false" placeholder="https://tu-usuario-postersplus.elfhosted.com/poster?imdb_id={imdb_id}&amp;type={type}"><div class="small">Pega el patrón que entrega el configurador de tu servicio para AIOMetadata. Debe empezar con https:// e incluir un identificador como {imdb_id} o {tmdb_id}. Si trae claves, quedan sólo en tu AIOMetadata.</div><div class="small keyStatus" id="posterPatternStatus" role="status"></div></div><div id="postersPlusOwn" class="metadataOwn" hidden><div class="small" style="margin:8px 0">Pósteres con nota, género y premios, de la instancia pública y gratuita de PostersPlus (ElfHosted). Sólo recibe el ID de cada título.</div><label for="postersPlusStyle">Estilo</label><select id="postersPlusStyle"><option value="bar_sash" selected>Barra con franja</option><option value="bar_notch">Barra con muesca</option><option value="ratingbar_sash">Barra de color según nota, con franja</option><option value="ratingbar_notch">Barra de color según nota, con muesca</option><option value="clean_sash">Limpio con franja</option><option value="clean_notch">Limpio con muesca</option><option value="tinted_mini_sash">Minimalista teñido con franja</option><option value="tinted_mini_notch">Minimalista teñido con muesca</option><option value="mini_sash_oa">Arte original, mínimo con franja</option><option value="bar_notch_oa">Arte original, barra con muesca</option></select><img id="postersPlusPreview" class="posterPreview" alt="Vista previa del estilo" width="120" height="180" loading="lazy"><div class="linkrow"><a class="link" href="https://postersplus.elfhosted.com/" target="_blank" rel="noreferrer noopener">Ver estilos en PostersPlus ↗</a><a class="link" href="https://store.elfhosted.com/product/posters-plus/" target="_blank" rel="noreferrer noopener">¿Más estilos y ajustes? PostersPlus privado ↗</a></div></div><div id="rpdbOwn" class="metadataOwn" hidden><label for="rpdbKey">Mi API key de RPDB</label><input id="rpdbKey" type="password" autocomplete="off"><div class="linkrow"><a class="link" href="https://ratingposterdb.com/api-key/" target="_blank" rel="noreferrer noopener">Obtener API key ↗</a></div><div class="small keyStatus" id="rpdbKeyStatus" role="status"></div></div></div>
   <div class="field"><label for="mdblistKey">MDBList <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Con tu clave gratuita de MDBList, AIOMetadata registra ahí lo que ves y tus pendientes. En Nuvio, la misma clave muestra notas de IMDb y Rotten Tomatoes (Ajustes → Integraciones → MDBList). Opcional.</div><input id="mdblistKey" type="password" autocomplete="off" placeholder="Clave API de MDBList (opcional)"><div class="linkrow"><a class="link" href="https://mdblist.com/preferences/" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="mdblistKeyStatus" role="status"></div></div>
   <div class="field"><label for="geminiKey">Búsqueda con IA (Gemini) <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Busca escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio, que también sirve para SubMaker.</div><input id="geminiKey" type="password" autocomplete="off" placeholder="Clave de Gemini (opcional)"><div class="linkrow"><a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="geminiKeyStatus" role="status"></div></div>
-  <div class="optGroup" id="catalogGroupsFold"><h3 class="optTitle">Catálogos de inicio (opcional)</h3>
+  <div class="optGroup" id="catalogGroupsFold"><h3 class="optTitle">Catálogos de inicio</h3>
   <div class="small" style="margin:8px 0">Elige qué grupos de filas de AIOMetadata quieres ver. Los marcados por defecto son los recomendados. Después de instalar puedes ocultar o renombrar filas sueltas.</div>
   <div class="checks" id="catalogGroups">
     <div class="check"><input class="catalogGroup" type="checkbox" value="trending" id="cgTrending" checked><label for="cgTrending"><b>Tendencias y novedades</b><div class="small">Lo más visto y los estrenos.</div></label></div>
@@ -323,21 +305,17 @@
 
 <section class="card full setupCard locked" data-step="4" data-page="3" data-adv-page hidden>
   <h2>Seguimiento y recomendaciones</h2>
-  <div class="note pageIntro">
-    <div><b>Qué harás:</b> Conectar Trakt, Simkl o MyAnimeList, y activar Watchly si quieres.</div>
-    <div><b>Para qué sirve:</b> Ver «Continuar viendo» y tus listas en el inicio, y recibir recomendaciones.</div>
-    <div><b>Qué necesitas:</b> Una cuenta en esos servicios. Todo es opcional.</div>
-  </div>
+  <div class="note pageIntro">Conecta Trakt, Simkl o MyAnimeList para ver «Continuar viendo» y tus listas en el inicio, y activa Watchly si quieres recomendaciones. Todo es opcional.</div>
   <div class="field"><label for="traktTokenKey">Trakt en AIOMetadata <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Agrega al inicio «Trakt Up Next» (tu siguiente episodio) y tu lista de pendientes. Abre la conexión, autoriza en Trakt, copia el Token ID que muestra AIOMetadata y pégalo aquí. No se guarda tu contraseña.</div><input id="traktTokenKey" type="text" autocomplete="off" spellcheck="false" placeholder="Token ID de Trakt (opcional)"><div class="linkrow"><a class="link" id="traktTokenOpen" href="https://aiometadata.elfhosted.com/api/auth/trakt/authorize" target="_blank" rel="noopener noreferrer">Conectar Trakt ↗</a><span aria-hidden="true">·</span><button class="linkButton" type="button" id="traktTokenPaste">Pegar Token ID</button></div><div class="small keyStatus" id="traktTokenKeyStatus" role="status"></div><div id="traktCatalogChoices" hidden style="margin-top:8px"><label class="check"><input type="checkbox" id="traktUpNext" checked> Agregar «Trakt Up Next»</label><label class="check"><input type="checkbox" id="traktWatchlist" checked> Agregar mi Watchlist de Trakt</label></div></div>
-  <div class="optGroup" id="otherTrackers"><h3 class="optTitle">Simkl y MyAnimeList <span class="rec-tag tag-opt">OPCIONAL</span></h3>
+  <div class="optGroup" id="otherTrackers"><h3 class="optTitle">Simkl y MyAnimeList</h3>
   <div class="small" style="margin:8px 0">¿Llevas tu historial en Simkl o MyAnimeList? Agrega tus listas al inicio igual que con Trakt: conecta, autoriza, copia el Token ID y pégalo.</div>
   <div class="field"><label for="simklTokenKey">Simkl</label><input id="simklTokenKey" type="text" autocomplete="off" spellcheck="false" placeholder="Token ID de Simkl (opcional)"><div class="linkrow"><a class="link" href="https://aiometadata.elfhosted.com/api/auth/simkl/authorize" target="_blank" rel="noopener noreferrer">Conectar Simkl ↗</a><span aria-hidden="true">·</span><button class="linkButton tokenPaste" type="button" data-target="simklTokenKey">Pegar Token ID</button></div><div class="small keyStatus" id="simklTokenKeyStatus" role="status"></div><div id="simklTokenKeyChoices" hidden style="margin-top:8px"><label class="check"><input type="checkbox" id="simklWatching" checked> Agregar «Viendo» de Simkl</label><label class="check"><input type="checkbox" id="simklPlan" checked> Agregar «Por ver» de Simkl</label><label class="check"><input type="checkbox" id="simklUpNext" checked> Agregar «Simkl Up Next»</label><label class="check"><input type="checkbox" id="simklTrack" checked> Marcar en Simkl lo que termines de ver en Stremio</label></div></div>
   <div class="field"><label for="malTokenKey">MyAnimeList</label><input id="malTokenKey" type="text" autocomplete="off" spellcheck="false" placeholder="Token ID de MyAnimeList (opcional)"><div class="linkrow"><a class="link" href="https://aiometadata.elfhosted.com/mal/auth" target="_blank" rel="noopener noreferrer">Conectar MyAnimeList ↗</a><span aria-hidden="true">·</span><button class="linkButton tokenPaste" type="button" data-target="malTokenKey">Pegar Token ID</button></div><div class="small keyStatus" id="malTokenKeyStatus" role="status"></div><div id="malTokenKeyChoices" hidden style="margin-top:8px"><label class="check"><input type="checkbox" id="malWatching" checked> Agregar «Viendo» de MyAnimeList</label><label class="check"><input type="checkbox" id="malPlan" checked> Agregar «Por ver» de MyAnimeList</label><label class="check"><input type="checkbox" id="malTrack" checked> Marcar en MyAnimeList el anime que termines de ver en Stremio</label></div></div>
   <div id="trackerSyncChoices" hidden style="margin-top:4px"><label class="check"><input type="checkbox" id="libraryToWatchlist" checked> Lo que agregues a tu biblioteca de Stremio pasa a «Por ver»</label><div class="small" style="margin-top:6px">Así tus listas se llenan solas: lo que terminas de ver queda marcado (una serie empezada pasa a «Viendo») y lo que guardas en la biblioteca, a «Por ver». Cuenta como visto pasado el 80 % del video. Funciona con la app de Stremio; en Nuvio no está comprobado. Si Simkl ya registra por su cuenta lo que ves en Stremio, desmarca la casilla de Simkl para no anotarlo dos veces.</div></div>
   </div>
-  <div class="optGroup" id="watchlyFold"><h3 class="optTitle">Recomendaciones personalizadas (opcional)</h3>
+  <div class="optGroup" id="watchlyFold"><h3 class="optTitle">Recomendaciones personalizadas</h3>
   <div class="checks">
-    <div class="check"><input id="watchly" type="checkbox"><label for="watchly"><b>Watchly</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Agrega filas con recomendaciones según lo que ves, como «Porque viste…». Watchly (ElfHosted, código abierto) recibe acceso de sólo lectura a tu historial, nunca tu contraseña. En cuentas nuevas, las filas aparecen cuando haya historial.</div></label></div>
+    <div class="check"><input id="watchly" type="checkbox"><label for="watchly"><b>Watchly</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Filas con recomendaciones según lo que ves, como «Porque viste…». Solo lee tu historial, nunca tu contraseña.</div></label></div>
   </div>
   <div class="small" style="margin-top:9px">¿Usas Trakt? Al terminar te mostramos cómo conectarlo para sincronizar lo que ves entre apps y mejorar las recomendaciones.</div>
   <div class="linkrow"><a class="link" href="https://github.com/TimilsinaBimal/Watchly" target="_blank" rel="noreferrer noopener">Watchly ↗</a></div>
@@ -346,25 +324,19 @@
 
 <section class="card full setupCard locked" data-step="4" data-page="4" data-adv-page hidden>
   <h2>Extras</h2>
-  <div class="note pageIntro">
-    <div><b>Qué harás:</b> Elegir tráileres, catálogos de tu Debrid y fuentes adicionales.</div>
-    <div><b>Para qué sirve:</b> Sumar extras. AIOStreams ya incluye las fuentes principales.</div>
-    <div><b>Qué necesitas:</b> Nada. Todo es opcional.</div>
-  </div>
+  <div class="note pageIntro">Tráileres, catálogos de tu Debrid y fuentes adicionales. Todo es opcional: AIOStreams ya incluye las fuentes principales.</div>
   <div id="freeAddonNotice" class="note" hidden style="margin-bottom:12px"><b>Modo gratuito activo.</b> AIOStreams ya usará fuentes gratuitas. Aquí sólo aparecen los complementos que funcionan sin Debrid.</div>
-  <div class="actions" style="margin:0 0 10px"><button class="secondary selectGroup" type="button" data-group="recommendedAddons" data-checked="true">Seleccionar todos</button><button class="secondary selectGroup" type="button" data-group="recommendedAddons" data-checked="false">Borrar selección</button></div>
   <div class="checks" id="recommendedAddons">
     <div class="check"><input id="trailers" type="checkbox" checked><label for="trailers"><b>Streailer</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Trailers y resúmenes de temporada en el idioma elegido.</div></label></div>
     <div class="check"><input id="stores" type="checkbox" checked><label for="stores"><b>Store por Debrid</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Catálogo para explorar lo que ya tienes guardado en cada servicio Debrid.</div></label></div>
   </div>
-  <div class="optGroup"><h3 class="optTitle">Complementos en español (opcional)</h3>
+  <div class="optGroup"><h3 class="optTitle">Complementos en español</h3>
   <div class="small" style="margin-bottom:9px">Estas opciones aparecen en la guía de <a class="link" href="https://stremio-and-nuvio-esp.gitbook.io/docs" target="_blank" rel="noreferrer noopener">Stremio & Nuvio ESP ↗</a>. Se configuran automáticamente cuando es posible.</div>
-  <div class="actions" style="margin:0 0 10px"><button class="secondary selectGroup" type="button" data-group="spanishAddons" data-checked="true">Seleccionar todos</button><button class="secondary selectGroup" type="button" data-group="spanishAddons" data-checked="false">Borrar selección</button></div>
   <div class="checks" id="spanishAddons">
-    <div class="check"><input class="standaloneAddon" type="checkbox" value="peerflix" id="esPeerflix"><label for="esPeerflix"><b>Peerflix</b> <span class="rec-tag tag-es">RECOMENDADO ES</span><div class="small">Muy útil para castellano. El wizard lo configura en español, excluye 3D/VHS/Screener y usa tu Debrid.</div></label></div>
-    <div class="check"><input class="standaloneAddon" type="checkbox" value="cometa" id="esCometa"><label for="esCometa"><b>Cometa</b> <span class="rec-tag tag-es">RECOMENDADO ES</span><div class="small">Versión de Comet enfocada en contenido hispano; prioriza español y puede usar Debrid o P2P según el modo elegido.</div></label></div>
+    <div class="check"><input class="standaloneAddon" type="checkbox" value="peerflix" id="esPeerflix"><label for="esPeerflix"><b>Peerflix</b> <span class="rec-tag tag-es">RECOMENDADO ES</span><div class="small">Muy útil para castellano. Se configura en español y usa tu Debrid.</div></label></div>
+    <div class="check"><input class="standaloneAddon" type="checkbox" value="cometa" id="esCometa"><label for="esCometa"><b>Cometa</b> <span class="rec-tag tag-es">RECOMENDADO ES</span><div class="small">Comet enfocado en contenido hispano; prioriza español.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="animes" id="esAnimes"><label for="esAnimes"><b>AnimES</b> <span class="rec-tag tag-opt">SI VES ANIME</span><div class="small">AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams.</div></label></div>
-    <div class="check"><input class="standaloneAddon" type="checkbox" value="latinobrid" id="esLatinobrid"><label for="esLatinobrid"><b>Latinobrid</b> <span class="rec-tag tag-es">RECOMENDADO LATINO</span><div class="small">Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.</div></label></div>
+    <div class="check"><input class="standaloneAddon" type="checkbox" value="latinobrid" id="esLatinobrid"><label for="esLatinobrid"><b>Latinobrid</b> <span class="rec-tag tag-es">RECOMENDADO LATINO</span><div class="small">Sólo español latino, del equipo de Cometa. Requiere TorBox o Premiumize.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="linkanol" id="esLinkanol"><label for="esLinkanol"><b>Linkañol</b> <span class="rec-tag tag-opt">OPCIONAL CASTELLANO</span><div class="small">Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.</div></label></div>
   </div>
   <div class="linkrow">
@@ -376,9 +348,8 @@
   </div>
 
   </div>
-  <div class="optGroup"><h3 class="optTitle">Fuentes adicionales (opcional)</h3>
+  <div class="optGroup"><h3 class="optTitle">Fuentes adicionales</h3>
   <div class="small" style="margin-bottom:9px">AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Estas dos pueden sumar resultados que AIOStreams no encuentra.</div>
-  <div class="actions" style="margin:0 0 10px"><button class="secondary selectGroup" type="button" data-group="advancedAddons" data-checked="true">Seleccionar todos</button><button class="secondary selectGroup" type="button" data-group="advancedAddons" data-checked="false">Borrar selección</button></div>
   <div class="checks" id="advancedAddons">
     <div class="check"><input class="standaloneAddon" type="checkbox" value="jackettio" id="saJack"><label for="saJack"><b>Jackettio</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Indexadores adicionales; puede aportar resultados raros que AIOStreams no encuentre.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="torrentsdb" id="saTdb"><label for="saTdb"><b>TorrentsDB</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Otra base de torrents; útil como redundancia.</div></label></div>
@@ -388,7 +359,7 @@
     <a class="link" href="https://torrentsdb.com" target="_blank" rel="noreferrer noopener">TorrentsDB ↗</a>
   </div>
   </div>
-  <div class="optGroup"><h3 class="optTitle">Agregar un complemento por URL (opcional)</h3>
+  <div class="optGroup"><h3 class="optTitle">Agregar un complemento por URL</h3>
   <label>Una URL <code>manifest.json</code> por línea</label>
   <textarea id="customAddons" rows="4" placeholder="https://.../manifest.json&#10;stremio://.../manifest.json"></textarea>
   <div class="actions"><button class="secondary" id="validateBtn">Validar URLs</button><span class="small" id="validateHint"></span></div>
