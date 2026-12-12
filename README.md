@@ -17,7 +17,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 - **Safe by default:** a verified, encrypted backup is required before any change, and the wizard refuses to apply if the account changed since that backup. Failed applies roll back.
 - **Review before apply:** shows what will be added, replaced or removed, and lets you keep your own add-ons.
 - **9 content languages:** Latin American Spanish, Spain Spanish, English, Brazilian and European Portuguese, French, Italian, German and Dutch, plus an advanced, ordered list of audio and subtitle languages.
-- **Starting points:** Recommended, Minimal, Full or HTTP only (no torrents), plus a factory reset to Stremio's official add-ons.
+- **Starting points:** Recommended, Minimal, Full, HTTP only (no torrents) or No sources (catalogs, metadata and subtitles only), plus a factory reset to Stremio's official add-ons.
 - **AIOStreams + AIOMetadata** set up with sensible defaults for your language, optional Debrid (TorBox, Real-Debrid, AllDebrid, Premiumize, Debrid-Link, EasyDebrid, Offcloud, Debrider) and Easynews (Usenet), with "cached only" mode.
 - **Home catalogs:** choose AIOMetadata row groups (streaming services, genres, decades, studios, countries, themes, anime) before installing; optional Gemini AI search.
 - **Subtitles and trailers:** SubSense (your language plus English, with optional free SubDL/SubSource keys), OpenSubtitles PRO, optional SubMaker (more sources and AI translation with your Gemini key), optional SubSync (fixes frame-rate drift), Streailer, plus a link to Subtitle Sync (set up on its own page).

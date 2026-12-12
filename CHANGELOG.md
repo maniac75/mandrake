@@ -2,6 +2,9 @@
 
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
+## 0.54 — 12 Dec 2026
+- **0.54.0:** every option is now **in view**: the collapsible menus are gone, texts are shorter and the pages are more compact. New options: a **maximum file size** (hides results heavier than the limit), a fifth starting point, **No sources** (only catalogs, metadata and subtitles; your video addons stay as they are), **ordering the home catalog groups** with arrows, and optional home rows from the **Stremio & Nuvio ESP** community lists (thanks to them). The guides gained a **“How to read a result”** section. The notice about the new address was removed.
+
 ## 0.53 — 9 Dec 2026
 - **0.53.7** (11 Dec): Mandrake now has a **Discord** for questions and help, linked from the page footer, the final screen, the guides and the README.
 - **0.53.6** (10 Dec): new results format, **Light Google Drive in 4 lines**: same look as Light Google Drive, with size and languages on one line, for TV apps that cut off the fifth line.
