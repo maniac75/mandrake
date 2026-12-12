@@ -686,7 +686,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       watchlyResultHtml(d)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
       '<div class="note subtitleSyncTip"><b>Extra opcional: Subtitle Sync</b><div class="small">Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream" target="_blank" rel="noopener">Abrir subtitlesync.stream ↗</a></div></div>'+
-      '<div class="actions"><button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
+      '<div class="actions" id="otherAppRow"><button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
       '<div class="supportCard"><h3>☕ ¿Te ahorró tiempo?</h3><p>Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.</p>'+
         '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
         '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>';

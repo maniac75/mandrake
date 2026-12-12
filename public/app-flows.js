@@ -118,7 +118,9 @@ function lockedHint(p){return p&&p.canManageAddons===false?' En Stremio, «'+p.n
 function afterInstallProfiles(box){
   if(document.getElementById('platform').value==='nuvio'||stremioProfilesList.length<2)return;
   var wrap=document.createElement('div');wrap.className='note';wrap.id='profilesAfter';wrap.style.marginTop='14px';
-  box.appendChild(wrap);
+  // Stremio things first: the other profiles go above the «use it in the other app» button.
+  var otherApp=box.querySelector('#otherAppRow');
+  if(otherApp)box.insertBefore(wrap,otherApp);else box.appendChild(wrap);
   if(profileMode==='all'){
     wrap.innerHTML='<b>Otros perfiles</b><div class="small" id="profilesAfterState">Copiando la configuración a los demás perfiles…</div>';
     copyToAllProfiles(wrap.querySelector('#profilesAfterState'));
