@@ -465,11 +465,6 @@ Películas	Movies
 Series	Series
 Vuelve a conectar la cuenta para personalizar.	Connect the account again to customize.
 Deja al menos un catálogo marcado en cada complemento.	Keep at least one catalog checked in each addon.
-Conectar Trakt (opcional)	Connect Trakt (optional)
-Trakt guarda lo que ves y lo sincroniza entre apps. Autorizas directamente en Trakt; el wizard no ve esa cuenta.	Trakt keeps what you watch and syncs it across apps. You authorize directly on Trakt; the wizard doesn't see that account.
-En Nuvio, abre Ajustes › Integraciones, elige Trakt e inicia sesión.	In Nuvio, open Settings › Integrations, choose Trakt and sign in.
-Watchly no necesita Trakt: arma sus recomendaciones con tu historial de Stremio, que ya quedó conectado.	Watchly doesn't need Trakt: it builds its recommendations from your Stremio history, which is already connected.
-Watchly no necesita Trakt: arma sus recomendaciones con tu historial de Nuvio, que ya quedó conectado.	Watchly doesn't need Trakt: it builds its recommendations from your Nuvio history, which is already connected.
 Esperando que autorices en la pestaña de Trakt… se detecta solo.	Waiting for you to authorize in the Trakt tab… it's detected automatically.
 No detecté la autorización. Si ya la diste, aprieta «Ya lo autoricé, comprobar».	I didn't detect the authorization. If you already gave it, press “I authorized it, check”.
 Watchly se vuelve a conectar con tu cuenta y el idioma elegido.	Watchly is reconnected to your account and chosen language.
@@ -566,6 +561,10 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Trakt en Stremio	Trakt in Stremio
+Trakt en Nuvio	Trakt in Nuvio
+Sincroniza lo que ves entre apps y dispositivos.	Syncs what you watch across apps and devices.
+Se conecta dentro de la app: Ajustes › Integraciones › Trakt.	You connect it inside the app: Settings › Integrations › Trakt.
 Volver al orden recomendado	Back to the recommended order
 Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
 Listas en español	Spanish lists
@@ -880,7 +879,6 @@ Respaldo no válido. Crea uno nuevo antes de configurar.	Invalid backup. Create 
 Primero revisa el plan final.	Review the final plan first.
 Configurando…	Configuring…
 Aplicando cambios. No cierres esta pestaña.	Applying changes. Do not close this tab.
-Ver detalles de la instalación	View installation details
 Descargar lista y URL de complementos	Download addon list and URLs
 Ver complementos instalados	View installed addons
 Configuración aplicada. Tu respaldo anterior sigue disponible para restaurar.	Configuration applied. Your previous backup is still available for restoration.

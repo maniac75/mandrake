@@ -56,6 +56,7 @@ async function runBackup(btn,auto){
     document.getElementById('organizer').hidden=partial;
     document.getElementById('factoryFold').hidden=partial;
     if(!partial)renderOrganizer(true);
+    if(typeof loadAppTrakt==='function')loadAppTrakt();
     setSetupLocked(partial);
     maxWizardStep=partial?2:3;
     if(!auto)showWizardStep(2);

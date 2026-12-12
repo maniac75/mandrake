@@ -87,19 +87,25 @@ function watchlyResultHtml(d){
   if(d.watchly.reused)return '<div class="note"><b>Watchly no respondió</b>, así que se conservó el Watchly que ya tenías. Puedes volver a intentarlo más tarde.</div>';
   return '<div class="note bad"><b>Watchly no respondió y no se instaló.</b> El resto quedó configurado. Puedes intentarlo más tarde repitiendo el wizard con Watchly marcado.</div>';
 }
-function traktGuideHtml(platform,watchly,trakt){
-  var watchlyStep=watchly?'<li>Watchly no necesita Trakt: arma sus recomendaciones con tu historial de '+(platform==='nuvio'?'Nuvio':'Stremio')+', que ya quedó conectado.</li>':'';
-  if(platform==='nuvio'){
-    return '<div class="optGroup"><h3 class="optTitle">Conectar Trakt (opcional)</h3>'+
-      '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps. Autorizas directamente en Trakt; el wizard no ve esa cuenta.</div>'+
-      '<ol class="small"><li>En Nuvio, abre Ajustes › Integraciones, elige Trakt e inicia sesión.</li>'+watchlyStep+'</ol></div>';
-  }
-  var connected=trakt&&trakt.connected;
-  return '<div class="optGroup" id="traktFold"><h3 class="optTitle">Conectar Trakt (opcional)</h3>'+
-    '<div class="small" style="margin:8px 0">Trakt guarda lo que ves y lo sincroniza entre apps. Autorizas directamente en Trakt; el wizard no ve esa cuenta.</div>'+
-    '<div class="small" id="traktState">'+(connected?'✓ Trakt ya está conectado a tu cuenta de Stremio.':'Trakt todavía no está conectado a tu cuenta de Stremio.')+'</div>'+
-    (connected?'':(trakt&&trakt.authUrl?'<div class="actions"><a class="button primary" id="traktConnect" href="'+esc(trakt.authUrl)+'" target="_blank" rel="noopener noreferrer">Conectar Trakt</a><button class="secondary" id="traktCheck" type="button">Ya lo autoricé, comprobar</button></div>':''))+
-    (watchlyStep?'<ol class="small">'+watchlyStep+'</ol>':'')+'</div>';
+// Trakt for the app itself (not AIOMetadata's rows): a compact row on the «Seguimiento» page, filled once the account is connected.
+async function loadAppTrakt(){
+  var field=document.getElementById('appTraktField');if(!field)return;
+  var nuvio=platformName()==='Nuvio',state=document.getElementById('traktState'),row=document.getElementById('appTraktRow');
+  document.getElementById('appTraktLabel').textContent=nuvio?'Trakt en Nuvio':'Trakt en Stremio';
+  if(nuvio){state.textContent='Se conecta dentro de la app: Ajustes › Integraciones › Trakt.';row.hidden=true;field.hidden=false;return;}
+  field.hidden=true;
+  try{
+    var r=await post('/api/trakt-status',authPayload());
+    state.textContent=r.connected?'✓ Trakt ya está conectado a tu cuenta de Stremio.':'Trakt todavía no está conectado a tu cuenta de Stremio.';
+    var link=document.getElementById('traktConnect');
+    if(link&&r.authUrl)link.href=r.authUrl;
+    row.hidden=!!r.connected||!r.authUrl;field.hidden=false;
+  }catch(_){}
+}
+function traktConnectedUi(){
+  var state=document.getElementById('traktState');if(state)state.textContent='✓ Trakt ya está conectado a tu cuenta de Stremio.';
+  var row=document.getElementById('appTraktRow');if(row)row.hidden=true;
+  clearInterval(traktPoll);traktPoll=null;
 }
 function fusionBadgesHtml(){
   return '<div class="optGroup"><h3 class="optTitle">Sellos de calidad en la lista de fuentes (opcional)</h3>'+
@@ -139,11 +145,6 @@ function renderCustomizer(){
     html+='</div>';
   });
   box.innerHTML=html;
-}
-function traktConnectedUi(){
-  var state=document.getElementById('traktState');if(state)state.textContent='✓ Trakt ya está conectado a tu cuenta de Stremio.';
-  ['traktConnect','traktCheck'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove();});
-  clearInterval(traktPoll);traktPoll=null;
 }
 function markPreset(name){
   document.getElementById('startPreset').value=name;

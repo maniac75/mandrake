@@ -691,9 +691,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         }).join('')+'</div>'+
         '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus"></div></div>':'')+
       watchlyResultHtml(d)+
-      traktGuideHtml(d.platform,!!(d.watchly&&(d.watchly.installed||d.watchly.reused)),d.trakt)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
-      '<details class="fold"><summary>Ver detalles de la instalación</summary><pre>'+esc(details.filter(Boolean).join('\n'))+'</pre></details>'+
       '<div class="actions">'+(lastRecovery?'<button class="secondary" id="downloadRecovery" type="button">Descargar JSON con credenciales AIOStreams</button>':'')+
       '<button class="secondary" id="downloadInstalledAfter" type="button">Descargar lista y URL de complementos</button>'+
       '<button class="secondary" id="showInstalledAfter" type="button">Ver complementos instalados</button>'+
