@@ -308,6 +308,10 @@ function addonPlan(addon, options) {
     return { action: 'remove', reason: 'WatchHub está marcado para eliminar.' };
   }
   if (keepStream) return keepStream;
+  // Stremio's own local-files addon (desktop): kept unless the user unticks it.
+  if (id === 'org.stremio.local' || url.includes('127.0.0.1:11470')) {
+    return { action: 'ask', keep: true, reason: 'Archivos locales de Stremio: se conserva salvo que lo desmarques.' };
+  }
   return { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
 }
 

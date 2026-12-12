@@ -561,6 +561,10 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Respaldo a restaurar	Backup to restore
+Elige un respaldo…	Choose a backup…
+Restaurar este respaldo	Restore this backup
+Archivos locales de Stremio: se conserva salvo que lo desmarques.	Stremio local files: kept unless you untick it.
 Tus listas (Trakt, Simkl, MyAnimeList)	Your lists (Trakt, Simkl, MyAnimeList)
 Extra opcional: Subtitle Sync	Optional extra: Subtitle Sync
 Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles.	Fits subtitles to the exact file you are watching. You set it up separately, with a free OpenSubtitles account.
@@ -1100,7 +1104,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Así quedará tu (Stremio|Nuvio)$/,'How your $1 will look'],
     [/^La clave fue rechazada por (.*?)\.$/,'The key was rejected by $1.'],
     [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
-    [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
+    [/^(.*) · (\d+) complementos$/,'$1 · $2 addons'],
     [/^Actualiza de una vez (.*)\. Antes de cada cambio se guarda un respaldo\. Si prefieres ir por partes, usa los bloques de más abajo\.$/,function(m,a){return 'Updates in one go: '+a.replace(/(\d+) complementos? con versión nueva/,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' with a new version';}).replace(' y ',' and ').replace('tu AIOStreams (plantilla Tamtaro vigente; conserva tus servicios, claves y formato)','your AIOStreams (current Tamtaro template; keeps your services, keys and format)')+'. A backup is saved before each change. If you\'d rather go step by step, use the blocks below.';}],
     [/^(?:✓|✗|⚠) (?:\d+ complementos? actualizados?\.|Los complementos ya estaban al día\.|AIOStreams actualizado\.|AIOStreams: |Complementos: )[\s\S]*$/,function(m){return m
       .replace(/(\d+) complementos? actualizados?\./g,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' updated.';})

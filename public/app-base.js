@@ -136,7 +136,7 @@ function showInstalledAddons(addons){
     '<div class="small">Puedes guardar nombres y URL para reinstalarlos manualmente. Las URL pueden incluir claves privadas.</div>'+
     '<div class="actions"><button class="secondary" id="downloadInstalled">Descargar lista de complementos y URL</button></div>';
   if(repeated.length)html+='<p class="small" style="color:var(--warn)">⚠ '+repeated.length+' ID de complemento repetido'+(repeated.length===1?'':'s')+'. Revisa las variantes antes de conservarlas.</p>';
-  html+='<div class="installedDisclosure"><div class="small" style="margin-top:12px"><b>Complementos instalados ('+installedAddons.length+')</b></div>';
+  html+='<div class="installedDisclosure">';
   installedAddons.forEach(function(a){
     var key=addonIdentity(a),dup=key&&counts[key]>1;
     html+='<div class="check" style="margin-top:8px;display:block"><b>'+esc(a.index+'. '+a.name)+'</b>'+
@@ -584,6 +584,7 @@ function disconnectState(message){
   resetWizardStep(1);
   document.getElementById('configureBtn').disabled=true;
   document.getElementById('restoreBtn').style.display='none';
+  if(typeof setKnownBackups==='function')setKnownBackups([]);
   var b=document.getElementById('backupStatus');
   b.className='result note';
   b.textContent='';

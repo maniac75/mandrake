@@ -46,7 +46,7 @@ async function runBackup(btn,auto){
     if(!d.verified)throw new Error('El servidor no confirmó la verificación');
     var partial=false;
     preparedBackupId=partial?'':d.backupId;
-    lastBackupId=d.backupId;
+    lastBackupId=d.backupId;noteBackup(d.backupId,typeof installedAddons!=='undefined'?installedAddons.length:undefined);
     backupReady=!partial;
     installationComplete=false;
     analysisDone=false;

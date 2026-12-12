@@ -10,6 +10,28 @@ var analysisDone = false;
 var aioPushPlan = null;
 var aioInstancePlan = null;
 var lastBackupId = '';
+// Backups this browser knows for the connected account, newest first: the user picks which one to restore.
+var knownBackups = [];
+function backupWhen(iso){
+  var d=new Date(iso);if(isNaN(d))return String(iso||'');
+  return d.toLocaleString(document.documentElement.lang||'es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function renderBackupPick(){
+  var field=document.getElementById('restorePickField'),pick=document.getElementById('restorePick'),btn=document.getElementById('restoreBtn');
+  var chosen=pick.value;
+  pick.innerHTML='<option value="">Elige un respaldo…</option>'+knownBackups.map(function(b){
+    return '<option value="'+esc(b.id)+'">'+esc(backupWhen(b.createdAt)+(b.count||b.count===0?' · '+b.count+' complementos':''))+'</option>';
+  }).join('');
+  if(knownBackups.some(function(b){return b.id===chosen;}))pick.value=chosen;
+  field.hidden=!knownBackups.length;
+  btn.disabled=!pick.value;
+}
+function setKnownBackups(list){knownBackups=Array.isArray(list)?list.slice():[];renderBackupPick();}
+function noteBackup(id,count){
+  if(!id||knownBackups.some(function(b){return b.id===id;}))return;
+  knownBackups.unshift({id:id,createdAt:new Date().toISOString(),count:count});
+  renderBackupPick();
+}
 var lastRecovery = null;
 var latestTamtaro = null;
 var installedAddons = [];
@@ -245,6 +267,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     setBackupLocked(false);
     setSetupLocked(true);
     document.getElementById('configureBtn').disabled=true;
+    setKnownBackups(d.backups);
     if(d.backups&&d.backups.length){
       lastBackupId=d.backups[0].id;
       document.getElementById('restoreBtn').style.display='inline-block';
@@ -315,7 +338,7 @@ document.getElementById('restoreJsonInput').addEventListener('change',async func
     if(!confirm('Esto reemplazará la colección actual por '+addons.length+' complementos del JSON. Antes se creará un respaldo de seguridad. ¿Continuar?'))return;
     var payload=Object.assign({},authPayload(),{addons:addons});
     var d=await post('/api/restore-json',payload);
-    lastBackupId=d.safetyBackupId;
+    lastBackupId=d.safetyBackupId;noteBackup(d.safetyBackupId);
     document.getElementById('restoreBtn').style.display='inline-block';
     backupReady=false;
     preparedBackupId='';
@@ -334,12 +357,13 @@ document.getElementById('restoreJsonInput').addEventListener('change',async func
   }
 });
 document.getElementById('restoreBtn').addEventListener('click',async function(){
-  if(!connected||!lastBackupId)return;
-  if(!confirm('¿Restaurar exactamente el respaldo anterior?'))return;
+  var pick=document.getElementById('restorePick'),restoreId=pick.value;
+  if(!connected||!restoreId)return;
+  if(!confirm('¿Restaurar el respaldo «'+pick.options[pick.selectedIndex].textContent+'»? Reemplaza tus complementos actuales.'))return;
   var btn=this,box=document.getElementById('backupStatus');
   setBusy(btn,true,'Restaurando…');
   try{
-    var payload=Object.assign({},authPayload(),{backupId:lastBackupId});
+    var payload=Object.assign({},authPayload(),{backupId:restoreId});
     var d=await post('/api/restore',payload);
     backupReady=false;
     preparedBackupId='';
@@ -354,11 +378,11 @@ document.getElementById('restoreBtn').addEventListener('click',async function(){
       a.addEventListener('click',function(){downloadJsonFile('AIOStreams-config-restaurada.json',d.aioConfig);});
       box.appendChild(a);
     }
-    try{showInstalledAddons((await post('/api/connect',authPayload())).addons);}catch(_){document.getElementById('installedAddons').className='result note';}
+    try{var after=await post('/api/connect',authPayload());showInstalledAddons(after.addons);if(after.backups)setKnownBackups(after.backups);}catch(_){document.getElementById('installedAddons').className='result note';}
   }catch(e){
     box.className='result note bad show';
     box.textContent=e.message;
-  }finally{setBusy(btn,false);}
+  }finally{setBusy(btn,false);renderBackupPick();}
 });
 document.getElementById('addDebridBtn').addEventListener('click',function(){
   addDebrid('premiumize');
@@ -598,7 +622,7 @@ document.getElementById('aioPushBtn').addEventListener('click',async function(){
   setBusy(btn,true,'Enviando configuración…');
   try{
     var d=await post('/api/aio-push',c);
-    if(d.backupId)lastBackupId=d.backupId;
+    if(d.backupId){lastBackupId=d.backupId;noteBackup(d.backupId);}
     box.className='result note good show';
     box.textContent=d.unchanged?'AIOStreams ya tiene este perfil; no hubo cambios.':
       'AIOStreams actualizado y verificado en '+d.host+'. La URL y la colección Stremio siguen iguales. '+
@@ -636,7 +660,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     // The draft (without keys) is kept so that, on return, the checkboxes stay as they were left.
     saveDraft();trackView('done');
     lastConfigureOptions=c;
-    lastBackupId=d.backupId;
+    lastBackupId=d.backupId;noteBackup(d.backupId);
     lastRecovery=d.aio&&d.aio.recovery;
     showInstalledAddons(d.addons);
     document.getElementById('restoreBtn').style.display='inline-block';
@@ -1435,3 +1459,5 @@ document.getElementById('openBackupStep').addEventListener('click',function(){
   maxWizardStep=Math.max(maxWizardStep,2);showWizardStep(2);
 });
 (function(){var saved='simple';try{saved=localStorage.getItem('mandrake-mode')||'simple';}catch(_){}setWizardMode(saved,false);})();
+
+document.getElementById('restorePick').addEventListener('change',renderBackupPick);
