@@ -537,7 +537,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
     var html='<div class="planOverview"><h3>Así quedará tu '+esc(platformName())+'</h3><ul>'+
       '<li><span aria-hidden="true">＋ </span>Se instalarán <b>'+willAdd+'</b> '+(c.noDebrid?'complementos configurados por el wizard (modo gratuito, sin Debrid).':'complementos configurados por el wizard.')+'</li>'+
       (willRemove?'<li><span aria-hidden="true">✕ </span>Se quitarán <b>'+willRemove+'</b> complementos repetidos, caídos o reemplazados.</li>':'')+
-      (asks.length?'<li><span aria-hidden="true">✋ </span>Tienes <b>'+asks.length+'</b> complementos que no son parte de la configuración recomendada. <b>Los que marques abajo se conservan; los que no marques se quitan.</b> <span id="keepCount"></span></li>':'')+
+      (asks.length?'<li><span aria-hidden="true">✋ </span>Tienes <b>'+asks.length+'</b> '+(asks.length===1?'complemento que no es':'complementos que no son')+' parte de la configuración recomendada. <b>Los que marques abajo se conservan; los que no marques se quitan.</b> <span id="keepCount"></span></li>':'')+
       '<li><span aria-hidden="true">🛡 </span>Todo lo que tienes hoy quedó en el <b>respaldo verificado</b>: puedes volver atrás cuando quieras desde «Respaldo y restauración», en el paso 1.</li>'+
       '</ul></div>';
     html+='<details class="fold" id="planTech"><summary>Detalles técnicos</summary><pre>'+esc(summary.join('\n'))+'</pre></details>';

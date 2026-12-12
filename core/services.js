@@ -353,7 +353,8 @@ function applyCatalogGroups(catalogs, groups) {
     const group = catalogGroup(c);
     if (!(group in groups)) return c;
     if (!groups[group]) return { ...c, enabled: false };
-    return defaultsOn[group] ? c : { ...c, enabled: true };
+    // A group ticked under "Catálogos de inicio" must reach the home screen, not only Discover.
+    return defaultsOn[group] ? c : { ...c, enabled: true, showInHome: true };
   });
 }
 

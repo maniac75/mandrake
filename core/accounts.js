@@ -556,7 +556,11 @@ async function setAddonCollection(auth, addons) {
     addons
   });
   if (data?.error) {
-    const error = new Error(data.error.message || data.error.code || 'Stremio rechazó la colección');
+    // Stremio caps the stored collection (about 64 KB): too many catalogs at once are rejected whole.
+    const tooBig = /descriptor size/i.test(String(data.error.message || ''));
+    const error = new Error(tooBig
+      ? 'son demasiados catálogos para Stremio. Desmarca algunos grupos en «Catálogos de inicio» y vuelve a aplicar'
+      : (data.error.message || data.error.code || 'Stremio rechazó la colección'));
     error.service = 'stremio';
     error.reason = 'stremio_set_rejected';
     error.upstreamCode = data.error.code;

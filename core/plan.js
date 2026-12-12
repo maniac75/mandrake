@@ -216,6 +216,11 @@ function providesStreams(addon) {
   return (addon?.manifest?.resources || []).some(r => (typeof r === 'string' ? r : r?.name) === 'stream');
 }
 
+// Stremio's own WatchHub has shipped under both ids.
+function isWatchHubId(id) {
+  return id === 'org.stremio.watchhub' || id === 'com.stremio.watchhub';
+}
+
 function addonPlan(addon, options) {
   const id = String(addon?.manifest?.id || '');
   const name = String(addon?.manifest?.name || '');
@@ -304,8 +309,10 @@ function addonPlan(addon, options) {
       ? { action: 'replace', reason: 'Watchly se vuelve a conectar con tu cuenta y el idioma elegido.' }
       : { action: 'ask', reason: 'Complemento ajeno al wizard: tú decides si conservarlo.' };
   }
-  if (id === 'com.stremio.watchhub' && options.removeWatchHub) {
-    return { action: 'remove', reason: 'WatchHub está marcado para eliminar.' };
+  if (isWatchHubId(id)) {
+    return options.removeWatchHub
+      ? { action: 'remove', reason: 'WatchHub está marcado para eliminar.' }
+      : { action: 'ask', keep: true, reason: 'WatchHub: se conserva porque no marcaste «Quitar WatchHub».' };
   }
   if (keepStream) return keepStream;
   // Stremio's own local-files addon (desktop): kept unless the user unticks it.
@@ -408,7 +415,16 @@ async function buildDesiredAddons(options, currentAddons, auth) {
     try { staticDesired.push(await buildSubMakerAddon(options)); }
     catch (error) { logError('SubMaker omitido:', error.message); earlySkipped.push('SubMaker'); }
   }
-  if (options.anime && preset.extras?.kitsu) staticDesired.push(deepClone(preset.extras.kitsu));
+  if (options.anime && preset.extras?.kitsu) {
+    // The preset carries a snapshot of Kitsu's manifest; installing the live one avoids a
+    // "new version" notice on the very next review. The snapshot stays as the fallback.
+    const kitsu = deepClone(preset.extras.kitsu);
+    try {
+      const live = await fetchJson(kitsu.transportUrl, {}, 8000);
+      if (live?.id === kitsu.manifest?.id && Array.isArray(live.catalogs)) kitsu.manifest = live;
+    } catch (error) { logError('Kitsu: manifest en vivo no disponible:', error.message); }
+    staticDesired.push(kitsu);
+  }
 
   const standalone = await buildStandaloneAddons(preset, options);
   let metadata, metadataReused = false;
@@ -630,6 +646,6 @@ function configChangePaths(before, after, prefix = '', out = []) {
 }
 
 export {
-  addonPlan, providesStreams, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
+  addonPlan, isWatchHubId, providesStreams, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
   isWatchlyAddon, normalizeOptions, nuvioSettingsPatch
 };

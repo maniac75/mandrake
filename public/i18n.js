@@ -178,6 +178,9 @@ Se quitarán	Will remove
 complementos repetidos, caídos o reemplazados.	duplicate, broken or replaced add-ons.
 Tienes	You have
 complementos que no son parte de la configuración recomendada.	add-ons that aren't part of the recommended setup.
+complemento que no es parte de la configuración recomendada.	add-on that isn't part of the recommended setup.
+WatchHub: se conserva porque no marcaste «Quitar WatchHub».	WatchHub: kept because you did not tick “Remove WatchHub”.
+son demasiados catálogos para Stremio. Desmarca algunos grupos en «Catálogos de inicio» y vuelve a aplicar	too many catalogs for Stremio. Untick some groups under “Home catalogs” and apply again
 Los que marques abajo se conservan; los que no marques se quitan.	The ones you tick below are kept; the rest are removed.
 Todo lo que tienes hoy quedó en el	Everything you have today is in the
 respaldo verificado	verified backup
