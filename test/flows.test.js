@@ -249,9 +249,9 @@ test('catalog order: groups follow the chosen order, each keeps its inner order,
     'tmdb.genre.28', 'tmdb.genre.35', 'netflix', 'disney', 'tmdb.trending', 'fp.netflix', 'tmdb.best_80s']);
   assert.deepStrictEqual(core._normalizeOptions({ catalogOrder: ['community', 'genres', 'bogus', 'genres'] }).catalogOrder, ['community', 'genres']);
   assert.strictEqual(core._normalizeOptions({}).catalogOrder, null);
-  // Tracker rows are still placed first, whatever the group order.
-  assert.ok(saved[2][0].startsWith('trakt.'));
-  assert.strictEqual(saved[2][saved[2].filter(id => id.startsWith('trakt.')).length], 'tmdb.best_80s');
+  // Base order: tracker rows come right after Trending, whatever the group order.
+  assert.strictEqual(saved[2][0], 'tmdb.best_80s');
+  assert.ok(saved[2][saved[2].indexOf('tmdb.trending') + 1].startsWith('trakt.'));
 });
 
 test('catalog order: the personal lists (Trakt, Simkl, MAL) move like any other group when the order names them', async () => {
@@ -274,7 +274,9 @@ test('catalog order: the personal lists (Trakt, Simkl, MAL) move like any other 
   assert.strictEqual(saved[0][0], 'tmdb.trending');
   assert.ok(saved[0].slice(1, 1 + saved[0].filter(personal).length).every(personal), 'personal rows right after Trending');
   assert.deepStrictEqual(saved[0].filter(id => !personal(id)), ['tmdb.trending', 'tmdb.genre.28', 'mal.top']);
-  // Without «tracker» in the order they stay first, as before.
-  assert.ok(saved[1].slice(0, saved[1].filter(personal).length).every(personal));
+  // Without «tracker» in the order they go right after Trending (base order).
+  const at = saved[1].indexOf('tmdb.trending') + 1;
+  assert.ok(saved[1].slice(at, at + saved[1].filter(personal).length).every(personal));
+  assert.strictEqual(saved[1][0], 'tmdb.genre.28');
   assert.deepStrictEqual(core._normalizeOptions({ catalogOrder: ['tracker', 'bogus', 'genres'] }).catalogOrder, ['tracker', 'genres']);
 });

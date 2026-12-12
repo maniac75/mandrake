@@ -258,9 +258,12 @@ async function configureAioMetadata(preset, options) {
       }
     }
   }
-  // The personal lists were just put first; if the user gave them a place in the order, apply it.
-  if (!options.kids && options.catalogOrder?.includes('tracker')) {
-    config.catalogs = orderCatalogGroups(config.catalogs, options.catalogOrder);
+  // The personal lists were just put first. With a place chosen by the user, apply it; otherwise the
+  // base order (author's request, 2026-12-12) puts them right after "Latest" and "Trending".
+  if (!options.kids) {
+    config.catalogs = options.catalogOrder?.includes('tracker')
+      ? orderCatalogGroups(config.catalogs, options.catalogOrder)
+      : trackerAfterTrending(config.catalogs);
   }
   // Watch tracking (author's request, 2026-12-02): AIOMetadata receives Stremio's player
   // and library events (the manifest's "player" and "library" resources) and logs them to Simkl / MyAnimeList.
@@ -379,6 +382,19 @@ function latestBeforeTrending(catalogs) {
   const out = catalogs.slice();
   slots.forEach((slot, n) => { out[slot] = sorted[n]; });
   return out;
+}
+
+// Moves the user's own lists (Trakt, Simkl, MyAnimeList) to just after the last "Trending and new" row.
+// Without that group they stay first.
+function trackerAfterTrending(catalogs) {
+  if (!Array.isArray(catalogs)) return catalogs;
+  const own = catalogs.filter(c => catalogGroup(c) === 'tracker');
+  if (!own.length) return catalogs;
+  const rest = catalogs.filter(c => catalogGroup(c) !== 'tracker');
+  let last = -1;
+  rest.forEach((c, i) => { if (c.enabled !== false && catalogGroup(c) === 'trending') last = i; });
+  if (last < 0) return [...own, ...rest];
+  return [...rest.slice(0, last + 1), ...own, ...rest.slice(last + 1)];
 }
 
 async function buildSubSyncAddon(options) {
