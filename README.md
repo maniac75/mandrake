@@ -5,6 +5,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 **Live:** <https://mandrake.maniac75.com> · **Beginner guide (ES):** <https://mandrake.maniac75.com/guia> · **More by maniac75:** <https://maniac75.com>
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/maniac75)
+[![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/twSRxppYfG)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-support-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/maniac75)
 
 > **Unofficial project.** Not affiliated with Stremio, Nuvio, AIOStreams or any add-on author. The wizard does not host, index or link to any media; it only edits the add-on list of *your own* account. You are responsible for how you use third-party add-ons in your country.
@@ -73,7 +74,7 @@ Passwords are used once to sign in and never stored. The server stores nothing; 
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/maniac75/mandrake/issues). Please never paste passwords, auth keys, Debrid keys or add-on URLs that contain them.
+Questions and help: [Mandrake Discord](https://discord.gg/twSRxppYfG). Bug reports and ideas are welcome in [Issues](https://github.com/maniac75/mandrake/issues). Please never paste passwords, auth keys, Debrid keys or add-on URLs that contain them.
 
 ## Support
 
@@ -91,6 +92,7 @@ Asistente paso a paso para configurar **Stremio** y **Nuvio**: conecta tu cuenta
 
 - Úsalo en <https://mandrake.maniac75.com> o sigue la [guía de uso](https://mandrake.maniac75.com/guia).
 - Tu contraseña no se guarda y el servidor no guarda nada: los respaldos quedan cifrados en tu navegador y vencen a los 30 días ([detalle](PRIVACY.md)).
+- Dudas y ayuda en el [Discord de Mandrake](https://discord.gg/twSRxppYfG).
 - Errores y sugerencias en [Issues](https://github.com/maniac75/mandrake/issues), sin pegar claves ni contraseñas.
 - ¿Te sirvió? Apóyalo en [Ko-fi](https://ko-fi.com/maniac75) o [GitHub Sponsors](https://github.com/sponsors/maniac75).
 - Más proyectos de maniac75: <https://maniac75.com/es/>.

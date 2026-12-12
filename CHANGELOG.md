@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.53 — 9 Dec 2026
+- **0.53.7** (11 Dec): Mandrake now has a **Discord** for questions and help, linked from the page footer, the final screen, the guides and the README.
 - **0.53.6** (10 Dec): new results format, **Light Google Drive in 4 lines**: same look as Light Google Drive, with size and languages on one line, for TV apps that cut off the fifth line.
 - **0.53.5:** failed setups now log a short anonymous reason code (service, HTTP status, fixed code), so failures can be diagnosed. Privacy policy updated.
 - **0.53.4:** every key field now uses the same link under the box (Trakt, Simkl and MyAnimeList included). Debridio is shutting down, so its field stays for existing users but no longer links to sign-up. The guide lists every Debrid service the wizard accepts.

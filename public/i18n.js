@@ -640,6 +640,10 @@ Tu correo y contraseña pasan por el servidor del wizard sólo para iniciar sesi
 Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wizard no aloja ni enlaza contenido: sólo configura complementos de terceros en tu cuenta.	Independent, unofficial project, not affiliated with Stremio or Nuvio. The wizard does not host or link to any content: it only configures third-party add-ons in your account.
 ¿Te sirvió? Apoya el proyecto:	Found it useful? Support the project:
 Código fuente	Source code
+¿Dudas o problemas?	Questions or problems?
+Únete al Discord	Join the Discord
+¿Dudas? Pregunta en el	Questions? Ask on the
+Discord de Mandrake	Mandrake Discord
 Continuar →	Continue →
 Abrir opciones  ▾	Open options  ▾
 Ocultar opciones  ▴	Hide options  ▴
