@@ -260,7 +260,6 @@ function syncDebridMode(markChanged){
   document.getElementById('debridFields').hidden=free;
   document.getElementById('freeModeNote').hidden=!free;
   document.getElementById('freeAddonNotice').hidden=!free;
-  var pelisGuide=document.getElementById('pelisGuide');if(pelisGuide)pelisGuide.hidden=free;
 
   ['cachedOnly','stores'].forEach(function(id){
     var input=document.getElementById(id),card=input.closest('.check');

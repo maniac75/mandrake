@@ -1245,19 +1245,6 @@ var PRESET_HINTS={
 document.querySelectorAll('.presetBtn').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.dataset.preset);});});
 // If the user leaves free mode, «Solo HTTP» no longer applies.
 document.getElementById('withDebridBtn').addEventListener('click',function(){if(['http','nostreams'].indexOf(document.getElementById('startPreset').value)>=0)markPreset('recommended');});
-// ---- PeLis: created on its own site (it asks for a human check), so the user pastes the address it gives ----
-document.getElementById('pelisAdd').addEventListener('click',function(){
-  var input=document.getElementById('pelisUrl'),hint=document.getElementById('pelisHint'),box=document.getElementById('customAddons');
-  var url=input.value.trim().replace(/^stremio:\/\//i,'https://'),host='';
-  try{host=new URL(url).hostname;}catch(_){}
-  if(!/^https:\/\//i.test(url)||!/(^|\.)pelis-addon\.com$/i.test(host)||!/manifest\.json(?:[?#].*)?$/i.test(url)){
-    hint.textContent='Esa no parece la dirección de PeLis: debe empezar con https://pelis-addon.com y terminar en manifest.json.';return;
-  }
-  var lines=box.value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
-  if(lines.indexOf(url)<0){lines.push(url);box.value=lines.join('\n');box.dispatchEvent(new Event('input',{bubbles:true}));box.dispatchEvent(new Event('change',{bubbles:true}));}
-  input.value='';
-  hint.textContent='PeLis agregado ✓ Se instalará junto con el resto.';
-});
 // ---- Catalog groups ----
 var CATALOG_GROUP_SIZE={trending:4,top10:19,streaming:20,genres:30,decades:12,studios:15,countries:26,themes:14,anime:10};
 document.getElementById('catalogGroups').addEventListener('change',function(){
