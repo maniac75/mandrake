@@ -95,11 +95,19 @@ async function checkInstalledAddon(addon) {
 // Update addons (2026-11-30): Stremio stores a copy of each addon's manifest when
 // installing it; if the author adds catalogs or features, they don't appear until reinstalled. The manifest is re-read
 // from the SAME address (which already carries the user's keys) and the new copy is saved, with a prior backup.
+// The Stremio apps rewrite the stored copy in their own format: behaviorHints becomes five booleans
+// (unknown keys dropped, missing ones written as false) and resources gain null fields. Only what
+// survives that rewrite is compared; otherwise every addon looks "updated" right after opening the app.
+const BEHAVIOR_HINTS = ['adult', 'p2p', 'configurable', 'configurationRequired', 'epgProvider'];
 function manifestShape(m) {
+  const hints = m?.behaviorHints || {};
   return JSON.stringify({
-    resources: m?.resources || [], types: m?.types || [], idPrefixes: m?.idPrefixes || [],
-    catalogs: (m?.catalogs || []).map(c => [c?.type, c?.id, c?.name, (c?.extra || []).map(e => e?.name)]),
-    behaviorHints: m?.behaviorHints || {}
+    resources: (m?.resources || []).map(r => typeof r === 'string' ? r
+      : (r?.types || r?.idPrefixes) ? [r?.name, r?.types || [], r?.idPrefixes || []] : r?.name),
+    types: m?.types || [], idPrefixes: m?.idPrefixes || [],
+    catalogs: (m?.catalogs || []).map(c => [c?.type, c?.id, c?.name || '',
+      (Array.isArray(c?.extra) ? c.extra.map(e => e?.name) : c?.extraSupported || [])]),
+    behaviorHints: BEHAVIOR_HINTS.filter(key => hints[key] === true)
   });
 }
 

@@ -171,3 +171,20 @@ test('no sources: trailers and WatchHub keep their own rule even though they off
   assert.strictEqual(core._addonPlan(mk('com.stremio.watchhub', 'WatchHub'), o).action, 'remove');
   assert.strictEqual(core._addonPlan(mk('stremthru.store.tb', 'Store | TB'), o).keep, true);
 });
+
+test('manifestUpdate: the copy rewritten by the Stremio app is not a new version', () => {
+  const live = { id: 'x', version: '1.0.0', types: ['movie'],
+    resources: ['catalog', { name: 'stream', types: ['movie'], idPrefixes: ['tt'] }, { name: 'meta' }],
+    catalogs: [{ type: 'movie', id: 'top', name: 'Top', extra: [{ name: 'skip' }] }, { type: 'movie', id: 'old', extraSupported: ['search'] }],
+    behaviorHints: { configurable: true, configureUrl: 'https://example.test/configure', newEpisodeNotifications: true } };
+  const stored = { id: 'x', version: '1.0.0', types: ['movie'], idPrefixes: null,
+    resources: ['catalog', { name: 'stream', types: ['movie'], idPrefixes: ['tt'] }, { name: 'meta', types: null, idPrefixes: null }],
+    catalogs: [{ type: 'movie', id: 'top', name: 'Top', extra: [{ name: 'skip', isRequired: false, options: [], optionsLimit: 1 }] },
+      { type: 'movie', id: 'old', name: null, extraSupported: ['search'], extraRequired: [] }],
+    behaviorHints: { adult: false, p2p: false, configurable: true, configurationRequired: false, epgProvider: false } };
+  assert.strictEqual(core._manifestUpdate(stored, live), null);
+  // Real changes are still seen.
+  assert.ok(core._manifestUpdate(stored, { ...live, behaviorHints: { configurable: true, p2p: true } }).contentOnly);
+  assert.ok(core._manifestUpdate(stored, { ...live, catalogs: live.catalogs.concat({ type: 'series', id: 'new', name: 'New' }) }).contentOnly);
+  assert.ok(core._manifestUpdate(stored, { ...live, resources: live.resources.concat('subtitles') }).contentOnly);
+});
