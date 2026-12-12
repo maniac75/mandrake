@@ -373,23 +373,14 @@ Clave de Gemini verificada.	Gemini key verified.
 Catálogos de inicio (opcional)	Home catalogs (optional)
 Elige qué grupos de filas de AIOMetadata quieres ver. Los marcados por defecto son los recomendados. Después de instalar puedes ocultar o renombrar filas sueltas.	Choose which groups of AIOMetadata rows you want. The ones checked by default are recommended. After installing you can hide or rename single rows.
 Tendencias y novedades	Trending and new
-Lo más visto y los estrenos.	Most watched and new releases.
 Plataformas de streaming	Streaming services
-Netflix, Disney+, Prime Video, HBO Max y más.	Netflix, Disney+, Prime Video, HBO Max and more.
 Géneros	Genres
-Acción, comedia, terror, drama y más.	Action, comedy, horror, drama and more.
 Top 10 por plataforma	Top 10 per service
-Lo más visto esta semana en cada servicio.	This week's most watched on each service.
 Lo mejor de cada década	Best of each decade
-De los 70 a los 2020.	From the 70s to the 2020s.
 Estudios	Studios
-Pixar, Marvel, A24, Warner y más.	Pixar, Marvel, A24, Warner and more.
 Por país	By country
-Cine y series de 13 países.	Movies and shows from 13 countries.
 Temáticas	Themes
-Superhéroes, zombis, viajes en el tiempo y más.	Superheroes, zombies, time travel and more.
 Anime (MyAnimeList)	Anime (MyAnimeList)
-En emisión, populares y mejor valorados.	Airing, popular and top rated.
 Cambiaste los catálogos: revisa nuevamente el plan.	You changed the catalogs: review the plan again.
 Restablecer la cuenta (opcional)	Reset the account (optional)
 Deja la cuenta sólo con los complementos oficiales de Stremio (Cinemeta, canales, WatchHub, dominio público, OpenSubtitles y archivos locales), como recién creada. Útil para partir de cero. Tu respaldo permite volver atrás.	Leaves the account with only Stremio's official addons (Cinemeta, channels, WatchHub, public domain, OpenSubtitles and local files), like a new account. Useful to start from scratch. Your backup lets you go back.
