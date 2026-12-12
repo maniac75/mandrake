@@ -374,6 +374,8 @@ function syncPlatform(){
   syncPasswordLogin();
   var collectionsField=document.getElementById('nuvioCollectionsField');
   if(collectionsField)collectionsField.hidden=!nuvio;
+  // The collection list is always in view on Nuvio, so it loads as soon as Nuvio is chosen.
+  if(nuvio&&typeof loadCollectionCatalog==='function'&&typeof collectionLayout!=='undefined')loadCollectionCatalog();
   // Streailer and WatchHub are Stremio-only: they aren't installed on Nuvio, so they aren't shown.
   ['trailers','removeWatchHub'].forEach(function(id){
     var input=document.getElementById(id);

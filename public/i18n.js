@@ -240,7 +240,7 @@ Personalizado	Custom
 Sólo lo esencial: idioma, Debrid y tu clave gratuita de TMDB. Lo demás queda con los valores recomendados.	Just the essentials: language, Debrid and your free TMDB key. Everything else stays on the recommended settings.
 Los subtítulos ya vienen incluidos (SubSense y OpenSubtitles), sin claves. ¿Quieres más, sobre todo en español latino?	Subtitles are already included (SubSense and OpenSubtitles), no keys needed. Want more?
 Agrega las claves gratuitas de SubDL y SubSource	Add the free SubDL and SubSource keys
-Cómo obtenerlos (gratis, unos 2 minutos)	How to get them (free, about 2 minutes)
+Cómo obtenerlos (gratis, 2 minutos)	How to get them (free, 2 minutes)
 Recuperamos lo que habías elegido en este navegador (sin claves).	We restored what you had chosen in this browser (no keys).
 Empezar de cero	Start over
 ¿Qué quieres hacer?	What would you like to do?
@@ -382,8 +382,8 @@ Por país	By country
 Temáticas	Themes
 Anime (MyAnimeList)	Anime (MyAnimeList)
 Cambiaste los catálogos: revisa nuevamente el plan.	You changed the catalogs: review the plan again.
-Restablecer la cuenta (opcional)	Reset the account (optional)
-Deja la cuenta sólo con los complementos oficiales de Stremio (Cinemeta, canales, WatchHub, dominio público, OpenSubtitles y archivos locales), como recién creada. Útil para partir de cero. Tu respaldo permite volver atrás.	Leaves the account with only Stremio's official addons (Cinemeta, channels, WatchHub, public domain, OpenSubtitles and local files), like a new account. Useful to start from scratch. Your backup lets you go back.
+Restablecer la cuenta	Reset the account
+Deja sólo los complementos oficiales de Stremio, como una cuenta recién creada. Tu respaldo permite volver atrás.	Leaves only Stremio's official addons, like a brand-new account. Your backup lets you go back.
 Restablecer cuenta	Reset account
 Restableciendo…	Resetting…
 La cuenta cambió. Crea un nuevo respaldo antes de configurar.	The account changed. Create a new backup before setting it up.
@@ -519,14 +519,14 @@ Olvidar cuenta guardada	Forget saved account
 PASO NECESARIO PARA CONTINUAR	REQUIRED STEP TO CONTINUE
 Crear respaldo seguro	Create secure backup
 Continuar a preferencias →	Continue to preferences →
-Agregar copia de los ajustes del AIOStreams anterior (opcional)	Add a copy of your previous AIO settings (optional)
+Copia de los ajustes de tu AIOStreams anterior (opcional)	Copy of your previous AIOStreams settings (optional)
 Exportación JSON de AIOStreams	AIOStreams JSON export
-Puedes adjuntarla si ya la tienes. No hace falta para seguir. Guárdala en privado: puede contener claves.	Attach it if you already have it. It is not required to continue. Keep it private: it may contain keys.
-Restaurar reemplaza los complementos actuales. Usa estas opciones sólo si quieres volver a una configuración anterior.	Restoring replaces the current addons. Only use this to return to a previous setup.
+No hace falta para seguir. Guárdala en privado: puede contener claves.	Not needed to continue. Keep it private: it may contain keys.
+Reemplaza tus complementos actuales por los de un respaldo.	Replaces your current addons with those from a backup.
 Restaurar desde JSON	Restore from JSON
 Restaurar respaldo anterior	Restore previous backup
 Ordenar complementos y elegir catálogos	Reorder addons and choose catalogs
-Los botones suben o bajan complementos. Desmarcar un catálogo lo quita de Inicio y Descubrir; puedes recuperarlo restaurando el respaldo.	Use the buttons to move addons up or down. Unchecking a catalog removes it from Home and Discover; you can restore it from the backup.
+Las flechas mueven complementos. Desmarcar un catálogo lo quita de Inicio y Descubrir.	The arrows move addons. Unticking a catalog removes it from Home and Discover.
 Guardar orden y catálogos	Save order and catalogs
 ← Volver a la cuenta	← Back to account
 Formato de los resultados	Result format
@@ -660,8 +660,8 @@ Actualizar el plan	Refresh plan
 Confirmo el respaldo y el plan mostrado	I confirm the backup and the plan shown
 Aplicar en Stremio	Apply to Stremio
 Actualizar sólo AIOStreams	Update AIO only
-Privacidad y seguridad	Privacy and security
-Tu correo y contraseña pasan por el servidor del wizard sólo para iniciar sesión en Stremio o Nuvio y no se guardan. El servidor no guarda nada: los respaldos quedan cifrados (AES-256-GCM) en este navegador, sirven 30 días y sólo este servicio puede abrirlos. Si eliges «Recordar cuenta», el token de acceso queda cifrado en este navegador: úsalo sólo en un equipo personal. Las credenciales nuevas de AIOStreams no se guardan. Antes de aplicar cambios se verifica el respaldo.	Your email and password pass through the wizard server only to sign in to Stremio or Nuvio and are not stored. The server stores nothing: backups stay encrypted (AES-256-GCM) in this browser, are valid for 30 days and can only be opened by this service. If you choose “Remember account”, the access token is kept encrypted in this browser: use it only on a personal device. New AIO credentials are not stored. The backup is verified before any change is applied.
+Privacidad:	Privacy:
+tu correo y contraseña sólo se usan para iniciar sesión en Stremio o Nuvio y no se guardan. Los respaldos quedan cifrados en este navegador por 30 días. «Recordar cuenta» guarda el acceso cifrado aquí: úsalo sólo en un equipo personal.	your email and password are only used to sign in to Stremio or Nuvio and are not stored. Backups stay encrypted in this browser for 30 days. “Remember account” keeps the access encrypted here: use it only on a personal device.
 Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wizard no aloja ni enlaza contenido: sólo configura complementos de terceros en tu cuenta.	Independent, unofficial project, not affiliated with Stremio or Nuvio. The wizard does not host or link to any content: it only configures third-party add-ons in your account.
 ¿Te sirvió? Apoya el proyecto:	Found it useful? Support the project:
 Código fuente	Source code
@@ -712,7 +712,7 @@ Agregar «Simkl Up Next»	Add “Simkl Up Next”
 Agregar «Viendo» de MyAnimeList	Add MyAnimeList “Watching”
 Agregar «Por ver» de MyAnimeList	Add MyAnimeList “Plan to Watch”
 Elegir y ordenar colecciones	Choose and order collections
-Marca las colecciones que quieres, ordénalas con las flechas y abre cada una para elegir sus carpetas. Si no cambias nada, se instalan todas en el orden recomendado.	Tick the collections you want, order them with the arrows and open each one to pick its folders. If you change nothing, all of them are installed in the recommended order.
+Marca las que quieres y ordénalas con las flechas. Sin cambios, se instalan todas.	Tick the ones you want and order them with the arrows. With no changes, all are installed.
 Abriendo la lista…	Loading the list…
 Restablecer orden y selección	Reset order and selection
 Carpetas	Folders
@@ -774,8 +774,7 @@ AuthKey de Stremio	Stremio AuthKey
 Mandrake · asistente de configuración para Stremio y Nuvio · creado por maniac75 · 2026	Mandrake · setup wizard for Stremio & Nuvio · created by maniac75 · 2026
 Mandrake · asistente de configuración para Stremio y Nuvio · creado por	Mandrake · setup wizard for Stremio & Nuvio · created by
 ✓ Servicios OK	✓ Services OK
-Opciones avanzadas (la mayoría no las necesita)	Advanced options (most people don't need these)
-Restaurar una configuración anterior (opcional)	Restore a previous setup (optional)
+Restaurar una configuración anterior	Restore a previous setup
 Colecciones de inicio en Nuvio	Nuvio home collections
 Agrega filas al inicio de Nuvio: Ver ahora, Géneros, Décadas, Temáticas e Internacional; con tu clave de TMDB, también Franquicias. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.	Adds rows to the Nuvio home screen: Watch now, Genres, Decades, Themed and International; with your TMDB key, Franchises too. It replaces the profile's current collections, which stay in the backup.
 Fuentes adicionales (opcional)	Extra sources (optional)

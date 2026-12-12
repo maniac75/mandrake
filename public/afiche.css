@@ -152,7 +152,6 @@ dialog.toolDialog::backdrop{background:rgba(20,18,16,.55)!important;backdrop-fil
 
 /* ---- Footer ---- */
 footer{color:var(--muted)!important;border-top:4px solid var(--rule)!important;padding-top:18px!important;text-align:left!important}
-.footerPrivacy summary{color:var(--muted)!important}
 
 /* ---- Guides (guia.html / guide.html) ---- */
 .hero,.panel,.toc,.tile,.callout,.addonList li,.referralRow{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}

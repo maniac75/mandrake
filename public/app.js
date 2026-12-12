@@ -1344,7 +1344,7 @@ health();
 refreshServiceHealth();
 // ---- Nuvio collections: choose and order ----
 var collectionLayout=null,collectionLayoutTouched=false,collectionCatalogLang='';
-document.getElementById('collectionLayoutFold').addEventListener('toggle',function(){if(this.open)loadCollectionCatalog();});
+
 document.getElementById('collectionLayoutList').addEventListener('change',function(e){
   var t=e.target;if(!t.matches('input[data-col]'))return;
   var c=collectionLayout[Number(t.dataset.col)];collectionLayoutTouched=true;
@@ -1365,7 +1365,7 @@ document.getElementById('collectionLayoutReset').addEventListener('click',functi
   collectionLayout=null;collectionLayoutTouched=false;collectionCatalogLang='';loadCollectionCatalog();
 });
 document.getElementById('language').addEventListener('change',function(){
-  if(document.getElementById('collectionLayoutFold').open||collectionLayout){collectionCatalogLang='';loadCollectionCatalog();}
+  if(collectionLayout){collectionCatalogLang='';loadCollectionCatalog();}
 });
 if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEventListener('change',renderCollectionLayout);
 (function nameNews(){

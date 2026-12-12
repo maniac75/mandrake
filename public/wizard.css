@@ -99,14 +99,14 @@ html[lang=en] .fold.optionDisclosure[open]>summary:after{content:'Hide options  
 button.platformChoice{display:flex;align-items:center;justify-content:center;gap:12px;min-height:65px;font-size:17px}
 button.platformChoice img{width:34px;height:34px;object-fit:contain;flex:none}
 button.platformChoice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.backupCallout{position:sticky;top:10px;z-index:6}
+.backupCallout{position:relative}
 .backupCallout p{margin:3px 0 9px;line-height:1.5}
 .backupCallout .actions{margin-top:13px}
 .backupCallout button.primary{min-height:46px}
 button.floatingNext{position:fixed;right:20px;bottom:max(20px,env(safe-area-inset-bottom));z-index:30;padding:14px 24px;font-size:17px}
 .wrap:has(.floatingNext:not([hidden])){padding-bottom:108px}
 button.floatingNext .fnStep{font-weight:600;margin-right:8px;font-size:.88em}button.floatingNext.isDisabled{opacity:.6}
-@media(max-width:550px){.backupCallout{top:6px}.backupCallout .actions button{flex:1}.platformSwitch{max-width:none}button.platformChoice{font-size:16px;gap:6px}button.platformChoice img{width:29px;height:29px}}
+@media(max-width:550px){.backupCallout .actions button{flex:1}.platformSwitch{max-width:none}button.platformChoice{font-size:16px;gap:6px}button.platformChoice img{width:29px;height:29px}}
 @media(max-width:780px){.wrap{width:min(100% - 18px,1080px)}.grid{grid-template-columns:1fr}.card.full{grid-column:auto}.row{grid-template-columns:1fr}.checks{grid-template-columns:1fr}.debrid{grid-template-columns:1fr}}
 
 dialog.toolDialog{width:min(740px,calc(100% - 24px));max-height:min(88vh,920px);overflow:auto;padding:22px}
@@ -203,13 +203,9 @@ section[data-step="1"]>.field:first-of-type .platformLabel{text-align:center}
 @media(max-width:720px){.accountControls{display:grid;gap:11px}.accountRemember{gap:8px 14px}.accountControls #connectBtn{min-width:0}.accountHint{margin-top:5px}}
 @media(max-width:720px){.accountControls{width:100%;grid-template-columns:minmax(0,1fr)}.accountControls #connectBtn{display:block;width:100%}}
 footer{font-size:13px;line-height:1.5}
-.footerPrivacy{display:inline-block;vertical-align:top;margin-left:12px;text-align:left}
-.footerPrivacy summary{display:inline-block;cursor:pointer;text-decoration:underline;text-decoration-color:#b9c7ce;text-underline-offset:2px;list-style:none}
-.footerPrivacy summary::-webkit-details-marker{display:none}
-.footerPrivacy summary:hover{color:#416a79}
-.footerPrivacy[open]{display:block;margin:5px auto 0;text-align:center;max-width:760px}
+.footerPrivacy{display:block;margin:5px 0 0;text-align:left}
 .footerPrivacy div{margin-top:6px;color:#718893;font-size:13px;line-height:1.5}
-@media(max-width:720px){.footerPrivacy{display:block;margin:4px 0 0;text-align:center}}
+
 
 /* Unofficial notice and support (2026-11-15) */
 .footerNote,.footerSupport{font-size:13px;line-height:1.5;opacity:.85;margin-top:6px}

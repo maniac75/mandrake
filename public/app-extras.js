@@ -627,7 +627,6 @@ function setWizardMode(mode,save){
     ?'Sólo lo esencial: idioma, Debrid y tu clave gratuita de TMDB. Lo demás queda con los valores recomendados.'
     :'Verás todas las opciones, ordenadas por tema.';
   if(save){try{localStorage.setItem('mandrake-mode',simple?'simple':'custom');}catch(_){}}
-  document.getElementById('tmdbHowTo').open=simple&&!document.getElementById('tmdbKey').value.trim();
   syncSimpleTmdb();
   applyPages();syncFloatingNext();
 }
