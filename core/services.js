@@ -188,7 +188,7 @@ async function configureAioMetadata(preset, options) {
         if (!config.catalogs.some(c => c.id === catalog.id && c.type === catalog.type)) config.catalogs.push(catalog);
       }
     }
-    config.catalogs = orderCatalogGroups(config.catalogs, options.catalogOrder);
+    config.catalogs = latestBeforeTrending(orderCatalogGroups(config.catalogs, options.catalogOrder));
   }
 
   const catalogLocale = bootstrapperLocale(options.language);
@@ -365,6 +365,20 @@ function orderCatalogGroups(catalogs, order) {
   const rank = group => { const i = order.indexOf(group); return i < 0 ? order.length : i; };
   return catalogs.map((catalog, index) => ({ catalog, index, rank: rank(catalogGroup(catalog)) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index).map(entry => entry.catalog);
+}
+
+// Base home order (author's request, 2026-12-12): inside "Trending and new", the "Latest" rows
+// come before the "Trending" ones. The slots the group occupies stay where they are.
+function latestBeforeTrending(catalogs) {
+  if (!Array.isArray(catalogs)) return catalogs;
+  const slots = [];
+  catalogs.forEach((c, i) => { if (catalogGroup(c) === 'trending') slots.push(i); });
+  const isLatest = c => /latest_/.test(String(c?.id || ''));
+  const group = slots.map(i => catalogs[i]);
+  const sorted = [...group.filter(isLatest), ...group.filter(c => !isLatest(c))];
+  const out = catalogs.slice();
+  slots.forEach((slot, n) => { out[slot] = sorted[n]; });
+  return out;
 }
 
 async function buildSubSyncAddon(options) {
