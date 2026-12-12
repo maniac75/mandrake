@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.54 — 12 Dec 2026
+- **0.54.5:** new base order for the home rows: **Latest** first, then **Trending**, then your personal lists (Trakt, Simkl, MyAnimeList), then the rest. With Watchly on, “Top Picks for You” stays at the very top. You can still reorder everything with the arrows.
 - **0.54.4:** “Backup and restore” now lets you **pick which backup to restore**, with its date and number of addons; before it always restored the latest one. Catalog groups you tick (Top 10, decades, studios, countries, themes, anime) now reach the **home screen**, not only Discover. On Stremio the wizard no longer continues with more than **100 catalog rows**, and explains it clearly if Stremio rejects a setup for being too large. The “Remove WatchHub” checkbox now does what it says. No more false “new version” notice right after installing with anime. Stremio’s local files addon is kept by default.
 - **0.54.3:** “Review and update” no longer reports new versions for addons that did not change. It was comparing against the copy the Stremio app rewrites in its own format.
 - **0.54.2:** your personal lists (Trakt, Simkl, MyAnimeList) are now one more item in the home catalog order. They start first and can be moved with the arrows like any other group.
