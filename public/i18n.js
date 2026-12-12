@@ -580,7 +580,6 @@ El número indica el orden en que aparecerán en el inicio. Usa las flechas para
 Volver al orden recomendado	Back to the recommended order
 Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
 Listas en español	Spanish lists
-De la comunidad Stremio & Nuvio ESP.	From the Stremio & Nuvio ESP community.
 Las listas en español (películas, series, documentales y «El Peliculote del día») son de	The Spanish lists (movies, series, documentaries and “El Peliculote del día”) belong to
 , que las crea y mantiene: pueden cambiar. ¡Gracias!	, which creates and maintains them: they may change. Thank you!
 Sin fuentes	No sources
