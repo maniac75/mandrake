@@ -225,3 +225,31 @@ test('community lists: added last only when the group is ticked, never for Kids'
   assert.deepStrictEqual(ids[2], ['tmdb.trending']);
   assert.deepStrictEqual(ids[3], ['tmdb.kids']);
 });
+
+test('catalog order: groups follow the chosen order, each keeps its inner order, and no order leaves the preset as is', async () => {
+  const saved = [];
+  const cat = (id, source = 'tmdb') => ({ id, type: 'movie', name: id, enabled: true, source });
+  const standard = [cat('tmdb.trending'), cat('netflix', 'streaming'), cat('fp.netflix', 'flixpatrol'), cat('disney', 'streaming'),
+    cat('tmdb.genre.28'), cat('tmdb.genre.35'), cat('tmdb.best_80s')];
+  const handler = (u, body) => {
+    if (u.endsWith('/api/config/save')) { saved.push(body.config.catalogs.map(c => c.id)); return J({ success: true, installUrl: 'https://aiometadata.elfhosted.com/stremio/N/manifest.json' }); }
+    if (u.endsWith('/stremio/N/manifest.json')) return J({ id: 'aiometadata.n', name: 'AIOMetadata', version: '1', catalogs: [], resources: ['meta'], types: [] });
+    if (u.includes('/locales/')) return J({});
+    return null;
+  };
+  const preset = { aioMetadataConfig: { config: {}, catalogs: { standard } } };
+  await withFetch(handler, async () => {
+    await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX' }));
+    await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX', catalogGroups: { community: true },
+      catalogOrder: ['community', 'genres', 'bogus', 'genres', 'streaming'] }));
+    await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX', traktTokenId: 'abc123', traktWatchlist: true, catalogOrder: ['decades'] }));
+  });
+  assert.deepStrictEqual(saved[0], standard.map(c => c.id));
+  assert.deepStrictEqual(saved[1], ['tmdb.list.8635033.movies', 'tmdb.list.8667886.series', 'tmdb.list.8701359', 'tmdb.list.8713827.movies',
+    'tmdb.genre.28', 'tmdb.genre.35', 'netflix', 'disney', 'tmdb.trending', 'fp.netflix', 'tmdb.best_80s']);
+  assert.deepStrictEqual(core._normalizeOptions({ catalogOrder: ['community', 'genres', 'bogus', 'genres'] }).catalogOrder, ['community', 'genres']);
+  assert.strictEqual(core._normalizeOptions({}).catalogOrder, null);
+  // Tracker rows are still placed first, whatever the group order.
+  if (saved[2].includes('trakt.watchlist')) assert.strictEqual(saved[2][0], 'trakt.watchlist');
+  assert.strictEqual(saved[2][saved[2].filter(id => id.startsWith('trakt.')).length], 'tmdb.best_80s');
+});

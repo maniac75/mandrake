@@ -548,6 +548,10 @@ function normalizeOptions(body) {
     catalogGroups: body.catalogGroups && typeof body.catalogGroups === 'object'
       ? Object.fromEntries(CATALOG_GROUPS.filter(g => g in body.catalogGroups).map(g => [g, body.catalogGroups[g] === true]))
       : null,
+    // Order of the home-row groups chosen by the user (null = the preset order, untouched).
+    catalogOrder: Array.isArray(body.catalogOrder) && body.catalogOrder.length
+      ? [...new Set(body.catalogOrder.map(String).filter(g => CATALOG_GROUPS.includes(g)))]
+      : null,
     // "HTTP only": free mode without P2P torrents (doesn't expose the IP to other users).
     httpOnly: body.startPreset === 'http' && body.noDebrid === true,
     resultFormat: Object.prototype.hasOwnProperty.call(RESULT_FORMATS, body.resultFormat) ? body.resultFormat : 'lightgdrive',

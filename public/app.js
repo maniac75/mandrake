@@ -1245,6 +1245,51 @@ var PRESET_HINTS={
 document.querySelectorAll('.presetBtn').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.dataset.preset);});});
 // If the user leaves free mode, «Solo HTTP» no longer applies.
 document.getElementById('withDebridBtn').addEventListener('click',function(){if(['http','nostreams'].indexOf(document.getElementById('startPreset').value)>=0)markPreset('recommended');});
+// ---- Order of the catalog groups: the DOM order of the checkboxes is the order of the home rows ----
+var CATALOG_ORDER_DEFAULT=Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;});
+var catalogOrderTouched=false;
+function catalogOrderState(){
+  return catalogOrderTouched?Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;}):null;
+}
+function syncCatalogOrderButtons(){
+  var rows=document.querySelectorAll('#catalogGroups>.check');
+  rows.forEach(function(row,i){
+    var up=row.querySelector('[data-cg-move="-1"]'),down=row.querySelector('[data-cg-move="1"]');
+    if(up)up.disabled=i===0;if(down)down.disabled=i===rows.length-1;
+  });
+  document.getElementById('catalogOrderReset').hidden=!catalogOrderTouched;
+}
+function applyCatalogOrder(order){
+  var box=document.getElementById('catalogGroups');
+  var list=Array.isArray(order)&&order.length?order:CATALOG_ORDER_DEFAULT;
+  catalogOrderTouched=Array.isArray(order)&&order.length>0;
+  list.concat(CATALOG_ORDER_DEFAULT).forEach(function(value){
+    var input=box.querySelector('.catalogGroup[value="'+value+'"]'),row=input&&input.closest('.check');
+    if(row&&!row.dataset.cgPlaced){row.dataset.cgPlaced='1';box.appendChild(row);}
+  });
+  box.querySelectorAll('.check').forEach(function(row){delete row.dataset.cgPlaced;});
+  syncCatalogOrderButtons();
+}
+document.querySelectorAll('#catalogGroups>.check').forEach(function(row){
+  var span=document.createElement('span');span.className='cgMove';
+  span.innerHTML='<button class="secondary" type="button" data-cg-move="-1" aria-label="Subir">↑</button><button class="secondary" type="button" data-cg-move="1" aria-label="Bajar">↓</button>';
+  row.appendChild(span);
+});
+document.getElementById('catalogGroups').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-cg-move]');if(!btn)return;
+  var row=btn.closest('.check'),box=row.parentNode;
+  if(btn.dataset.cgMove==='-1'&&row.previousElementSibling)box.insertBefore(row,row.previousElementSibling);
+  else if(btn.dataset.cgMove==='1'&&row.nextElementSibling)box.insertBefore(row.nextElementSibling,row);
+  else return;
+  catalogOrderTouched=true;syncCatalogOrderButtons();
+  var again=row.querySelector('[data-cg-move="'+btn.dataset.cgMove+'"]');if(again&&!again.disabled)again.focus();
+  if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
+});
+document.getElementById('catalogOrderReset').addEventListener('click',function(){
+  applyCatalogOrder(null);
+  if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
+});
+syncCatalogOrderButtons();
 // ---- Catalog groups ----
 var CATALOG_GROUP_SIZE={trending:4,top10:19,streaming:20,genres:30,decades:12,studios:15,countries:26,themes:14,anime:10,community:4};
 document.getElementById('catalogGroups').addEventListener('change',function(){

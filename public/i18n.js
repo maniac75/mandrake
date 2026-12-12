@@ -576,6 +576,9 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+El número indica el orden en que aparecerán en el inicio. Usa las flechas para cambiarlo.	The number shows the order in which they will appear on the home screen. Use the arrows to change it.
+Volver al orden recomendado	Back to the recommended order
+Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
 Listas de la comunidad en español	Spanish community lists
 Películas, series, documentales y «El Peliculote del día». Las mantiene un tercero: pueden cambiar.	Movies, series, documentaries and “El Peliculote del día” (in Spanish). A third party maintains them: they may change.
 Las listas de la comunidad son de	The community lists belong to

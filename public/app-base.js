@@ -211,7 +211,7 @@ function buildWizardProfile(){
     trailers:c.trailers,subtitles:c.subtitles,openSubtitles:c.openSubtitles,subSync:c.subSync,subMaker:c.subMaker,
     stores:c.stores,standaloneAddons:c.standaloneAddons,
     audioLanguages:c.audioLanguages,subtitleLanguages:c.subtitleLanguages,watchly:c.watchly,
-    startPreset:c.startPreset,catalogGroups:c.catalogGroups};
+    startPreset:c.startPreset,catalogGroups:c.catalogGroups,catalogOrder:c.catalogOrder};
   return profile;
 }
 function exportWizardProfile(){downloadJsonFile('Stremio-Wizard-perfil-sin-claves.json',buildWizardProfile());}
@@ -225,6 +225,7 @@ function applyWizardProfile(p){
   });
   setLanguageOrder(p.audioLanguages,p.subtitleLanguages);
   if(p.catalogGroups&&typeof p.catalogGroups==='object')document.querySelectorAll('.catalogGroup').forEach(function(x){if(x.value in p.catalogGroups)x.checked=p.catalogGroups[x.value]===true;});
+  if(typeof applyCatalogOrder==='function')applyCatalogOrder(Array.isArray(p.catalogOrder)?p.catalogOrder:null);
   if(['recommended','minimal','full','http','nostreams'].indexOf(p.startPreset)>=0)markPreset(p.startPreset);
   ['kids','anime','no4k','cachedOnly','removeWatchHub','trailers','subtitles','openSubtitles','subSync','subMaker','stores','watchly'].forEach(function(id){
     if(typeof p[id]==='boolean')document.getElementById(id).checked=p[id];
@@ -410,6 +411,7 @@ function collect(){
     watchly:document.getElementById('watchly').checked,
     startPreset:document.getElementById('startPreset').value,
     catalogGroups:catalogGroupsState(),
+    catalogOrder:typeof catalogOrderState==='function'?catalogOrderState():null,
     geminiKey:document.getElementById('geminiKey').value.trim(),
     traktTokenId:document.getElementById('traktTokenKey').value.trim(),
     traktUpNext:document.getElementById('traktUpNext').checked,

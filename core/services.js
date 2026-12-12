@@ -179,7 +179,17 @@ async function configureAioMetadata(preset, options) {
   const config = deepClone(wrapper.config || {});
   config.language = options.language;
   config.catalogs = deepClone((options.kids ? wrapper.catalogs?.kids : wrapper.catalogs?.standard) || config.catalogs || []);
-  if (!options.kids) config.catalogs = applyCatalogGroups(config.catalogs, options.catalogGroups);
+  if (!options.kids) {
+    config.catalogs = applyCatalogGroups(config.catalogs, options.catalogGroups);
+    // Community lists go last by default and never on a Kids profile (nobody here has reviewed their content).
+    if (options.catalogGroups?.community) {
+      config.catalogs = Array.isArray(config.catalogs) ? config.catalogs : [];
+      for (const catalog of communityCatalogs()) {
+        if (!config.catalogs.some(c => c.id === catalog.id && c.type === catalog.type)) config.catalogs.push(catalog);
+      }
+    }
+    config.catalogs = orderCatalogGroups(config.catalogs, options.catalogOrder);
+  }
 
   const catalogLocale = bootstrapperLocale(options.language);
   if (catalogLocale !== 'en' && Array.isArray(config.catalogs)) {
@@ -270,13 +280,6 @@ async function configureAioMetadata(preset, options) {
     config.search.ai_provider = 'gemini';
     config.search.engineEnabled = { ...(config.search.engineEnabled || {}), 'gemini.search': true };
   }
-  // Community lists go last and never on a Kids profile (nobody here has reviewed their content).
-  if (!options.kids && options.catalogGroups?.community) {
-    config.catalogs = Array.isArray(config.catalogs) ? config.catalogs : [];
-    for (const catalog of communityCatalogs()) {
-      if (!config.catalogs.some(c => c.id === catalog.id && c.type === catalog.type)) config.catalogs.push(catalog);
-    }
-  }
   const ratingPosters = ['personal', 'postersplus', 'custom'].includes(options.rpdbMode);
   if (options.rpdbMode === 'personal') {
     config.posterRatingProvider = 'rpdb';
@@ -321,6 +324,7 @@ function communityCatalogs() {
 function catalogGroup(catalog) {
   const id = String(catalog?.id || '');
   const source = String(catalog?.source || '');
+  if (id.startsWith('tmdb.list.')) return 'community';
   if (source === 'streaming') return 'streaming';
   if (source === 'mal') return 'anime';
   if (source === 'flixpatrol') return 'top10';
@@ -345,6 +349,15 @@ function applyCatalogGroups(catalogs, groups) {
     if (!groups[group]) return { ...c, enabled: false };
     return defaultsOn[group] ? c : { ...c, enabled: true };
   });
+}
+
+// Home rows follow the catalog order, so the groups are laid out in the order the user chose.
+// Inside each group the preset order is kept. Without a chosen order nothing moves.
+function orderCatalogGroups(catalogs, order) {
+  if (!Array.isArray(catalogs) || !Array.isArray(order) || !order.length) return catalogs;
+  const rank = group => { const i = order.indexOf(group); return i < 0 ? order.length : i; };
+  return catalogs.map((catalog, index) => ({ catalog, index, rank: rank(catalogGroup(catalog)) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index).map(entry => entry.catalog);
 }
 
 async function buildSubSyncAddon(options) {

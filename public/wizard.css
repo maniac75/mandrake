@@ -241,3 +241,10 @@ a.button{display:inline-flex;align-items:center;justify-content:center;padding:1
 body.noStreamsMode #withDebridBtn,body.noStreamsMode #noDebridBtn,body.noStreamsMode #freeModeNote,body.noStreamsMode #freeAddonNotice{display:none!important}
 /* ...and the options that only affect video sources are hidden. */
 body.noStreamsMode #resultFormatFold,body.noStreamsMode #maxSizeField,body.noStreamsMode .check:has(#no4k),body.noStreamsMode .check:has(#cachedOnly),body.noStreamsMode .check:has(#stores),body.noStreamsMode .optGroup:has(#spanishAddons),body.noStreamsMode .optGroup:has(#advancedAddons){display:none!important}
+/* Order of the catalog groups: a number in front of each group and two small arrows. */
+#catalogGroups{counter-reset:cg}
+#catalogGroups>.check{counter-increment:cg}
+#catalogGroups>.check label>b::before{content:counter(cg) ". ";opacity:.6}
+.cgMove{display:flex;gap:4px;margin-left:6px;align-self:flex-start}
+.cgMove button{min-width:30px;min-height:30px;padding:2px 6px;line-height:1}
+#catalogOrderReset{margin-left:6px;padding:4px 10px;min-height:0}
