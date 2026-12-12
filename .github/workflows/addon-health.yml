@@ -1,13 +1,13 @@
 name: Addon health
 
-# Checks once a day that the addons the wizard installs respond.
+# Checks once an hour that the addons the wizard installs respond.
 # If any fails twice in a row (3 minutes apart), opens or updates an issue;
 # when they all respond again, closes it.
 # If the DISCORD_WEBHOOK secret is set, it also posts in the Mandrake Discord
-# when a problem is first found and when it is fixed (not on every daily repeat).
+# when a problem is first found and when it is fixed (not on every hourly repeat).
 on:
   schedule:
-    - cron: "17 11 * * *"   # 11:17 UTC daily
+    - cron: "17 * * * *"   # every hour, at minute 17
   workflow_dispatch:
 
 permissions:
@@ -68,9 +68,10 @@ jobs:
 
             if (!confirmed.ok) {
               const names = (confirmed.results || []).filter(r => confirmed.failing.includes(r.key)).map(r => r.name).join(', ');
-              const body = `@${context.repo.owner} the daily check found addons that are not responding (failed twice, 3 minutes apart): **${names}**.\n\nChecked at ${new Date().toISOString()}.\n\n${table}\n\nThis issue closes automatically when everything responds again.`;
+              const body = `@${context.repo.owner} the hourly check found addons that are not responding (failed twice, 3 minutes apart): **${names}**.\n\nChecked at ${new Date().toISOString()}.\n\n${table}\n\nThis issue closes automatically when everything responds again.`;
               if (existing) {
-                await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
+                // While it lasts, repeat the comment once a day, not every hour.
+                if (new Date().getUTCHours() === 11) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
               } else {
                 await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['addon-down'] });
                 await discord(`⚠️ **Not responding right now:** ${names}. This is on the service's side, not your setup. We'll post here when it's back.`);
@@ -121,9 +122,10 @@ jobs:
             const existing = open.find(i => i.title === title);
             if (!result.ok) {
               const list = (result.problems || []).map(p => '- ' + p).join('\n');
-              const body = `@${context.repo.owner} the daily check could not build a valid AIOStreams setup from the current Tamtaro template${result.template ? ' (' + result.template + ')' : ''} (failed twice, 3 minutes apart). New installs may be failing.\n\nChecked at ${new Date().toISOString()}.\n\n${list}`;
-              if (existing) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
-              else {
+              const body = `@${context.repo.owner} the hourly check could not build a valid AIOStreams setup from the current Tamtaro template${result.template ? ' (' + result.template + ')' : ''} (failed twice, 3 minutes apart). New installs may be failing.\n\nChecked at ${new Date().toISOString()}.\n\n${list}`;
+              if (existing) {
+                if (new Date().getUTCHours() === 11) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
+              } else {
                 await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['addon-down'] });
                 await discord('⚠️ **New AIOStreams setups may fail right now:** the AIOStreams template changed and the wizard is being updated. Your current setup keeps working.');
               }
