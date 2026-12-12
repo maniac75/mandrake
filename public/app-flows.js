@@ -520,6 +520,7 @@ function setupReviewDiagnostics(d){
   });
   var mb=document.getElementById('metaUpdateBtn');
   if(mb)mb.addEventListener('click',async function(){
+    if(catalogRowsBlocked())return;
     var tmdbBad=['tmdbKey','traktTokenKey','simklTokenKey','malTokenKey'].some(function(id){var x=document.getElementById(id);return x&&x.value.trim()&&x.dataset.keyCheck==='invalid';});
     if(tmdbBad){alert('Una de las claves que usa AIOMetadata está marcada con ✗ arriba. Corrígela antes de actualizar.');return;}
     if(!confirm('¿Actualizar AIOMetadata? Se crea uno nuevo con lo elegido y reemplaza al actual. Antes se guarda un respaldo.'))return;

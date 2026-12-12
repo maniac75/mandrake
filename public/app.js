@@ -435,6 +435,7 @@ document.querySelectorAll('.setupCard[data-step="3"], .setupCard[data-step="4"]'
 var healthUnchecked=[];
 document.getElementById('reviewBtn').addEventListener('click',async function(){
   var btn=this,box=document.getElementById('analysisResult');
+  if(catalogRowsBlocked())return;
   // Before building the plan, check which optional services respond; down ones are unchecked and the user is told.
   setBusy(btn,true,'Comprobando servicios…');
   healthUnchecked=healthUnchecked.concat(await refreshServiceHealth(9000)).filter(function(x,i,a){return a.indexOf(x)===i;});
@@ -1440,6 +1441,8 @@ var setupTestRun=0;
 document.addEventListener('click',function(e){
   var el=e.target&&e.target.closest?e.target:null;if(!el)return;
   if(el.closest('#nextPreferences,#nextAddons')){
+    var fold=document.getElementById('catalogGroupsFold');
+    if(fold&&fold.offsetParent&&catalogRowsBlocked()){e.stopPropagation();e.preventDefault();return;}
     if(currentPage<stepPages(currentWizardStep).length){e.stopPropagation();e.preventDefault();goToPage(currentPage+1);}
     return;
   }

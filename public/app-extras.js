@@ -183,9 +183,24 @@ function syncCatalogGroupsHint(){
   document.getElementById('catalogGroupsFold').hidden=kids;
   var total=0;document.querySelectorAll('.catalogGroup:checked').forEach(function(x){total+=CATALOG_GROUP_SIZE[x.value]||0;});
   var hint=document.getElementById('catalogGroupsHint');
-  var many=total>100&&platformName()==='Stremio';
-  hint.textContent='Unas '+total+' filas.'+(many?' Son demasiadas para Stremio: deja 100 o menos, o no mostrará todas (y sobre unas 140 no deja instalar).':'');
+  var many=total>CATALOG_ROWS_MAX&&platformName()==='Stremio';
+  hint.textContent='Unas '+total+' filas.'+(many?' Son demasiadas para Stremio: desmarca grupos hasta dejar '+CATALOG_ROWS_MAX+' o menos para continuar.':'');
   hint.style.color=many?'var(--warn)':'';
+}
+// Stremio stops showing home rows past about 100 (and refuses to save the collection well above that),
+// so the wizard does not go on with more.
+var CATALOG_ROWS_MAX=100;
+function catalogRowsOver(){
+  if(platformName()!=='Stremio'||document.getElementById('kids').checked)return 0;
+  var total=0;document.querySelectorAll('.catalogGroup:checked').forEach(function(x){total+=CATALOG_GROUP_SIZE[x.value]||0;});
+  return total>CATALOG_ROWS_MAX?total:0;
+}
+function catalogRowsBlocked(){
+  var over=catalogRowsOver();if(!over)return false;
+  alert('Elegiste unas '+over+' filas de catálogos y Stremio muestra hasta '+CATALOG_ROWS_MAX+'. Desmarca algunos grupos en «Catálogos de inicio» para continuar.');
+  var hint=document.getElementById('catalogGroupsHint');
+  if(typeof revealField==='function')revealField(hint);else hint.scrollIntoView({block:'center'});
+  return true;
 }
 async function readRememberedAioMap(){
   var saved=localStorage.getItem(rememberedAioStorage);if(!saved)return {};
