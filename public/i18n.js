@@ -576,6 +576,12 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Películas, series y anime en castellano de España. Necesita Debrid. Se crea en su propia página: ábrela, genera tu complemento y pega aquí la dirección que te entrega.	Movies, series and anime in Spain Spanish. Needs Debrid. It is created on its own page: open it, generate your addon and paste here the address it gives you.
+Abrir PeLis ↗	Open PeLis ↗
+Agregar	Add
+Dirección de tu complemento PeLis	Address of your PeLis addon
+Esa no parece la dirección de PeLis: debe empezar con https://pelis-addon.com y terminar en manifest.json.	That does not look like the PeLis address: it must start with https://pelis-addon.com and end in manifest.json.
+PeLis agregado ✓ Se instalará junto con el resto.	PeLis added ✓ It will be installed with the rest.
 Sin fuentes	No sources
 Modo sin fuentes.	No-sources mode.
 Aquí no necesitas Debrid: el wizard no instala AIOStreams y tus complementos de video quedan como están. Para instalar fuentes, vuelve atrás y elige otro punto de partida.	You don't need Debrid here: the wizard does not install AIOStreams and your video addons stay as they are. To install sources, go back and choose another starting point.

@@ -241,3 +241,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;padding:1
 body.noStreamsMode #withDebridBtn,body.noStreamsMode #noDebridBtn,body.noStreamsMode #freeModeNote,body.noStreamsMode #freeAddonNotice{display:none!important}
 /* ...and the options that only affect video sources are hidden. */
 body.noStreamsMode #resultFormatFold,body.noStreamsMode #maxSizeField,body.noStreamsMode .check:has(#no4k),body.noStreamsMode .check:has(#cachedOnly),body.noStreamsMode .check:has(#stores),body.noStreamsMode .optGroup:has(#spanishAddons),body.noStreamsMode .optGroup:has(#advancedAddons){display:none!important}
+/* Addon created on its own site: open it, then paste the address it gives. */
+.guidedAddon{margin:10px 0 12px;padding:12px 14px;border:1px solid var(--rule,rgba(128,128,128,.35))}
+.guidedAddon .actions{margin:8px 0 4px;align-items:center}
+.guidedAddon input{flex:1 1 220px;min-width:0}
