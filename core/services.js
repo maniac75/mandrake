@@ -258,6 +258,10 @@ async function configureAioMetadata(preset, options) {
       }
     }
   }
+  // The personal lists were just put first; if the user gave them a place in the order, apply it.
+  if (!options.kids && options.catalogOrder?.includes('tracker')) {
+    config.catalogs = orderCatalogGroups(config.catalogs, options.catalogOrder);
+  }
   // Watch tracking (author's request, 2026-12-02): AIOMetadata receives Stremio's player
   // and library events (the manifest's "player" and "library" resources) and logs them to Simkl / MyAnimeList.
   // "Counts as watched" = when finished (playbackReporting), past 80% of the video.
@@ -324,6 +328,8 @@ function communityCatalogs() {
 function catalogGroup(catalog) {
   const id = String(catalog?.id || '');
   const source = String(catalog?.source || '');
+  // The user's own lists (Trakt, Simkl, MyAnimeList): first unless the user moves them.
+  if (source === 'trakt' || source === 'simkl' || id.startsWith('mal.userlist.')) return 'tracker';
   if (id.startsWith('tmdb.list.')) return 'community';
   if (source === 'streaming') return 'streaming';
   if (source === 'mal') return 'anime';

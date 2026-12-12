@@ -242,7 +242,7 @@ test('catalog order: groups follow the chosen order, each keeps its inner order,
     await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX' }));
     await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX', catalogGroups: { community: true },
       catalogOrder: ['community', 'genres', 'bogus', 'genres', 'streaming'] }));
-    await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX', traktTokenId: 'abc123', traktWatchlist: true, catalogOrder: ['decades'] }));
+    await core._configureAioMetadata(preset, core._normalizeOptions({ language: 'es-MX', traktTokenId: 'trakt-test-01', catalogOrder: ['decades'] }));
   });
   assert.deepStrictEqual(saved[0], standard.map(c => c.id));
   assert.deepStrictEqual(saved[1], ['tmdb.list.8635033.movies', 'tmdb.list.8667886.series', 'tmdb.list.8701359', 'tmdb.list.8713827.movies',
@@ -250,6 +250,31 @@ test('catalog order: groups follow the chosen order, each keeps its inner order,
   assert.deepStrictEqual(core._normalizeOptions({ catalogOrder: ['community', 'genres', 'bogus', 'genres'] }).catalogOrder, ['community', 'genres']);
   assert.strictEqual(core._normalizeOptions({}).catalogOrder, null);
   // Tracker rows are still placed first, whatever the group order.
-  if (saved[2].includes('trakt.watchlist')) assert.strictEqual(saved[2][0], 'trakt.watchlist');
+  assert.ok(saved[2][0].startsWith('trakt.'));
   assert.strictEqual(saved[2][saved[2].filter(id => id.startsWith('trakt.')).length], 'tmdb.best_80s');
+});
+
+test('catalog order: the personal lists (Trakt, Simkl, MAL) move like any other group when the order names them', async () => {
+  const saved = [];
+  const cat = (id, source = 'tmdb') => ({ id, type: 'movie', name: id, enabled: true, source });
+  const preset = { aioMetadataConfig: { config: {}, catalogs: { standard: [cat('tmdb.trending'), cat('tmdb.genre.28'), cat('mal.top', 'mal')] } } };
+  const handler = (u, body) => {
+    if (u.endsWith('/api/config/save')) { saved.push(body.config.catalogs.map(c => c.id)); return J({ success: true, installUrl: 'https://aiometadata.elfhosted.com/stremio/N/manifest.json' }); }
+    if (u.endsWith('/stremio/N/manifest.json')) return J({ id: 'aiometadata.n', name: 'AIOMetadata', version: '1', catalogs: [], resources: ['meta'], types: [] });
+    if (u.includes('/locales/')) return J({});
+    return null;
+  };
+  const tokens = { language: 'es-MX', traktTokenId: 'trakt-test-01', simklTokenId: 'simkl-test-01', malTokenId: 'mal-test-0001' };
+  await withFetch(handler, async () => {
+    await core._configureAioMetadata(preset, core._normalizeOptions({ ...tokens, catalogOrder: ['trending', 'tracker', 'genres', 'anime'] }));
+    await core._configureAioMetadata(preset, core._normalizeOptions({ ...tokens, catalogOrder: ['genres'] }));
+  });
+  const personal = id => /^(trakt|simkl)\.|^mal\.userlist\./.test(id);
+  assert.ok(saved[0].filter(personal).length >= 2, 'the personal rows are there');
+  assert.strictEqual(saved[0][0], 'tmdb.trending');
+  assert.ok(saved[0].slice(1, 1 + saved[0].filter(personal).length).every(personal), 'personal rows right after Trending');
+  assert.deepStrictEqual(saved[0].filter(id => !personal(id)), ['tmdb.trending', 'tmdb.genre.28', 'mal.top']);
+  // Without «tracker» in the order they stay first, as before.
+  assert.ok(saved[1].slice(0, saved[1].filter(personal).length).every(personal));
+  assert.deepStrictEqual(core._normalizeOptions({ catalogOrder: ['tracker', 'bogus', 'genres'] }).catalogOrder, ['tracker', 'genres']);
 });

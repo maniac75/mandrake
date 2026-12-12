@@ -561,6 +561,7 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 Quitar 4K	Remove 4K
+Tus listas (Trakt, Simkl, MyAnimeList)	Your lists (Trakt, Simkl, MyAnimeList)
 Extra opcional: Subtitle Sync	Optional extra: Subtitle Sync
 Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles.	Fits subtitles to the exact file you are watching. You set it up separately, with a free OpenSubtitles account.
 Abrir subtitlesync.stream ↗	Open subtitlesync.stream ↗

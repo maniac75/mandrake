@@ -550,7 +550,7 @@ function normalizeOptions(body) {
       : null,
     // Order of the home-row groups chosen by the user (null = the preset order, untouched).
     catalogOrder: Array.isArray(body.catalogOrder) && body.catalogOrder.length
-      ? [...new Set(body.catalogOrder.map(String).filter(g => CATALOG_GROUPS.includes(g)))]
+      ? [...new Set(body.catalogOrder.map(String).filter(g => g === 'tracker' || CATALOG_GROUPS.includes(g)))]
       : null,
     // "HTTP only": free mode without P2P torrents (doesn't expose the IP to other users).
     httpOnly: body.startPreset === 'http' && body.noDebrid === true,

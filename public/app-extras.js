@@ -169,7 +169,7 @@ function applyPreset(name){
     if(x.disabled)return;
     x.checked=name==='full'&&(x.value==='jackettio'||x.value==='torrentsdb');
   });
-  document.querySelectorAll('.catalogGroup').forEach(function(x){x.checked=groups.indexOf(x.value)>=0;});
+  document.querySelectorAll('.catalogGroup').forEach(function(x){x.checked=x.value==='tracker'||groups.indexOf(x.value)>=0;});
   markPreset(name);
   syncCatalogGroupsHint();
   if(backupReady)clearReview('Cambiaste el punto de partida: revisa nuevamente el plan.');
@@ -178,6 +178,7 @@ function catalogGroupsState(){
   var out={};document.querySelectorAll('.catalogGroup').forEach(function(x){out[x.value]=x.checked;});return out;
 }
 function syncCatalogGroupsHint(){
+  if(typeof syncTrackerRow==='function')syncTrackerRow();
   var kids=document.getElementById('kids').checked;
   document.getElementById('catalogGroupsFold').hidden=kids;
   var total=0;document.querySelectorAll('.catalogGroup:checked').forEach(function(x){total+=CATALOG_GROUP_SIZE[x.value]||0;});
@@ -300,6 +301,7 @@ async function restoreRememberedKeys(){
     if(keys.trakt){document.getElementById('traktTokenKey').value=keys.trakt;}
     if(keys.simkl)document.getElementById('simklTokenKey').value=keys.simkl;
     if(keys.mal)document.getElementById('malTokenKey').value=keys.mal;
+    if(typeof syncTrackerRow==='function')syncTrackerRow();
     if(keys.simkl||keys.mal)document.getElementById('otherTrackers').open=true;
     syncTraktChoices();
     ['tmdb','tvdb','rpdb'].forEach(function(s){

@@ -1233,8 +1233,13 @@ var catalogOrderTouched=false;
 function catalogOrderState(){
   return catalogOrderTouched?Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;}):null;
 }
+function syncTrackerRow(){
+  var any=['traktTokenKey','simklTokenKey','malTokenKey'].some(function(id){var el=document.getElementById(id);return el&&el.value.trim();});
+  var row=document.getElementById('cgTrackerRow');
+  if(row&&row.hidden===any){row.hidden=!any;syncCatalogOrderButtons();}
+}
 function syncCatalogOrderButtons(){
-  var rows=document.querySelectorAll('#catalogGroups>.check');
+  var rows=document.querySelectorAll('#catalogGroups>.check:not([hidden])');
   rows.forEach(function(row,i){
     var up=row.querySelector('[data-cg-move="-1"]'),down=row.querySelector('[data-cg-move="1"]');
     if(up)up.disabled=i===0;if(down)down.disabled=i===rows.length-1;
@@ -1260,8 +1265,11 @@ document.querySelectorAll('#catalogGroups>.check').forEach(function(row){
 document.getElementById('catalogGroups').addEventListener('click',function(e){
   var btn=e.target.closest('[data-cg-move]');if(!btn)return;
   var row=btn.closest('.check'),box=row.parentNode;
-  if(btn.dataset.cgMove==='-1'&&row.previousElementSibling)box.insertBefore(row,row.previousElementSibling);
-  else if(btn.dataset.cgMove==='1'&&row.nextElementSibling)box.insertBefore(row.nextElementSibling,row);
+  var prev=row.previousElementSibling,next=row.nextElementSibling;
+  while(prev&&prev.hidden)prev=prev.previousElementSibling; // skip «Tus listas» while it is not shown
+  while(next&&next.hidden)next=next.nextElementSibling;
+  if(btn.dataset.cgMove==='-1'&&prev)box.insertBefore(row,prev);
+  else if(btn.dataset.cgMove==='1'&&next)box.insertBefore(row,next.nextElementSibling);
   else return;
   catalogOrderTouched=true;syncCatalogOrderButtons();
   var again=row.querySelector('[data-cg-move="'+btn.dataset.cgMove+'"]');if(again&&!again.disabled)again.focus();
@@ -1272,6 +1280,7 @@ document.getElementById('catalogOrderReset').addEventListener('click',function()
   if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
 });
 syncCatalogOrderButtons();
+['traktTokenKey','simklTokenKey','malTokenKey'].forEach(function(id){var el=document.getElementById(id);if(el){el.addEventListener('input',syncTrackerRow);el.addEventListener('change',syncTrackerRow);}});
 // ---- Catalog groups ----
 var CATALOG_GROUP_SIZE={trending:4,top10:19,streaming:20,genres:30,decades:12,studios:15,countries:26,themes:14,anime:10,community:4};
 document.getElementById('catalogGroups').addEventListener('change',function(){
