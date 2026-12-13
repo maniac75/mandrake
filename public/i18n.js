@@ -579,9 +579,8 @@ Trakt en Nuvio	Trakt in Nuvio
 Sincroniza lo que ves entre apps y dispositivos.	Syncs what you watch across apps and devices.
 Se conecta dentro de la app: Ajustes › Integraciones › Trakt.	You connect it inside the app: Settings › Integrations › Trakt.
 Volver al orden recomendado	Back to the recommended order
-No cambiar el orden que ya tengo en Stremio	Don't change the order I already have in Stremio
-Ordenar el inicio con el wizard	Let the wizard order the home screen
-El wizard no cambiará el orden del inicio que tienes guardado en Stremio, y las flechas quedan desactivadas. Si tu cuenta de Stremio no guarda un orden propio, verás el orden recomendado.	The wizard will not change the home order you have saved in Stremio, and the arrows are disabled. If your Stremio account does not keep its own order, you will see the recommended order.
+No ordenar catálogos y dejar la configuración que ya tengo	Don't order the catalogs; keep the setup I already have
+El wizard no cambiará el orden del inicio que tienes guardado en Stremio. Los grupos de abajo quedan como están marcados.	The wizard will not change the home order you have saved in Stremio. The groups below stay as they are ticked.
 ✓ Inicio de Stremio en este orden.	✓ Stremio's home screen now follows this order.
 Antes tenías otro orden guardado en Stremio:	You had a different order saved in Stremio:
 volver a ese orden	go back to that order

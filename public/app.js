@@ -1256,7 +1256,7 @@ document.getElementById('withDebridBtn').addEventListener('click',function(){if(
 // ---- Order of the catalog groups: the DOM order of the checkboxes is the order of the home rows ----
 var CATALOG_ORDER_DEFAULT=Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;});
 var catalogOrderTouched=false;
-// «No cambiar el orden que ya tengo en Stremio»: the arrows are off and the wizard leaves Stremio's saved home order alone.
+// «No ordenar catálogos…» switch: the catalog groups are locked and the wizard leaves Stremio's saved home order alone.
 var keepHomeOrder=false;
 function catalogOrderState(){
   return catalogOrderTouched?Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;}):null;
@@ -1273,9 +1273,10 @@ function syncCatalogOrderButtons(){
     if(up)up.disabled=keepHomeOrder||i===0;if(down)down.disabled=keepHomeOrder||i===rows.length-1;
   });
   document.getElementById('catalogOrderReset').hidden=keepHomeOrder||!catalogOrderTouched;
-  var keep=document.getElementById('keepHomeOrder');
-  keep.textContent=keepHomeOrder?'Ordenar el inicio con el wizard':'No cambiar el orden que ya tengo en Stremio';
-  keep.setAttribute('aria-pressed',keepHomeOrder?'true':'false');
+  var groups=document.getElementById('catalogGroups');
+  document.getElementById('keepHomeOrder').checked=keepHomeOrder;
+  groups.classList.toggle('locked',keepHomeOrder);
+  if(keepHomeOrder)groups.setAttribute('inert','');else groups.removeAttribute('inert');
   document.getElementById('keepHomeOrderNote').hidden=!keepHomeOrder;
 }
 function applyCatalogOrder(order){
@@ -1311,8 +1312,8 @@ document.getElementById('catalogOrderReset').addEventListener('click',function()
   applyCatalogOrder(null);
   if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
 });
-document.getElementById('keepHomeOrder').addEventListener('click',function(){
-  keepHomeOrder=!keepHomeOrder;
+document.getElementById('keepHomeOrder').addEventListener('change',function(){
+  keepHomeOrder=this.checked;
   if(keepHomeOrder)applyCatalogOrder(null);else syncCatalogOrderButtons();
   if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
 });
