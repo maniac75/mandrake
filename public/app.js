@@ -285,7 +285,6 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     if(curProfile&&stremioProfilesList.length>1)shown=(shown?shown+' · ':'')+'perfil «'+curProfile.name+'»';
     showConnectedCard(auth.platform,shown,rememberNotice);
     renderProfilePick();
-    renderHomeOrderUndo();
     if(profileError){var pn=document.getElementById('profileNote');pn.textContent=profileError;pn.style.color='var(--bad)';profileError='';}
     else document.getElementById('profileNote').style.color='';
     showInstalledAddons(d.addons);
@@ -813,12 +812,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var copyAfter=document.getElementById('copyAfterSuccess');
     if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
     afterInstallProfiles(box);
-    applyHomeOrder(profileById(currentProfileId)||{id:'',name:''}).then(function(text){
-      if(!text)return;
-      var line=document.createElement('div');line.className='small';line.id='homeOrderResult';
-      line.textContent=(/^no se pudo/.test(text)?'⚠ ':'✓ ')+text.charAt(0).toUpperCase()+text.slice(1)+'.';
-      box.appendChild(line);
-    });
+    applyHomeOrder(profileById(currentProfileId)||{id:'',name:''}).then(function(text){if(text)box.appendChild(homeOrderResultLine(text));});
 
     backupReady=false;
     preparedBackupId='';
@@ -1262,6 +1256,8 @@ document.getElementById('withDebridBtn').addEventListener('click',function(){if(
 // ---- Order of the catalog groups: the DOM order of the checkboxes is the order of the home rows ----
 var CATALOG_ORDER_DEFAULT=Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;});
 var catalogOrderTouched=false;
+// «No cambiar el orden que ya tengo en Stremio»: the arrows are off and the wizard leaves Stremio's saved home order alone.
+var keepHomeOrder=false;
 function catalogOrderState(){
   return catalogOrderTouched?Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;}):null;
 }
@@ -1274,9 +1270,13 @@ function syncCatalogOrderButtons(){
   var rows=document.querySelectorAll('#catalogGroups>.check:not([hidden])');
   rows.forEach(function(row,i){
     var up=row.querySelector('[data-cg-move="-1"]'),down=row.querySelector('[data-cg-move="1"]');
-    if(up)up.disabled=i===0;if(down)down.disabled=i===rows.length-1;
+    if(up)up.disabled=keepHomeOrder||i===0;if(down)down.disabled=keepHomeOrder||i===rows.length-1;
   });
-  document.getElementById('catalogOrderReset').hidden=!catalogOrderTouched;
+  document.getElementById('catalogOrderReset').hidden=keepHomeOrder||!catalogOrderTouched;
+  var keep=document.getElementById('keepHomeOrder');
+  keep.textContent=keepHomeOrder?'Ordenar el inicio con el wizard':'No cambiar el orden que ya tengo en Stremio';
+  keep.setAttribute('aria-pressed',keepHomeOrder?'true':'false');
+  document.getElementById('keepHomeOrderNote').hidden=!keepHomeOrder;
 }
 function applyCatalogOrder(order){
   var box=document.getElementById('catalogGroups');
@@ -1309,6 +1309,11 @@ document.getElementById('catalogGroups').addEventListener('click',function(e){
 });
 document.getElementById('catalogOrderReset').addEventListener('click',function(){
   applyCatalogOrder(null);
+  if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
+});
+document.getElementById('keepHomeOrder').addEventListener('click',function(){
+  keepHomeOrder=!keepHomeOrder;
+  if(keepHomeOrder)applyCatalogOrder(null);else syncCatalogOrderButtons();
   if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
 });
 syncCatalogOrderButtons();

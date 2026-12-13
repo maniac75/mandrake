@@ -122,14 +122,10 @@ function homeOrderProfiles(){
 function homeOrderAuth(p,extra){
   return Object.assign({},authPayload(),{stremioProfileId:'',stremioPin:''},p.id?profileAuthFields(p.id):{},extra||{});
 }
-function homeOrderWanted(){
-  var c=document.getElementById('homeOrderApply');
-  return !!(c&&c.checked)&&document.getElementById('platform').value!=='nuvio';
-}
-// Saves the wizard's order in Stremio for one profile. Returns '' when there was nothing to do
-// (free account, or the order was already the wizard's), or a short text for the result.
+// Saves the order chosen in the wizard as Stremio's home order for one profile, so the home screen
+// really shows it. Returns '' when there was nothing to do (free account, or already in that order).
 async function applyHomeOrder(p){
-  if(!homeOrderWanted())return '';
+  if(document.getElementById('platform').value==='nuvio'||(typeof keepHomeOrder!=='undefined'&&keepHomeOrder))return '';
   try{
     var r=await post('/api/home-order',homeOrderAuth(p,{op:'reset'}));
     if(!r||!r.changed)return '';
@@ -138,35 +134,33 @@ async function applyHomeOrder(p){
       var map=homeOrderUndoMap(),key=p.id||'_';
       if(!map[key]){map[key]=r.undoId;try{localStorage.setItem(HOME_ORDER_UNDO_KEY,JSON.stringify(map));}catch(e){}}
     }
-    renderHomeOrderUndo();
-    return 'inicio de Stremio en el orden recomendado';
+    return 'inicio de Stremio en este orden';
   }catch(e){return 'no se pudo ordenar el inicio de Stremio ('+e.message+')';}
 }
-function renderHomeOrderUndo(){
-  var row=document.getElementById('homeOrderUndoRow');
-  if(!row)return;
-  var map=homeOrderUndoMap();
-  row.hidden=!(connected&&homeOrderProfiles().some(function(p){return map[p.id||'_'];}));
+// Line for the install result, with an undo link when this browser keeps the previous order.
+function homeOrderResultLine(text){
+  var line=document.createElement('div');line.className='small';line.id='homeOrderResult';
+  var failed=/^no se pudo/.test(text);
+  line.innerHTML='<span>'+(failed?'⚠ ':'✓ ')+esc(text.charAt(0).toUpperCase()+text.slice(1))+'.</span>'+
+    (failed?'':' <span>Antes tenías otro orden guardado en Stremio:</span> <button class="linkButton" type="button">volver a ese orden</button><div role="status"></div>');
+  var btn=line.querySelector('button');
+  if(btn)btn.addEventListener('click',async function(){
+    var state=line.querySelector('[role=status]'),map=homeOrderUndoMap(),lines=[];
+    var list=homeOrderProfiles().filter(function(p){return map[p.id||'_'];});
+    btn.disabled=true;
+    for(var i=0;i<list.length;i++){
+      var p=list[i],label=p.name?'«'+esc(p.name)+'»':'Tu cuenta';
+      try{
+        await post('/api/home-order',homeOrderAuth(p,{op:'undo',undoId:map[p.id||'_']}));
+        delete map[p.id||'_'];
+        lines.push(reviewLine('✓',label+': volvió el orden que tenías.'));
+      }catch(e){lines.push(reviewLine('✗',label+': no se pudo restaurar ('+esc(e.message)+').'));}
+    }
+    try{localStorage.setItem(HOME_ORDER_UNDO_KEY,JSON.stringify(map));}catch(e){}
+    state.innerHTML=lines.join('');
+  });
+  return line;
 }
-document.getElementById('homeOrderUndo').addEventListener('click',async function(){
-  var btn=this,state=document.getElementById('homeOrderState'),map=homeOrderUndoMap(),lines=[];
-  var list=homeOrderProfiles().filter(function(p){return map[p.id||'_'];});
-  btn.disabled=true;
-  for(var i=0;i<list.length;i++){
-    var p=list[i],label=p.name?'«'+esc(p.name)+'»':'Tu cuenta';
-    try{
-      await post('/api/home-order',homeOrderAuth(p,{op:'undo',undoId:map[p.id||'_']}));
-      delete map[p.id||'_'];
-      lines.push(reviewLine('✓',label+': volvió el orden que tenías.'));
-    }catch(e){lines.push(reviewLine('✗',label+': no se pudo restaurar ('+esc(e.message)+').'));}
-  }
-  try{localStorage.setItem(HOME_ORDER_UNDO_KEY,JSON.stringify(map));}catch(e){}
-  btn.disabled=false;
-  document.getElementById('homeOrderApply').checked=false;
-  renderHomeOrderUndo();
-  document.getElementById('homeOrderUndoRow').hidden=false;
-  state.innerHTML=lines.join('');
-});
 // ---- Copy to other Stremio profiles ----
 function otherProfiles(){return stremioProfilesList.filter(function(p){return p.id!==currentProfileId;});}
 function lockedHint(p){return p&&p.canManageAddons===false?' En Stremio, «'+p.name+'» no tiene permiso para administrar complementos: si el problema sigue, actívalo en los perfiles de Stremio (desde la cuenta principal) y vuelve a intentarlo.':'';}

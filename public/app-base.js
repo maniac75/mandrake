@@ -585,7 +585,6 @@ function disconnectState(message){
   document.getElementById('configureBtn').disabled=true;
   document.getElementById('restoreBtn').style.display='none';
   if(typeof setKnownBackups==='function')setKnownBackups([]);
-  var hou=document.getElementById('homeOrderUndoRow');if(hou)hou.hidden=true;
   var b=document.getElementById('backupStatus');
   b.className='result note';
   b.textContent='';

@@ -579,10 +579,12 @@ Trakt en Nuvio	Trakt in Nuvio
 Sincroniza lo que ves entre apps y dispositivos.	Syncs what you watch across apps and devices.
 Se conecta dentro de la app: Ajustes › Integraciones › Trakt.	You connect it inside the app: Settings › Integrations › Trakt.
 Volver al orden recomendado	Back to the recommended order
-Usar el orden recomendado en el inicio de Stremio	Use the recommended order on Stremio's home screen
-Para cuentas de pago de Stremio, que guardan su propio orden del inicio: al instalar, el wizard deja «Top Picks for You» primero, luego este orden, y apaga las demás filas de Watchly (puedes encenderlas en Stremio, en Settings → Content). Reemplaza el orden que hayas armado a mano en Stremio; se puede deshacer. Desmárcalo para conservar el tuyo.	For paid Stremio accounts, which keep their own home order: on install, the wizard puts “Top Picks for You” first, then this order, and switches off the other Watchly rows (you can turn them on in Stremio, under Settings → Content). It replaces the order you arranged by hand in Stremio; it can be undone. Untick it to keep yours.
-✓ Inicio de Stremio en el orden recomendado.	✓ Stremio's home screen is in the recommended order.
-Deshacer: volver al orden que tenías en Stremio	Undo: go back to the order you had in Stremio
+No cambiar el orden que ya tengo en Stremio	Don't change the order I already have in Stremio
+Ordenar el inicio con el wizard	Let the wizard order the home screen
+El wizard no cambiará el orden del inicio que tienes guardado en Stremio, y las flechas quedan desactivadas. Si tu cuenta de Stremio no guarda un orden propio, verás el orden recomendado.	The wizard will not change the home order you have saved in Stremio, and the arrows are disabled. If your Stremio account does not keep its own order, you will see the recommended order.
+✓ Inicio de Stremio en este orden.	✓ Stremio's home screen now follows this order.
+Antes tenías otro orden guardado en Stremio:	You had a different order saved in Stremio:
+volver a ese orden	go back to that order
 Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
 Listas en español	Spanish lists
 Las listas en español (películas, series, documentales y «El Peliculote del día») son de	The Spanish lists (movies, series, documentaries and “El Peliculote del día”) belong to
@@ -1048,7 +1050,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^PIN de «(.+)»$/,'PIN for “$1”'],
     [/^Copiando a «(.+)»…$/,'Copying to “$1”…'],
     [/^Copiar a «(.+)»$/,'Copy to “$1”'],
-    [/^✓ «(.+)»: (\d+) complementos(, con su propio Watchly)?(, inicio de Stremio en el orden recomendado)?(, no se pudo ordenar el inicio de Stremio \(.*\))?\.$/,function(m,a,b,c,d,e){return '✓ “'+a+'”: '+b+' add-ons'+(c?', with its own Watchly':'')+(d?', Stremio home in the recommended order':'')+(e?', the Stremio home could not be ordered':'')+'.';}],
+    [/^✓ «(.+)»: (\d+) complementos(, con su propio Watchly)?(, inicio de Stremio en este orden)?(, no se pudo ordenar el inicio de Stremio \(.*\))?\.$/,function(m,a,b,c,d,e){return '✓ “'+a+'”: '+b+' add-ons'+(c?', with its own Watchly':'')+(d?', Stremio home in this order':'')+(e?', the Stremio home could not be ordered':'')+'.';}],
     [/^✗ «(.+)»: no se pudo copiar \((.*)\)\. Ese perfil quedó como estaba\.$/,'✗ “$1”: could not copy ($2). That profile was left as it was.'],
     [/^Respaldo de «(.+)»: (.+)\.$/,function(m,a,b){return 'Backup of “'+a+'”: '+(b==='guardado en este navegador'?'saved in this browser':b)+'.';}],
     [/^Se copiarán (\d+) complemento\(s\)( \(todos\))?\. «(.+)» quedará con (\d+) en total(, incluidos (\d+) que ya tenía)?\.$/,function(m,a,t,n,c,x,k){return a+' add-on(s) will be copied'+(t?' (all)':'')+'. “'+n+'” will end up with '+c+' in total'+(x?', including '+k+' it already had':'')+'.';}],
