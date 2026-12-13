@@ -143,22 +143,23 @@ async function refreshHomeOrder(){
   var html='';
   if(found.length){
     var anyOff=found.some(function(f){return f.off>0;});
-    html+='<b>El inicio de Stremio no está en el orden del wizard</b>'+
-      '<div class="small">Stremio guarda en tu cuenta un orden propio para las filas del inicio, y ese orden manda sobre el de los complementos. Perfiles: '+
-      found.map(function(f){return esc(f.p.name?'«'+f.p.name+'»':'tu cuenta')+' ('+(f.rows?f.rows+' filas guardadas'+(f.hidden?', '+f.hidden+' ocultas':''):'sin ordenar')+')';}).join(', ')+'.</div>'+
-      '<div class="small">«Usar el orden del wizard» guarda en Stremio el orden recomendado y reemplaza el que tengas, incluidas las filas que ocultaste.'+
+    html+='<div class="small"><b>El inicio de Stremio no está en el orden del wizard</b> ('+
+      found.map(function(f){return esc(f.p.name?'«'+f.p.name+'»':'tu cuenta');}).join(', ')+'). '+
+      '<button class="linkButton" type="button" id="homeOrderReset">Usar el orden del wizard</button></div>'+
+      '<details class="small"><summary>¿Qué hace?</summary>'+
+      '<div>Stremio guarda en tu cuenta un orden propio para las filas del inicio, y ese orden manda sobre el de los complementos.</div>'+
+      '<div>«Usar el orden del wizard» guarda en Stremio el orden recomendado y reemplaza el que tengas, incluidas las filas que ocultaste.'+
       (anyOff?' «Top Picks for You» queda primero y las demás filas de Watchly quedan apagadas: puedes encenderlas en Stremio, en Settings → Content.':'')+
-      ' No toca tus complementos, ni el orden de la búsqueda ni el de las fuentes. Puedes deshacerlo.</div>'+
-      '<div class="actions"><button class="primary" type="button" id="homeOrderReset">Usar el orden del wizard</button></div>';
+      ' No toca tus complementos, ni el orden de la búsqueda ni el de las fuentes. Puedes deshacerlo.</div></details>';
   }
-  if(undoable.length)html+='<div class="actions"><button class="secondary" type="button" id="homeOrderUndo">Deshacer: volver al orden que tenías en Stremio</button></div>';
+  if(undoable.length)html+='<div class="small"><button class="linkButton" type="button" id="homeOrderUndo">Deshacer: volver al orden que tenías en Stremio</button></div>';
   html+='<div class="small" id="homeOrderState" role="status"></div>';
   box.innerHTML=html;box.hidden=false;
   var state=box.querySelector('#homeOrderState');
   var resetBtn=box.querySelector('#homeOrderReset');
   if(resetBtn)resetBtn.addEventListener('click',async function(){
     if(!confirm('Se reemplazará el orden del inicio guardado en Stremio'+(found.length>1?' en '+found.length+' perfiles':'')+'. ¿Continuar?'))return;
-    setBusy(resetBtn,true,'Cambiando…');
+    resetBtn.disabled=true;resetBtn.textContent='Cambiando…';
     var lines=[],map=homeOrderUndoMap();
     for(var i=0;i<found.length;i++){
       var f=found[i],label=f.p.name?'«'+esc(f.p.name)+'»':'Tu cuenta';
@@ -169,7 +170,6 @@ async function refreshHomeOrder(){
       }catch(e){lines.push(reviewLine('✗',label+': no se pudo ('+esc(e.message)+'). Quedó como estaba.'));}
     }
     try{localStorage.setItem(HOME_ORDER_UNDO_KEY,JSON.stringify(map));}catch(e){}
-    setBusy(resetBtn,false);
     await refreshHomeOrder();
     var st=document.getElementById('homeOrderState');
     if(st)st.innerHTML=lines.join('')+'<div class="small">Cierra y vuelve a abrir Stremio para ver el cambio.</div>';
@@ -177,7 +177,7 @@ async function refreshHomeOrder(){
   });
   var undoBtn=box.querySelector('#homeOrderUndo');
   if(undoBtn)undoBtn.addEventListener('click',async function(){
-    setBusy(undoBtn,true,'Restaurando…');
+    undoBtn.disabled=true;undoBtn.textContent='Restaurando…';
     var lines=[],map=homeOrderUndoMap();
     for(var i=0;i<undoable.length;i++){
       var p=undoable[i],label=p.name?'«'+esc(p.name)+'»':'Tu cuenta';
@@ -188,7 +188,6 @@ async function refreshHomeOrder(){
       }catch(e){lines.push(reviewLine('✗',label+': no se pudo restaurar ('+esc(e.message)+').'));}
     }
     try{localStorage.setItem(HOME_ORDER_UNDO_KEY,JSON.stringify(map));}catch(e){}
-    setBusy(undoBtn,false);
     await refreshHomeOrder();
     var st=document.getElementById('homeOrderState');
     if(st)st.innerHTML=lines.join('');
