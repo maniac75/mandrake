@@ -565,13 +565,21 @@ async function handleRemoveAddons(body) {
 // ---- Addon watchdog: checks that every service the wizard installs responds ----
 let ADDON_HEALTH_CACHE = null;
 
+// Says what came back instead of a manifest (its fields and any error text), without addresses.
+function unexpectedDetail(data) {
+  const keys = data && typeof data === 'object' ? Object.keys(data).slice(0, 8).join(',') : typeof data;
+  const msg = data && typeof data === 'object' ? (data.error?.message || data.error || data.message || data.detail || '') : '';
+  const text = typeof msg === 'string' ? msg : JSON.stringify(msg);
+  return ('Unexpected response [' + keys + ']' + (text ? ': ' + text : '')).replace(/https?:\/\/\S+/g, '[url]').slice(0, 160);
+}
+
 async function checkAddonTarget(target) {
   const started = Date.now();
   try {
-    const data = await fetchJson(target.url, {}, 12000);
+    const data = await fetchJson(target.url, {}, target.timeout || 12000);
     const ok = target.expect ? !!target.expect(data) : !!(data && (data.id || data.manifest?.id));
     return { key: target.key, name: target.name, host: new URL(target.url).host, ok, ms: Date.now() - started,
-      error: ok ? null : 'Unexpected response' };
+      error: ok ? null : unexpectedDetail(data) };
   } catch (error) {
     return { key: target.key, name: target.name, host: new URL(target.url).host, ok: false, ms: Date.now() - started,
       error: String(error?.message || error).replace(/https?:\/\/\S+/g, '[url]').slice(0, 160) };
