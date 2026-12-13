@@ -1,6 +1,7 @@
 // Mandrake · base functions: wizard steps, remembered account, form, session, profiles, keys and service status.
 // Only declares functions: state and events live in app.js, which loads after these files.
-function syncDocumentTitle(){document.title='Mandrake — Stremio & Nuvio';}
+function siteTitle(){return document.documentElement.lang==='en'?'Mandrake: set up Stremio & Nuvio for free':'Mandrake: configura Stremio y Nuvio gratis';}
+function syncDocumentTitle(){document.title=siteTitle();}
 function showWizardStep(step){
   step=Number(step);
   if(step<1||step>maxWizardStep)return;

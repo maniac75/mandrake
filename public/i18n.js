@@ -1332,6 +1332,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
   function setLanguage(next){
     locale=next==='en'?'en':'es';document.documentElement.lang=locale;
     syncContentLanguage();
+    if(typeof syncDocumentTitle==='function')syncDocumentTitle();
     try{localStorage.setItem('stremio-wizard-ui-language',locale);}catch(_){}
     // Language names in the audio and subtitle lists are built in app.js according to the page
     // language: they're redrawn when it changes (2026-12-05).
