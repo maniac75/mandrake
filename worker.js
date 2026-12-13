@@ -149,5 +149,14 @@ export default {
     const result = await core.handleApi(request.method, url.pathname, body, { country: request.cf?.country });
     if (request.method === 'POST' && url.pathname === '/api/configure' && result?.status === 200) ctx.waitUntil(countInstall(env));
     return result ? reply(result.status, result.body) : reply(404, { error: 'No encontrado' });
+  },
+
+  // Hourly addon watchdog (cron trigger in wrangler.jsonc). Posts to Discord only when an addon goes
+  // down or comes back; needs the DISCORD_WEBHOOK secret for that, and keeps its state in STATS.
+  async scheduled(event, env, ctx) {
+    if (!env.STATS) return;
+    ctx.waitUntil(core.watchdog(env).then(
+      r => console.log(JSON.stringify({ event: 'watchdog', down: r.down, wentDown: r.wentDown, cameBack: r.cameBack, posted: !!env.DISCORD_WEBHOOK })),
+      e => console.error('watchdog:', String(e?.message || e))));
   }
 };

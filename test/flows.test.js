@@ -408,3 +408,32 @@ test('home order travels with the addon backup: saved before the change, put bac
     assert.strictEqual(savedCalls.length, 1);
   } finally { global.fetch = original; }
 });
+
+test('watchdog: one notice when an addon goes down, one when that addon is back', async () => {
+  const kv = new Map(), store = { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } };
+  const posts = [], waits = [];
+  let rounds = [];
+  const check = async () => ({ results: rounds.shift() });
+  const run = () => core._runWatchdog({ check, wait: async ms => { waits.push(ms); }, store, post: async t => { posts.push(t); } });
+  const up = { key: 'a', name: 'Jackettio', ok: true }, down = { ...up, ok: false };
+  const b = { key: 'b', name: 'AnimES', ok: true }, bDown = { ...b, ok: false };
+
+  rounds = [[up, b]];                    // all fine: nothing said
+  assert.deepStrictEqual((await run()).messages, []);
+  rounds = [[down, b], [up, b]];         // a blip that recovers 3 minutes later: nothing said
+  assert.deepStrictEqual((await run()).messages, []);
+  rounds = [[down, b], [down, b]];       // confirmed down: one notice
+  let r = await run();
+  assert.deepStrictEqual(r.wentDown, ['a']); assert.match(posts.at(-1), /Not responding right now:\*\* Jackettio/);
+  rounds = [[down, b]];                  // still down next hour: no repeat, no extra wait
+  const w = waits.length; r = await run();
+  assert.deepStrictEqual(r.messages, []); assert.strictEqual(waits.length, w);
+  rounds = [[down, bDown], [down, bDown]]; // another one goes down: only the new one is announced
+  r = await run(); assert.deepStrictEqual(r.wentDown, ['b']);
+  rounds = [[up, bDown]];                // Jackettio is back while AnimES is still down: it is said anyway
+  r = await run();
+  assert.deepStrictEqual(r.cameBack, ['a']); assert.match(posts.at(-1), /Back and responding again:\*\* Jackettio\./);
+  rounds = [[up, b]];
+  r = await run(); assert.deepStrictEqual(r.cameBack, ['b']);
+  assert.strictEqual(posts.length, 4);
+});

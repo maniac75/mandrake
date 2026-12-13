@@ -611,7 +611,7 @@ async function handleAddonHealth() {
 }
 
 export {
-  aioKeysFromConfig, findDuplicateAddons, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
+  aioKeysFromConfig, findDuplicateAddons, computeAddonHealth, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
   handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, isAioMetadataAddon, manifestUpdate,
   summarizeTestStreams, summarizeTestSubtitles

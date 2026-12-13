@@ -1,5 +1,6 @@
 // Wizard core, independent of the runtime (Node or Cloudflare Workers): API routes and entry point.
 // The code is split by topic across core/*.js.
+import { discordPost, runWatchdog } from './core/watchdog.js';
 import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus } from './core/accounts.js';
 import { applyKeptCatalogs, configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateKey, keptCatalogsFrom } from './core/services.js';
@@ -12,7 +13,7 @@ import {
   handleRestoreJson, handleTransferApply, handleTransferCheck, handleTransferPreview
 } from './core/transfer.js';
 import {
-  aioKeysFromConfig, findDuplicateAddons, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
+  aioKeysFromConfig, computeAddonHealth, findDuplicateAddons, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
   handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, manifestUpdate, summarizeTestStreams,
   summarizeTestSubtitles
@@ -143,11 +144,22 @@ function recordStep(pathname, body, ok, started, error, context) {
   } catch {}
 }
 
-export default { configure, handleApi, WIZARD_VERSION,
+// Hourly watchdog, called by the Worker's cron trigger (worker.js).
+async function watchdog(env) {
+  const webhook = env?.DISCORD_WEBHOOK;
+  return runWatchdog({
+    check: computeAddonHealth,
+    wait: ms => new Promise(r => setTimeout(r, ms)),
+    store: env.STATS,
+    post: webhook ? text => discordPost(webhook, text) : null
+  });
+}
+
+export default { configure, handleApi, WIZARD_VERSION, watchdog,
   // For tests only (test/):
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
   _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,
-  _restoreHomeOrder: restoreHomeOrder, _savedHomeOrder: savedHomeOrder,
+  _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _savedHomeOrder: savedHomeOrder,
   _applyKeptCatalogs: applyKeptCatalogs, _keptCatalogsFrom: keptCatalogsFrom };
