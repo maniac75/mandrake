@@ -6,7 +6,7 @@ import { configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateK
 import { addonPlan, buildStandaloneAddons, normalizeOptions } from './core/plan.js';
 import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
-import { handleHomeOrder, homeOrderSummary, naturalBoardCount } from './core/homeorder.js';
+import { handleHomeOrder, homeOrderSummary, naturalBoardCount, wizardBoard } from './core/homeorder.js';
 import {
   handleAioPush, handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
   handleRestoreJson, handleTransferApply, handleTransferCheck, handleTransferPreview
@@ -148,4 +148,4 @@ export default { configure, handleApi, WIZARD_VERSION,
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
-  _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount };
+  _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard };

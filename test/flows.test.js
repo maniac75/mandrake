@@ -281,24 +281,26 @@ test('catalog order: the personal lists (Trakt, Simkl, MAL) move like any other 
   assert.deepStrictEqual(core._normalizeOptions({ catalogOrder: ['tracker', 'bogus', 'genres'] }).catalogOrder, ['tracker', 'genres']);
 });
 
-test('home order: reads Stremio\'s saved order, clears the home rows with an undo, and restores it', async () => {
+test('home order: without extra Watchly rows the saved order is cleared, with an undo that restores it', async () => {
   let weights = { board: [3, -1, [2, 'Mine']], search: [2, 1], streams: [1] };
   const saves = [];
   const handler = (u, body) => {
     if (u.endsWith('/api/getUser')) return J({ result: { _id: 'u1', email: 'a@b.c', premiumPrefs: { catalogWeights: weights } } });
+    if (u.endsWith('/api/addonCollectionGet')) return J({ result: { addons: [] } });
     if (u.endsWith('/api/premiumPrefs/saveCatalogWeights')) { saves.push(body); weights = body.catalogWeights; return J({ result: { success: true } }); }
     return null;
   };
   await withFetch(handler, async () => {
     const status = await api('/api/home-order', { authKey: 'K' });
-    assert.deepStrictEqual([status.saved, status.rows, status.hidden, status.renamed], [true, 3, 1, 1]);
+    assert.deepStrictEqual([status.differs, status.rows, status.hidden, status.renamed], [true, 3, 1, 1]);
     const reset = await api('/api/home-order', { authKey: 'K', op: 'reset' });
     assert.strictEqual(reset.changed, true);
     assert.strictEqual(reset.method, 'cleared');
-    // Only the home rows are cleared; search and streams keep the user's order.
+    // Only the home rows change; search and streams keep the user's order.
     assert.deepStrictEqual(weights, { board: [], search: [2, 1], streams: [1] });
     assert.strictEqual(saves[0].type, 'SaveCatalogWeights');
-    assert.strictEqual((await api('/api/home-order', { authKey: 'K' })).saved, false);
+    // Nothing saved and no premium flag: the notice stays quiet.
+    assert.strictEqual((await api('/api/home-order', { authKey: 'K' })).differs, false);
     assert.strictEqual((await api('/api/home-order', { authKey: 'K', op: 'reset' })).changed, false);
     const undo = await api('/api/home-order', { authKey: 'K', op: 'undo', undoId: reset.undoId });
     assert.strictEqual(undo.rows, 3);
@@ -307,32 +309,45 @@ test('home order: reads Stremio\'s saved order, clears the home rows with an und
   assert.strictEqual((await api('/api/home-order', { platform: 'nuvio' })).supported, false);
 });
 
-test('home order: if Stremio keeps the old list, the natural order is written; a rejected save leaves it as it was', async () => {
-  let weights = { board: [2, 1], search: [], streams: [] }, mode = 'ignore-empty';
+test('home order: with Watchly, Top Picks go first, other addons follow and the other Watchly rows are switched off', async () => {
   const cat = (id, extra) => ({ type: 'movie', id, name: id, ...(extra ? { extra } : {}) });
   const addons = [
     mk('cine', 'https://v3-cinemeta.strem.io/manifest.json', { resources: ['catalog', 'meta'],
       catalogs: [cat('last', [{ name: 'lastVideosIds', isRequired: true }]), cat('top')] }),
+    mk('com.bimal.watchly', 'https://watchly.example.com/X/manifest.json', { resources: ['catalog'],
+      catalogs: [cat('watchly.theme.1'), cat('watchly.rec'), cat('watchly.item.1')] }),
     mk('meta', 'https://m.example.com/manifest.json', { resources: [{ name: 'catalog' }],
       catalogs: [cat('a'), cat('b', [{ name: 'genre', isRequired: true }]), cat('c', [{ name: 'genre' }])] }),
     mk('streams', 'https://s.example.com/manifest.json', { resources: ['stream'], catalogs: [cat('ignored')] })
   ];
-  assert.strictEqual(core._naturalBoardCount(addons), 3);
+  // Natural ids: 1 cine.top, 2 watchly.theme.1, 3 watchly.rec, 4 watchly.item.1, 5 meta.a, 6 meta.c
+  assert.strictEqual(core._naturalBoardCount(addons), 6);
+  assert.deepStrictEqual(core._wizardBoard(addons), { board: [3, 1, 5, 6, -2, -4], off: 2,
+    first: ['watchly.rec (movie)', 'top (movie)', 'a (movie)', 'c (movie)'] });
+  assert.deepStrictEqual(core._wizardBoard(addons.filter(a => a.manifest.id !== 'com.bimal.watchly')), { board: [], off: 0 });
+  let weights = { board: [], search: [1], streams: [] }, premium = true, reject = false;
   const handler = (u, body) => {
-    if (u.endsWith('/api/getUser')) return J({ result: { _id: 'u1', email: 'a@b.c', premiumPrefs: { catalogWeights: weights } } });
+    if (u.endsWith('/api/getUser')) return J({ result: { _id: 'u1', email: 'a@b.c',
+      ...(premium ? { premium_expire: new Date(Date.now() + 86400000).toISOString() } : {}), premiumPrefs: { catalogWeights: weights } } });
     if (u.endsWith('/api/addonCollectionGet')) return J({ result: { addons } });
     if (u.endsWith('/api/premiumPrefs/saveCatalogWeights')) {
-      if (mode === 'reject') return J({ error: { message: 'Premium required' } });
-      if (!(mode === 'ignore-empty' && !body.catalogWeights.board.length)) weights = body.catalogWeights;
-      return J({ result: { success: true } });
+      if (reject) return J({ error: { message: 'Premium required' } });
+      weights = body.catalogWeights; return J({ result: { success: true } });
     }
     return null;
   };
   await withFetch(handler, async () => {
+    // A paid account with nothing saved still differs from the wizard's order.
+    const status = await api('/api/home-order', { authKey: 'K' });
+    assert.deepStrictEqual([status.differs, status.saved, status.off], [true, false, 2]);
+    premium = false;
+    assert.strictEqual((await api('/api/home-order', { authKey: 'K' })).differs, false);
+    premium = true;
     const reset = await api('/api/home-order', { authKey: 'K', op: 'reset' });
-    assert.strictEqual(reset.method, 'natural');
-    assert.deepStrictEqual(weights.board, [1, 2, 3]);
-    weights = { board: [2, 1], search: [], streams: [] }; mode = 'reject';
+    assert.deepStrictEqual([reset.method, reset.off], ['ordered', 2]);
+    assert.deepStrictEqual(weights, { board: [3, 1, 5, 6, -2, -4], search: [1], streams: [] });
+    assert.strictEqual((await api('/api/home-order', { authKey: 'K' })).differs, false);
+    weights = { board: [2, 1], search: [], streams: [] }; reject = true;
     const failed = await api('/api/home-order', { authKey: 'K', op: 'reset' });
     assert.ok(failed.status >= 400);
     assert.deepStrictEqual(weights.board, [2, 1]);

@@ -579,8 +579,7 @@ Trakt en Nuvio	Trakt in Nuvio
 Sincroniza lo que ves entre apps y dispositivos.	Syncs what you watch across apps and devices.
 Se conecta dentro de la app: Ajustes › Integraciones › Trakt.	You connect it inside the app: Settings › Integrations › Trakt.
 Volver al orden recomendado	Back to the recommended order
-Stremio tiene guardado un orden propio para el inicio	Stremio has its own saved order for the home screen
-«Usar el orden del wizard» borra ese orden del inicio y vuelve a mostrar las filas ocultas. No toca tus complementos, ni el orden de la búsqueda ni el de las fuentes. Puedes deshacerlo.	“Use the wizard's order” clears that home order and shows the hidden rows again. It does not touch your add-ons, the search order or the sources order. You can undo it.
+El inicio de Stremio no está en el orden del wizard	Stremio's home screen is not in the wizard's order
 Usar el orden del wizard	Use the wizard's order
 Deshacer: volver al orden que tenías en Stremio	Undo: go back to the order you had in Stremio
 Cierra y vuelve a abrir Stremio para ver el cambio.	Close and reopen Stremio to see the change.
@@ -1107,7 +1106,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo actualizar AIOStreams; se dejó como estaba\. ([\s\S]*)$/,'Could not update AIOStreams; it was left as it was. $1'],
     [/^No se pudo leer tu AIOStreams: ([\s\S]*)$/,'Could not read your AIOStreams: $1'],
     [/^Configuración: (?:Tamtaro (\S+)|versión actual) →$/,function(m,v){return 'Configuration: '+(v?'Tamtaro '+v:'current version')+' →';}],
-    [/^Mientras exista, Stremio muestra las filas en ese orden y no en el que deja el wizard\. Lo tienen: (.+)\.$/,function(m,a){return 'While it exists, Stremio shows the rows in that order, not the one the wizard leaves. Found in: '+a.replace(/tu cuenta/g,'your account').replace(/ filas/g,' rows').replace(/ ocultas/g,' hidden')+'.';}],
+    [/^Stremio guarda en tu cuenta un orden propio para las filas del inicio, y ese orden manda sobre el de los complementos\. Perfiles: (.+)\.$/,function(m,a){return 'Stremio keeps its own order for the home rows in your account, and that order wins over the add-ons\' order. Profiles: '+a.replace(/tu cuenta/g,'your account').replace(/ filas guardadas/g,' saved rows').replace(/ ocultas/g,' hidden').replace(/sin ordenar/g,'not arranged')+'.';}],
+    [/^«Usar el orden del wizard» guarda en Stremio el orden recomendado y reemplaza el que tengas, incluidas las filas que ocultaste\.( «Top Picks for You» queda primero y las demás filas de Watchly quedan apagadas: puedes encenderlas en Stremio, en Settings → Content\.)? No toca tus complementos, ni el orden de la búsqueda ni el de las fuentes\. Puedes deshacerlo\.$/,function(m,w){return '“Use the wizard\'s order” saves the recommended order in Stremio and replaces yours, including the rows you hid.'+(w?' “Top Picks for You” goes first and the other Watchly rows are switched off: you can turn them on in Stremio, under Settings → Content.':'')+' It does not touch your add-ons, the search order or the sources order. You can undo it.';}],
     [/^(✓|✗) (.+): listo\.$/,function(m,k,a){return k+' '+a.replace('Tu cuenta','Your account')+': done.';}],
     [/^(✓|✗) (.+): volvió el orden que tenías\.$/,function(m,k,a){return k+' '+a.replace('Tu cuenta','Your account')+': your previous order is back.';}],
     [/^Se conservan: ([\s\S]+)$/,function(m,a){return 'Kept: '+a.replace('modo gratuito (sin Debrid)','free mode (no Debrid)').replace('clave TMDB','TMDB key').replace('clave TVDB','TVDB key');}],

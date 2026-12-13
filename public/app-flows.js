@@ -135,17 +135,20 @@ async function refreshHomeOrder(){
     if(p.hasPin&&!p.isMaster&&!profilePins[p.id])continue;
     try{
       var r=await post('/api/home-order',homeOrderAuth(p,{op:'status'}));
-      if(r&&r.saved)found.push({p:p,rows:r.rows,hidden:r.hidden});
+      if(r&&r.differs)found.push({p:p,rows:r.rows,hidden:r.hidden,off:r.off||0});
     }catch(e){}
   }
   var undoable=list.filter(function(p){return undo[p.id||'_'];});
   if(!found.length&&!undoable.length)return;
   var html='';
   if(found.length){
-    html+='<b>Stremio tiene guardado un orden propio para el inicio</b>'+
-      '<div class="small">Mientras exista, Stremio muestra las filas en ese orden y no en el que deja el wizard. Lo tienen: '+
-      found.map(function(f){return esc(f.p.name?'«'+f.p.name+'»':'tu cuenta')+' ('+f.rows+' filas'+(f.hidden?', '+f.hidden+' ocultas':'')+')';}).join(', ')+'.</div>'+
-      '<div class="small">«Usar el orden del wizard» borra ese orden del inicio y vuelve a mostrar las filas ocultas. No toca tus complementos, ni el orden de la búsqueda ni el de las fuentes. Puedes deshacerlo.</div>'+
+    var anyOff=found.some(function(f){return f.off>0;});
+    html+='<b>El inicio de Stremio no está en el orden del wizard</b>'+
+      '<div class="small">Stremio guarda en tu cuenta un orden propio para las filas del inicio, y ese orden manda sobre el de los complementos. Perfiles: '+
+      found.map(function(f){return esc(f.p.name?'«'+f.p.name+'»':'tu cuenta')+' ('+(f.rows?f.rows+' filas guardadas'+(f.hidden?', '+f.hidden+' ocultas':''):'sin ordenar')+')';}).join(', ')+'.</div>'+
+      '<div class="small">«Usar el orden del wizard» guarda en Stremio el orden recomendado y reemplaza el que tengas, incluidas las filas que ocultaste.'+
+      (anyOff?' «Top Picks for You» queda primero y las demás filas de Watchly quedan apagadas: puedes encenderlas en Stremio, en Settings → Content.':'')+
+      ' No toca tus complementos, ni el orden de la búsqueda ni el de las fuentes. Puedes deshacerlo.</div>'+
       '<div class="actions"><button class="primary" type="button" id="homeOrderReset">Usar el orden del wizard</button></div>';
   }
   if(undoable.length)html+='<div class="actions"><button class="secondary" type="button" id="homeOrderUndo">Deshacer: volver al orden que tenías en Stremio</button></div>';
@@ -154,7 +157,7 @@ async function refreshHomeOrder(){
   var state=box.querySelector('#homeOrderState');
   var resetBtn=box.querySelector('#homeOrderReset');
   if(resetBtn)resetBtn.addEventListener('click',async function(){
-    if(!confirm('Se borrará el orden del inicio que guardaste en Stremio'+(found.length>1?' en '+found.length+' perfiles':'')+'. ¿Continuar?'))return;
+    if(!confirm('Se reemplazará el orden del inicio guardado en Stremio'+(found.length>1?' en '+found.length+' perfiles':'')+'. ¿Continuar?'))return;
     setBusy(resetBtn,true,'Cambiando…');
     var lines=[],map=homeOrderUndoMap();
     for(var i=0;i<found.length;i++){

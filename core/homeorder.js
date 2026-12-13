@@ -24,9 +24,10 @@ function homeOrderSummary(weights) {
 }
 
 // Rows Stremio puts on the home screen, in the natural order of the addons (same rule as stremio-core).
-function naturalBoardCount(addons) {
+// The 1-based index in this list is the id Stremio uses for each row.
+function naturalBoardRows(addons) {
   const resourceName = r => (typeof r === 'string' ? r : String(r?.name || ''));
-  let count = 0;
+  const rows = [];
   for (const addon of Array.isArray(addons) ? addons : []) {
     const manifest = addon?.manifest || {};
     if (!(manifest.resources || []).some(r => ['catalog', 'meta'].includes(resourceName(r)))) continue;
@@ -35,16 +36,45 @@ function naturalBoardCount(addons) {
       const names = [...extra.map(e => String(e?.name || '')), ...(catalog?.extraSupported || []), ...(catalog?.extraRequired || [])];
       if (names.includes('lastVideosIds') || names.includes('calendarVideosIds')) continue;
       if (extra.some(e => e?.isRequired) || (catalog?.extraRequired || []).length) continue;
-      count++;
+      rows.push({ addon, catalog });
     }
   }
-  return count;
+  return rows;
 }
 
-async function readWeights(auth) {
-  const user = await stremioUser(auth.authKey);
-  return cleanWeights(user?.premiumPrefs?.catalogWeights);
+const naturalBoardCount = addons => naturalBoardRows(addons).length;
+
+const isWatchly = addon => /watchly/i.test(String(addon?.manifest?.id || '')) || /watchly/i.test(String(addon?.transportUrl || ''));
+const isTopPicks = catalog => /^watchly\.rec\b/.test(String(catalog?.id || ''));
+
+// The wizard's home order. Addon order alone cannot mix rows of two addons, so with Watchly its
+// «Top Picks for You» goes first, then every other addon as installed, and Watchly's other rows
+// stay in the list switched off (the user can turn them on in Stremio). Without extra Watchly rows
+// the natural order is already right and nothing needs to be saved (empty list).
+function wizardBoard(addons) {
+  const rows = naturalBoardRows(addons).map((row, i) => ({ ...row, id: i + 1 }));
+  const watchly = rows.filter(r => isWatchly(r.addon));
+  const top = watchly.filter(r => isTopPicks(r.catalog));
+  const extra = watchly.filter(r => !isTopPicks(r.catalog));
+  if (!top.length || !extra.length) return { board: [], off: 0 };
+  const rest = rows.filter(r => !isWatchly(r.addon));
+  return { board: [...top.map(r => r.id), ...rest.map(r => r.id), ...extra.map(r => -r.id)], off: extra.length,
+    first: [...top, ...rest].slice(0, 10).map(r => String(r.catalog?.name || r.catalog?.id || '') + ' (' + String(r.catalog?.type || '') + ')') };
 }
+
+function hasOrganize(user, weights) {
+  const expire = user?.premium_expire ?? user?.premiumExpire;
+  const until = typeof expire === 'number' ? expire : Date.parse(String(expire || ''));
+  return until > Date.now() || !!(user?.features?.catalogWeights ?? user?.features?.catalog_weights) || weights.board.length > 0;
+}
+
+async function readState(auth) {
+  const user = await stremioUser(auth.authKey);
+  const weights = cleanWeights(user?.premiumPrefs?.catalogWeights);
+  return { weights, paid: hasOrganize(user, weights) };
+}
+
+const readWeights = async auth => (await readState(auth)).weights;
 
 async function saveWeights(auth, weights) {
   const data = await stremioPost('premiumPrefs/saveCatalogWeights',
@@ -59,29 +89,7 @@ async function handleHomeOrder(body) {
   if (body?.platform === 'nuvio') return { supported: false };
   const auth = await resolveStremioAuth(body);
   const op = String(body?.op || 'status');
-  const current = await readWeights(auth);
-  if (op === 'status') return { supported: true, ...homeOrderSummary(current) };
-  if (op === 'reset') {
-    if (!current.board.length) return { ok: true, changed: false };
-    const undoId = await backupCollection(auth.identity, [], null, { kind: 'home-order', catalogWeights: current });
-    // First choice: no saved order for the home rows, so Stremio follows the addons from now on.
-    let wanted = { ...current, board: [] }, method = 'cleared';
-    await saveWeights(auth, wanted);
-    let after = await readWeights(auth);
-    if (after.board.length) {
-      // Stremio kept the old list: write the natural order explicitly (every row visible).
-      const count = naturalBoardCount(await getAddonCollection(auth));
-      wanted = { ...current, board: Array.from({ length: count }, (_, i) => i + 1) };
-      method = 'natural';
-      await saveWeights(auth, wanted);
-      after = await readWeights(auth);
-    }
-    if (!sameWeights(after.board, wanted.board)) {
-      await saveWeights(auth, current).catch(() => {});
-      throw new Error('Stremio no guardó el orden nuevo. El inicio quedó como estaba.');
-    }
-    return { ok: true, changed: true, method, undoId, before: homeOrderSummary(current) };
-  }
+  const { weights: current, paid } = await readState(auth);
   if (op === 'undo') {
     const backup = await readBackup(String(body?.undoId || ''));
     if (backup?.kind !== 'home-order' || !accountOwnsBackup(auth, backup)) throw new Error('Ese respaldo del orden no es de este perfil.');
@@ -91,7 +99,22 @@ async function handleHomeOrder(body) {
     if (!sameWeights(after.board, wanted.board)) throw new Error('Stremio no restauró el orden anterior.');
     return { ok: true, ...homeOrderSummary(after) };
   }
+  const wanted = wizardBoard(await getAddonCollection(auth));
+  // «differs»: Stremio is not showing the wizard's order (only accounts that have the feature).
+  const differs = paid && !sameWeights(current.board, wanted.board);
+  if (op === 'status') return { supported: true, ...homeOrderSummary(current), paid, differs, off: wanted.off, total: wanted.board.length, first: wanted.first || [] };
+  if (op === 'reset') {
+    if (sameWeights(current.board, wanted.board)) return { ok: true, changed: false };
+    const undoId = await backupCollection(auth.identity, [], null, { kind: 'home-order', catalogWeights: current });
+    await saveWeights(auth, { ...current, board: wanted.board });
+    const after = await readWeights(auth);
+    if (!sameWeights(after.board, wanted.board)) {
+      await saveWeights(auth, current).catch(() => {});
+      throw new Error('Stremio no guardó el orden nuevo. El inicio quedó como estaba.');
+    }
+    return { ok: true, changed: true, method: wanted.board.length ? 'ordered' : 'cleared', off: wanted.off, undoId, before: homeOrderSummary(current) };
+  }
   throw new Error('Operación desconocida');
 }
 
-export { cleanWeights, handleHomeOrder, homeOrderSummary, naturalBoardCount };
+export { cleanWeights, handleHomeOrder, homeOrderSummary, naturalBoardCount, wizardBoard };
