@@ -8,6 +8,7 @@ Falta la AuthKey	The AuthKey is missing
 Conecta el perfil de Nuvio seleccionado para crear su respaldo.	Connect the selected Nuvio profile to create its backup.
 Stremio no entregó un enlace. Prueba con correo y contraseña.	Stremio did not return a link. Try with email and password.
 También se restauraron las colecciones de inicio de Nuvio.	The Nuvio home collections were restored too.
+También volvió el orden del inicio que tenías.	The home order you had is back too.
 Diferencias con el AIOStreams anterior	Differences from the previous AIOStreams
 Campos AIOStreams que cambiarán	AIOStreams fields that will change
 Colecciones de inicio de Nuvio: no se pudieron agregar	Nuvio home collections: could not be added
@@ -582,8 +583,7 @@ Volver al orden recomendado	Back to the recommended order
 No ordenar catálogos y dejar la configuración que ya tengo	Don't order the catalogs; keep the setup I already have
 El wizard deja los mismos catálogos, con los mismos nombres y en el mismo orden que tienes hoy, y no toca el orden del inicio guardado en Stremio. Las listas que hayas agregado a mano en el complemento de fichas no se pueden conservar.	The wizard keeps the same catalogs, with the same names and in the same order you have today, and does not touch the home order saved in Stremio. Lists you added by hand in the metadata add-on cannot be kept.
 ✓ Inicio de Stremio en este orden.	✓ Stremio's home screen now follows this order.
-Antes tenías otro orden guardado en Stremio:	You had a different order saved in Stremio:
-volver a ese orden	go back to that order
+El orden que tenías antes quedó en el respaldo y vuelve junto con tus complementos si lo restauras.	The order you had before is in the backup and comes back with your add-ons if you restore it.
 Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
 Listas en español	Spanish lists
 Las listas en español (películas, series, documentales y «El Peliculote del día») son de	The Spanish lists (movies, series, documentaries and “El Peliculote del día”) belong to
@@ -1106,7 +1106,6 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo leer tu AIOStreams: ([\s\S]*)$/,'Could not read your AIOStreams: $1'],
     [/^Configuración: (?:Tamtaro (\S+)|versión actual) →$/,function(m,v){return 'Configuration: '+(v?'Tamtaro '+v:'current version')+' →';}],
     [/^✓ Catálogos conservados: (\d+)\.( No se pudieron conservar \(agregados a mano\): (.+)\.)?$/,function(m,n,x,l){return '✓ Catalogs kept: '+n+'.'+(x?' Could not be kept (added by hand): '+l+'.':'');}],
-    [/^(✓|✗) (.+): volvió el orden que tenías\.$/,function(m,k,a){return k+' '+a.replace('Tu cuenta','Your account')+': your previous order is back.';}],
     [/^Se conservan: ([\s\S]+)$/,function(m,a){return 'Kept: '+a.replace('modo gratuito (sin Debrid)','free mode (no Debrid)').replace('clave TMDB','TMDB key').replace('clave TVDB','TVDB key');}],
     [/^Idioma: (.+?) \((el que elegiste al crearlo|el elegido en Preferencias; cámbialo ahí si quieres otro)\)$/,function(m,l,w){return 'Language: '+l+(w[3]==='q'?' (the one you chose when creating it)':' (the one chosen in Preferences; change it there if you want another)');}],
     [/^✓ AIOStreams actualizado a Tamtaro (\S+)\. Respaldo: (.+)\. Cierra y vuelve a abrir (.+) para verlo\.$/,'✓ AIOStreams updated to Tamtaro $1. Backup: $2. Close and reopen $3 to see it.'],

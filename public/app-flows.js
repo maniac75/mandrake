@@ -113,53 +113,32 @@ async function runBackup(btn,auto){
   }finally{setBusy(btn,false);}
 }
 // ---- Stremio's own home order («Organize content», paid accounts): while it exists it wins over the addons' order ----
-var HOME_ORDER_UNDO_KEY='stremio-wizard-home-order-undo';
-function homeOrderUndoMap(){try{return JSON.parse(localStorage.getItem(HOME_ORDER_UNDO_KEY)||'{}')||{};}catch(e){return {};}}
-function homeOrderProfiles(){
-  // Without profiles there is just the account itself.
-  return stremioProfilesList.length?stremioProfilesList:[{id:'',name:'',isMaster:true}];
-}
 function homeOrderAuth(p,extra){
   return Object.assign({},authPayload(),{stremioProfileId:'',stremioPin:''},p.id?profileAuthFields(p.id):{},extra||{});
 }
 // Saves the order chosen in the wizard as Stremio's home order for one profile, so the home screen
 // really shows it. Returns '' when there was nothing to do (free account, or already in that order).
+// The order the profile had before is kept in the addon backup made before the change: it only fits
+// those addons, so it comes back with them from «Respaldo y restauración».
 async function applyHomeOrder(p){
   if(document.getElementById('platform').value==='nuvio'||(typeof keepHomeOrder!=='undefined'&&keepHomeOrder))return '';
   try{
     var r=await post('/api/home-order',homeOrderAuth(p,{op:'reset'}));
     if(!r||!r.changed)return '';
-    if(r.undoId){
-      // Keep the oldest backup: it is the order the user had before the wizard touched it.
-      var map=homeOrderUndoMap(),key=p.id||'_';
-      if(!map[key]){map[key]=r.undoId;try{localStorage.setItem(HOME_ORDER_UNDO_KEY,JSON.stringify(map));}catch(e){}}
-    }
     return 'inicio de Stremio en este orden';
   }catch(e){return 'no se pudo ordenar el inicio de Stremio ('+e.message+')';}
 }
-// Line for the install result, with an undo link when this browser keeps the previous order.
+// Line for the install result. It goes right under the result, above the «other profiles» block.
 function homeOrderResultLine(text){
   var line=document.createElement('div');line.className='small';line.id='homeOrderResult';
   var failed=/^no se pudo/.test(text);
   line.innerHTML='<span>'+(failed?'⚠ ':'✓ ')+esc(text.charAt(0).toUpperCase()+text.slice(1))+'.</span>'+
-    (failed?'':' <span>Antes tenías otro orden guardado en Stremio:</span> <button class="linkButton" type="button">volver a ese orden</button><div role="status"></div>');
-  var btn=line.querySelector('button');
-  if(btn)btn.addEventListener('click',async function(){
-    var state=line.querySelector('[role=status]'),map=homeOrderUndoMap(),lines=[];
-    var list=homeOrderProfiles().filter(function(p){return map[p.id||'_'];});
-    btn.disabled=true;
-    for(var i=0;i<list.length;i++){
-      var p=list[i],label=p.name?'«'+esc(p.name)+'»':'Tu cuenta';
-      try{
-        await post('/api/home-order',homeOrderAuth(p,{op:'undo',undoId:map[p.id||'_']}));
-        delete map[p.id||'_'];
-        lines.push(reviewLine('✓',label+': volvió el orden que tenías.'));
-      }catch(e){lines.push(reviewLine('✗',label+': no se pudo restaurar ('+esc(e.message)+').'));}
-    }
-    try{localStorage.setItem(HOME_ORDER_UNDO_KEY,JSON.stringify(map));}catch(e){}
-    state.innerHTML=lines.join('');
-  });
+    (failed?'':' <span>El orden que tenías antes quedó en el respaldo y vuelve junto con tus complementos si lo restauras.</span>');
   return line;
+}
+function addResultLine(box,line){
+  var before=box.querySelector('#profilesAfter')||box.querySelector('#otherAppRow');
+  if(before)box.insertBefore(line,before);else box.appendChild(line);
 }
 // ---- Copy to other Stremio profiles ----
 function otherProfiles(){return stremioProfilesList.filter(function(p){return p.id!==currentProfileId;});}

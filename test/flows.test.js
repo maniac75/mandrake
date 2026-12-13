@@ -385,3 +385,26 @@ test('keep catalogs: the rows of the installed AIOMetadata are rebuilt in the sa
     ['tmdb.trending', 'series', 'Trending Shows', false, true]
   ]);
 });
+
+test('home order travels with the addon backup: saved before the change, put back on restore', async () => {
+  const weights = { board: [2, 1, -3], search: [], streams: [] };
+  let saved = weights; const savedCalls = [];
+  const original = global.fetch;
+  global.fetch = async (url, init) => {
+    const u = String(url), body = init?.body ? JSON.parse(init.body) : {};
+    const json = data => new Response(JSON.stringify(data), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (u.endsWith('/api/getUser')) return json({ result: { _id: 'u1', email: 'a@b.c', premium_expire: '2099-01-01T00:00:00Z', premiumPrefs: { catalogWeights: saved } } });
+    if (u.endsWith('/api/premiumPrefs/saveCatalogWeights')) { saved = body.catalogWeights; savedCalls.push(saved); return json({ result: { success: true } }); }
+    return original(url, init);
+  };
+  try {
+    const auth = { platform: 'stremio', authKey: 'k' };
+    assert.deepStrictEqual(await core._savedHomeOrder(auth), weights);
+    assert.strictEqual(await core._savedHomeOrder({ platform: 'nuvio' }), null);
+    saved = { board: [1, 2, 3], search: [], streams: [] };               // the wizard reordered the home
+    assert.strictEqual(await core._restoreHomeOrder(auth, weights), true);
+    assert.deepStrictEqual(saved, weights);
+    assert.strictEqual(await core._restoreHomeOrder(auth, null), false);  // old backups carry no order
+    assert.strictEqual(savedCalls.length, 1);
+  } finally { global.fetch = original; }
+});

@@ -8,6 +8,7 @@ import {
 } from './accounts.js';
 import { basicAuth, buildAioConfig, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import { validateMetadataOptions } from './services.js';
+import { savedHomeOrder } from './homeorder.js';
 import { addonPlan, isWatchHubId, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch } from './plan.js';
 
 async function handleAnalyze(body) {
@@ -253,8 +254,9 @@ async function handleBackup(body) {
   const aio = await readAioSnapshot(current, body.aioConfig);
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
   const nuvioSettings = auth.platform === 'nuvio' ? await pullNuvioSettings(auth) : null;
+  const catalogWeights = await savedHomeOrder(auth);
   const backupId = await backupCollection(auth.identity, current, aio.snapshot,
-    auth.platform === 'nuvio' ? { nuvioCollections, nuvioSettings } : null);
+    auth.platform === 'nuvio' ? { nuvioCollections, nuvioSettings } : catalogWeights ? { catalogWeights } : null);
   const verified = await readBackup(backupId);
   const fingerprint = collectionFingerprint(current);
 

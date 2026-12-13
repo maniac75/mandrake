@@ -372,7 +372,7 @@ document.getElementById('restoreBtn').addEventListener('click',async function(){
     resetWizardStep(2);
     document.getElementById('nextBackup').hidden=true;
     box.className='result note good show';
-    box.textContent='✓ Colección '+platformName()+' restaurada ('+d.restored+' complementos). '+(d.aioConfig?'La configuración interna de AIOStreams está en la exportación descargable y debe importarse en AIOStreams. ':'El respaldo no contiene configuración interna de AIOStreams. ')+(d.collectionsRestored?'También se restauraron las colecciones de inicio de Nuvio. ':'')+'Crea un nuevo respaldo para continuar.';
+    box.textContent='✓ Colección '+platformName()+' restaurada ('+d.restored+' complementos). '+(d.homeOrderRestored?'También volvió el orden del inicio que tenías. ':'')+(d.aioConfig?'La configuración interna de AIOStreams está en la exportación descargable y debe importarse en AIOStreams. ':'El respaldo no contiene configuración interna de AIOStreams. ')+(d.collectionsRestored?'También se restauraron las colecciones de inicio de Nuvio. ':'')+'Crea un nuevo respaldo para continuar.';
     if(d.aioConfig){
       var a=document.createElement('button');a.className='secondary';a.textContent='Descargar configuración AIOStreams anterior';
       a.addEventListener('click',function(){downloadJsonFile('AIOStreams-config-restaurada.json',d.aioConfig);});
@@ -815,9 +815,9 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     if(d.keptCatalogs!=null){
       var kl=document.createElement('div');kl.className='small';kl.id='keptCatalogsResult';
       kl.textContent='✓ Catálogos conservados: '+d.keptCatalogs+'.'+(d.keptMissing&&d.keptMissing.length?' No se pudieron conservar (agregados a mano): '+d.keptMissing.join(', ')+'.':'');
-      box.appendChild(kl);
+      addResultLine(box,kl);
     }
-    applyHomeOrder(profileById(currentProfileId)||{id:'',name:''}).then(function(text){if(text)box.appendChild(homeOrderResultLine(text));});
+    applyHomeOrder(profileById(currentProfileId)||{id:'',name:''}).then(function(text){if(text)addResultLine(box,homeOrderResultLine(text));});
 
     backupReady=false;
     preparedBackupId='';

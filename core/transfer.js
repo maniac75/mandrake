@@ -10,6 +10,7 @@ import { basicAuth, buildAioConfig, parseAioManifest } from './aiostreams.js';
 import { presetAddon, validateMetadataOptions } from './services.js';
 import { createWatchlyAddon, isWatchlyAddon, normalizeOptions } from './plan.js';
 import { findAioAddon } from './setup.js';
+import { restoreHomeOrder, savedHomeOrder } from './homeorder.js';
 import { isAioMetadataAddon } from './review.js';
 
 function recordTransferActivity(activity) {
@@ -115,8 +116,9 @@ async function handleTransferPreview(body) {
   const context = await transferContext(body);
   const { targetAuth, targetCurrent, desired, targetPlatform } = context;
   const targetCollections = targetPlatform === 'nuvio' ? await pullNuvioCollections(targetAuth) : null;
+  const targetWeights = targetPlatform === 'nuvio' ? null : await savedHomeOrder(targetAuth);
   const backupId = await backupCollection(targetAuth.identity, targetCurrent, null,
-    targetPlatform === 'nuvio' ? { nuvioCollections: targetCollections } : null);
+    targetPlatform === 'nuvio' ? { nuvioCollections: targetCollections } : targetWeights ? { catalogWeights: targetWeights } : null);
   const backup = await readBackup(backupId);
   if (!accountOwnsBackup(targetAuth, backup) ||
       !fingerprintMatches(backup.fingerprint, targetCurrent) ||
@@ -436,6 +438,8 @@ async function handleRestore(body) {
   const backup = await readBackup(backupId);
   if (!accountOwnsBackup(auth, backup)) throw new Error('Ese respaldo pertenece a otra cuenta');
   await setAddonCollection(auth, backup.addons);
+  // The home order saved with those addons comes back with them (Stremio, paid accounts).
+  const homeOrderRestored = await restoreHomeOrder(auth, backup.catalogWeights);
   let collectionsRestored = false;
   if (auth.platform === 'nuvio' && Array.isArray(backup.nuvioCollections)) {
     try { await pushNuvioCollections(auth, backup.nuvioCollections); collectionsRestored = true; }
@@ -446,7 +450,7 @@ async function handleRestore(body) {
     try { settingsRestored = (await pushNuvioSettings(auth, backup.nuvioSettings)).length > 0; }
     catch (error) { logError('No se restauraron los ajustes Nuvio:', error); }
   }
-  return { ok: true, restored: backup.addons.length, createdAt: backup.createdAt, collectionsRestored, settingsRestored,
+  return { ok: true, restored: backup.addons.length, createdAt: backup.createdAt, collectionsRestored, settingsRestored, homeOrderRestored,
     aioConfig: backup.aioSnapshot?.config || null,
     aioHost: backup.aioSnapshot?.host || null };
 }

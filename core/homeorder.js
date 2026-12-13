@@ -83,6 +83,26 @@ async function saveWeights(auth, weights) {
   return data;
 }
 
+// The home order saved in a Stremio account, to keep inside an addon backup: it only fits the addon
+// list it was made for, so it must come back together with those addons. null when there is none.
+async function savedHomeOrder(auth) {
+  if (auth?.platform === 'nuvio') return null;
+  try {
+    const weights = await readWeights(auth);
+    return weights.board.length || weights.search.length || weights.streams.length ? weights : null;
+  } catch (error) { return null; }
+}
+
+// Puts back the home order kept in an addon backup (best effort: free accounts cannot save one).
+async function restoreHomeOrder(auth, saved) {
+  if (auth?.platform === 'nuvio' || !saved) return false;
+  try {
+    const wanted = cleanWeights(saved);
+    await saveWeights(auth, wanted);
+    return sameWeights(await readWeights(auth), wanted);
+  } catch (error) { return false; }
+}
+
 const sameWeights = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 async function handleHomeOrder(body) {
@@ -118,4 +138,4 @@ async function handleHomeOrder(body) {
   throw new Error('Operación desconocida');
 }
 
-export { cleanWeights, handleHomeOrder, homeOrderSummary, naturalBoardCount, wizardBoard };
+export { cleanWeights, handleHomeOrder, homeOrderSummary, naturalBoardCount, restoreHomeOrder, savedHomeOrder, wizardBoard };
