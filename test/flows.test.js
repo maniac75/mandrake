@@ -458,3 +458,21 @@ test('watchdog: only outages longer than 15 minutes are announced, one message e
   rounds = [[up, b]]; r = await tick();
   assert.deepStrictEqual(r.cameBack, ['a']); assert.strictEqual(posts.length, 3); assert.match(posts.at(-1), /Jackettio is back\.\*\*$/);
 });
+
+test('addon health: a rate-limit answer counts as responding; other odd answers say what came back', async () => {
+  const original = global.fetch;
+  let body;
+  global.fetch = async () => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  try {
+    const target = { key: 'jackettio', name: 'Jackettio', url: 'https://jackettio.elfhosted.com/x/manifest.json' };
+    body = { streams: [{ name: '[🐢] Jackettio', title: 'Jackettio public rate-limit exceeded 🐢' }] };
+    let r = await core._checkAddonTarget(target);
+    assert.strictEqual(r.ok, true); assert.match(r.note, /rate-limited/);
+    body = { streams: [{ name: 'Something else', title: 'Maintenance at https://x.example/page' }] };
+    r = await core._checkAddonTarget(target);
+    assert.strictEqual(r.ok, false); assert.match(r.error, /Unexpected response \[streams\]: Something else \/ Maintenance at \[url\]/);
+    body = { id: 'jackettio.elfhosted.com' };
+    r = await core._checkAddonTarget(target);
+    assert.strictEqual(r.ok, true); assert.strictEqual(r.error, null);
+  } finally { global.fetch = original; }
+});

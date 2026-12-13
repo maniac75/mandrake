@@ -36,7 +36,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '0.55.6';
+const WIZARD_VERSION = '0.55.7';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 

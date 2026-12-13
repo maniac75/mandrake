@@ -13,7 +13,7 @@ import {
   handleRestoreJson, handleTransferApply, handleTransferCheck, handleTransferPreview
 } from './core/transfer.js';
 import {
-  aioKeysFromConfig, computeAddonHealth, findDuplicateAddons, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
+  aioKeysFromConfig, checkAddonTarget, computeAddonHealth, findDuplicateAddons, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
   handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, manifestUpdate, summarizeTestStreams,
   summarizeTestSubtitles
@@ -162,5 +162,5 @@ export default { configure, handleApi, WIZARD_VERSION, watchdog,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
   _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,
-  _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _savedHomeOrder: savedHomeOrder,
+  _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _checkAddonTarget: checkAddonTarget, _savedHomeOrder: savedHomeOrder,
   _applyKeptCatalogs: applyKeptCatalogs, _keptCatalogsFrom: keptCatalogsFrom };

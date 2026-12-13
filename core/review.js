@@ -565,6 +565,11 @@ async function handleRemoveAddons(body) {
 // ---- Addon watchdog: checks that every service the wizard installs responds ----
 let ADDON_HEALTH_CACHE = null;
 
+function rateLimited(data) {
+  const streams = Array.isArray(data?.streams) ? data.streams : [];
+  return streams.some(st => /rate[- ]?limit/i.test([st?.name, st?.title, st?.description].join(' ')));
+}
+
 // Says what came back instead of a manifest (its fields and any error text), without addresses.
 function unexpectedDetail(data) {
   const keys = data && typeof data === 'object' ? Object.keys(data).slice(0, 8).join(',') : typeof data;
@@ -581,6 +586,12 @@ async function checkAddonTarget(target) {
   try {
     const data = await fetchJson(target.url, {}, target.timeout || 12000);
     const ok = target.expect ? !!target.expect(data) : !!(data && (data.id || data.manifest?.id));
+    // A public instance may rate-limit Cloudflare's shared addresses (Jackettio does, 2026-12-13):
+    // it is answering, and users reach it from their own address, so this is not an outage.
+    if (!ok && rateLimited(data)) {
+      return { key: target.key, name: target.name, host: new URL(target.url).host, ok: true, ms: Date.now() - started,
+        error: null, note: 'rate-limited for the checker, but responding' };
+    }
     return { key: target.key, name: target.name, host: new URL(target.url).host, ok, ms: Date.now() - started,
       error: ok ? null : unexpectedDetail(data) };
   } catch (error) {
@@ -622,7 +633,7 @@ async function handleAddonHealth() {
 }
 
 export {
-  aioKeysFromConfig, findDuplicateAddons, computeAddonHealth, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
+  aioKeysFromConfig, checkAddonTarget, findDuplicateAddons, computeAddonHealth, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
   handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, isAioMetadataAddon, manifestUpdate,
   summarizeTestStreams, summarizeTestSubtitles
