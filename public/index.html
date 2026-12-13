@@ -73,7 +73,6 @@
       <div class="actions"><button class="secondary" id="profileApplyBtn" type="button" hidden>Usar este perfil</button><button class="secondary" id="profileCopyBtn" type="button">Copiar a otro perfil</button></div>
       <div class="small">«Copiar a otro perfil» copia lo que ya tiene instalado este perfil, sin volver a instalar.</div>
     </div>
-    <div id="homeOrderBox" class="homeOrderBox" hidden></div>
     <div class="connectedAsk">¿Qué quieres hacer?</div>
     <div class="connectedChoices" id="connectedActions">
       <div class="connectedChoice" id="choiceQuick"><div class="small">Eliges idioma y Debrid en una sola pantalla; lo demás queda con lo recomendado. Antes de instalar ves el plan.</div></div>
@@ -295,6 +294,8 @@
     <div class="check"><input class="catalogGroup" type="checkbox" value="community" id="cgCommunity"><label for="cgCommunity"><b>Listas en español</b></label></div>
   </div>
   <div class="small" id="catalogOrderHint" style="margin-top:8px"><button class="secondary" id="catalogOrderReset" type="button" hidden>Volver al orden recomendado</button></div>
+  <div class="check" id="homeOrderRow" style="margin-top:10px"><input id="homeOrderApply" type="checkbox" checked><label for="homeOrderApply"><b>Usar el orden recomendado en el inicio de Stremio</b><div class="small">Para cuentas de pago de Stremio, que guardan su propio orden del inicio: al instalar, el wizard deja «Top Picks for You» primero, luego este orden, y apaga las demás filas de Watchly (puedes encenderlas en Stremio, en Settings → Content). Reemplaza el orden que hayas armado a mano en Stremio; se puede deshacer. Desmárcalo para conservar el tuyo.</div></label></div>
+  <div class="small" id="homeOrderUndoRow" hidden><button class="linkButton" type="button" id="homeOrderUndo">Deshacer: volver al orden que tenías en Stremio</button><div id="homeOrderState" role="status"></div></div>
   <div class="small" id="communityCredit" style="margin-top:8px">Las listas en español (películas, series, documentales y «El Peliculote del día») son de <a class="link" href="https://stremio-and-nuvio-esp.gitbook.io/" target="_blank" rel="noreferrer noopener">Stremio &amp; Nuvio ESP ↗</a>, que las crea y mantiene: pueden cambiar. ¡Gracias!</div>
   <div class="small" id="catalogGroupsHint" style="margin-top:8px"></div>
   </div>

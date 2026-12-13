@@ -285,7 +285,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     if(curProfile&&stremioProfilesList.length>1)shown=(shown?shown+' · ':'')+'perfil «'+curProfile.name+'»';
     showConnectedCard(auth.platform,shown,rememberNotice);
     renderProfilePick();
-    refreshHomeOrder();
+    renderHomeOrderUndo();
     if(profileError){var pn=document.getElementById('profileNote');pn.textContent=profileError;pn.style.color='var(--bad)';profileError='';}
     else document.getElementById('profileNote').style.color='';
     showInstalledAddons(d.addons);
@@ -813,7 +813,12 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var copyAfter=document.getElementById('copyAfterSuccess');
     if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
     afterInstallProfiles(box);
-    refreshHomeOrder();
+    applyHomeOrder(profileById(currentProfileId)||{id:'',name:''}).then(function(text){
+      if(!text)return;
+      var line=document.createElement('div');line.className='small';line.id='homeOrderResult';
+      line.textContent=(/^no se pudo/.test(text)?'⚠ ':'✓ ')+text.charAt(0).toUpperCase()+text.slice(1)+'.';
+      box.appendChild(line);
+    });
 
     backupReady=false;
     preparedBackupId='';

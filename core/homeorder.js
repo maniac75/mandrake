@@ -104,7 +104,8 @@ async function handleHomeOrder(body) {
   const differs = paid && !sameWeights(current.board, wanted.board);
   if (op === 'status') return { supported: true, ...homeOrderSummary(current), paid, differs, off: wanted.off, total: wanted.board.length, first: wanted.first || [] };
   if (op === 'reset') {
-    if (sameWeights(current.board, wanted.board)) return { ok: true, changed: false };
+    // Free accounts have no saved home order in Stremio: nothing to do.
+    if (!paid || sameWeights(current.board, wanted.board)) return { ok: true, changed: false, paid };
     const undoId = await backupCollection(auth.identity, [], null, { kind: 'home-order', catalogWeights: current });
     await saveWeights(auth, { ...current, board: wanted.board });
     const after = await readWeights(auth);

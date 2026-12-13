@@ -579,14 +579,10 @@ Trakt en Nuvio	Trakt in Nuvio
 Sincroniza lo que ves entre apps y dispositivos.	Syncs what you watch across apps and devices.
 Se conecta dentro de la app: Ajustes › Integraciones › Trakt.	You connect it inside the app: Settings › Integrations › Trakt.
 Volver al orden recomendado	Back to the recommended order
-El inicio de Stremio no está en el orden del wizard	Stremio's home screen is not in the wizard's order
-Usar el orden del wizard	Use the wizard's order
-¿Qué hace?	What does it do?
-Stremio guarda en tu cuenta un orden propio para las filas del inicio, y ese orden manda sobre el de los complementos.	Stremio keeps its own order for the home rows in your account, and that order wins over the add-ons' order.
+Usar el orden recomendado en el inicio de Stremio	Use the recommended order on Stremio's home screen
+Para cuentas de pago de Stremio, que guardan su propio orden del inicio: al instalar, el wizard deja «Top Picks for You» primero, luego este orden, y apaga las demás filas de Watchly (puedes encenderlas en Stremio, en Settings → Content). Reemplaza el orden que hayas armado a mano en Stremio; se puede deshacer. Desmárcalo para conservar el tuyo.	For paid Stremio accounts, which keep their own home order: on install, the wizard puts “Top Picks for You” first, then this order, and switches off the other Watchly rows (you can turn them on in Stremio, under Settings → Content). It replaces the order you arranged by hand in Stremio; it can be undone. Untick it to keep yours.
+✓ Inicio de Stremio en el orden recomendado.	✓ Stremio's home screen is in the recommended order.
 Deshacer: volver al orden que tenías en Stremio	Undo: go back to the order you had in Stremio
-Cierra y vuelve a abrir Stremio para ver el cambio.	Close and reopen Stremio to see the change.
-Cambiando…	Changing…
-Restaurando…	Restoring…
 Cambiaste el orden de los catálogos: revisa nuevamente el plan.	You changed the order of the catalogs: review the plan again.
 Listas en español	Spanish lists
 Las listas en español (películas, series, documentales y «El Peliculote del día») son de	The Spanish lists (movies, series, documentaries and “El Peliculote del día”) belong to
@@ -1052,7 +1048,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^PIN de «(.+)»$/,'PIN for “$1”'],
     [/^Copiando a «(.+)»…$/,'Copying to “$1”…'],
     [/^Copiar a «(.+)»$/,'Copy to “$1”'],
-    [/^✓ «(.+)»: (\d+) complementos(, con su propio Watchly)?\.$/,function(m,a,b,c){return '✓ “'+a+'”: '+b+' add-ons'+(c?', with its own Watchly':'')+'.';}],
+    [/^✓ «(.+)»: (\d+) complementos(, con su propio Watchly)?(, inicio de Stremio en el orden recomendado)?(, no se pudo ordenar el inicio de Stremio \(.*\))?\.$/,function(m,a,b,c,d,e){return '✓ “'+a+'”: '+b+' add-ons'+(c?', with its own Watchly':'')+(d?', Stremio home in the recommended order':'')+(e?', the Stremio home could not be ordered':'')+'.';}],
     [/^✗ «(.+)»: no se pudo copiar \((.*)\)\. Ese perfil quedó como estaba\.$/,'✗ “$1”: could not copy ($2). That profile was left as it was.'],
     [/^Respaldo de «(.+)»: (.+)\.$/,function(m,a,b){return 'Backup of “'+a+'”: '+(b==='guardado en este navegador'?'saved in this browser':b)+'.';}],
     [/^Se copiarán (\d+) complemento\(s\)( \(todos\))?\. «(.+)» quedará con (\d+) en total(, incluidos (\d+) que ya tenía)?\.$/,function(m,a,t,n,c,x,k){return a+' add-on(s) will be copied'+(t?' (all)':'')+'. “'+n+'” will end up with '+c+' in total'+(x?', including '+k+' it already had':'')+'.';}],
@@ -1108,9 +1104,6 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo actualizar AIOStreams; se dejó como estaba\. ([\s\S]*)$/,'Could not update AIOStreams; it was left as it was. $1'],
     [/^No se pudo leer tu AIOStreams: ([\s\S]*)$/,'Could not read your AIOStreams: $1'],
     [/^Configuración: (?:Tamtaro (\S+)|versión actual) →$/,function(m,v){return 'Configuration: '+(v?'Tamtaro '+v:'current version')+' →';}],
-    [/^«Usar el orden del wizard» guarda en Stremio el orden recomendado y reemplaza el que tengas, incluidas las filas que ocultaste\.( «Top Picks for You» queda primero y las demás filas de Watchly quedan apagadas: puedes encenderlas en Stremio, en Settings → Content\.)? No toca tus complementos, ni el orden de la búsqueda ni el de las fuentes\. Puedes deshacerlo\.$/,function(m,w){return '“Use the wizard\'s order” saves the recommended order in Stremio and replaces yours, including the rows you hid.'+(w?' “Top Picks for You” goes first and the other Watchly rows are switched off: you can turn them on in Stremio, under Settings → Content.':'')+' It does not touch your add-ons, the search order or the sources order. You can undo it.';}],
-    [/^\((.+)\)\. $/,function(m,a){return '('+a.replace(/tu cuenta/g,'your account')+'). ';}],
-    [/^(✓|✗) (.+): listo\.$/,function(m,k,a){return k+' '+a.replace('Tu cuenta','Your account')+': done.';}],
     [/^(✓|✗) (.+): volvió el orden que tenías\.$/,function(m,k,a){return k+' '+a.replace('Tu cuenta','Your account')+': your previous order is back.';}],
     [/^Se conservan: ([\s\S]+)$/,function(m,a){return 'Kept: '+a.replace('modo gratuito (sin Debrid)','free mode (no Debrid)').replace('clave TMDB','TMDB key').replace('clave TVDB','TVDB key');}],
     [/^Idioma: (.+?) \((el que elegiste al crearlo|el elegido en Preferencias; cámbialo ahí si quieres otro)\)$/,function(m,l,w){return 'Language: '+l+(w[3]==='q'?' (the one you chose when creating it)':' (the one chosen in Preferences; change it there if you want another)');}],
