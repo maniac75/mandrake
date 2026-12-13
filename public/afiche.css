@@ -263,11 +263,7 @@ dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:v
 /* v0.49.0: Stremio Pro profiles. */
 .profilePick{margin:12px 0 4px;border-top:2px solid var(--rule);padding-top:10px}
 .profilePick label{font-weight:700}
-.toggleRow{display:flex;gap:10px;align-items:center;margin:10px 0 6px;font-weight:700;cursor:pointer}
-.toggleRow input{appearance:none!important;-webkit-appearance:none!important;flex:none;width:44px!important;height:24px!important;min-height:0!important;margin:0!important;padding:0!important;border:2px solid var(--ink)!important;border-radius:999px!important;position:relative;cursor:pointer;background:var(--paper)!important}
-.toggleRow input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .15s}
-.toggleRow input:checked{background:var(--red)!important;border-color:var(--red)!important}
-.toggleRow input:checked::after{transform:translateX(20px);background:#fff}
+.keepOrderCheck{margin:8px 0 4px}
 #catalogGroups.locked{filter:blur(1.5px);opacity:.5;pointer-events:none;user-select:none}
 /* Results format preview: mimics a row of Stremio's stream list. */
 .formatPreview{display:grid;gap:8px}

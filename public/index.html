@@ -280,7 +280,7 @@
   <div class="field"><label for="geminiKey">Búsqueda con IA (Gemini) <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Busca escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio, que también sirve para SubMaker.</div><input id="geminiKey" type="password" autocomplete="off" placeholder="Clave de Gemini (opcional)"><div class="linkrow"><a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="geminiKeyStatus" role="status"></div></div>
   <div class="optGroup" id="catalogGroupsFold"><h3 class="optTitle">Catálogos de inicio</h3>
   <div class="small" style="margin:8px 0">Elige qué grupos de filas quieres ver en el inicio y en qué orden.</div>
-  <label class="toggleRow" for="keepHomeOrder"><input id="keepHomeOrder" type="checkbox" role="switch"><span>No ordenar catálogos y dejar la configuración que ya tengo</span></label>
+  <div class="check keepOrderCheck"><input id="keepHomeOrder" type="checkbox"><label for="keepHomeOrder"><b>No ordenar catálogos y dejar la configuración que ya tengo</b></label></div>
   <div class="small" id="keepHomeOrderNote" hidden>El wizard no cambiará el orden del inicio que tienes guardado en Stremio. Los grupos de abajo quedan como están marcados.</div>
   <div class="checks" id="catalogGroups">
     <div class="check"><input class="catalogGroup" type="checkbox" value="trending" id="cgTrending" checked><label for="cgTrending"><b>Tendencias y novedades</b></label></div>
