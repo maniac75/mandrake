@@ -683,5 +683,5 @@ export {
   bootstrapperLocale, buildNuvioCollections, collectionFingerprint, deepClone, deepMerge, fetchJson,
   fingerprintMatches, getAddonCollection, handleNuvioCollectionsCatalog, handleTraktStatus, hashText,
   isArgentinaTvAddon, mergeNuvioSettings, normalizeCollectionLayout, nuvioUrlKey, pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings,
-  randomSecret, readBackup, resolveStremioAuth, setAddonCollection, traktAuthUrl, uniqueNuvioAddons
+  randomSecret, readBackup, resolveStremioAuth, setAddonCollection, stremioPost, stremioUser, traktAuthUrl, uniqueNuvioAddons
 };

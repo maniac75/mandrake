@@ -6,6 +6,7 @@ import { configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateK
 import { addonPlan, buildStandaloneAddons, normalizeOptions } from './core/plan.js';
 import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
+import { handleHomeOrder, homeOrderSummary, naturalBoardCount } from './core/homeorder.js';
 import {
   handleAioPush, handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
   handleRestoreJson, handleTransferApply, handleTransferCheck, handleTransferPreview
@@ -32,6 +33,7 @@ const ROUTES = {
   'POST /api/factory-reset': handleFactoryReset,
   'POST /api/trakt-status': handleTraktStatus,
   'POST /api/restore': handleRestore,
+  'POST /api/home-order': handleHomeOrder,
   'POST /api/nuvio-apply-profiles': handleNuvioApplyProfiles,
   'POST /api/check-setup': handleCheckSetup,
   'POST /api/test-setup': handleTestSetup,
@@ -145,4 +147,5 @@ export default { configure, handleApi, WIZARD_VERSION,
   // For tests only (test/):
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
-  _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata };
+  _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
+  _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount };

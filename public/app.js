@@ -285,6 +285,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     if(curProfile&&stremioProfilesList.length>1)shown=(shown?shown+' · ':'')+'perfil «'+curProfile.name+'»';
     showConnectedCard(auth.platform,shown,rememberNotice);
     renderProfilePick();
+    refreshHomeOrder();
     if(profileError){var pn=document.getElementById('profileNote');pn.textContent=profileError;pn.style.color='var(--bad)';profileError='';}
     else document.getElementById('profileNote').style.color='';
     showInstalledAddons(d.addons);
@@ -812,6 +813,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var copyAfter=document.getElementById('copyAfterSuccess');
     if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
     afterInstallProfiles(box);
+    refreshHomeOrder();
 
     backupReady=false;
     preparedBackupId='';

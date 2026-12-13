@@ -280,3 +280,61 @@ test('catalog order: the personal lists (Trakt, Simkl, MAL) move like any other 
   assert.strictEqual(saved[1][0], 'tmdb.genre.28');
   assert.deepStrictEqual(core._normalizeOptions({ catalogOrder: ['tracker', 'bogus', 'genres'] }).catalogOrder, ['tracker', 'genres']);
 });
+
+test('home order: reads Stremio\'s saved order, clears the home rows with an undo, and restores it', async () => {
+  let weights = { board: [3, -1, [2, 'Mine']], search: [2, 1], streams: [1] };
+  const saves = [];
+  const handler = (u, body) => {
+    if (u.endsWith('/api/getUser')) return J({ result: { _id: 'u1', email: 'a@b.c', premiumPrefs: { catalogWeights: weights } } });
+    if (u.endsWith('/api/premiumPrefs/saveCatalogWeights')) { saves.push(body); weights = body.catalogWeights; return J({ result: { success: true } }); }
+    return null;
+  };
+  await withFetch(handler, async () => {
+    const status = await api('/api/home-order', { authKey: 'K' });
+    assert.deepStrictEqual([status.saved, status.rows, status.hidden, status.renamed], [true, 3, 1, 1]);
+    const reset = await api('/api/home-order', { authKey: 'K', op: 'reset' });
+    assert.strictEqual(reset.changed, true);
+    assert.strictEqual(reset.method, 'cleared');
+    // Only the home rows are cleared; search and streams keep the user's order.
+    assert.deepStrictEqual(weights, { board: [], search: [2, 1], streams: [1] });
+    assert.strictEqual(saves[0].type, 'SaveCatalogWeights');
+    assert.strictEqual((await api('/api/home-order', { authKey: 'K' })).saved, false);
+    assert.strictEqual((await api('/api/home-order', { authKey: 'K', op: 'reset' })).changed, false);
+    const undo = await api('/api/home-order', { authKey: 'K', op: 'undo', undoId: reset.undoId });
+    assert.strictEqual(undo.rows, 3);
+    assert.deepStrictEqual(weights.board, [3, -1, [2, 'Mine']]);
+  });
+  assert.strictEqual((await api('/api/home-order', { platform: 'nuvio' })).supported, false);
+});
+
+test('home order: if Stremio keeps the old list, the natural order is written; a rejected save leaves it as it was', async () => {
+  let weights = { board: [2, 1], search: [], streams: [] }, mode = 'ignore-empty';
+  const cat = (id, extra) => ({ type: 'movie', id, name: id, ...(extra ? { extra } : {}) });
+  const addons = [
+    mk('cine', 'https://v3-cinemeta.strem.io/manifest.json', { resources: ['catalog', 'meta'],
+      catalogs: [cat('last', [{ name: 'lastVideosIds', isRequired: true }]), cat('top')] }),
+    mk('meta', 'https://m.example.com/manifest.json', { resources: [{ name: 'catalog' }],
+      catalogs: [cat('a'), cat('b', [{ name: 'genre', isRequired: true }]), cat('c', [{ name: 'genre' }])] }),
+    mk('streams', 'https://s.example.com/manifest.json', { resources: ['stream'], catalogs: [cat('ignored')] })
+  ];
+  assert.strictEqual(core._naturalBoardCount(addons), 3);
+  const handler = (u, body) => {
+    if (u.endsWith('/api/getUser')) return J({ result: { _id: 'u1', email: 'a@b.c', premiumPrefs: { catalogWeights: weights } } });
+    if (u.endsWith('/api/addonCollectionGet')) return J({ result: { addons } });
+    if (u.endsWith('/api/premiumPrefs/saveCatalogWeights')) {
+      if (mode === 'reject') return J({ error: { message: 'Premium required' } });
+      if (!(mode === 'ignore-empty' && !body.catalogWeights.board.length)) weights = body.catalogWeights;
+      return J({ result: { success: true } });
+    }
+    return null;
+  };
+  await withFetch(handler, async () => {
+    const reset = await api('/api/home-order', { authKey: 'K', op: 'reset' });
+    assert.strictEqual(reset.method, 'natural');
+    assert.deepStrictEqual(weights.board, [1, 2, 3]);
+    weights = { board: [2, 1], search: [], streams: [] }; mode = 'reject';
+    const failed = await api('/api/home-order', { authKey: 'K', op: 'reset' });
+    assert.ok(failed.status >= 400);
+    assert.deepStrictEqual(weights.board, [2, 1]);
+  });
+});
