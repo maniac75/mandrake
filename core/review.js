@@ -568,9 +568,12 @@ let ADDON_HEALTH_CACHE = null;
 // Says what came back instead of a manifest (its fields and any error text), without addresses.
 function unexpectedDetail(data) {
   const keys = data && typeof data === 'object' ? Object.keys(data).slice(0, 8).join(',') : typeof data;
-  const msg = data && typeof data === 'object' ? (data.error?.message || data.error || data.message || data.detail || '') : '';
+  // Some hosts answer a blocked request with a single stream whose title explains why.
+  const stream = Array.isArray(data?.streams) ? data.streams[0] : null;
+  const streamText = stream ? [stream.name, stream.title, stream.description].filter(Boolean).join(' / ') : '';
+  const msg = data && typeof data === 'object' ? (data.error?.message || data.error || data.message || data.detail || streamText || '') : '';
   const text = typeof msg === 'string' ? msg : JSON.stringify(msg);
-  return ('Unexpected response [' + keys + ']' + (text ? ': ' + text : '')).replace(/https?:\/\/\S+/g, '[url]').slice(0, 160);
+  return ('Unexpected response [' + keys + ']' + (text ? ': ' + text : '')).replace(/https?:\/\/\S+/g, '[url]').slice(0, 300);
 }
 
 async function checkAddonTarget(target) {
