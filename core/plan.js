@@ -8,8 +8,7 @@ import { createOrUpdateAio } from './aiostreams.js';
 import {
   buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
   customAddonFromUrl, decodeTransportData, encodeTransportData, manifestAddon, normalizeManifestUrl,
-  presetAddon
-} from './services.js';
+  presetAddon, keptCatalogsFrom } from './services.js';
 
 async function buildStandaloneAddons(preset, options) {
   const selected = new Set(options.standaloneAddons || []);
@@ -428,6 +427,10 @@ async function buildDesiredAddons(options, currentAddons, auth) {
 
   const standalone = await buildStandaloneAddons(preset, options);
   let metadata, metadataReused = false;
+  if (options.keepCatalogs) {
+    const installed = currentAddons.find(a => /aiometadata/i.test(String(a?.manifest?.name || '') + ' ' + String(a?.transportUrl || '')));
+    if (installed) options.keptCatalogs = keptCatalogsFrom(installed);
+  }
   try {
     metadata = await configureAioMetadata(preset, options);
   } catch (error) {
@@ -479,7 +482,8 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   const platformAddons = options.platform === 'nuvio'
     ? unique.filter(addon => !['com.linvo.cinemeta', 'org.streailer.trailer'].includes(addon?.manifest?.id))
     : unique;
-  return { desired: platformAddons, aio, metadataReused, skippedAddons: skipped, watchlyInstalled: !!watchly && !watchlyReused, watchlyReused };
+  return { desired: platformAddons, aio, metadataReused, keptCatalogs: options.keptCatalogs ? options.keptCatalogs.length - (options.keptMissing || []).length : null,
+    keptMissing: options.keptMissing || [], skippedAddons: skipped, watchlyInstalled: !!watchly && !watchlyReused, watchlyReused };
 }
 
 // Ordered list of valid languages (no duplicates, max 8). Empty = use the main language's defaults.
@@ -568,6 +572,8 @@ function normalizeOptions(body) {
     catalogGroups: body.catalogGroups && typeof body.catalogGroups === 'object'
       ? Object.fromEntries(CATALOG_GROUPS.filter(g => g in body.catalogGroups).map(g => [g, body.catalogGroups[g] === true]))
       : null,
+    // «Keep the catalogs and order I already have» (rebuilt from the installed AIOMetadata).
+    keepCatalogs: body.keepCatalogs === true,
     // Order of the home-row groups chosen by the user (null = the preset order, untouched).
     catalogOrder: Array.isArray(body.catalogOrder) && body.catalogOrder.length
       ? [...new Set(body.catalogOrder.map(String).filter(g => g === 'tracker' || CATALOG_GROUPS.includes(g)))]

@@ -812,6 +812,11 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var copyAfter=document.getElementById('copyAfterSuccess');
     if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
     afterInstallProfiles(box);
+    if(d.keptCatalogs!=null){
+      var kl=document.createElement('div');kl.className='small';kl.id='keptCatalogsResult';
+      kl.textContent='✓ Catálogos conservados: '+d.keptCatalogs+'.'+(d.keptMissing&&d.keptMissing.length?' No se pudieron conservar (agregados a mano): '+d.keptMissing.join(', ')+'.':'');
+      box.appendChild(kl);
+    }
     applyHomeOrder(profileById(currentProfileId)||{id:'',name:''}).then(function(text){if(text)box.appendChild(homeOrderResultLine(text));});
 
     backupReady=false;
@@ -1312,6 +1317,11 @@ document.getElementById('catalogOrderReset').addEventListener('click',function()
   applyCatalogOrder(null);
   if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
 });
+function syncKeepCatalogs(){
+  var has=document.getElementById('platform').value!=='nuvio'&&(typeof installedAddons!=='undefined'?installedAddons:[]).some(function(x){return /aiometadata/i.test(JSON.stringify(x||{}));});
+  document.getElementById('keepHomeOrder').closest('.check').hidden=!has;
+  if(!has&&keepHomeOrder){keepHomeOrder=false;syncCatalogOrderButtons();}
+}
 document.getElementById('keepHomeOrder').addEventListener('change',function(){
   keepHomeOrder=this.checked;
   if(keepHomeOrder)applyCatalogOrder(null);else syncCatalogOrderButtons();

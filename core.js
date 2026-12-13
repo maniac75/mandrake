@@ -2,7 +2,7 @@
 // The code is split by topic across core/*.js.
 import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus } from './core/accounts.js';
-import { configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateKey } from './core/services.js';
+import { applyKeptCatalogs, configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateKey, keptCatalogsFrom } from './core/services.js';
 import { addonPlan, buildStandaloneAddons, normalizeOptions } from './core/plan.js';
 import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
@@ -148,4 +148,5 @@ export default { configure, handleApi, WIZARD_VERSION,
   buildStandaloneAddons, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
-  _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard };
+  _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,
+  _applyKeptCatalogs: applyKeptCatalogs, _keptCatalogsFrom: keptCatalogsFrom };

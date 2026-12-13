@@ -580,7 +580,7 @@ Sincroniza lo que ves entre apps y dispositivos.	Syncs what you watch across app
 Se conecta dentro de la app: Ajustes › Integraciones › Trakt.	You connect it inside the app: Settings › Integrations › Trakt.
 Volver al orden recomendado	Back to the recommended order
 No ordenar catálogos y dejar la configuración que ya tengo	Don't order the catalogs; keep the setup I already have
-El wizard no cambiará el orden del inicio que tienes guardado en Stremio. Los grupos de abajo quedan como están marcados.	The wizard will not change the home order you have saved in Stremio. The groups below stay as they are ticked.
+El wizard deja los mismos catálogos, con los mismos nombres y en el mismo orden que tienes hoy, y no toca el orden del inicio guardado en Stremio. Las listas que hayas agregado a mano en el complemento de fichas no se pueden conservar.	The wizard keeps the same catalogs, with the same names and in the same order you have today, and does not touch the home order saved in Stremio. Lists you added by hand in the metadata add-on cannot be kept.
 ✓ Inicio de Stremio en este orden.	✓ Stremio's home screen now follows this order.
 Antes tenías otro orden guardado en Stremio:	You had a different order saved in Stremio:
 volver a ese orden	go back to that order
@@ -1105,6 +1105,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo actualizar AIOStreams; se dejó como estaba\. ([\s\S]*)$/,'Could not update AIOStreams; it was left as it was. $1'],
     [/^No se pudo leer tu AIOStreams: ([\s\S]*)$/,'Could not read your AIOStreams: $1'],
     [/^Configuración: (?:Tamtaro (\S+)|versión actual) →$/,function(m,v){return 'Configuration: '+(v?'Tamtaro '+v:'current version')+' →';}],
+    [/^✓ Catálogos conservados: (\d+)\.( No se pudieron conservar \(agregados a mano\): (.+)\.)?$/,function(m,n,x,l){return '✓ Catalogs kept: '+n+'.'+(x?' Could not be kept (added by hand): '+l+'.':'');}],
     [/^(✓|✗) (.+): volvió el orden que tenías\.$/,function(m,k,a){return k+' '+a.replace('Tu cuenta','Your account')+': your previous order is back.';}],
     [/^Se conservan: ([\s\S]+)$/,function(m,a){return 'Kept: '+a.replace('modo gratuito (sin Debrid)','free mode (no Debrid)').replace('clave TMDB','TMDB key').replace('clave TVDB','TVDB key');}],
     [/^Idioma: (.+?) \((el que elegiste al crearlo|el elegido en Preferencias; cámbialo ahí si quieres otro)\)$/,function(m,l,w){return 'Language: '+l+(w[3]==='q'?' (the one you chose when creating it)':' (the one chosen in Preferences; change it there if you want another)');}],

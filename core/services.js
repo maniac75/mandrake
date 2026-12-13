@@ -179,6 +179,8 @@ async function configureAioMetadata(preset, options) {
   const config = deepClone(wrapper.config || {});
   config.language = options.language;
   config.catalogs = deepClone((options.kids ? wrapper.catalogs?.kids : wrapper.catalogs?.standard) || config.catalogs || []);
+  // «Keep the catalogs I already have»: the rows of the installed AIOMetadata, rebuilt in the same order.
+  const kept = !options.kids && Array.isArray(options.keptCatalogs) && options.keptCatalogs.length ? options.keptCatalogs : null;
   if (!options.kids) {
     config.catalogs = applyCatalogGroups(config.catalogs, options.catalogGroups);
     // Community lists go last by default and never on a Kids profile (nobody here has reviewed their content).
@@ -188,7 +190,14 @@ async function configureAioMetadata(preset, options) {
         if (!config.catalogs.some(c => c.id === catalog.id && c.type === catalog.type)) config.catalogs.push(catalog);
       }
     }
-    config.catalogs = latestBeforeTrending(orderCatalogGroups(config.catalogs, options.catalogOrder));
+    if (kept) {
+      // The community lists must be in the pool so the kept ones can be found.
+      for (const catalog of communityCatalogs()) {
+        if (!config.catalogs.some(c => c.id === catalog.id && c.type === catalog.type)) config.catalogs.push({ ...catalog, enabled: false });
+      }
+    } else {
+      config.catalogs = latestBeforeTrending(orderCatalogGroups(config.catalogs, options.catalogOrder));
+    }
   }
 
   const catalogLocale = bootstrapperLocale(options.language);
@@ -260,7 +269,11 @@ async function configureAioMetadata(preset, options) {
   }
   // The personal lists were just put first. With a place chosen by the user, apply it; otherwise the
   // base order (author's request, 2026-12-12) puts them right after "Latest" and "Trending".
-  if (!options.kids) {
+  if (kept) {
+    const rebuilt = applyKeptCatalogs(config.catalogs, kept);
+    config.catalogs = rebuilt.catalogs;
+    options.keptMissing = rebuilt.missing;
+  } else if (!options.kids) {
     config.catalogs = options.catalogOrder?.includes('tracker')
       ? orderCatalogGroups(config.catalogs, options.catalogOrder)
       : trackerAfterTrending(config.catalogs);
@@ -317,6 +330,42 @@ async function configureAioMetadata(preset, options) {
   }
   const manifest = await fetchJson(response.installUrl, {}, 30000);
   return { transportUrl: response.installUrl, transportName: 'http', manifest };
+}
+
+// Rows of an installed AIOMetadata, read from its manifest (the only thing the wizard can read back:
+// each instance is saved with a throwaway password). Search, calendar and "more like this" are not catalogs.
+function keptCatalogsFrom(addon) {
+  const system = new Set(['search', 'calendarVideosIds', 'lastVideosIds', 'similar']);
+  return (addon?.manifest?.catalogs || []).filter(c => {
+    const id = String(c?.id || '');
+    if (!id || /^(search\.|aiom\.|calendar-videos)/.test(id)) return false;
+    return !(c.extra || []).some(e => e?.isRequired && system.has(String(e?.name || '')));
+  }).map(c => ({ id: String(c.id), type: String(c.type || ''), name: String(c.name || ''),
+    // A catalog that needs a filter is only in Discover, not on the home screen.
+    home: !(c.extra || []).some(e => e?.isRequired) }));
+}
+
+// Puts the kept rows first, in their order and with their names; everything else is switched off.
+// Rows the wizard cannot rebuild (lists added by hand in AIOMetadata) are returned in "missing".
+function applyKeptCatalogs(catalogs, kept) {
+  const list = Array.isArray(catalogs) ? catalogs : [];
+  const used = new Set(), out = [], missing = [];
+  const find = k => {
+    const base = k.id.replace(/_(movie|series)$/, '');
+    return list.find(c => !used.has(c) && c.id === k.id && c.type === k.type)
+      || list.find(c => !used.has(c) && c.id === base && c.type === k.type)
+      || (list.filter(c => c.id === k.id).length === 1 ? list.find(c => !used.has(c) && c.id === k.id) : undefined);
+  };
+  for (const k of kept) {
+    const c = find(k);
+    if (!c) { missing.push(k.name || k.id); continue; }
+    used.add(c);
+    out.push({ ...c, enabled: true, showInHome: k.home !== false, name: k.name || c.name });
+  }
+  // Personal lists just connected in this run (not in the old addon) stay on, first.
+  const fresh = list.filter(c => !used.has(c) && c.enabled && catalogGroup(c) === 'tracker');
+  const rest = list.filter(c => !used.has(c) && !fresh.includes(c)).map(c => ({ ...c, enabled: false }));
+  return { catalogs: [...fresh, ...out, ...rest], missing };
 }
 
 // Same shape AIOMetadata's own "add a TMDB list" form produces.
@@ -521,7 +570,7 @@ async function manifestAddon(addon, overrideUrl) {
 }
 
 export {
-  buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
-  customAddonFromUrl, debridExpiry, decodeTransportData, encodeTransportData, handleValidateKey, manifestAddon,
+  applyKeptCatalogs, buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
+  customAddonFromUrl, debridExpiry, decodeTransportData, encodeTransportData, handleValidateKey, keptCatalogsFrom, manifestAddon,
   normalizeManifestUrl, presetAddon, validateMetadataOptions
 };

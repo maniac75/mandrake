@@ -127,6 +127,8 @@ function downloadInstalledList(){
 }
 function showInstalledAddons(addons){
   installedAddons=Array.isArray(addons)?addons:[];
+  // The «keep what I have» choice only makes sense with an AIOMetadata already installed.
+  if(typeof syncKeepCatalogs==='function')syncKeepCatalogs();
   syncAioInstallMode(true);
   var box=document.getElementById('installedAddons');
   var counts={};
@@ -414,6 +416,7 @@ function collect(){
     startPreset:document.getElementById('startPreset').value,
     catalogGroups:catalogGroupsState(),
     catalogOrder:typeof catalogOrderState==='function'?catalogOrderState():null,
+    keepCatalogs:typeof keepHomeOrder!=='undefined'&&keepHomeOrder===true,
     geminiKey:document.getElementById('geminiKey').value.trim(),
     traktTokenId:document.getElementById('traktTokenKey').value.trim(),
     traktUpNext:document.getElementById('traktUpNext').checked,

@@ -414,6 +414,7 @@ async function handleConfigure(body) {
       } : null,
       metadataReused: built.metadataReused,
       skippedAddons: built.skippedAddons,
+      keptCatalogs: built.keptCatalogs, keptMissing: built.keptMissing,
       watchly: options.watchly ? { installed: built.watchlyInstalled, reused: built.watchlyReused } : null,
       trakt: auth.platform === 'nuvio' ? null : { connected: auth.traktConnected, authUrl: traktAuthUrl(auth.stremioUserId) },
       sourceFingerprint: collectionFingerprint(installed)

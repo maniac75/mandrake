@@ -353,3 +353,35 @@ test('home order: with Watchly, Top Picks go first, other addons follow and the 
     assert.deepStrictEqual(weights.board, [2, 1]);
   });
 });
+
+test('keep catalogs: the rows of the installed AIOMetadata are rebuilt in the same order and names', () => {
+  const installed = mk('aiometadata', 'https://aiometadata.example.com/stremio/M/manifest.json', { catalogs: [
+    { id: 'streaming.nfx', type: 'series', name: 'Mi Netflix', extra: [{ name: 'genre' }, { name: 'skip' }] },
+    { id: 'tmdb.trending', type: 'movie', name: 'Tendencias', extra: [{ name: 'skip' }] },
+    { id: 'streaming.sta_movie', type: 'movie', name: 'Starz', extra: [] },
+    { id: 'tmdb.top', type: 'movie', name: 'Solo Discover', extra: [{ name: 'genre', isRequired: true }] },
+    { id: 'mdblist.999', type: 'movie', name: 'Mi lista a mano', extra: [] },
+    { id: 'search.movie', type: 'movie', name: 'Movies Search', extra: [{ name: 'search', isRequired: true }] },
+    { id: 'calendar-videos', type: 'series', name: 'Calendar videos', extra: [{ name: 'calendarVideosIds', isRequired: true }] }
+  ] });
+  const kept = core._keptCatalogsFrom(installed);
+  assert.deepStrictEqual(kept.map(k => k.id), ['streaming.nfx', 'tmdb.trending', 'streaming.sta_movie', 'tmdb.top', 'mdblist.999']);
+  const pool = [
+    { id: 'tmdb.trending', type: 'movie', name: 'Trending Movies', source: 'tmdb', enabled: true, showInHome: true },
+    { id: 'tmdb.trending', type: 'series', name: 'Trending Shows', source: 'tmdb', enabled: true, showInHome: true },
+    { id: 'streaming.nfx', type: 'series', name: 'Netflix Shows', source: 'streaming', enabled: true, showInHome: true },
+    { id: 'streaming.sta', type: 'movie', name: 'Starz Movies', source: 'streaming', enabled: false, showInHome: false },
+    { id: 'tmdb.top', type: 'movie', name: 'Top', source: 'tmdb', enabled: false, showInHome: false },
+    { id: 'trakt.watchlist', type: 'all', name: 'Trakt Watchlist', source: 'trakt', enabled: true, showInHome: true }
+  ];
+  const { catalogs, missing } = core._applyKeptCatalogs(pool, kept);
+  assert.deepStrictEqual(missing, ['Mi lista a mano']);
+  assert.deepStrictEqual(catalogs.map(c => [c.id, c.type, c.name, c.enabled, c.showInHome]), [
+    ['trakt.watchlist', 'all', 'Trakt Watchlist', true, true],   // personal list connected in this run
+    ['streaming.nfx', 'series', 'Mi Netflix', true, true],
+    ['tmdb.trending', 'movie', 'Tendencias', true, true],
+    ['streaming.sta', 'movie', 'Starz', true, true],
+    ['tmdb.top', 'movie', 'Solo Discover', true, false],
+    ['tmdb.trending', 'series', 'Trending Shows', false, true]
+  ]);
+});
