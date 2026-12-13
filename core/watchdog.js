@@ -5,8 +5,11 @@
 // down it checks every 5 minutes, so the "back" update comes soon after the service returns.
 // One message per outage: it says the addon is down and is edited in place when the addon is back,
 // with how long it was down, so the channel keeps one line per outage.
+// Only outages longer than 15 minutes are announced (2026-12-13): short blips and slow wake-ups
+// filled the channel, and users rarely notice them. A blip that ends sooner says nothing at all.
 const STATE_KEY = 'addon-watchdog';
 const FULL_EVERY = 14 * 60 * 1000;  // "every 15 minutes" with slack for the 5-minute ticks
+const ANNOUNCE_AFTER = 14 * 60 * 1000;  // "down for 15 minutes", same slack
 
 const minutes = ms => Math.max(1, Math.round(ms / 60000));
 function duration(ms) {
@@ -18,11 +21,12 @@ const stamp = ms => `<t:${Math.floor(ms / 1000)}:t>`;
 const downText = name => `⚠️ **Not responding right now:** ${name}. This is on the service's side, not your setup. This message will update when it's back.`;
 const backText = (name, since, now) => `✅ **${name} is back.** It was down for about ${duration(now - since)} (${stamp(since)}–${stamp(now)}).`;
 
-// Older saved state kept only the addon name per key.
+// Older saved state kept only the addon name per key, and announced every outage at once.
 function readDown(saved) {
   const out = {};
   for (const [key, v] of Object.entries(saved?.down || {})) {
-    out[key] = typeof v === 'string' ? { name: v, since: null, msg: null } : { name: v?.name || key, since: v?.since || null, msg: v?.msg || null };
+    out[key] = typeof v === 'string' ? { name: v, since: null, msg: null, announced: true }
+      : { name: v?.name || key, since: v?.since || null, msg: v?.msg || null, announced: v?.announced ?? true };
   }
   return out;
 }
@@ -50,16 +54,21 @@ async function runWatchdog({ check, wait, store, post, edit, now = Date.now() })
   const wentDown = [...failing.values()].filter(r => !state[r.key]);
   const cameBack = Object.entries(state).filter(([k]) => !failing.has(k)).map(([key, v]) => ({ key, ...v }));
   const down = {};
-  for (const r of failing.values()) down[r.key] = state[r.key] || { name: r.name, since: now, msg: null };
+  for (const r of failing.values()) down[r.key] = state[r.key] || { name: r.name, since: now, msg: null, announced: false };
+  // Down long enough and not said yet: announce it on this tick.
+  const toAnnounce = Object.entries(down).filter(([, v]) => !v.announced && (!v.since || now - v.since >= ANNOUNCE_AFTER))
+    .map(([key, v]) => ({ key, ...v }));
+  for (const r of toAnnounce) down[r.key].announced = true;
   const save = () => store.put(STATE_KEY, JSON.stringify({ down, checkedAt: new Date(now).toISOString() }));
   // The state is saved first: a failed Discord post must not repeat the notice on every tick.
   await save();
   const messages = [];
-  for (const r of wentDown) {
+  for (const r of toAnnounce) {
     const text = downText(r.name); messages.push(text);
     if (post) { try { down[r.key].msg = await post(text); } catch { /* logged by the caller's result */ } }
   }
   for (const r of cameBack) {
+    if (!r.announced) continue;  // back before it was ever announced: nothing to say
     const text = r.since ? backText(r.name, r.since, now) : `✅ **${r.name} is back.**`;
     messages.push(text);
     let edited = false;
@@ -67,8 +76,9 @@ async function runWatchdog({ check, wait, store, post, edit, now = Date.now() })
     // Without the original message (older notice, or it was deleted) the update is a new message.
     if (!edited && post) { try { await post(text); } catch { /* ignore */ } }
   }
-  if (wentDown.some(r => down[r.key].msg)) await save();
-  return { down: Object.keys(down), wentDown: wentDown.map(r => r.key), cameBack: cameBack.map(r => r.key), messages };
+  if (toAnnounce.some(r => down[r.key].msg)) await save();
+  return { down: Object.keys(down), wentDown: wentDown.map(r => r.key), announced: toAnnounce.map(r => r.key),
+    cameBack: cameBack.map(r => r.key), messages };
 }
 
 function webhookUrl(webhook, path) {

@@ -21,7 +21,7 @@
   "kv_namespaces": [{ "binding": "STATS", "id": "f497157aa3eb4123bc7a74cc41785e74" }],
   "observability": { "enabled": true },
   // Addon watchdog (worker.js «scheduled»). Ticks every 5 minutes: checks every 15 minutes when all is up,
-  // every 5 minutes while something is down. GitHub's hourly schedule ran about once a day.
+  // every 5 minutes while something is down; only outages over 15 minutes are announced. GitHub's hourly schedule ran about once a day.
   "triggers": { "crons": ["*/5 * * * *"] }
   // Required secret:  npx wrangler secret put BACKUP_KEY   (32 bytes, base64)
   // Optional secret:  DISCORD_WEBHOOK (Mandrake Discord, #announcements) for the watchdog notices
