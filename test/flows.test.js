@@ -416,7 +416,10 @@ test('watchdog: one notice when an addon goes down, one when that addon is back'
   const check = async () => ({ results: rounds.shift() });
   let now = Date.parse('2026-12-13T00:00:00Z');
   const HOUR = 3600000, MIN = 60000;
-  const run = () => { const p = core._runWatchdog({ check, wait: async ms => { waits.push(ms); }, store, post: async t => { posts.push(t); }, now }); now += HOUR; return p; };
+  const edits = [];
+  const post = async t => { posts.push(t); return String(posts.length); };
+  const edit = async (id, t) => { edits.push([id, t]); };
+  const run = () => { const p = core._runWatchdog({ check, wait: async ms => { waits.push(ms); }, store, post, edit, now }); now += HOUR; return p; };
   const up = { key: 'a', name: 'Jackettio', ok: true }, down = { ...up, ok: false };
   const b = { key: 'b', name: 'AnimES', ok: true }, bDown = { ...b, ok: false };
 
@@ -434,13 +437,15 @@ test('watchdog: one notice when an addon goes down, one when that addon is back'
   r = await run(); assert.deepStrictEqual(r.wentDown, ['b']);
   rounds = [[up, bDown]];                // Jackettio is back while AnimES is still down: it is said anyway
   r = await run();
-  assert.deepStrictEqual(r.cameBack, ['a']); assert.match(posts.at(-1), /Back and responding again:\*\* Jackettio\./);
+  assert.deepStrictEqual(r.cameBack, ['a']);
+  // The down notice (message 1) is edited in place, with how long it lasted.
+  assert.strictEqual(edits.at(-1)[0], '1'); assert.match(edits.at(-1)[1], /Jackettio is back\.\*\* It was down for about 3 h \(<t:\d+:t>–<t:\d+:t>\)/);
   rounds = [[up, b]];
   r = await run(); assert.deepStrictEqual(r.cameBack, ['b']);
-  assert.strictEqual(posts.length, 4);
+  assert.strictEqual(posts.length, 2); assert.strictEqual(edits.length, 2);
 
   // 5-minute ticks: all up and checked less than an hour ago, so nothing is checked.
-  const tick = () => core._runWatchdog({ check, wait: async () => {}, store, post: async t => { posts.push(t); }, now });
+  const tick = () => core._runWatchdog({ check, wait: async () => {}, store, post, edit, now });
   now -= HOUR; now += 5 * MIN; rounds = [];
   r = await tick(); assert.strictEqual(r.skipped, true);
   now += 55 * MIN; rounds = [[down, b], [down, b]];   // an hour later it checks again and finds Jackettio down
@@ -449,6 +454,13 @@ test('watchdog: one notice when an addon goes down, one when that addon is back'
   r = await tick(); assert.ok(!r.skipped); assert.deepStrictEqual(r.messages, []);
   now += 5 * MIN; rounds = [[up, b]];                 // back 5 minutes later: said right away
   r = await tick(); assert.deepStrictEqual(r.cameBack, ['a']);
+  assert.match(edits.at(-1)[1], /about 10 min/);
   now += 5 * MIN; r = await tick(); assert.strictEqual(r.skipped, true);
-  assert.strictEqual(posts.length, 6);
+  now += 10 * MIN; rounds = [[up, b]]; r = await tick(); assert.ok(!r.skipped);  // 15 minutes: checks again
+  assert.strictEqual(posts.length, 3); assert.strictEqual(edits.length, 3);
+
+  // An older saved notice (only the name, no message): the back notice is a new message.
+  kv.set('addon-watchdog', JSON.stringify({ down: { a: 'Jackettio' }, checkedAt: new Date(now).toISOString() }));
+  now += 5 * MIN; rounds = [[up, b]]; r = await tick();
+  assert.deepStrictEqual(r.cameBack, ['a']); assert.strictEqual(posts.length, 4); assert.match(posts.at(-1), /Jackettio is back\.\*\*$/);
 });

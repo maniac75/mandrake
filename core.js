@@ -1,6 +1,6 @@
 // Wizard core, independent of the runtime (Node or Cloudflare Workers): API routes and entry point.
 // The code is split by topic across core/*.js.
-import { discordPost, runWatchdog } from './core/watchdog.js';
+import { discordEdit, discordPost, runWatchdog } from './core/watchdog.js';
 import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus } from './core/accounts.js';
 import { applyKeptCatalogs, configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateKey, keptCatalogsFrom } from './core/services.js';
@@ -144,14 +144,15 @@ function recordStep(pathname, body, ok, started, error, context) {
   } catch {}
 }
 
-// Hourly watchdog, called by the Worker's cron trigger (worker.js).
+// Addon watchdog, called by the Worker's cron trigger (worker.js).
 async function watchdog(env) {
   const webhook = env?.DISCORD_WEBHOOK;
   return runWatchdog({
     check: computeAddonHealth,
     wait: ms => new Promise(r => setTimeout(r, ms)),
     store: env.STATS,
-    post: webhook ? text => discordPost(webhook, text) : null
+    post: webhook ? text => discordPost(webhook, text) : null,
+    edit: webhook ? (id, text) => discordEdit(webhook, id, text) : null
   });
 }
 

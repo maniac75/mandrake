@@ -1,23 +1,42 @@
-// Hourly addon watchdog (2026-12-13). Runs from a Cloudflare cron trigger, because GitHub's hourly
+// Addon watchdog (2026-12-13). Runs from a Cloudflare cron trigger, because GitHub's hourly
 // schedule ran about once a day and an outage notice could wait a day for its "back" message.
-// It remembers which addons are down in KV and posts to the Mandrake Discord (DISCORD_WEBHOOK secret)
-// once when an addon goes down and once when that addon is back, one by one.
-// The cron fires every 5 minutes (2026-12-13): with everything up it only checks once an hour; while
-// something is down it checks every 5 minutes, so the "back" notice comes soon after the service returns.
+// It remembers which addons are down in KV and posts to the Mandrake Discord (DISCORD_WEBHOOK secret).
+// The cron fires every 5 minutes: with everything up it checks every 15 minutes; while something is
+// down it checks every 5 minutes, so the "back" update comes soon after the service returns.
+// One message per outage: it says the addon is down and is edited in place when the addon is back,
+// with how long it was down, so the channel keeps one line per outage.
 const STATE_KEY = 'addon-watchdog';
-const FULL_EVERY = 55 * 60 * 1000;  // "once an hour" with some slack for the 5-minute ticks
+const FULL_EVERY = 14 * 60 * 1000;  // "every 15 minutes" with slack for the 5-minute ticks
 
-function names(list) { return list.map(r => r.name).join(', '); }
+const minutes = ms => Math.max(1, Math.round(ms / 60000));
+function duration(ms) {
+  const m = minutes(ms);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`;
+}
+// Discord shows <t:…:t> in each reader's own time zone.
+const stamp = ms => `<t:${Math.floor(ms / 1000)}:t>`;
+const downText = name => `⚠️ **Not responding right now:** ${name}. This is on the service's side, not your setup. This message will update when it's back.`;
+const backText = (name, since, now) => `✅ **${name} is back.** It was down for about ${duration(now - since)} (${stamp(since)}–${stamp(now)}).`;
+
+// Older saved state kept only the addon name per key.
+function readDown(saved) {
+  const out = {};
+  for (const [key, v] of Object.entries(saved?.down || {})) {
+    out[key] = typeof v === 'string' ? { name: v, since: null, msg: null } : { name: v?.name || key, since: v?.since || null, msg: v?.msg || null };
+  }
+  return out;
+}
 
 // check(): returns { results: [{ key, name, ok }] }. wait(ms): pause between the two checks.
-// store: { get(key), put(key, value) } (KV). post(text): sends to Discord (may be null).
-async function runWatchdog({ check, wait, store, post, now = Date.now() }) {
+// store: { get(key), put(key, value) } (KV). post(text) → message id (or null); edit(id, text).
+// post/edit may be null (no webhook): the state is still kept.
+async function runWatchdog({ check, wait, store, post, edit, now = Date.now() }) {
   let state = {}, lastCheck = 0;
   try {
     const saved = JSON.parse((await store.get(STATE_KEY)) || '{}');
-    state = saved.down || {}; lastCheck = Date.parse(saved.checkedAt || '') || 0;
+    state = readDown(saved); lastCheck = Date.parse(saved.checkedAt || '') || 0;
   } catch { state = {}; }
-  // All up and checked less than an hour ago: nothing to do on this tick.
+  // All up and checked less than 15 minutes ago: nothing to do on this tick.
   if (!Object.keys(state).length && now - lastCheck < FULL_EVERY) return { skipped: true, down: [], wentDown: [], cameBack: [], messages: [] };
   const first = await check();
   let failing = new Map(first.results.filter(r => !r.ok).map(r => [r.key, r]));
@@ -29,21 +48,51 @@ async function runWatchdog({ check, wait, store, post, now = Date.now() }) {
     failing = new Map([...failing].filter(([k]) => again.has(k) || state[k]));
   }
   const wentDown = [...failing.values()].filter(r => !state[r.key]);
-  const cameBack = Object.entries(state).filter(([k]) => !failing.has(k)).map(([key, name]) => ({ key, name }));
+  const cameBack = Object.entries(state).filter(([k]) => !failing.has(k)).map(([key, v]) => ({ key, ...v }));
+  const down = {};
+  for (const r of failing.values()) down[r.key] = state[r.key] || { name: r.name, since: now, msg: null };
+  const save = () => store.put(STATE_KEY, JSON.stringify({ down, checkedAt: new Date(now).toISOString() }));
+  // The state is saved first: a failed Discord post must not repeat the notice on every tick.
+  await save();
   const messages = [];
-  if (wentDown.length) messages.push(`⚠️ **Not responding right now:** ${names(wentDown)}. This is on the service's side, not your setup. We'll post here when it's back.`);
-  if (cameBack.length) messages.push(`✅ **Back and responding again:** ${names(cameBack)}.`);
-  const down = Object.fromEntries([...failing.values()].map(r => [r.key, r.name]));
-  // The state is saved first: a failed Discord post must not repeat the notice every hour.
-  await store.put(STATE_KEY, JSON.stringify({ down, checkedAt: new Date(now).toISOString() }));
-  for (const text of messages) if (post) await post(text);
+  for (const r of wentDown) {
+    const text = downText(r.name); messages.push(text);
+    if (post) { try { down[r.key].msg = await post(text); } catch { /* logged by the caller's result */ } }
+  }
+  for (const r of cameBack) {
+    const text = r.since ? backText(r.name, r.since, now) : `✅ **${r.name} is back.**`;
+    messages.push(text);
+    let edited = false;
+    if (edit && r.msg) { try { await edit(r.msg, text); edited = true; } catch { edited = false; } }
+    // Without the original message (older notice, or it was deleted) the update is a new message.
+    if (!edited && post) { try { await post(text); } catch { /* ignore */ } }
+  }
+  if (wentDown.some(r => down[r.key].msg)) await save();
   return { down: Object.keys(down), wentDown: wentDown.map(r => r.key), cameBack: cameBack.map(r => r.key), messages };
 }
 
+function webhookUrl(webhook, path) {
+  const u = new URL(webhook);
+  if (path) u.pathname = u.pathname.replace(/\/$/, '') + path;
+  return u;
+}
+
+// Posts and returns the new message id (wait=true makes Discord answer with the message).
 async function discordPost(webhook, content) {
-  const res = await fetch(webhook, { method: 'POST', headers: { 'content-type': 'application/json' },
+  const u = webhookUrl(webhook); u.searchParams.set('wait', 'true');
+  const res = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+  if (!res.ok) throw new Error('Discord respondió ' + res.status);
+  const data = await res.json().catch(() => null);
+  return data?.id ? String(data.id) : null;
+}
+
+// Edits a message this webhook posted earlier.
+async function discordEdit(webhook, id, content) {
+  if (!/^\d+$/.test(String(id))) throw new Error('id de mensaje no válido');
+  const res = await fetch(webhookUrl(webhook, '/messages/' + id), { method: 'PATCH', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
   if (!res.ok) throw new Error('Discord respondió ' + res.status);
 }
 
-export { discordPost, runWatchdog };
+export { discordEdit, discordPost, runWatchdog };
