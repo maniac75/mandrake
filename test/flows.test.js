@@ -414,7 +414,9 @@ test('watchdog: one notice when an addon goes down, one when that addon is back'
   const posts = [], waits = [];
   let rounds = [];
   const check = async () => ({ results: rounds.shift() });
-  const run = () => core._runWatchdog({ check, wait: async ms => { waits.push(ms); }, store, post: async t => { posts.push(t); } });
+  let now = Date.parse('2026-12-13T00:00:00Z');
+  const HOUR = 3600000, MIN = 60000;
+  const run = () => { const p = core._runWatchdog({ check, wait: async ms => { waits.push(ms); }, store, post: async t => { posts.push(t); }, now }); now += HOUR; return p; };
   const up = { key: 'a', name: 'Jackettio', ok: true }, down = { ...up, ok: false };
   const b = { key: 'b', name: 'AnimES', ok: true }, bDown = { ...b, ok: false };
 
@@ -436,4 +438,17 @@ test('watchdog: one notice when an addon goes down, one when that addon is back'
   rounds = [[up, b]];
   r = await run(); assert.deepStrictEqual(r.cameBack, ['b']);
   assert.strictEqual(posts.length, 4);
+
+  // 5-minute ticks: all up and checked less than an hour ago, so nothing is checked.
+  const tick = () => core._runWatchdog({ check, wait: async () => {}, store, post: async t => { posts.push(t); }, now });
+  now -= HOUR; now += 5 * MIN; rounds = [];
+  r = await tick(); assert.strictEqual(r.skipped, true);
+  now += 55 * MIN; rounds = [[down, b], [down, b]];   // an hour later it checks again and finds Jackettio down
+  r = await tick(); assert.deepStrictEqual(r.wentDown, ['a']);
+  now += 5 * MIN; rounds = [[down, b]];               // while down it checks every 5 minutes
+  r = await tick(); assert.ok(!r.skipped); assert.deepStrictEqual(r.messages, []);
+  now += 5 * MIN; rounds = [[up, b]];                 // back 5 minutes later: said right away
+  r = await tick(); assert.deepStrictEqual(r.cameBack, ['a']);
+  now += 5 * MIN; r = await tick(); assert.strictEqual(r.skipped, true);
+  assert.strictEqual(posts.length, 6);
 });

@@ -156,7 +156,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (!env.STATS) return;
     ctx.waitUntil(core.watchdog(env).then(
-      r => console.log(JSON.stringify({ event: 'watchdog', down: r.down, wentDown: r.wentDown, cameBack: r.cameBack, posted: !!env.DISCORD_WEBHOOK })),
+      r => r.skipped || console.log(JSON.stringify({ event: 'watchdog', down: r.down, wentDown: r.wentDown, cameBack: r.cameBack, posted: !!env.DISCORD_WEBHOOK })),
       e => console.error('watchdog:', String(e?.message || e))));
   }
 };

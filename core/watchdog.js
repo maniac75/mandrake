@@ -2,15 +2,23 @@
 // schedule ran about once a day and an outage notice could wait a day for its "back" message.
 // It remembers which addons are down in KV and posts to the Mandrake Discord (DISCORD_WEBHOOK secret)
 // once when an addon goes down and once when that addon is back, one by one.
+// The cron fires every 5 minutes (2026-12-13): with everything up it only checks once an hour; while
+// something is down it checks every 5 minutes, so the "back" notice comes soon after the service returns.
 const STATE_KEY = 'addon-watchdog';
+const FULL_EVERY = 55 * 60 * 1000;  // "once an hour" with some slack for the 5-minute ticks
 
 function names(list) { return list.map(r => r.name).join(', '); }
 
 // check(): returns { results: [{ key, name, ok }] }. wait(ms): pause between the two checks.
 // store: { get(key), put(key, value) } (KV). post(text): sends to Discord (may be null).
-async function runWatchdog({ check, wait, store, post }) {
-  let state = {};
-  try { state = JSON.parse((await store.get(STATE_KEY)) || '{}').down || {}; } catch { state = {}; }
+async function runWatchdog({ check, wait, store, post, now = Date.now() }) {
+  let state = {}, lastCheck = 0;
+  try {
+    const saved = JSON.parse((await store.get(STATE_KEY)) || '{}');
+    state = saved.down || {}; lastCheck = Date.parse(saved.checkedAt || '') || 0;
+  } catch { state = {}; }
+  // All up and checked less than an hour ago: nothing to do on this tick.
+  if (!Object.keys(state).length && now - lastCheck < FULL_EVERY) return { skipped: true, down: [], wentDown: [], cameBack: [], messages: [] };
   const first = await check();
   let failing = new Map(first.results.filter(r => !r.ok).map(r => [r.key, r]));
   // Something new failing must fail twice, a few minutes apart, before it is announced.
@@ -27,7 +35,7 @@ async function runWatchdog({ check, wait, store, post }) {
   if (cameBack.length) messages.push(`✅ **Back and responding again:** ${names(cameBack)}.`);
   const down = Object.fromEntries([...failing.values()].map(r => [r.key, r.name]));
   // The state is saved first: a failed Discord post must not repeat the notice every hour.
-  await store.put(STATE_KEY, JSON.stringify({ down, checkedAt: new Date().toISOString() }));
+  await store.put(STATE_KEY, JSON.stringify({ down, checkedAt: new Date(now).toISOString() }));
   for (const text of messages) if (post) await post(text);
   return { down: Object.keys(down), wentDown: wentDown.map(r => r.key), cameBack: cameBack.map(r => r.key), messages };
 }
