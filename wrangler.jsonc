@@ -19,6 +19,9 @@
   ],
   // Public install counter (v0.53.0), KV namespace on the Mandrake account.
   "kv_namespaces": [{ "binding": "STATS", "id": "f497157aa3eb4123bc7a74cc41785e74" }],
+  // Installs are added one at a time by a Durable Object (worker.js, core/install-counter.js), mirrored to STATS.
+  "durable_objects": { "bindings": [{ "name": "INSTALL_COUNTER", "class_name": "InstallCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["InstallCounter"] }],
   "observability": { "enabled": true },
   // Addon watchdog (worker.js «scheduled»). Ticks every 5 minutes: checks every 15 minutes when all is up,
   // every 5 minutes while something is down; only outages over 15 minutes are announced. GitHub's hourly schedule ran about once a day.

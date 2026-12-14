@@ -1,5 +1,9 @@
 // Cloudflare Worker: serves the wizard API. Files in public/ are served by Workers Static Assets.
 import core from './core.js';
+import { InstallCounter, INSTALLS_KEY } from './core/install-counter.js';
+
+// The Durable Object class must be exported by the Worker's main module.
+export { InstallCounter };
 
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -92,15 +96,19 @@ async function serveSite(request, env, url) {
 // Starts at 139 (maniac75's decision): installs made before this counter existed (when it was self-hosted
 // and at the previous address), which were not recorded exactly.
 const INSTALLS_BASE = 139;
-const INSTALLS_KEY = 'installs';
 async function readInstalls(env) {
   if (!env.STATS) return null;
   return INSTALLS_BASE + (Number(await env.STATS.get(INSTALLS_KEY)) || 0);
 }
+// Each install is added by the InstallCounter Durable Object (one at a time, nothing lost),
+// which mirrors the total to KV for readInstalls.
 async function countInstall(env) {
-  if (!env.STATS) return;
-  try { await env.STATS.put(INSTALLS_KEY, String((Number(await env.STATS.get(INSTALLS_KEY)) || 0) + 1)); }
-  catch (error) { console.error('No se pudo sumar la instalación:', String(error?.message || error)); }
+  if (!env.INSTALL_COUNTER) return;
+  try {
+    const stub = env.INSTALL_COUNTER.get(env.INSTALL_COUNTER.idFromName('installs'));
+    const res = await stub.fetch('https://counter/add', { method: 'POST' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  } catch (error) { console.error('No se pudo sumar la instalación:', String(error?.message || error)); }
 }
 
 export default {
