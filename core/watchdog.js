@@ -11,6 +11,10 @@ const STATE_KEY = 'addon-watchdog';
 const FULL_EVERY = 14 * 60 * 1000;  // "every 15 minutes" with slack for the 5-minute ticks
 const ANNOUNCE_AFTER = 14 * 60 * 1000;  // "down for 15 minutes", same slack
 
+// Addons the watchdog leaves out (2026-12-15): AnimES's free host kills it many times a day, which
+// posted ~18 notices a day; one standing "unstable" notice replaces them. Remove a key once it is stable.
+const QUIET = new Set(['animes']);
+
 const minutes = ms => Math.max(1, Math.round(ms / 60000));
 function duration(ms) {
   const m = minutes(ms);
@@ -38,16 +42,20 @@ async function runWatchdog({ check, wait, store, post, edit, now = Date.now() })
   let state = {}, lastCheck = 0;
   try {
     const saved = JSON.parse((await store.get(STATE_KEY)) || '{}');
-    state = readDown(saved); lastCheck = Date.parse(saved.checkedAt || '') || 0;
+    state = readDown(saved);
+    // A muted addon leaves the state silently: no "back" message for an outage that did not end.
+    for (const k of QUIET) delete state[k];
+    lastCheck = Date.parse(saved.checkedAt || '') || 0;
   } catch { state = {}; }
   // All up and checked less than 15 minutes ago: nothing to do on this tick.
   if (!Object.keys(state).length && now - lastCheck < FULL_EVERY) return { skipped: true, down: [], wentDown: [], cameBack: [], messages: [] };
-  const first = await check();
+  const quietCheck = async () => { const r = await check(); return { ...r, results: r.results.filter(x => !QUIET.has(x.key)) }; };
+  const first = await quietCheck();
   let failing = new Map(first.results.filter(r => !r.ok).map(r => [r.key, r]));
   // Something new failing must fail twice, a few minutes apart, before it is announced.
   if ([...failing.keys()].some(k => !state[k])) {
     await wait(180000);
-    const second = await check();
+    const second = await quietCheck();
     const again = new Set(second.results.filter(r => !r.ok).map(r => r.key));
     failing = new Map([...failing].filter(([k]) => again.has(k) || state[k]));
   }

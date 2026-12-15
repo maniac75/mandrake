@@ -476,3 +476,21 @@ test('addon health: a rate-limit answer counts as responding; other odd answers 
     assert.strictEqual(r.ok, true); assert.strictEqual(r.error, null);
   } finally { global.fetch = original; }
 });
+
+test('watchdog: a muted addon (AnimES) is never announced and leaves the saved state silently', async () => {
+  const kv = new Map(), store = { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } };
+  const posts = [], edits = [];
+  const now = Date.parse('2026-12-15T12:00:00Z');
+  // Saved before the mute: AnimES down and already announced.
+  kv.set('addon-watchdog', JSON.stringify({ down: { animes: { name: 'AnimES', since: now - 3600000, msg: '7', announced: true } },
+    checkedAt: new Date(now - 300000).toISOString() }));
+  const check = async () => ({ results: [{ key: 'animes', name: 'AnimES', ok: false }, { key: 'a', name: 'Jackettio', ok: true }] });
+  const run = at => core._runWatchdog({ check, wait: async () => {}, store, post: async t => { posts.push(t); return '1'; },
+    edit: async (id, t) => { edits.push([id, t]); }, now: at });
+  let r = await run(now);
+  assert.deepStrictEqual(r.down, []); assert.deepStrictEqual(r.cameBack, []); assert.deepStrictEqual(r.messages, []);
+  r = await run(now + 20 * 60000);
+  assert.deepStrictEqual(r.down, []); assert.deepStrictEqual(r.messages, []);
+  assert.strictEqual(posts.length, 0); assert.strictEqual(edits.length, 0);
+  assert.deepStrictEqual(JSON.parse(kv.get('addon-watchdog')).down, {});
+});

@@ -655,7 +655,7 @@ RECOMENDADO ES	RECOMMENDED FOR SPANISH
 Muy útil para castellano. El wizard lo configura en español, excluye 3D/VHS/Screener y usa tu Debrid.	Useful for Spanish-language content. The wizard sets it to Spanish, excludes 3D/VHS/Screener, and uses your Debrid.
 Versión de Comet enfocada en contenido hispano; prioriza español y puede usar Debrid o P2P según el modo elegido.	A Comet version focused on Spanish-language content; prioritizes Spanish and can use Debrid or P2P depending on the selected mode.
 SI VES ANIME	IF YOU WATCH ANIME
-AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams.	AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime, and more, with catalogs and streams.
+AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams. Inestable desde el 14 de diciembre: su servidor se cae varias veces al día.	AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime, and more, with catalogs and streams. Unstable since December 14: its server goes down several times a day.
 OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.	Useful for older content in Spanish from Spain. Automated with TorBox or AllDebrid.
 Indexadores adicionales; puede aportar resultados raros que AIOStreams no encuentre.	Extra indexers that may find uncommon results AIO misses.
