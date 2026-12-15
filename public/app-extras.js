@@ -566,8 +566,14 @@ async function retrySkipped(){
 }
 function applyServiceHealth(){
   var failing=(serviceHealth&&serviceHealth.failing)||[],unchecked=[];
+  var unstable=(serviceHealth&&Array.isArray(serviceHealth.unstable)&&serviceHealth.unstable)||[];
   Object.keys(HEALTH_INPUTS).forEach(function(key){
     var input=document.querySelector(HEALTH_INPUTS[key]);if(!input)return;
+    // Marked unstable by the watchdog: still installable, with a warning.
+    var shaky=input.closest('.check'),shakyLabel=shaky&&shaky.querySelector('label'),shakyNote=shaky&&shaky.querySelector('.unstableNote');
+    if(unstable.indexOf(key)>=0&&failing.indexOf(key)<0){
+      if(shakyLabel&&!shakyNote){shakyNote=document.createElement('div');shakyNote.className='small downNote unstableNote';shakyNote.textContent='⚠ Inestable estos días: se ha caído varias veces. Puedes instalarlo, pero puede fallar.';shakyLabel.appendChild(shakyNote);}
+    }else if(shakyNote)shakyNote.remove();
     var card=input.closest('.check'),label=card&&card.querySelector('label'),note=card&&card.querySelector('.downNote');
     if(failing.indexOf(key)>=0){
       if(input.checked){input.checked=false;unchecked.push(label&&label.querySelector('b')?label.querySelector('b').textContent:key);input.dispatchEvent(new Event('change',{bubbles:true}));}

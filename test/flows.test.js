@@ -494,3 +494,35 @@ test('watchdog: a muted addon (AnimES) is never announced and leaves the saved s
   assert.strictEqual(posts.length, 0); assert.strictEqual(edits.length, 0);
   assert.deepStrictEqual(JSON.parse(kv.get('addon-watchdog')).down, {});
 });
+
+test('watchdog: three announced outages in a day mark an addon unstable, then stable after 48 quiet hours', async () => {
+  const kv = new Map(), store = { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } };
+  const posts = [], edits = [];
+  const MIN = 60000;
+  let now = Date.parse('2026-12-15T00:00:00Z'), ok = true;
+  const check = async () => ({ results: [{ key: 'x', name: 'Peerflix', ok }, { key: 'y', name: 'Cometa', ok: true }] });
+  const tick = () => core._runWatchdog({ check, wait: async () => {}, store, now,
+    post: async t => { posts.push(t); return String(posts.length); }, edit: async (id, t) => { edits.push([id, t]); } });
+  const outage = async () => {   // down for 20 minutes (announced at 15), then back
+    ok = false; for (let m = 0; m <= 20; m += 5) { await tick(); now += 5 * MIN; }
+    ok = true; await tick(); now += 60 * MIN;
+  };
+  await outage(); await outage();
+  assert.strictEqual(posts.filter(p => p.includes('Not responding')).length, 2);
+  assert.strictEqual(edits.filter(([, t]) => t.includes('is back')).length, 2);
+  await outage();   // the third: one "unstable" notice instead of a down notice, and no "back"
+  assert.strictEqual(posts.filter(p => p.includes('Not responding')).length, 2);
+  assert.strictEqual(posts.filter(p => p.includes('Peerflix is unstable')).length, 1);
+  assert.strictEqual(edits.filter(([, t]) => t.includes('is back')).length, 2);
+  assert.deepStrictEqual(await core._unstableAddons(store), ['x']);
+  const said = posts.length + edits.length;
+  await outage(); await outage();   // further outages: silent
+  assert.strictEqual(posts.length + edits.length, said);
+  now += 46 * 60 * MIN; await tick();   // about 47 hours since the last failure: not yet
+  assert.deepStrictEqual(await core._unstableAddons(store), ['x']);
+  now += 90 * MIN; const r = await tick();
+  assert.deepStrictEqual(r.stableAgain, ['x']);
+  const unstableId = String(posts.findIndex(p => p.includes('Peerflix is unstable')) + 1);
+  assert.ok(edits.some(([id, t]) => id === unstableId && t.includes('Peerflix looks stable again')));
+  assert.deepStrictEqual(await core._unstableAddons(store), []);
+});

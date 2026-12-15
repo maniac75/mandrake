@@ -1,6 +1,6 @@
 // Wizard core, independent of the runtime (Node or Cloudflare Workers): API routes and entry point.
 // The code is split by topic across core/*.js.
-import { discordEdit, discordPost, runWatchdog } from './core/watchdog.js';
+import { discordEdit, discordPost, runWatchdog, unstableAddons } from './core/watchdog.js';
 import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus } from './core/accounts.js';
 import { applyKeptCatalogs, configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateKey, keptCatalogsFrom } from './core/services.js';
@@ -55,7 +55,11 @@ const ROUTES = {
 // Returns { status, body }, or null if the route is not an API route.
 async function handleApi(method, pathname, body, context) {
   if (method === 'GET' && pathname === '/api/health') return { status: 200, body: await handleHealth() };
-  if (method === 'GET' && pathname === '/api/addon-health') return { status: 200, body: await handleAddonHealth() };
+  if (method === 'GET' && pathname === '/api/addon-health') {
+    // Adds the addons the watchdog marked unstable (KV), which the wizard shows but still allows.
+    const unstable = context?.store ? await unstableAddons(context.store) : [];
+    return { status: 200, body: { ...(await handleAddonHealth()), unstable } };
+  }
   if (method === 'GET' && pathname === '/api/template-health') return { status: 200, body: await handleTemplateHealth() };
   if (method === 'POST' && pathname === '/api/view') { recordView(body, context); return { status: 200, body: { ok: true } }; }
   const handler = ROUTES[method + ' ' + pathname];
@@ -162,5 +166,5 @@ export default { configure, handleApi, WIZARD_VERSION, watchdog,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
   _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,
-  _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _checkAddonTarget: checkAddonTarget, _savedHomeOrder: savedHomeOrder,
+  _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _unstableAddons: unstableAddons, _checkAddonTarget: checkAddonTarget, _savedHomeOrder: savedHomeOrder,
   _applyKeptCatalogs: applyKeptCatalogs, _keptCatalogsFrom: keptCatalogsFrom };

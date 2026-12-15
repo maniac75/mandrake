@@ -154,7 +154,7 @@ export default {
     }
 
     // Only the country code (2 letters) for anonymous stats; no city or IP.
-    const result = await core.handleApi(request.method, url.pathname, body, { country: request.cf?.country });
+    const result = await core.handleApi(request.method, url.pathname, body, { country: request.cf?.country, store: env.STATS });
     if (request.method === 'POST' && url.pathname === '/api/configure' && result?.status === 200) ctx.waitUntil(countInstall(env));
     return result ? reply(result.status, result.body) : reply(404, { error: 'No encontrado' });
   },
