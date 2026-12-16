@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.55 — 13 Dec 2026
+- **0.55.12:** the wizard no longer saves an addon that came back without a valid manifest. Stremio accepted it, but its apps then showed only the default addons. This happened with StremThru Store and some Debrid keys (EasyDebrid); now that addon is skipped and nothing else changes.
 - **0.55.1:** the addon outage notices in Discord are now checked **every hour** by the site itself (before, they ran about once a day), and each addon gets its own **“back”** notice as soon as it responds again, even if another one is still down.
 - **0.55.0:** on Stremio accounts with a paid plan, the home screen now **really follows the order you pick in the wizard**. Stremio keeps its own saved home order on those accounts and it was winning over the wizard's; now the wizard saves your order there when it installs or copies to a profile, with “Top Picks for You” first and the other Watchly rows switched off. The order you had before goes into the backup and comes back with your addons if you restore it. New option under “Home catalogs”: **“Don't order the catalogs; keep the setup I already have”** rebuilds the catalogs you have today, with the same names and in the same order, and leaves your Stremio home order alone. Lists you added by hand in AIOMetadata cannot be kept, and the result tells you which ones.
 
