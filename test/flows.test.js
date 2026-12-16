@@ -560,3 +560,15 @@ test('StremThru Store answering 200 with an error body (EasyDebrid) is refused, 
     await assert.rejects(core._buildStoreAddon(preset, { service: 'easydebrid', key: 'x' }), /validate the key/);
   });
 });
+
+test('an addon answering a rate-limit stream instead of its manifest (Jackettio) uses the preset copy or is skipped', async () => {
+  const limited = { streams: [{ name: 'Rate limit', title: 'Too many requests from this address' }] };
+  await withFetch(async url => { if (url.startsWith('https://jackettio.example.com/')) return J(limited); }, async () => {
+    const preset = { transportUrl: 'https://jackettio.example.com/base/manifest.json',
+      manifest: { id: 'jackettio.elfhosted.com', name: 'Jackettio', version: '1.7.0', resources: ['stream'], types: ['movie'] } };
+    const got = await core._manifestAddon(preset, 'https://jackettio.example.com/configured/manifest.json');
+    assert.strictEqual(got.transportUrl, 'https://jackettio.example.com/configured/manifest.json');
+    assert.strictEqual(got.manifest.id, 'jackettio.elfhosted.com');
+    await assert.rejects(core._manifestAddon({ transportUrl: 'https://jackettio.example.com/x/manifest.json' }), /manifiesto válido/);
+  });
+});

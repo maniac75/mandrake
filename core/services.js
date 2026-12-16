@@ -563,7 +563,14 @@ function encodeTransportData(decoded, data) {
 
 async function manifestAddon(addon, overrideUrl) {
   const url = overrideUrl || addon.transportUrl;
-  const manifest = await fetchJson(url, {}, 25000);
+  let manifest = await fetchJson(url, {}, 25000);
+  if (!manifest?.id || typeof manifest.name !== 'string') {
+    // Some public instances rate-limit Cloudflare's shared addresses and answer HTTP 200 with a
+    // "rate limit" stream instead of the manifest (Jackettio, 2026-12-16). The user's own device is
+    // not limited, so the preset's copy of the same manifest is a safe stand-in; without one, skip it.
+    if (addon?.manifest?.id && typeof addon.manifest.name === 'string') manifest = deepClone(addon.manifest);
+    else throw new Error('El complemento no devolvió un manifiesto válido');
+  }
   return {
     transportUrl: url,
     transportName: 'http',

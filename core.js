@@ -3,7 +3,7 @@
 import { discordEdit, discordPost, runWatchdog, unstableAddons } from './core/watchdog.js';
 import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus, setAddonCollection } from './core/accounts.js';
-import { applyKeptCatalogs, buildStoreAddon, configureAioMetadata, customAddonFromUrl, debridExpiry, handleValidateKey, keptCatalogsFrom } from './core/services.js';
+import { applyKeptCatalogs, buildStoreAddon, configureAioMetadata, manifestAddon, customAddonFromUrl, debridExpiry, handleValidateKey, keptCatalogsFrom } from './core/services.js';
 import { addonPlan, buildStandaloneAddons, normalizeOptions } from './core/plan.js';
 import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
@@ -181,4 +181,4 @@ export default { configure, handleApi, WIZARD_VERSION, watchdog,
   _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,
   _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _unstableAddons: unstableAddons, _checkAddonTarget: checkAddonTarget, _savedHomeOrder: savedHomeOrder,
   _applyKeptCatalogs: applyKeptCatalogs, _keptCatalogsFrom: keptCatalogsFrom,
-  _setAddonCollection: setAddonCollection, _buildStoreAddon: buildStoreAddon };
+  _setAddonCollection: setAddonCollection, _buildStoreAddon: buildStoreAddon, _manifestAddon: manifestAddon };
