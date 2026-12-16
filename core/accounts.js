@@ -536,6 +536,10 @@ async function handleNuvioCollectionsCatalog(body) {
   })) };
 }
 
+function hostOf(url) {
+  try { return new URL(url).host; } catch { return 'sin dirección'; }
+}
+
 async function setAddonCollection(auth, addons) {
   const authKey = auth.authKey;
   if (auth.platform === 'nuvio') {
@@ -549,6 +553,18 @@ async function setAddonCollection(auth, addons) {
     });
     if (data?.success === false) throw Object.assign(new Error('Nuvio rechazó los complementos'), { service: 'nuvio', reason: 'nuvio_set_rejected' });
     return data;
+  }
+  // Stremio's apps refuse the whole collection when one manifest lacks a required field
+  // ("result.addons[N].manifest: missing field `id`"), showing only the default addons. The API
+  // accepts it anyway, so check here and never write a collection that would break the account.
+  const broken = addons.findIndex(a => !a?.transportUrl || typeof a?.manifest?.id !== 'string' || !a.manifest.id ||
+    typeof a.manifest.name !== 'string');
+  if (broken >= 0) {
+    const error = new Error('Un complemento no entregó un manifiesto válido (' + (addons[broken]?.manifest?.name || hostOf(addons[broken]?.transportUrl)) +
+      '). No se cambió nada en Stremio; quítalo o inténtalo más tarde.');
+    error.service = 'stremio';
+    error.reason = 'invalid_manifest';
+    throw error;
   }
   const data = await stremioPost('addonCollectionSet', {
     type: 'AddonCollectionSet',

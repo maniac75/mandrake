@@ -529,3 +529,28 @@ test('watchdog: three announced outages in a day mark an addon unstable, then st
   assert.ok(edits.some(([id, t]) => id === unstableId && t.includes('Peerflix looks stable again')));
   assert.deepStrictEqual(await core._unstableAddons(store), []);
 });
+
+test('a collection with an addon missing its manifest id is never written to Stremio', async () => {
+  let wrote = false;
+  await withFetch(async url => {
+    if (url.includes('addonCollectionSet')) { wrote = true; return J({ result: { success: true } }); }
+  }, async () => {
+    const good = mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json');
+    const bad = { transportUrl: 'https://store.example.com/abc/manifest.json', transportName: 'http',
+      manifest: { error: { message: 'Couldn\'t connect' } } };
+    await assert.rejects(core._setAddonCollection({ platform: 'stremio', authKey: 'K' }, [good, bad]), /manifiesto válido/);
+    assert.equal(wrote, false);
+    await core._setAddonCollection({ platform: 'stremio', authKey: 'K' }, [good]);
+    assert.equal(wrote, true);
+  });
+});
+
+test('StremThru Store answering 200 with an error body (EasyDebrid) is refused, not installed', async () => {
+  const data = Buffer.from(JSON.stringify({ store_name: '', store_token: '' })).toString('base64');
+  const preset = { extras: { stremthrustore: { transportUrl: 'https://stremthru.example.com/stremio/store/' + data + '/manifest.json' } } };
+  await withFetch(async url => {
+    if (url.startsWith('https://stremthru.example.com/')) return J({ error: { type: 'upstream_error', message: 'Couldn\'t validate the key' } });
+  }, async () => {
+    await assert.rejects(core._buildStoreAddon(preset, { service: 'easydebrid', key: 'x' }), /validate the key/);
+  });
+});

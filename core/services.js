@@ -552,6 +552,8 @@ async function buildStoreAddon(preset, entry) {
   const token = Buffer.from(JSON.stringify(decoded.data)).toString('base64');
   const url = decoded.base + token + decoded.suffix;
   const manifest = await fetchJson(url, {}, 20000);
+  // StremThru answers some rejected keys (EasyDebrid) with HTTP 200 and an error body instead of a manifest.
+  if (!manifest?.id) throw new Error(manifest?.error?.message || 'StremThru Store no devolvió un manifiesto');
   return { transportUrl: url, transportName: 'http', manifest };
 }
 
