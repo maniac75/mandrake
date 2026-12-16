@@ -536,6 +536,8 @@ async function handleNuvioCollectionsCatalog(body) {
   })) };
 }
 
+const KNOWN_ADDON_HOSTS = /(^|\.)(elfhosted\.com|strem\.io|stremio\.com|13377001\.xyz|midnightignite\.me|nepiraw\.com|dexter21767\.com|strem\.fun|stremthru\.[a-z]+|torrentsdb\.com|subsource\.net|subdl\.com|opensubtitles\.org)$/i;
+
 function hostOf(url) {
   try { return new URL(url).host; } catch { return 'sin dirección'; }
 }
@@ -564,6 +566,14 @@ async function setAddonCollection(auth, addons) {
       '). No se cambió nada en Stremio; quítalo o inténtalo más tarde.');
     error.service = 'stremio';
     error.reason = 'invalid_manifest';
+    // Anonymous detail for the logs: position, which top-level fields the manifest had (names only) and
+    // the host only when it is a known public addon service (never paths, which carry keys).
+    const bad = addons[broken] || {};
+    const host = hostOf(bad.transportUrl);
+    error.logDetail = { index: broken, total: addons.length,
+      fields: Object.keys(bad.manifest && typeof bad.manifest === 'object' ? bad.manifest : {}).filter(k => /^[A-Za-z_]{1,24}$/.test(k)).slice(0, 12),
+      host: KNOWN_ADDON_HOSTS.test(host) ? host : 'other' };
+    error.badUrl = bad.transportUrl || '';
     throw error;
   }
   const data = await stremioPost('addonCollectionSet', {

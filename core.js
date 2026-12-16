@@ -138,13 +138,26 @@ function recordView(body, context) {
   } catch {}
 }
 
+// Only the fixed-shape detail some errors carry (numbers, field names, a known public host).
+function logDetail(error) {
+  const d = error?.logDetail;
+  if (!d || typeof d !== 'object') return {};
+  const out = {};
+  if (Number.isInteger(d.index)) out.index = d.index;
+  if (Number.isInteger(d.total)) out.total = d.total;
+  if (typeof d.kept === 'boolean') out.kept = d.kept;
+  if (Array.isArray(d.fields)) out.fields = d.fields.filter(k => /^[A-Za-z_]{1,24}$/.test(String(k))).slice(0, 12);
+  if (typeof d.host === 'string' && /^[a-z0-9.-]{1,80}$/i.test(d.host)) out.host = d.host;
+  return { detail: out };
+}
+
 function recordStep(pathname, body, ok, started, error, context) {
   try {
     const platform = body?.platform || body?.target?.platform || null;
     const country = /^[A-Z]{2}$/.test(String(context?.country || '')) ? context.country : null;
     console.log(JSON.stringify({ event: 'step', step: String(pathname).replace(/^\/api\//, ''),
       platform: platform === 'nuvio' || platform === 'stremio' ? platform : null, country,
-      ok, ms: Date.now() - started, ...(ok ? {} : { error: errorType(error), reason: errorReason(error) }) }));
+      ok, ms: Date.now() - started, ...(ok ? {} : { error: errorType(error), reason: errorReason(error), ...logDetail(error) }) }));
   } catch {}
 }
 

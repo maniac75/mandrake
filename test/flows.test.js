@@ -538,7 +538,13 @@ test('a collection with an addon missing its manifest id is never written to Str
     const good = mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json');
     const bad = { transportUrl: 'https://store.example.com/abc/manifest.json', transportName: 'http',
       manifest: { error: { message: 'Couldn\'t connect' } } };
-    await assert.rejects(core._setAddonCollection({ platform: 'stremio', authKey: 'K' }, [good, bad]), /manifiesto válido/);
+    await assert.rejects(core._setAddonCollection({ platform: 'stremio', authKey: 'K' }, [good, bad]), error => {
+      assert.match(error.message, /manifiesto válido/);
+      assert.strictEqual(error.reason, 'invalid_manifest');
+      // Logged detail: position and field names only; an unknown host is never logged.
+      assert.deepStrictEqual(error.logDetail, { index: 1, total: 2, fields: ['error'], host: 'other' });
+      return true;
+    });
     assert.equal(wrote, false);
     await core._setAddonCollection({ platform: 'stremio', authKey: 'K' }, [good]);
     assert.equal(wrote, true);

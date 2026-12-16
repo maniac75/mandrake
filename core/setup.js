@@ -438,7 +438,14 @@ async function handleConfigure(body) {
     }
     const restoration = restoreFailed ? ' No se pudo confirmar la restauración automática; comprueba el perfil antes de reintentar.' : '';
     const aioNotice = aioRollbackFailed ? ' La limpieza del AIOStreams nuevo tampoco se confirmó.' : '';
-    throw new Error('No se pudo ' + stage + ' en ' + (auth.platform === 'nuvio' ? 'Nuvio' : 'Stremio') + ': ' + error.message + '.' + restoration + aioNotice);
+    const wrapped = new Error('No se pudo ' + stage + ' en ' + (auth.platform === 'nuvio' ? 'Nuvio' : 'Stremio') + ': ' + error.message + '.' + restoration + aioNotice);
+    // Keep the short failure code of the original error for the anonymous logs.
+    for (const key of ['service', 'reason', 'httpStatus', 'upstreamCode', 'logDetail']) if (error?.[key] !== undefined) wrapped[key] = error[key];
+    if (error?.reason === 'invalid_manifest' && wrapped.logDetail) {
+      // Was it one of the addons the user already had (kept as is), or one the wizard built?
+      wrapped.logDetail.kept = !!error.badUrl && current.some(a => a?.transportUrl === error.badUrl);
+    }
+    throw wrapped;
   }
 }
 
