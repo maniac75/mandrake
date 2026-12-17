@@ -44,6 +44,7 @@ h2{font-size:clamp(44px,7vw,88px);line-height:.9;letter-spacing:-.02em;margin-bo
 .phones img{width:44%;max-width:250px;border:3px solid var(--ink);border-radius:30px;box-shadow:10px 10px 0 var(--ink);transform:rotate(-3deg)}
 .phones img+img{box-shadow:10px 10px 0 var(--red);transform:rotate(2.5deg);margin-top:44px}
 .appHead{display:flex;align-items:center;gap:18px;margin-bottom:18px}.appHead h2{margin:0}
+.tvicon{display:flex;justify-content:center}.tvicon img{width:72%;max-width:260px;border:3px solid var(--ink);border-radius:44px;box-shadow:14px 14px 0 var(--red);transform:rotate(-2deg)}
 .appHead img{width:76px;height:76px;border-radius:18px;border:3px solid var(--ink);flex:none}
 .facts+.note{margin:-12px 0 30px;font-size:15px;color:var(--muted)}
 #principios .kicker{margin-bottom:36px}
