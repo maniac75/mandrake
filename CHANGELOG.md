@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.55 — 13 Dec 2026
+- **0.55.15** (17 Dec): from 15 to 31 December the home page shows a **Christmas card** with one button that adds Stremio's own **“Christmas Movies”** row to your Stremio or Nuvio account. It saves a backup first, adds only that addon at the end of your list and changes nothing else.
 - **0.55.14:** Jackettio no longer breaks the whole setup. Its public server sometimes answers the wizard with a "rate limit" message instead of its manifest; the wizard saved that message and Stremio then showed only the default addons. Now it uses a saved copy of Jackettio's manifest, or skips the addon. Thanks to the Discord user who helped find it.
 - **0.55.12:** the wizard no longer saves an addon that came back without a valid manifest. Stremio accepted it, but its apps then showed only the default addons. This happened with StremThru Store and some Debrid keys (EasyDebrid); now that addon is skipped and nothing else changes.
 - **0.55.1:** the addon outage notices in Discord are now checked **every hour** by the site itself (before, they ran about once a day), and each addon gets its own **“back”** notice as soon as it responds again, even if another one is still down.
