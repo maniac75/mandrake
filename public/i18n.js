@@ -5,7 +5,7 @@
 1 es propio de Stremio y no se revisa.	1 belongs to Stremio itself and is not checked.
 Este navegador no permite guardar la cuenta de forma cifrada.	This browser does not allow saving the account encrypted.
 Falta la AuthKey	The AuthKey is missing
-¡Llegó la Navidad a Stremio!	Christmas is here on Stremio!
+¡Llegó la Navidad a Mandrake!	Christmas is here on Mandrake!
 Solo hasta el 31 de diciembre: agrega la fila «Christmas Movies» con películas navideñas. Un botón, y el resto de tu configuración queda igual.	Only until December 31: add the “Christmas Movies” row with holiday films. One button, and the rest of your setup stays the same.
 🎁 Agregar películas navideñas	🎁 Add Christmas movies
 Agregando…	Adding…
