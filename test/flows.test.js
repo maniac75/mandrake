@@ -590,3 +590,31 @@ test('temporada: «Christmas Movies» se agrega al final sin tocar lo demás, y 
     assert.strictEqual(s.colls.K.length, before.length + 1);
   });
 });
+
+test('temporada: en Nuvio también agrega «Christmas Movies» al final y conserva lo demás', async () => {
+  const xmasUrl = 'https://cinemeta-catalogs.strem.io/christmaspopular/manifest.json';
+  const jwt = 'h.' + Buffer.from(JSON.stringify({ sub: 'n1', email: 'a@b.c', exp: 9e9 })).toString('base64url') + '.s';
+  let rows = [{ url: 'https://aio.example.com/stremio/U/E/manifest.json', name: 'AIOStreams', enabled: true, sort_order: 0 },
+    { url: 'https://meta.example.com/manifest.json', name: 'Meta', enabled: false, sort_order: 1 }];
+  let pushes = 0;
+  const handler = (u, body) => {
+    if (u.includes('/auth/v1/token')) return J({ access_token: jwt, refresh_token: 'r', expires_at: 9e9 });
+    if (u.includes('/rpc/sync_pull_profiles')) return J([{ profile_index: 1, name: 'Principal' }]);
+    if (u.includes('/rpc/sync_pull_collections')) return J([]);
+    if (u.includes('/rest/v1/addons')) return J(rows);
+    if (u.includes('/rpc/sync_push_addons')) { pushes++; rows = body.p_addons; return J({ success: true }); }
+    if (u === xmasUrl) return J({ id: 'org.stremio.cinemeta-catalogs-christmaspopular', name: 'Christmas Movies', resources: ['catalog'], catalogs: [{ type: 'movie', id: 'christmaspopular' }] });
+    if (u.startsWith('https://aio.example.com')) return J({ id: 'aio', name: 'AIOStreams', resources: ['stream'] });
+    if (u.startsWith('https://meta.example.com')) return J({ id: 'meta', name: 'Meta', catalogs: [] });
+    return null;
+  };
+  await withFetch(handler, async () => {
+    const r = await api('/api/add-seasonal', { platform: 'nuvio', email: 'a@b.c', password: 'x', profileId: 1, addon: 'christmas' });
+    assert.strictEqual(r.added, 'Christmas Movies', JSON.stringify(r));
+    assert.deepStrictEqual(rows.map(x => x.url), ['https://aio.example.com/stremio/U/E/manifest.json', 'https://meta.example.com/manifest.json', xmasUrl]);
+    assert.deepStrictEqual(rows.map(x => x.enabled), [true, false, true]);
+    const again = await api('/api/add-seasonal', { platform: 'nuvio', email: 'a@b.c', password: 'x', profileId: 1, addon: 'christmas' });
+    assert.strictEqual(again.already, true);
+    assert.strictEqual(pushes, 1);
+  });
+});

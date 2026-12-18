@@ -584,7 +584,8 @@ async function handleAddSeasonal(body) {
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
   const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
   await setAddonCollection(auth, [...current, { transportUrl: seasonal.url, transportName: '', manifest, flags: {} }]);
-  const after = await getAddonCollection(auth);
+  // Nuvio: check the stored rows only; reading every manifest again could pass Cloudflare's subrequest limit.
+  const after = await getAddonCollection(auth, { manifests: auth.platform !== 'nuvio' });
   if (!after.some(a => a?.manifest?.id === seasonal.id || nuvioUrlKey(a) === key)) {
     throw new Error('No se pudo agregar el complemento navideño; tu respaldo quedó guardado.');
   }

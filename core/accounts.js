@@ -295,7 +295,7 @@ async function accountBackups(auth, tokens) {
   return out.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
-async function getAddonCollection(auth) {
+async function getAddonCollection(auth, options = {}) {
   const authKey = auth.authKey;
   if (auth.platform === 'nuvio') {
     const rows = await nuvioRequest('/rest/v1/addons?select=*&profile_id=eq.' + auth.profileId + '&order=sort_order', {
@@ -308,7 +308,8 @@ async function getAddonCollection(auth) {
     return Promise.all(rows.map(async (row, index) => {
       const url = String(row.transportUrl || row.url || '');
       let manifest, manifestFailed = false, manifestSkipped = false;
-      if (index < MAX_MANIFESTS) {
+      // options.manifests === false: only the stored rows (a cheap check after a change).
+      if (index < MAX_MANIFESTS && options.manifests !== false) {
         try { manifest = await fetchJson(url, {}, 9000); }
         catch { manifestFailed = true; }
       } else manifestSkipped = true;
