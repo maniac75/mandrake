@@ -572,3 +572,21 @@ test('an addon answering a rate-limit stream instead of its manifest (Jackettio)
     await assert.rejects(core._manifestAddon({ transportUrl: 'https://jackettio.example.com/x/manifest.json' }), /manifiesto válido/);
   });
 });
+
+test('temporada: «Christmas Movies» se agrega al final sin tocar lo demás, y no se repite', async () => {
+  const s = stremioWithProfiles();
+  const xmasUrl = 'https://cinemeta-catalogs.strem.io/christmaspopular/manifest.json';
+  const handler = (u, body) => u === xmasUrl
+    ? J({ id: 'org.stremio.cinemeta-catalogs-christmaspopular', name: 'Christmas Movies', resources: ['catalog'], catalogs: [{ type: 'movie', id: 'christmaspopular' }] })
+    : s.handler(u, body);
+  await withFetch(handler, async () => {
+    const before = s.colls.K.map(a => a.transportUrl);
+    const r = await api('/api/add-seasonal', { authKey: 'K', addon: 'christmas' });
+    assert.strictEqual(r.added, 'Christmas Movies');
+    assert.ok(r.backupId);
+    assert.deepStrictEqual(s.colls.K.map(a => a.transportUrl), [...before, xmasUrl]);
+    const again = await api('/api/add-seasonal', { authKey: 'K', addon: 'christmas' });
+    assert.strictEqual(again.already, true);
+    assert.strictEqual(s.colls.K.length, before.length + 1);
+  });
+});

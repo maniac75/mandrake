@@ -249,3 +249,27 @@ body.noStreamsMode #resultFormatFold,body.noStreamsMode #maxSizeField,body.noStr
 .credentialActions.linkrow{display:flex!important;gap:6px 16px;grid-template-columns:none}
 .credentialActions.linkrow button{width:auto!important;flex:0 0 auto}
 .setupTest .small{margin:0}
+
+/* Seasonal Christmas card (shown 15-31 December by app-extras.js) */
+.xmasCard{position:relative;overflow:hidden;margin:0 0 18px;padding:22px 20px 18px;border-radius:18px;color:#fff8ec;
+  background:radial-gradient(circle at 85% 15%,rgba(255,215,120,.22),transparent 45%),linear-gradient(135deg,#0f4d2e,#0b3a24 55%,#7a1420);
+  border:2px solid #d9b45a;box-shadow:0 8px 24px rgba(11,58,36,.25)}
+.xmasLights{display:flex;justify-content:space-between;position:absolute;left:10px;right:10px;top:4px;height:16px;
+  border-top:2px solid rgba(255,248,236,.35);border-radius:50%}
+.xmasLights i{width:9px;height:13px;margin-top:2px;border-radius:50% 50% 45% 45%;background:#ffd166;box-shadow:0 0 8px #ffd166;animation:xmasBlink 1.6s infinite}
+.xmasLights i:nth-child(3n+2){background:#ff5a5f;box-shadow:0 0 8px #ff5a5f;animation-delay:.5s}
+.xmasLights i:nth-child(3n){background:#7bdcff;box-shadow:0 0 8px #7bdcff;animation-delay:1s}
+@keyframes xmasBlink{50%{opacity:.35}}
+.xmasBody{display:flex;gap:16px;align-items:center;margin-top:8px}
+.xmasTree{font-size:72px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,209,102,.55))}
+#xmasCard .xmasText h2{margin:0 0 8px!important;font-size:clamp(24px,3.4vw,34px)!important;line-height:1!important;color:#ffe7a3!important;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#xmasCard .xmasText p{margin:0 0 12px;color:#fff8ec}
+#xmasCard .xmasBtn{appearance:none;text-transform:none;letter-spacing:0;border:2px solid #ffe7a3;background:#c8102e;color:#fff;font:inherit;font-weight:800;padding:11px 18px;border-radius:999px!important;cursor:pointer;
+  box-shadow:0 4px 0 #7a0a1b}
+#xmasCard .xmasBtn:hover{background:#e0183a}#xmasCard .xmasBtn:focus-visible{outline:3px solid #ffe7a3;outline-offset:3px}
+#xmasCard .xmasBtn:disabled{opacity:.7;cursor:default}
+#xmasCard .xmasStatus{margin-top:9px;color:#fff8ec!important;font-weight:600;min-height:1em}
+.xmasStatus a{color:#ffe7a3}
+.xmasSnow{position:absolute;right:14px;bottom:6px;font-size:15px;letter-spacing:6px;color:rgba(255,255,255,.45)}
+@media (max-width:560px){.xmasBody{align-items:flex-start}.xmasTree{font-size:40px}.xmasSnow{display:none}}
+@media (prefers-reduced-motion:reduce){.xmasLights i{animation:none}}

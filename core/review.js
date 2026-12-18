@@ -562,6 +562,37 @@ async function handleRemoveAddons(body) {
     backupId, backupLabel: backupLabel(backup) };
 }
 
+// Seasonal one-tap addon: Stremio's own «Christmas Movies» row. Adds only that addon at the end
+// of the list (so a saved home order keeps pointing at the same rows) and touches nothing else.
+const SEASONAL_ADDONS = {
+  christmas: { id: 'org.stremio.cinemeta-catalogs-christmaspopular', url: 'https://cinemeta-catalogs.strem.io/christmaspopular/manifest.json' }
+};
+
+async function handleAddSeasonal(body) {
+  const seasonal = SEASONAL_ADDONS[String(body.addon || 'christmas')];
+  if (!seasonal) throw new Error('Complemento de temporada desconocido');
+  const auth = await resolveStremioAuth(body);
+  const current = await getAddonCollection(auth);
+  const key = nuvioUrlKey({ transportUrl: seasonal.url });
+  if (current.some(a => a?.manifest?.id === seasonal.id || nuvioUrlKey(a) === key)) {
+    return { ok: true, already: true, total: current.length };
+  }
+  const manifest = await fetchJson(seasonal.url, {}, 10000);
+  if (manifest?.id !== seasonal.id || typeof manifest.name !== 'string' || !Array.isArray(manifest.catalogs)) {
+    throw new Error('Stremio no entregó el complemento navideño. Inténtalo más tarde.');
+  }
+  const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
+  const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
+  await setAddonCollection(auth, [...current, { transportUrl: seasonal.url, transportName: '', manifest, flags: {} }]);
+  const after = await getAddonCollection(auth);
+  if (!after.some(a => a?.manifest?.id === seasonal.id || nuvioUrlKey(a) === key)) {
+    throw new Error('No se pudo agregar el complemento navideño; tu respaldo quedó guardado.');
+  }
+  const backup = await readBackup(backupId);
+  console.log(JSON.stringify({ event: 'add_seasonal_result', platform: auth.platform || 'stremio', ok: true, addon: 'christmas' }));
+  return { ok: true, added: manifest.name, total: after.length, backupId, backupLabel: backupLabel(backup) };
+}
+
 // ---- Addon watchdog: checks that every service the wizard installs responds ----
 let ADDON_HEALTH_CACHE = null;
 
@@ -634,7 +665,7 @@ async function handleAddonHealth() {
 
 export {
   aioKeysFromConfig, checkAddonTarget, findDuplicateAddons, computeAddonHealth, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
-  handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
+  handleAddSeasonal, handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, isAioMetadataAddon, manifestUpdate,
   summarizeTestStreams, summarizeTestSubtitles
 };

@@ -5,6 +5,13 @@
 1 es propio de Stremio y no se revisa.	1 belongs to Stremio itself and is not checked.
 Este navegador no permite guardar la cuenta de forma cifrada.	This browser does not allow saving the account encrypted.
 Falta la AuthKey	The AuthKey is missing
+¡Llegó la Navidad a Stremio!	Christmas is here on Stremio!
+Solo hasta el 31 de diciembre: agrega la fila «Christmas Movies» con películas navideñas. Un botón, y el resto de tu configuración queda igual.	Only until December 31: add the “Christmas Movies” row with holiday films. One button, and the rest of your setup stays the same.
+🎁 Agregar películas navideñas	🎁 Add Christmas movies
+Agregando…	Adding…
+Primero conecta tu cuenta aquí abajo y vuelve a tocar el botón.	First connect your account below, then tap the button again.
+Ya tenías «Christmas Movies». No se cambió nada.	You already had “Christmas Movies”. Nothing was changed.
+¡Listo! «Christmas Movies» quedó al final de tus complementos. Cierra y abre la app para verla. Respaldo previo guardado.	Done! “Christmas Movies” was added at the end of your addons. Close and reopen the app to see it. A backup was saved first.
 Conecta el perfil de Nuvio seleccionado para crear su respaldo.	Connect the selected Nuvio profile to create its backup.
 Stremio no entregó un enlace. Prueba con correo y contraseña.	Stremio did not return a link. Try with email and password.
 También se restauraron las colecciones de inicio de Nuvio.	The Nuvio home collections were restored too.
