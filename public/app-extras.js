@@ -167,7 +167,7 @@ function applyPreset(name){
   setChecked('stores',name!=='minimal'&&name!=='http'&&name!=='nostreams');
   document.querySelectorAll('.standaloneAddon').forEach(function(x){
     if(x.disabled)return;
-    x.checked=name==='full'&&(x.value==='jackettio'||x.value==='torrentsdb');
+    x.checked=name==='full'&&x.value==='torrentsdb';
   });
   document.querySelectorAll('.catalogGroup').forEach(function(x){x.checked=x.value==='tracker'||groups.indexOf(x.value)>=0;});
   markPreset(name);

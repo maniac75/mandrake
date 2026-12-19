@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.55 — 13 Dec 2026
+- **0.55.17** (19 Dec): new **Castellanobrid** option under Spanish addons (Spanish from Spain only, by the author of Latinobrid; needs TorBox, Premiumize or Offcloud). **Jackettio** is no longer offered: ElfHosted switches off its public instance on 1 Jan 2027. If you already have it, the plan offers to remove it and "Review my setup" marks it as retired.
 - **0.55.16** (18 Dec): when Stremio or Nuvio answers with an error page instead of data (an outage or a block on their side), the wizard now says so plainly and asks you to wait a few minutes, instead of a technical message. The anonymous counters also keep the status code of that answer, to tell an outage from a block.
 - **0.55.15** (17 Dec): from 15 to 31 December the home page shows a **Christmas card** with one button that adds Stremio's own **“Christmas Movies”** row to your Stremio or Nuvio account. It saves a backup first, adds only that addon at the end of your list and changes nothing else.
 - **0.55.14:** Jackettio no longer breaks the whole setup. Its public server sometimes answers the wizard with a "rate limit" message instead of its manifest; the wizard saved that message and Stremio then showed only the default addons. Now it uses a saved copy of Jackettio's manifest, or skips the addon. Thanks to the Discord user who helped find it.

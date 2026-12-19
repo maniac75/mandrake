@@ -29,31 +29,7 @@ async function buildStandaloneAddons(preset, options) {
       return null;
     }
   };
-  // Jackettio only knows the classic Debrid services.
   const classic = options.debrids.filter(d => CLASSIC_DEBRIDS.has(d.service));
-  const primary = classic[0];
-
-  if (selected.has('jackettio')) {
-    try {
-      if (!primary) throw new Error('Jackettio standalone requiere al menos un Debrid');
-      const base = presetAddon(preset, 'jackettio', options.language);
-      const decoded = decodeTransportData(base.transportUrl);
-      const data = {
-        ...decoded.data,
-        debridEntries: [primary],
-        debridApiKey: primary.key,
-        debridId: primary.service,
-        hideUncached: options.cachedOnly,
-        qualities: options.no4k
-          ? (decoded.data.qualities || []).filter(q => Number(q) !== 2160)
-          : (decoded.data.qualities || [])
-      };
-      out.push(await optional(base, encodeTransportData(decoded, data)));
-    } catch (error) {
-      skipped.push('jackettio' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'jackettio', error);
-    }
-  }
 
   if (selected.has('torrentsdb')) {
     try {
@@ -111,20 +87,22 @@ async function buildStandaloneAddons(preset, options) {
     }
   }
 
-  if (selected.has('latinobrid')) {
+  // Latinobrid and Castellanobrid (stremx, same author and config): Latin American Spanish or
+  // Spanish from Spain, with TorBox, Premiumize or Offcloud.
+  for (const [key, name] of [['latinobrid', 'Latinobrid'], ['castellanobrid', 'Castellanobrid']]) {
+    if (!selected.has(key)) continue;
     try {
-      // Latinobrid (stremx): Latin American Spanish with TorBox, Premiumize or Offcloud.
       const lbDebrid = options.debrids.find(d => ['torbox', 'premiumize', 'offcloud'].includes(d.service));
       if (lbDebrid) {
         const config = { service: lbDebrid.service, apiKey: lbDebrid.key, uncached: !options.cachedOnly, extraCatalogs: false };
-        const url = 'https://latinobrid.stremx.net/' + Buffer.from(JSON.stringify(config)).toString('base64') + '/manifest.json';
+        const url = 'https://' + key + '.stremx.net/' + Buffer.from(JSON.stringify(config)).toString('base64') + '/manifest.json';
         out.push(await optional({ transportUrl: url }, url));
       } else {
-        skipped.push('Latinobrid (requiere TorBox o Premiumize)');
+        skipped.push(name + ' (requiere TorBox, Premiumize u Offcloud)');
       }
     } catch (error) {
-      skipped.push('latinobrid' + ': ' + String(error?.message || error).slice(0, 120));
-      logError('Complemento omitido:', 'latinobrid', error);
+      skipped.push(key + ': ' + String(error?.message || error).slice(0, 120));
+      logError('Complemento omitido:', key, error);
     }
   }
 
@@ -230,6 +208,10 @@ function addonPlan(addon, options) {
   // Addons with their own rule below (trailers, subtitles, WatchHub) still follow the form.
   const keepStream = options.noStreams && providesStreams(addon)
     ? { action: 'ask', keep: true, reason: 'Modo sin fuentes: el wizard no toca tus complementos de video. Tú decides si conservarlo.' } : null;
+  // ElfHosted switches off its public Jackettio on 1 Jan 2027: the wizard no longer offers it.
+  if (id === 'jackettio.elfhosted.com') {
+    return keepStream || { action: 'remove', reason: 'ElfHosted lo apaga el 1 de enero de 2027 y deja de dar resultados.' };
+  }
   if (low.startsWith('aiostreams') || url.includes('aiostreams')) {
     if (keepStream) return keepStream;
     return { action: 'replace', reason: options.aioInstallMode === 'new'
@@ -285,13 +267,13 @@ function addonPlan(addon, options) {
   }
 
   const optionalMatchers = [
-    ['jackettio', id === 'jackettio.elfhosted.com', 'Jackettio'],
     ['torrentsdb', id === 'com.torrentsdb.addon', 'TorrentsDB'],
     ['peerflix', id === 'com.keopps.peerflix', 'Peerflix'],
     ['cometa', id === 'stremio.cometa.fast' || low.startsWith('cometa'), 'Cometa'],
     ['animes', id === 'com.animeflv.stremio.addon' || low === 'animes', 'AnimES'],
     ['linkanol', id === 'org.spanish.links' || low.includes('linkañol') || low.includes('linkanol'), 'Linkañol'],
-    ['latinobrid', id === 'community.latinobrid', 'Latinobrid']
+    ['latinobrid', id === 'community.latinobrid', 'Latinobrid'],
+    ['castellanobrid', id === 'community.castellanobrid', 'Castellanobrid']
   ];
   const selectedOptional = optionalMatchers.find(
     ([key, match]) => match && (options.standaloneAddons || []).includes(key)

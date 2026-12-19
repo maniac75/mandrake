@@ -1457,7 +1457,7 @@ restoreDraft();
 var lastConfigureOptions=null,serviceHealth=null;
 // Optional services health: if one doesn't respond, warn beforehand and don't allow choosing it, instead of failing on apply.
 var HEALTH_INPUTS={subsync:'#subSync',submaker:'#subMaker',watchly:'#watchly'};
-['peerflix','cometa','animes','latinobrid','linkanol','jackettio','torrentsdb'].forEach(function(k){HEALTH_INPUTS[k]='.standaloneAddon[value="'+k+'"]';});
+['peerflix','cometa','animes','latinobrid','linkanol','castellanobrid','torrentsdb'].forEach(function(k){HEALTH_INPUTS[k]='.standaloneAddon[value="'+k+'"]';});
 // Automatic test at the end: the server asks the AIOStreams and a subtitle addon on the account for a
 // well-known film and returns only how many results there were. Changes nothing.
 var setupTestRun=0;

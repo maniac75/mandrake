@@ -36,7 +36,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '0.55.16';
+const WIZARD_VERSION = '0.55.17';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -159,7 +159,9 @@ const RETIRED_ADDONS = [
   { match: id => id === 'com.stremio.thepiratebay.plus', name: 'ThePirateBay+', reason: 'retired' },
   { match: (id, host) => id === 'com.stremify' || host === 'stremify.hayd.uk', name: 'Stremify', reason: 'retired' },
   { match: (id, host) => host === 'enspanish.vercel.app', name: 'PeLis', reason: 'retired' },
-  { match: id => id === 'community.argentinatv', name: 'Argentina TV', reason: 'retired' }
+  { match: id => id === 'community.argentinatv', name: 'Argentina TV', reason: 'retired' },
+  // ElfHosted switches off its public Jackettio instance on 1 Jan 2027.
+  { match: (id, host) => id === 'jackettio.elfhosted.com' || host === 'jackettio.elfhosted.com', name: 'Jackettio', reason: 'retired' }
 ];
 
 const AIO_PREF_KEYS = ['language', 'audioLanguages', 'subtitleLanguages', 'startPreset', 'resultFormat', 'anime', 'no4k', 'cachedOnly', 'maxSizeGb'];
@@ -204,6 +206,7 @@ const ADDON_HEALTH_STATIC = [
   { key: 'peerflix', name: 'Peerflix', url: 'https://addon.peerflix.mov/manifest.json' },
   { key: 'cometa', name: 'Cometa', url: 'https://cometa.stremx.net/manifest.json' },
   { key: 'latinobrid', name: 'Latinobrid', url: 'https://latinobrid.stremx.net/manifest.json' },
+  { key: 'castellanobrid', name: 'Castellanobrid', url: 'https://castellanobrid.stremx.net/manifest.json' },
   // AnimES's host sleeps when idle and can take 10+ seconds to answer the first request.
   { key: 'animes', name: 'AnimES', url: 'https://pigamer37.alwaysdata.net/onAirCatalogs=animeav1/manifest.json', timeout: 25000 },
   { key: 'linkanol', name: 'Linkañol', url: 'https://8bcec99c5d97-spanish-links-addon.baby-beamup.club/manifest.json' }
@@ -211,7 +214,7 @@ const ADDON_HEALTH_STATIC = [
 
 const ADDON_HEALTH_PRESET = [
   ['cinemeta', 'Cinemeta'], ['streailer', 'Streailer'], ['subsense', 'SubSense'],
-  ['opensubtitlespro', 'OpenSubtitles PRO'], ['jackettio', 'Jackettio'], ['torrentsdb', 'TorrentsDB']
+  ['opensubtitlespro', 'OpenSubtitles PRO'], ['torrentsdb', 'TorrentsDB']
 ];
 
 export {

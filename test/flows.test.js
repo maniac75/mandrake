@@ -154,6 +154,31 @@ test('complementos sueltos: una clave que el wizard ya no ofrece se ignora sin s
   });
 });
 
+test('Castellanobrid is built like Latinobrid; Jackettio is no longer installed and an existing one is offered for removal', async () => {
+  const asked = [];
+  await withFetch(url => {
+    asked.push(url);
+    const id = url.includes('castellanobrid') ? 'community.castellanobrid' : 'community.latinobrid';
+    return J({ id, name: id, version: '1.0.0', resources: ['stream'], types: ['movie'] });
+  }, async () => {
+    const out = await core.buildStandaloneAddons({ languages: {} }, {
+      standaloneAddons: ['castellanobrid', 'latinobrid', 'jackettio'], debrids: [{ service: 'torbox', key: 'tb-key' }], cachedOnly: true, language: 'es-ES' });
+    assert.deepStrictEqual(out.map(a => a.manifest.id).sort(), ['community.castellanobrid', 'community.latinobrid']);
+    const castellano = out.find(a => a.manifest.id === 'community.castellanobrid').transportUrl;
+    const m = castellano.match(/^https:\/\/castellanobrid\.stremx\.net\/([^/]+)\/manifest\.json$/);
+    assert.ok(m, castellano);
+    assert.deepStrictEqual(JSON.parse(Buffer.from(m[1], 'base64').toString()), { service: 'torbox', apiKey: 'tb-key', uncached: false, extraCatalogs: false });
+    assert.ok(!asked.some(u => u.includes('jackettio')));
+  });
+  // Without TorBox, Premiumize or Offcloud it is skipped with a clear reason.
+  await withFetch(() => { throw new Error('no debería pedir nada'); }, async () => {
+    const out = await core.buildStandaloneAddons({ languages: {} }, { standaloneAddons: ['castellanobrid'], debrids: [{ service: 'realdebrid', key: 'x' }], language: 'es-ES' });
+    assert.deepStrictEqual(out.skipped, ['Castellanobrid (requiere TorBox, Premiumize u Offcloud)']);
+  });
+  const jack = core._addonPlan({ transportUrl: 'https://jackettio.elfhosted.com/abc/manifest.json', manifest: { id: 'jackettio.elfhosted.com', name: 'Jackettio' } }, { standaloneAddons: ['jackettio'] });
+  assert.strictEqual(jack.action, 'remove');
+});
+
 test('no sources: the plan keeps the stream addons and does not add an AIOStreams', async () => {
   const s = stremioWithProfiles();
   // The metadata instance is asked for its settings before the plan is built.

@@ -25,9 +25,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Mandrake: configura Stremio y Nuvio gratis</title>
 <script>document.title=document.documentElement.lang==='en'?'Mandrake: set up Stremio & Nuvio for free':'Mandrake: configura Stremio y Nuvio gratis';</script>
-<link rel="stylesheet" href="/wizard.css?v=055160">
+<link rel="stylesheet" href="/wizard.css?v=055170">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/afiche.css?v=055160">
+<link rel="stylesheet" href="/afiche.css?v=055170">
 <script src="/moved.js"></script>
 </head>
 <body>
@@ -37,7 +37,7 @@
   <div>
     <h1><a id="homeLink" href="/" title="Volver al inicio">Mandrake</a></h1>
     <div class="subtitle">Configura Stremio o Nuvio paso a paso, con respaldo y revisión antes de aplicar.</div>
-    <div class="small" style="margin-top:5px">Creado por <b>maniac75</b> · <span id="siteVersion" class="notranslate" translate="no">v0.55.16</span> · <a class="changelogLink" href="https://github.com/maniac75/mandrake/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a></div>
+    <div class="small" style="margin-top:5px">Creado por <b>maniac75</b> · <span id="siteVersion" class="notranslate" translate="no">v0.55.17</span> · <a class="changelogLink" href="https://github.com/maniac75/mandrake/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a></div>
     <div class="installCount" id="installCount" hidden></div>
     <div class="guideInvite small">¿Primera vez? Lee la <a class="guideLink" href="/guia">guía de uso</a> (5 minutos) para sacarle el máximo provecho.</div>
   </div>
@@ -351,6 +351,7 @@
     <div class="check"><input class="standaloneAddon" type="checkbox" value="cometa" id="esCometa"><label for="esCometa"><b>Cometa</b> <span class="rec-tag tag-es">RECOMENDADO ES</span><div class="small">Comet enfocado en contenido hispano; prioriza español.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="animes" id="esAnimes"><label for="esAnimes"><b>AnimES</b> <span class="rec-tag tag-opt">SI VES ANIME</span><div class="small">AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="latinobrid" id="esLatinobrid"><label for="esLatinobrid"><b>Latinobrid</b> <span class="rec-tag tag-es">RECOMENDADO LATINO</span><div class="small">Sólo español latino, del equipo de Cometa. Requiere TorBox o Premiumize.</div></label></div>
+    <div class="check"><input class="standaloneAddon" type="checkbox" value="castellanobrid" id="esCastellanobrid"><label for="esCastellanobrid"><b>Castellanobrid</b> <span class="rec-tag tag-es">RECOMENDADO CASTELLANO</span><div class="small">Sólo español de España, del mismo autor que Latinobrid. Requiere TorBox, Premiumize u Offcloud.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="linkanol" id="esLinkanol"><label for="esLinkanol"><b>Linkañol</b> <span class="rec-tag tag-opt">OPCIONAL CASTELLANO</span><div class="small">Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.</div></label></div>
   </div>
   <div class="linkrow">
@@ -358,18 +359,17 @@
     <a class="link" href="https://cometa.stremx.net/configure" target="_blank" rel="noreferrer noopener">Cometa ↗</a>
     <a class="link" href="https://pigamer37.alwaysdata.net/configure" target="_blank" rel="noreferrer noopener">AnimES ↗</a>
     <a class="link" href="https://latinobrid.stremx.net/configure" target="_blank" rel="noreferrer noopener">Latinobrid ↗</a>
+    <a class="link" href="https://castellanobrid.stremx.net/configure" target="_blank" rel="noreferrer noopener">Castellanobrid ↗</a>
     <a class="link" href="https://8bcec99c5d97-spanish-links-addon.baby-beamup.club/configure" target="_blank" rel="noreferrer noopener">Linkañol ↗</a>
   </div>
 
   </div>
   <div class="optGroup"><h3 class="optTitle">Fuentes adicionales</h3>
-  <div class="small" style="margin-bottom:9px">AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Estas dos pueden sumar resultados que AIOStreams no encuentra.</div>
+  <div class="small" style="margin-bottom:9px">AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Esta puede sumar resultados que AIOStreams no encuentra.</div>
   <div class="checks" id="advancedAddons">
-    <div class="check"><input class="standaloneAddon" type="checkbox" value="jackettio" id="saJack"><label for="saJack"><b>Jackettio</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Indexadores adicionales; puede aportar resultados raros que AIOStreams no encuentre.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="torrentsdb" id="saTdb"><label for="saTdb"><b>TorrentsDB</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Otra base de torrents; útil como redundancia.</div></label></div>
   </div>
   <div class="linkrow">
-    <a class="link" href="https://jackettio.elfhosted.com" target="_blank" rel="noreferrer noopener">Jackettio ↗</a>
     <a class="link" href="https://torrentsdb.com" target="_blank" rel="noreferrer noopener">TorrentsDB ↗</a>
   </div>
   </div>
@@ -408,6 +408,6 @@
 <script src="/app-flows.js"></script>
 <script src="/app-extras.js"></script>
 <script src="/app.js"></script>
-<script src="/i18n.js?v=055160"></script>
+<script src="/i18n.js?v=055170"></script>
 </body>
 </html>

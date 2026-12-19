@@ -147,20 +147,20 @@ async function handleAnalyze(body) {
   if (options.watchly) addIfMissing(addons.some(isWatchlyAddon), 'Watchly', 'Recomendaciones personalizadas según lo que ves.');
 
   const standaloneDefs = [
-    ['jackettio','jackettio.elfhosted.com','Jackettio'],
     ['torrentsdb','com.torrentsdb.addon','TorrentsDB'],
     ['peerflix','com.keopps.peerflix','Peerflix'],
     ['cometa','stremio.cometa.fast','Cometa'],
     ['animes','com.animeflv.stremio.addon','AnimES'],
     ['linkanol','org.spanish.links','Linkañol'],
-    ['latinobrid','community.latinobrid','Latinobrid']
+    ['latinobrid','community.latinobrid','Latinobrid'],
+    ['castellanobrid','community.castellanobrid','Castellanobrid']
   ];
   for (const [key,id,label] of standaloneDefs) {
     if ((options.standaloneAddons || []).includes(key)) {
       addIfMissing(
         ids.has(id),
         label,
-        ['peerflix','cometa','animes','linkanol','latinobrid'].includes(key)
+        ['peerflix','cometa','animes','linkanol','latinobrid','castellanobrid'].includes(key)
           ? 'Complemento de la comunidad española seleccionado.'
           : 'Complemento standalone seleccionado como respaldo o alternativa.'
       );

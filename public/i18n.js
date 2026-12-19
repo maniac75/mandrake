@@ -67,6 +67,8 @@ SubMaker no entregó su configuración	SubMaker did not return its configuration
 SubMaker respondió un manifiesto inesperado	SubMaker returned an unexpected manifest
 URL StremThru inválida	Invalid StremThru URL
 Linkañol automático requiere TorBox o AllDebrid	Automatic Linkañol requires TorBox or AllDebrid
+Latinobrid (requiere TorBox, Premiumize u Offcloud)	Latinobrid (requires TorBox, Premiumize or Offcloud)
+Castellanobrid (requiere TorBox, Premiumize u Offcloud)	Castellanobrid (requires TorBox, Premiumize or Offcloud)
 Linkañol no devolvió una URL de instalación	Linkañol did not return an install URL
 Se reinstala con los idiomas elegidos.	It is reinstalled with the chosen languages.
 SubSync está desactivado en el formulario.	SubSync is turned off in the form.
@@ -571,6 +573,7 @@ Anime / Kitsu	Anime / Kitsu
 Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for anime catalogs, metadata, and search.
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
+RECOMENDADO CASTELLANO	RECOMMENDED SPAIN
 Quitar 4K	Remove 4K
 Respaldo a restaurar	Backup to restore
 Elige un respaldo…	Choose a backup…
@@ -612,6 +615,7 @@ Filas con recomendaciones según lo que ves, como «Porque viste…». Solo lee 
 Muy útil para castellano. Se configura en español y usa tu Debrid.	Very useful for Castilian Spanish. Set up in Spanish and uses your Debrid.
 Comet enfocado en contenido hispano; prioriza español.	Comet focused on Hispanic content; prioritizes Spanish.
 Sólo español latino, del equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish only, from the Cometa team. Requires TorBox or Premiumize.
+Sólo español de España, del mismo autor que Latinobrid. Requiere TorBox, Premiumize u Offcloud.	Spanish from Spain only, by the author of Latinobrid. Requires TorBox, Premiumize or Offcloud.
 Elige el idioma de tu contenido: fichas y subtítulos quedan en ese idioma. En español, el audio prefiere el original y después el doblaje.	Choose your content language: metadata and subtitles will use it. In Spanish, audio prefers the original and then the dub.
 Di si tienes un servicio Debrid y pega su clave. Con Debrid los videos parten al instante; sin él se usan fuentes gratuitas.	Say whether you have a Debrid service and paste its key. With Debrid, videos start instantly; without it, free sources are used.
 Se instalan SubSense y OpenSubtitles PRO, sin claves. Con las claves gratuitas de SubDL y SubSource aparecen muchos más subtítulos en español latino.	SubSense and OpenSubtitles PRO are installed, no keys needed. With the free SubDL and SubSource keys you get many more Latin American Spanish subtitles.
@@ -666,7 +670,6 @@ SI VES ANIME	IF YOU WATCH ANIME
 AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams.	AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime, and more, with catalogs and streams.
 OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.	Useful for older content in Spanish from Spain. Automated with TorBox or AllDebrid.
-Indexadores adicionales; puede aportar resultados raros que AIOStreams no encuentre.	Extra indexers that may find uncommon results AIO misses.
 Otra base de torrents; útil como redundancia.	Another torrent database; useful as a fallback.
 Agregar un complemento por URL (opcional)	Add an addon by URL (optional)
 Una URL	One URL
@@ -801,7 +804,7 @@ Restaurar una configuración anterior	Restore a previous setup
 Colecciones de inicio en Nuvio	Nuvio home collections
 Agrega filas al inicio de Nuvio: Ver ahora, Géneros, Décadas, Temáticas e Internacional; con tu clave de TMDB, también Franquicias. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.	Adds rows to the Nuvio home screen: Watch now, Genres, Decades, Themed and International; with your TMDB key, Franchises too. It replaces the profile's current collections, which stay in the backup.
 Fuentes adicionales (opcional)	Extra sources (optional)
-AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Estas dos pueden sumar resultados que AIOStreams no encuentra.	AIOStreams already searches Torrentio, Comet, MediaFusion and other sources, so there is no need to install them separately. These two can add results AIOStreams does not find.
+AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Esta puede sumar resultados que AIOStreams no encuentra.	AIOStreams already searches Torrentio, Comet, MediaFusion and other sources, so there is no need to install them separately. This one can add results AIOStreams does not find.
 Cómo comprobar que funciona:	How to check it works:
 ¿Tienes más perfiles en Nuvio?	Do you have more Nuvio profiles?
 Copia esta misma configuración a otros perfiles de la cuenta. Antes de cambiar cada perfil, el wizard guarda su respaldo.	Copy this same setup to other profiles on the account. Before changing each profile, the wizard saves its backup.
@@ -994,6 +997,7 @@ Se configurará AIOMetadata; si su clave TMDB compartida falla, se conservará l
 Se conserva Cinemeta en la versión base del wizard.	Cinemeta is kept in the wizard's base setup.
 Se reinstala con el idioma elegido.	Reinstalled with your chosen language.
 Streailer está desactivado en el formulario.	Streailer is turned off in the form.
+ElfHosted lo apaga el 1 de enero de 2027 y deja de dar resultados.	ElfHosted switches it off on 1 January 2027 and it stops returning results.
 SubSense está desactivado en el formulario.	SubSense is turned off in the form.
 Se reinstala con la configuración elegida.	Reinstalled with your chosen setup.
 OpenSubtitles PRO está desactivado.	OpenSubtitles PRO is turned off.
