@@ -618,3 +618,20 @@ test('temporada: en Nuvio también agrega «Christmas Movies» al final y conser
     assert.strictEqual(pushes, 1);
   });
 });
+
+test('Stremio answering a page instead of data: clear message, and the counter keeps only service, status and code', async () => {
+  const lines = [];
+  await withFetch(u => u.endsWith('/api/login')
+    ? new Response('<html>Attention required</html>', { status: 403, headers: { 'content-type': 'text/html' } }) : null, async () => {
+    const log = console.log; console.log = line => lines.push(String(line));
+    try {
+      const r = await api('/api/connect', { email: 'jane@example.com', password: 'secret' });
+      assert.notStrictEqual(r.status, 200);
+      assert.match(r.error, /^Stremio no está respondiendo bien en este momento\. Espera unos minutos y vuelve a intentar\.$/);
+    } finally { console.log = log; }
+  });
+  const step = lines.map(l => { try { return JSON.parse(l); } catch { return null; } }).find(e => e?.event === 'step' && e.step === 'connect');
+  assert.ok(step, 'connect step was counted');
+  assert.strictEqual(step.reason, 'stremio:http_403:non_json');
+  assert.ok(!JSON.stringify(step).includes('jane'));
+});

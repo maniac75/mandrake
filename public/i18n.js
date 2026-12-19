@@ -813,6 +813,8 @@ Correo o contraseña de Stremio incorrectos. Revisa que sean los de tu cuenta St
 Tu correo de Nuvio aún no está confirmado. Revisa tu bandeja de entrada y confirma la cuenta.	Your Nuvio email isn't confirmed yet. Check your inbox and confirm the account.
 Nuvio está limitando los intentos de inicio de sesión. Espera unos minutos y vuelve a intentar.	Nuvio is limiting sign-in attempts. Wait a few minutes and try again.
 Stremio está limitando los intentos de inicio de sesión. Espera unos minutos y vuelve a intentar.	Stremio is limiting sign-in attempts. Wait a few minutes and try again.
+Stremio no está respondiendo bien en este momento. Espera unos minutos y vuelve a intentar.	Stremio is not responding properly right now. Wait a few minutes and try again.
+Nuvio no está respondiendo bien en este momento. Espera unos minutos y vuelve a intentar.	Nuvio is not responding properly right now. Wait a few minutes and try again.
 No se pudo iniciar sesión en Stremio	Could not sign in to Stremio
 Revisar y actualizar	Check & update
 Revisando cada complemento instalado…	Checking each installed addon…

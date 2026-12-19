@@ -54,7 +54,18 @@ async function fetchJson(url, options, timeoutMs) {
     const raw = await response.text();
     let body;
     try { body = raw ? JSON.parse(raw) : {}; }
-    catch { throw new Error('Respuesta no JSON desde ' + new URL(url).host); }
+    catch {
+      // Stremio or Nuvio answering with a page instead of data is usually an outage or a block on their side.
+      const service = upstreamService(url);
+      const error = new Error(service === 'stremio' || service === 'nuvio'
+        ? (service === 'stremio' ? 'Stremio' : 'Nuvio') + ' no está respondiendo bien en este momento. Espera unos minutos y vuelve a intentar.'
+        : 'Respuesta no JSON desde ' + new URL(url).host);
+      // For the anonymous failure reason (core.js errorReason): only the status and which service answered.
+      error.httpStatus = response.status;
+      error.service = service;
+      error.reason = 'non_json';
+      throw error;
+    }
     if (!response.ok) {
       const detail = body?.detail || body?.error?.message || body?.message || body?.msg || body?.error_description || body?.error || ('HTTP ' + response.status);
       const error = new Error(String(detail));
