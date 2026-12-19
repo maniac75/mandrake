@@ -36,7 +36,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '0.55.17';
+const WIZARD_VERSION = '0.55.18';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -195,7 +195,7 @@ const RESULT_FORMATS = {
 const TEST_TITLE = { id: 'tt0111161', name: 'The Shawshank Redemption' };
 
 const ADDON_HEALTH_STATIC = [
-  { key: 'aiostreams', name: 'AIOStreams (instance)', url: AIO_BASE + '/api/v1/status', expect: d => d?.success === true },
+  { key: 'aiostreams', name: 'AIOStreams (instance)', url: AIO_BASE + '/api/v1/status', expect: d => d?.success === true, timeout: 20000 },
   { key: 'aiometadata', name: 'AIOMetadata', url: AIOMETA_BASE + '/api/config', expect: d => !!d && typeof d === 'object' },
   { key: 'tamtaro', name: 'Tamtaro template', url: TAMTARO_URL, expect: d => Array.isArray(d) && d.some(x => x?.metadata?.id === 'tamtaro.complete') },
   { key: 'watchly', name: 'Watchly', url: WATCHLY_BASE + '/health', expect: d => d?.status === 'healthy' },

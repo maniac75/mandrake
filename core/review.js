@@ -27,7 +27,7 @@ async function handleHealth() {
 
 async function computeHealth() {
   const [aioResult, tamResult, metaResult] = await Promise.allSettled([
-    fetchJson(AIO_BASE + '/api/v1/status', {}, 12000),
+    fetchJson(AIO_BASE + '/api/v1/status', {}, 20000),
     fetchJson(TAMTARO_URL, {}, 12000),
     fetchJson(AIOMETA_BASE + '/api/config', {}, 12000)
   ]);
