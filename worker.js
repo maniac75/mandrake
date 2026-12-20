@@ -100,6 +100,44 @@ async function readInstalls(env) {
   if (!env.STATS) return null;
   return INSTALLS_BASE + (Number(await env.STATS.get(INSTALLS_KEY)) || 0);
 }
+// Public stats panel (2026-12-19): installs per day, by app and by country. Reads the daily records
+// the InstallCounter keeps (installs-day:) plus the days saved before it existed (installs-past:).
+// Only counts and 2-letter country codes; failed installs are not shown. Cached for 5 minutes.
+let STATS_DETAIL_CACHE = null;
+async function readStatsDetail(env) {
+  if (STATS_DETAIL_CACHE && Date.now() - STATS_DETAIL_CACHE.at < 5 * 60 * 1000) return STATS_DETAIL_CACHE.value;
+  const names = [];
+  let cursor;
+  do {
+    const page = await env.STATS.list({ prefix: 'installs-', cursor });
+    names.push(...page.keys.map(k => k.name));
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  const records = await Promise.all(names.map(async name => [name, await env.STATS.get(name, 'json').catch(() => null)]));
+  const days = new Map();
+  const countries = {};
+  let stremio = 0, nuvio = 0;
+  for (const [name, rec] of records) {
+    const day = name.slice(name.indexOf(':') + 1);
+    if (!rec || !/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    const ok = Number(rec.ok) || 0;
+    days.set(day, (days.get(day) || 0) + ok);
+    stremio += Number(rec.stremio) || 0;
+    nuvio += Number(rec.nuvio) || 0;
+    for (const [cc, n] of Object.entries(rec.countries || {})) {
+      if (/^[A-Z]{2}$/.test(cc)) countries[cc] = (countries[cc] || 0) + (Number(n) || 0);
+    }
+  }
+  const value = {
+    installs: await readInstalls(env),
+    days: [...days].sort((a, b) => a[0].localeCompare(b[0])).map(([day, installs]) => ({ day, installs })),
+    apps: { stremio, nuvio },
+    countries: Object.entries(countries).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  };
+  STATS_DETAIL_CACHE = { at: Date.now(), value };
+  return value;
+}
+
 // Each install is added by the InstallCounter Durable Object (one at a time, nothing lost),
 // which mirrors the total to KV for readInstalls.
 // It also keeps the permanent daily record (platform, 2-letter country, failed installs).
@@ -130,6 +168,12 @@ export default {
     if (request.method === 'GET' && url.pathname === '/api/stats') {
       const installs = await readInstalls(env).catch(() => null);
       return reply(200, { installs }, { 'Cache-Control': 'public, max-age=60' });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/stats/detail') {
+      if (!env.STATS) return reply(404, { error: 'No encontrado' });
+      const detail = await readStatsDetail(env).catch(() => null);
+      return detail ? reply(200, detail, { 'Cache-Control': 'public, max-age=300' }) : reply(503, { error: 'Sin datos por ahora' });
     }
 
     if (!configured) {

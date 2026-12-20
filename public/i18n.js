@@ -574,6 +574,13 @@ Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for ani
 Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 RECOMENDADO CASTELLANO	RECOMMENDED SPAIN
+Estadísticas de Mandrake	Mandrake stats
+Ver estadísticas	See stats
+Cargando…	Loading…
+instalaciones exitosas	successful installs
+Por aplicación	By app
+Instalaciones por día	Installs per day
+No se pudieron cargar las estadísticas. Inténtalo en unos minutos.	Could not load the stats. Try again in a few minutes.
 Quitar 4K	Remove 4K
 Respaldo a restaurar	Backup to restore
 Elige un respaldo…	Choose a backup…
@@ -1038,6 +1045,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^(\d+) son propios de Stremio y no se revisan\.$/,'$1 belong to Stremio itself and are not checked.'],
     [/^Se reemplaza lo que ese perfil ya tenía de: (.*)\.$/,'Replaces what that profile already had of: $1.'],
     [/^Colecciones de inicio de Nuvio: (\d+) agregadas$/,'Nuvio home collections: $1 added'],
+    [/^(\d+) países$/,'$1 countries'],
     [/^✓ ([\d.]+) instalaciones exitosas$/,function(m,a){return '✓ '+a.replace(/\./g,',')+' successful installs';}],
     [/^Ajustes de la app Nuvio: listos( \(con Debrid instantáneo\))?$/,function(m,a){return 'Nuvio app settings: ready'+(a?' (with Instant Debrid)':'');}],
     [/^Ajustes de la app Nuvio: no se pudieron aplicar \(([\s\S]*)\)$/,'Nuvio app settings: could not be applied ($1)'],
@@ -1351,6 +1359,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     // Language names in the audio and subtitle lists are built in app.js according to the page
     // language: they're redrawn when it changes (2026-12-05).
     if(typeof renderLanguageOrder==='function')renderLanguageOrder();
+    if(typeof renderStatsPanel==='function')renderStatsPanel();
     scan(document.body);
     document.querySelectorAll('.guideTopLink:not(.appsTopLink),.guideLink').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
     document.querySelectorAll('.appsTopLink,.appsFooterLink').forEach(function(a){a.href=locale==='en'?'https://maniac75.com/':'https://maniac75.com/es/';});

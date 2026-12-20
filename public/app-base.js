@@ -762,14 +762,86 @@ function installCountText(n){
   return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' instalaciones exitosas';
 }
 async function showInstallCount(){
-  var el=document.getElementById('installCount');if(!el)return;
+  var el=document.getElementById('installCount'),row=document.getElementById('installRow');if(!el||!row)return;
   try{
     var d=await (await fetch('/api/stats')).json();
     var text=installCountText(d&&d.installs);
-    if(text){el.textContent='✓ '+text;el.hidden=false;}
+    if(text){el.textContent='✓ '+text;row.hidden=false;}
   }catch(_){}
 }
 showInstallCount();
+// Public stats panel (v0.55.20): installs per day, by app and by country. Redrawn when the page
+// language changes (i18n.js calls renderStatsPanel), so dates and country names follow it.
+var statsData=null;
+function statsEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function statsFlag(cc){return String.fromCodePoint.apply(null,cc.split('').map(function(c){return 0x1F1E6+c.charCodeAt(0)-65;}));}
+function renderStatsPanel(){
+  var box=document.getElementById('statsContent');if(!box||!statsData)return;
+  var d=statsData,en=document.documentElement.lang==='en',locale=en?'en':'es';
+  var names=null;try{names=new Intl.DisplayNames([locale],{type:'region'});}catch(_){}
+  var fmt=function(n){return Number(n).toLocaleString(en?'en-US':'es-CL');};
+  box.replaceChildren();
+  var top=statsEl('div','statsTotal');
+  top.append(statsEl('b',null,fmt(d.installs||0)),statsEl('span',null,'instalaciones exitosas'));
+  box.append(top);
+  var stremio=d.apps&&d.apps.stremio||0,nuvio=d.apps&&d.apps.nuvio||0,both=stremio+nuvio;
+  if(both){
+    box.append(statsEl('h3',null,'Por aplicación'));
+    var apps=statsEl('div','statsApps');
+    [['Stremio',stremio,'/stremio-icon.svg'],['Nuvio',nuvio,'/nuvio-icon.png']].forEach(function(a){
+      var pct=Math.round(a[1]*100/both),row=statsEl('div','statsApp');
+      var img=document.createElement('img');img.src=a[2];img.alt='';img.width=22;img.height=22;
+      var bar=statsEl('div','statsBar');var fill=statsEl('i');fill.style.width=pct+'%';bar.append(fill);
+      row.append(img,statsEl('span','statsAppName',a[0]),bar,statsEl('span','statsPct',pct+' %'));
+      apps.append(row);
+    });
+    box.append(apps);
+  }
+  var days=(d.days||[]).slice(-30);
+  if(days.length){
+    box.append(statsEl('h3',null,'Instalaciones por día'));
+    var max=Math.max.apply(null,days.map(function(x){return x.installs;}).concat([1]));
+    var chart=statsEl('div','statsChart');chart.setAttribute('role','img');
+    var dateFmt=new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',timeZone:'UTC'});
+    var label=function(day){return dateFmt.format(new Date(day+'T12:00:00Z'));};
+    chart.setAttribute('aria-label',days.map(function(x){return label(x.day)+': '+x.installs;}).join(', '));
+    days.forEach(function(x){
+      var col=statsEl('div','statsCol');col.title=label(x.day)+': '+fmt(x.installs);
+      var bar=statsEl('i');bar.style.height=Math.max(2,Math.round(x.installs*100/max))+'%';
+      col.append(statsEl('span','statsVal',x.installs?fmt(x.installs):''),bar);
+      chart.append(col);
+    });
+    box.append(chart);
+    var axis=statsEl('div','statsAxis');axis.append(statsEl('span',null,label(days[0].day)),statsEl('span',null,label(days[days.length-1].day)));
+    box.append(axis);
+  }
+  var countries=d.countries||[];
+  if(countries.length){
+    box.append(statsEl('h3',null,countries.length+' países'));
+    var list=statsEl('ol','statsCountries');
+    countries.forEach(function(c){
+      var li=statsEl('li');var name=c[0];try{name=names?names.of(c[0])||c[0]:c[0];}catch(_){}
+      var nameEl=statsEl('span','statsCountry',statsFlag(c[0])+' '+name);nameEl.setAttribute('translate','no');nameEl.classList.add('notranslate');
+      li.append(nameEl,statsEl('b',null,fmt(c[1])));list.append(li);
+    });
+    box.append(list);
+  }
+}
+async function openStats(){
+  var dialog=document.getElementById('statsDialog'),box=document.getElementById('statsContent');if(!dialog||!box)return;
+  if(!statsData){box.replaceChildren(statsEl('p','small','Cargando…'));}
+  if(!dialog.open)dialog.showModal();
+  try{
+    var r=await fetch('/api/stats/detail');if(!r.ok)throw new Error(r.status);
+    statsData=await r.json();renderStatsPanel();
+  }catch(_){if(!statsData)box.replaceChildren(statsEl('p','small','No se pudieron cargar las estadísticas. Inténtalo en unos minutos.'));}
+}
+(function(){
+  var btn=document.getElementById('statsButton'),dialog=document.getElementById('statsDialog'),close=document.getElementById('closeStats');
+  if(btn)btn.addEventListener('click',openStats);
+  if(close&&dialog)close.addEventListener('click',function(){dialog.close();});
+  if(dialog)dialog.addEventListener('click',function(e){if(e.target===dialog)dialog.close();});
+})();
 async function health(){
   try{
     var r=await fetch('/api/health',{cache:'no-store'});
