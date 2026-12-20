@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.55 — 13 Dec 2026
+- **0.55.19** (19 Dec): the install counter now also keeps a permanent count per day: installs by app (Stremio or Nuvio) and by country, and failed installs. Only numbers and 2-letter country codes, no personal data.
 - **0.55.18** (19 Dec): the AIOStreams status check now waits up to 20 seconds, like the install itself. A slow moment on the AIOStreams server no longer shows it as offline on the home page or in the outage notices.
 - **0.55.17** (19 Dec): new **Castellanobrid** option under Spanish addons (Spanish from Spain only, by the author of Latinobrid; needs TorBox, Premiumize or Offcloud). **Jackettio** is no longer offered: ElfHosted switches off its public instance on 1 Jan 2027. If you already have it, the plan offers to remove it and "Review my setup" marks it as retired.
 - **0.55.16** (18 Dec): when Stremio or Nuvio answers with an error page instead of data (an outage or a block on their side), the wizard now says so plainly and asks you to wait a few minutes, instead of a technical message. The anonymous counters also keep the status code of that answer, to tell an outage from a block.

@@ -102,11 +102,12 @@ async function readInstalls(env) {
 }
 // Each install is added by the InstallCounter Durable Object (one at a time, nothing lost),
 // which mirrors the total to KV for readInstalls.
-async function countInstall(env) {
+// It also keeps the permanent daily record (platform, 2-letter country, failed installs).
+async function countInstall(env, info) {
   if (!env.INSTALL_COUNTER) return;
   try {
     const stub = env.INSTALL_COUNTER.get(env.INSTALL_COUNTER.idFromName('installs'));
-    const res = await stub.fetch('https://counter/add', { method: 'POST' });
+    const res = await stub.fetch('https://counter/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(info) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
   } catch (error) { console.error('No se pudo sumar la instalación:', String(error?.message || error)); }
 }
@@ -155,7 +156,10 @@ export default {
 
     // Only the country code (2 letters) for anonymous stats; no city or IP.
     const result = await core.handleApi(request.method, url.pathname, body, { country: request.cf?.country, store: env.STATS });
-    if (request.method === 'POST' && url.pathname === '/api/configure' && result?.status === 200) ctx.waitUntil(countInstall(env));
+    if (request.method === 'POST' && url.pathname === '/api/configure' && result) {
+      const platform = body?.platform === 'nuvio' ? 'nuvio' : 'stremio';  // same default as normalizeOptions
+      ctx.waitUntil(countInstall(env, { ok: result.status === 200, platform, country: request.cf?.country || null }));
+    }
     return result ? reply(result.status, result.body) : reply(404, { error: 'No encontrado' });
   },
 

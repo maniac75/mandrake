@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { InstallCounter } from '../core/install-counter.js';
+import { InstallCounter, chileDay, DAY_PREFIX } from '../core/install-counter.js';
 
 // Fake Durable Object state: storage, plus blockConcurrencyWhile that runs one callback at a time.
 function fakeState() {
@@ -31,4 +31,21 @@ test('install counter: 20 installs at once add 20, starting from what KV had cou
 test('install counter: an empty KV starts at 1', async () => {
   const counter = new InstallCounter(fakeState(), { STATS: fakeKV(null) });
   assert.strictEqual(await counter.add(), 1);
+});
+
+test('install counter: keeps a daily record by platform and country, and failed installs apart', async () => {
+  const kv = fakeKV(10);
+  const counter = new InstallCounter(fakeState(), { STATS: kv });
+  const post = info => counter.fetch(new Request('https://counter/add', { method: 'POST', body: JSON.stringify(info) }));
+  await Promise.all([
+    post({ ok: true, platform: 'stremio', country: 'CL' }),
+    post({ ok: true, platform: 'nuvio', country: 'GB' }),
+    post({ ok: true, platform: 'stremio', country: 'CL' }),
+    post({ ok: false, platform: 'stremio', country: 'US' }),
+    post({ ok: true, platform: 'stremio', country: 'not-a-code' })
+  ]);
+  assert.strictEqual(kv.data.get('installs'), '14');   // the failed one is not counted
+  const day = JSON.parse(kv.data.get(DAY_PREFIX + chileDay()));
+  assert.deepStrictEqual(day, { ok: 4, failed: 1, stremio: 3, nuvio: 1, countries: { CL: 2, GB: 1, '??': 1 } });
+  assert.match(chileDay(new Date('2026-12-20T02:00:00Z')), /^2026-12-19$/);   // 23:00 in Chile
 });
