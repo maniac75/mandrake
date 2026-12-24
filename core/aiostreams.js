@@ -1,5 +1,5 @@
 // AIOStreams: Tamtaro template, config building, and creation or update on the instance.
-import { AIO_BASE, AIO_HOSTS, REMOVE, RESULT_FORMATS, SUBTITLE_CODES, TAMTARO_URL, isOwnAioBase, logError } from './config.js';
+import { AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS, REMOVE, RESULT_FORMATS, SUBTITLE_CODES, TAMTARO_URL, isOwnAioBase, logError } from './config.js';
 import { deepClone, fetchJson, randomSecret } from './accounts.js';
 import { findAioAddon } from './setup.js';
 
@@ -522,7 +522,7 @@ async function rollbackAioChange(rollback) {
     return;
   }
   if (rollback.kind === 'created') {
-    await fetchJson(AIO_BASE + '/api/v1/user', {
+    await fetchJson(rollback.base + '/api/v1/user', {
       method: 'DELETE',
       headers: { 'Authorization': basicAuth(rollback.uuid, rollback.password) }
     }, 30000);
@@ -596,6 +596,53 @@ async function handleTemplateHealth() {
   return { ok: problems.length === 0, template: version, problems, checkedAt: new Date().toISOString() };
 }
 
+// Is the server down (no answer, timeout, 5xx, rate limit or a page instead of data), as opposed to
+// rejecting this configuration? Only an outage justifies trying the backup server.
+function isAioOutage(error) {
+  const status = error?.httpStatus;
+  return !status || status >= 500 || status === 429 || error.reason === 'non_json';
+}
+
+// Creates an AIOStreams on one server and checks that it answers. If the check fails, it is deleted.
+async function createAioOn(base, config) {
+  const password = randomSecret(24);
+  const created = await fetchJson(base + '/api/v1/user', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config, password })
+  }, 30000);
+  const uuid = created?.data?.uuid;
+  const encrypted = created?.data?.encryptedPassword;
+  if (!uuid || !encrypted) throw new Error('AIOStreams no devolvió UUID/token');
+  const manifestUrl = base + '/stremio/' + uuid + '/' + encrypted + '/manifest.json';
+  const rollback = { kind: 'created', base, uuid, password };
+  try {
+    const manifest = await fetchJson(manifestUrl, {}, 30000);
+    return { manifestUrl, manifest, recovery: { uuid, password, manifestUrl }, rollback };
+  } catch (error) {
+    try { await rollbackAioChange(rollback); }
+    catch (rollbackError) { logError('Falló rollback AIOStreams:', rollbackError.message); }
+    throw error;
+  }
+}
+
+// New AIOStreams: main server first; the backup one only if the main one is down.
+async function createAio(config) {
+  try {
+    return { ...await createAioOn(AIO_BASE, config), backupServer: false };
+  } catch (error) {
+    if (!isAioOutage(error)) throw new Error(friendlyAioError(error));
+    logError('AIOStreams principal sin respuesta; se usa el de respaldo:', error);
+    try {
+      return { ...await createAioOn(AIO_BACKUP_BASE, config), backupServer: true };
+    } catch (backupError) {
+      if (!isAioOutage(backupError)) throw new Error(friendlyAioError(backupError));
+      logError('AIOStreams de respaldo sin respuesta:', backupError);
+      throw new Error('Los servidores de AIOStreams no responden en este momento. Espera unos minutos y vuelve a intentar.');
+    }
+  }
+}
+
 async function createOrUpdateAio(options, currentAddons) {
   const built = await buildAioConfig(options);
   const installed = findAioAddon(currentAddons);
@@ -608,8 +655,6 @@ async function createOrUpdateAio(options, currentAddons) {
   }
 
   let manifestUrl;
-  let recovery = null;
-  let mode = 'created';
   let rollback = null;
 
   try {
@@ -632,34 +677,25 @@ async function createOrUpdateAio(options, currentAddons) {
         body: JSON.stringify({ config: built.config })
       }, 30000);
       manifestUrl = url;
-      mode = 'updated';
     } else {
-      if (installed) mode = 'migrated';
-      const password = randomSecret(24);
-      let created;
-      try {
-        created = await fetchJson(AIO_BASE + '/api/v1/user', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ config: built.config, password })
-        }, 30000);
-      } catch (error) {
-        throw new Error(friendlyAioError(error));
-      }
-      const uuid = created?.data?.uuid;
-      const encrypted = created?.data?.encryptedPassword;
-      if (!uuid || !encrypted) throw new Error('AIOStreams no devolvió UUID/token');
-      manifestUrl = AIO_BASE + '/stremio/' + uuid + '/' + encrypted + '/manifest.json';
-      recovery = { uuid, password, manifestUrl };
-      rollback = { kind: 'created', uuid, password };
+      const created = await createAio(built.config);
+      return {
+        addon: { transportUrl: created.manifestUrl, transportName: 'http', manifest: created.manifest },
+        recovery: created.recovery,
+        rollback: created.rollback,
+        mode: installed ? 'migrated' : 'created',
+        backupServer: created.backupServer,
+        templateVersion: built.templateVersion
+      };
     }
 
     const manifest = await fetchJson(manifestUrl, {}, 30000);
     return {
       addon: { transportUrl: manifestUrl, transportName: 'http', manifest },
-      recovery,
+      recovery: null,
       rollback,
-      mode,
+      mode: 'updated',
+      backupServer: false,
       templateVersion: built.templateVersion
     };
   } catch (error) {

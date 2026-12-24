@@ -660,3 +660,85 @@ test('Stremio answering a page instead of data: clear message, and the counter k
   assert.strictEqual(step.reason, 'stremio:http_403:non_json');
   assert.ok(!JSON.stringify(step).includes('jane'));
 });
+
+// A Quick install without Debrid, with each AIOStreams server answering as told.
+async function installWith({ main, backup }) {
+  const MAIN = 'https://aiostreamsfortheweebsstable.midnightignite.me', BACKUP = 'https://aiostreams.fortheweak.cloud';
+  const s = stremioWithProfiles(), calls = [];
+  const template = [{ metadata: { id: 'tamtaro.complete', version: '9', inputs: [] }, config: { presets: [{ type: 'torrentio', options: {} }], sortCriteria: { global: [] } } }];
+  const server = (base, answer, u, opt) => {
+    if (!u.startsWith(base)) return null;
+    calls.push((opt.method || 'GET') + ' ' + (base === MAIN ? 'main' : 'backup') + ' ' + new URL(u).pathname);
+    const given = answer(u, opt);
+    if (given) return given;
+    if (u.endsWith('/api/v1/user') && opt.method === 'POST') return J({ success: true, data: { uuid: 'UU', encryptedPassword: 'EE' } }, 201);
+    if (u.endsWith('/manifest.json')) return J({ id: 'aiostreams.new', name: 'AIOStreams', version: '1', catalogs: [], resources: ['stream'], types: [] });
+    return J({ success: true, data: {} });
+  };
+  const handler = (u, body, opt) => {
+    if (u === 'https://git.tamtaro.de/complete.json') return J(template);
+    if (u.endsWith('/api/config')) return J({ hasBuiltInTmdb: true, hasBuiltInTvdb: true });
+    if (u.endsWith('/public/preset.json')) return J({ aioMetadataConfig: { config: { catalogs: [] } },
+      languages: { en: { cinemeta: mk('com.linvo.cinemeta', 'https://v3-cinemeta.strem.io/manifest.json') } } });
+    if (u.endsWith('/api/config/save')) return J({ success: true, installUrl: 'https://aiometadata.elfhosted.com/stremio/NEW/manifest.json' });
+    if (u === 'https://aiometadata.elfhosted.com/stremio/NEW/manifest.json') return J({ id: 'aiometadata.new', name: 'AIOMetadata', version: '1', catalogs: [], resources: ['meta'], types: [] });
+    if (/\/locales\//.test(u)) return J({});
+    return server(MAIN, main, u, opt) || server(BACKUP, backup, u, opt) || s.handler(u, body);
+  };
+  let done;
+  const before = JSON.stringify(s.colls.K);
+  await withFetch(handler, async () => {
+    const base = { platform: 'stremio', authKey: 'K', language: 'en', noDebrid: true, aioInstallMode: 'new',
+      trailers: false, subtitles: false, openSubtitles: false, watchly: false };
+    const saved = await api('/api/backup', base);
+    assert.strictEqual(saved.status, 200, saved.error);
+    const plan = await api('/api/analyze', { ...base, preparedBackupId: saved.backupId });
+    assert.strictEqual(plan.status, 200, plan.error);
+    calls.length = 0;
+    done = await api('/api/configure', { ...base, preparedBackupId: saved.backupId, keepIndices: [] });
+  });
+  return { done, calls, urls: s.colls.K.map(a => a.transportUrl), untouched: JSON.stringify(s.colls.K) === before };
+}
+const up = () => null;
+const page = status => () => new Response('<html>down</html>', { status });
+
+test('AIOStreams: with the main server up, the backup one is never contacted', async () => {
+  const r = await installWith({ main: up, backup: up });
+  assert.strictEqual(r.done.status, 200, r.done.error);
+  assert.strictEqual(r.done.aio.backupServer, false);
+  assert.ok(r.urls.includes('https://aiostreamsfortheweebsstable.midnightignite.me/stremio/UU/EE/manifest.json'));
+  assert.ok(!r.calls.some(c => c.includes(' backup ')));
+});
+
+test('AIOStreams: main server down (error page, no connection or 5xx) creates it on the backup one', async () => {
+  for (const main of [page(521), () => { throw new TypeError('fetch failed'); }, () => J({ error: 'x' }, 503)]) {
+    const r = await installWith({ main, backup: up });
+    assert.strictEqual(r.done.status, 200, r.done.error);
+    assert.strictEqual(r.done.aio.backupServer, true);
+    assert.strictEqual(r.done.aio.recovery.manifestUrl, 'https://aiostreams.fortheweak.cloud/stremio/UU/EE/manifest.json');
+    assert.ok(r.urls.includes(r.done.aio.recovery.manifestUrl));
+  }
+});
+
+test('AIOStreams: created on the main server but not answering is deleted there before using the backup', async () => {
+  const r = await installWith({ main: u => u.endsWith('/manifest.json') ? page(502)() : null, backup: up });
+  assert.strictEqual(r.done.status, 200, r.done.error);
+  assert.strictEqual(r.done.aio.backupServer, true);
+  const order = ['DELETE main /api/v1/user', 'POST backup /api/v1/user'].map(c => r.calls.indexOf(c));
+  assert.ok(order[0] >= 0 && order[0] < order[1], r.calls.join('\n'));
+});
+
+test('AIOStreams: a rejected configuration (wrong key) does not go to the backup server', async () => {
+  const r = await installWith({ main: (u, o) => o.method === 'POST' ? J({ error: { message: 'Invalid TMDB key: 401' } }, 400) : null, backup: up });
+  assert.notStrictEqual(r.done.status, 200);
+  assert.match(r.done.error, /clave de TMDB/);
+  assert.ok(!r.calls.some(c => c.includes(' backup ')));
+  assert.ok(r.untouched);
+});
+
+test('AIOStreams: with both servers down the account is left as it was, with a clear message', async () => {
+  const r = await installWith({ main: page(521), backup: page(521) });
+  assert.notStrictEqual(r.done.status, 200);
+  assert.match(r.done.error, /servidores de AIOStreams no responden/);
+  assert.ok(r.untouched);
+});

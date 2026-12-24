@@ -411,6 +411,7 @@ async function handleConfigure(body) {
       noStreams: options.noStreams,
       aio: built.aio ? {
         mode: built.aio.mode,
+        backupServer: built.aio.backupServer === true,
         templateVersion: built.aio.templateVersion,
         recovery: built.aio.recovery
       } : null,

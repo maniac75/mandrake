@@ -986,6 +986,9 @@ No cambió el manifiesto: no necesitas reinstalar.	The manifest did not change: 
 Push completado. Revisa nuevamente antes de enviar otros cambios.	Push complete. Review the plan again before sending other changes.
 correcta	correct
 en línea	online
+Tu AIOStreams quedó en el servidor de respaldo	Your AIOStreams is on the backup server
+El servidor principal no respondía. El de respaldo usa el mismo programa y la misma configuración: no tienes que hacer nada.	The main server wasn't responding. The backup one runs the same software with the same setup, so there's nothing you need to do.
+Los servidores de AIOStreams no responden en este momento. Espera unos minutos y vuelve a intentar.	The AIOStreams servers aren't responding right now. Wait a few minutes and try again.
 Guarda esta clave para editar AIOStreams	Save this key to edit AIOStreams
 Estas son las credenciales de administración del AIOStreams que acaba de crear el wizard. Las necesitarás para volver a entrar y cambiar su configuración más adelante.	These are the administrator credentials for the AIOStreams instance the wizard just created. You will need them to sign in again and change its settings later.
 UUID de AIOStreams	AIOStreams UUID

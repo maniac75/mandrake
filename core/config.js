@@ -24,6 +24,10 @@ function configure(options) {
 // (same operator, same features) keep being updated where they are.
 const AIO_BASE = 'https://aiostreamsfortheweebsstable.midnightignite.me';
 
+// Used only when AIO_BASE is down while creating a new AIOStreams. Same program, other operator; it also
+// allows Torrentio and trusts the Tamtaro template's synced lists. Accounts are not moved between the two.
+const AIO_BACKUP_BASE = 'https://aiostreams.fortheweak.cloud';
+
 const AIO_FAMILY = new Set([AIO_BASE, 'https://aiostreamsfortheweebs.midnightignite.me']);
 
 const isOwnAioBase = base => AIO_FAMILY.has(String(base || '').replace(/\/+$/, ''));
@@ -36,7 +40,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '0.55.21';
+const WIZARD_VERSION = '0.55.22';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -218,7 +222,7 @@ const ADDON_HEALTH_PRESET = [
 ];
 
 export {
-  ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BASE, AIO_HOSTS,
+  ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS,
   AIO_PREF_KEYS, MAX_SIZE_CHOICES, COMMUNITY_LISTS, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
   CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, MANAGED_IDS, NUVIO_API,
   NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
