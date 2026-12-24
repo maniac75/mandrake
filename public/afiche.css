@@ -150,6 +150,11 @@ dialog.toolDialog{background:var(--paper)!important;color:var(--ink)!important;b
 dialog.toolDialog::backdrop{background:rgba(20,18,16,.55)!important;backdrop-filter:none!important}
 .spinner{border-color:currentColor!important;border-right-color:transparent!important}
 
+/* ---- About (home page, step 1) ---- */
+.aboutCard{margin-top:28px}
+.aboutCard p{max-width:68ch;margin:0 0 14px;line-height:1.55}
+.aboutCard h3{font-size:19px;margin:22px 0 6px}
+
 /* ---- Footer ---- */
 footer{color:var(--muted)!important;border-top:4px solid var(--rule)!important;padding-top:18px!important;text-align:left!important}
 

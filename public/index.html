@@ -8,8 +8,8 @@
 <meta name="author" content="maniac75">
 <meta name="application-name" content="Mandrake">
 <meta name="apple-mobile-web-app-title" content="Mandrake">
-<meta property="og:title" content="Mandrake: set up Stremio &amp; Nuvio for free">
-<meta name="description" content="Set up Stremio or Nuvio step by step: connect your account, back it up and pick your addons. / Configura Stremio o Nuvio paso a paso, con respaldo y complementos recomendados.">
+<meta property="og:title" content="Stremio &amp; Nuvio setup wizard, free | Mandrake">
+<meta name="description" content="Free setup wizard for Stremio and Nuvio: AIOStreams, subtitles and catalogs in your language, with a backup first. / Configura Stremio y Nuvio gratis, con respaldo previo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mandrake.maniac75.com/">
 <meta property="og:description" content="Free, open-source wizard to set up Stremio and Nuvio step by step, with automatic backup and recommended addons. English &amp; Español.">
@@ -23,8 +23,9 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Mandrake: configura Stremio y Nuvio gratis</title>
-<script>document.title=document.documentElement.lang==='en'?'Mandrake: set up Stremio & Nuvio for free':'Mandrake: configura Stremio y Nuvio gratis';</script>
+<title>Configura Stremio y Nuvio paso a paso, gratis | Mandrake</title>
+<link rel="canonical" href="https://mandrake.maniac75.com/">
+<script>document.title=document.documentElement.lang==='en'?'Stremio & Nuvio setup wizard, free | Mandrake':'Configura Stremio y Nuvio paso a paso, gratis | Mandrake';</script>
 <link rel="stylesheet" href="/wizard.css?v=055200">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/afiche.css?v=055200">
@@ -395,6 +396,19 @@
   <div id="confirmPlan" class="check" hidden style="margin-top:16px"><input id="confirmPlanCheck" type="checkbox"><label for="confirmPlanCheck"><b>Confirmo el respaldo y el plan mostrado</b><div class="small" id="confirmPlanHint">Se creará un AIOStreams nuevo y se reemplazará su entrada en Stremio. Puedes abrir «Ver cambios automáticos» para revisar cada complemento; la URL anterior queda en el respaldo.</div></label></div>
   <div class="actions"><button class="primary" id="configureBtn" disabled>Aplicar en Stremio</button><button class="secondary" id="aioPushBtn" type="button" disabled hidden>Actualizar sólo AIOStreams</button><span class="small" id="workHint"></span></div>
   <div id="configureResult" class="result note"></div>
+</section>
+
+<section class="card full aboutCard" data-step="1" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">Qué hace Mandrake</h2>
+  <p>Mandrake es un asistente gratuito que configura Stremio o Nuvio desde el navegador. Conectas tu cuenta, eliges tu idioma y tus complementos, revisas el plan y lo aplicas. Lo que instala queda en tu cuenta, así que aparece también en la tele y el teléfono donde uses esa misma cuenta.</p>
+  <p>Instala AIOStreams, que junta los enlaces de muchas fuentes en una sola lista, y AIOMetadata para las fichas y los catálogos. También puede agregar subtítulos, tráileres, Trakt y complementos en español.</p>
+  <h3>¿Necesito TorBox o Real-Debrid?</h3>
+  <p>No. Un servicio Debrid es opcional y se paga aparte; suele cargar más rápido. Sin él, Mandrake usa fuentes gratuitas.</p>
+  <h3>¿Puedo volver atrás?</h3>
+  <p>Sí. Antes de cambiar algo se guarda un respaldo cifrado en tu navegador, que puedes restaurar durante 30 días.</p>
+  <h3>¿Sirve si ya tengo complementos instalados?</h3>
+  <p>Sí. Antes de aplicar ves cuáles se agregan, se reemplazan o se conservan.</p>
+  <p>Todo está explicado en la <a class="link guideLink" href="/guia">guía para configurar Stremio y Nuvio</a>.</p>
 </section>
 
 </div>

@@ -2,6 +2,17 @@
 (function(){
   'use strict';
   var entries = `
+Qué hace Mandrake	What Mandrake does
+Mandrake es un asistente gratuito que configura Stremio o Nuvio desde el navegador. Conectas tu cuenta, eliges tu idioma y tus complementos, revisas el plan y lo aplicas. Lo que instala queda en tu cuenta, así que aparece también en la tele y el teléfono donde uses esa misma cuenta.	Mandrake is a free wizard that sets up Stremio or Nuvio from your browser. You connect your account, pick your language and addons, check the plan and apply it. Everything is installed in your account, so it also shows up on any TV or phone signed in to that account.
+Instala AIOStreams, que junta los enlaces de muchas fuentes en una sola lista, y AIOMetadata para las fichas y los catálogos. También puede agregar subtítulos, tráileres, Trakt y complementos en español.	It installs AIOStreams, which puts links from many sources in one list, and AIOMetadata for title details and catalogs. It can also add subtitles, trailers, Trakt and Spanish-language addons.
+¿Necesito TorBox o Real-Debrid?	Do I need TorBox or Real-Debrid?
+No. Un servicio Debrid es opcional y se paga aparte; suele cargar más rápido. Sin él, Mandrake usa fuentes gratuitas.	No. A Debrid service is optional and paid separately; it usually loads faster. Without one, Mandrake uses free sources.
+¿Puedo volver atrás?	Can I undo the changes?
+Sí. Antes de cambiar algo se guarda un respaldo cifrado en tu navegador, que puedes restaurar durante 30 días.	Yes. Before anything changes, an encrypted backup is saved in your browser. You can restore it for 30 days.
+¿Sirve si ya tengo complementos instalados?	Does it work if I already have addons?
+Sí. Antes de aplicar ves cuáles se agregan, se reemplazan o se conservan.	Yes. Before applying, you see which ones will be added, replaced or kept.
+Todo está explicado en la	Everything is explained in the
+guía para configurar Stremio y Nuvio	guide to setting up Stremio and Nuvio
 1 es propio de Stremio y no se revisa.	1 belongs to Stremio itself and is not checked.
 Este navegador no permite guardar la cuenta de forma cifrada.	This browser does not allow saving the account encrypted.
 Falta la AuthKey	The AuthKey is missing
