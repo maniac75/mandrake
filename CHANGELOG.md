@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 0.55 — 13 Dec 2026
+- **0.55.21** (24 Dec): the home page now has a short explanation of what Mandrake does, with three common questions. Page titles and descriptions are clearer in search results.
 - **0.55.20** (19 Dec): new **stats** button next to the install counter. It opens a panel with installs per day, Stremio vs Nuvio, and the countries where Mandrake is used. Only totals, no personal data.
 - **0.55.19** (19 Dec): the install counter now also keeps a permanent count per day: installs by app (Stremio or Nuvio) and by country, and failed installs. Only numbers and 2-letter country codes, no personal data.
 - **0.55.18** (19 Dec): the AIOStreams status check now waits up to 20 seconds, like the install itself. A slow moment on the AIOStreams server no longer shows it as offline on the home page or in the outage notices.
