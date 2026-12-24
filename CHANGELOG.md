@@ -3,7 +3,12 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 1.0 — 24 Dec 2026
-- **1.0.0** (24 Dec): Mandrake leaves 0.x. Nothing changes in how it works: same wizard, now with a version number that says it's ready for everyday use.
+- **1.0.0** (24 Dec): Mandrake leaves 0.x. This version brings together the latest changes:
+  - **Backup AIOStreams server:** if the main one is down while you set up, your AIOStreams is created on a backup server with the same setup, and the last screen tells you. Existing installs are not moved.
+  - **Stats panel:** installs per day, Stremio vs Nuvio, and the countries where Mandrake is used. Only totals, no personal data.
+  - **Clearer home page:** a short explanation of what Mandrake does, with three common questions.
+  - **Castellanobrid:** new option for Spanish from Spain. **Jackettio** is no longer offered, because its public server closes on 1 Jan 2027.
+  - **Clearer messages** when Stremio or Nuvio has an outage.
 
 ## 0.55 — 13 Dec 2026
 - **0.55.22** (24 Dec): new installs now have a **backup AIOStreams server**. If the main one (Midnight) is down while you set up, your AIOStreams is created on aiostreams.fortheweak.cloud (Yeb) with the same setup, and the last screen tells you. Existing installs are not moved. The privacy page names both servers.
