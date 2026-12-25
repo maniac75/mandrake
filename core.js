@@ -9,7 +9,7 @@ import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractPro
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
 import { handleHomeOrder, homeOrderSummary, naturalBoardCount, wizardBoard, restoreHomeOrder, savedHomeOrder } from './core/homeorder.js';
 import {
-  handleAioPush, handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
+  handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
   handleRestoreJson, handleTransferApply, handleTransferCheck, handleTransferPreview
 } from './core/transfer.js';
 import {
@@ -29,7 +29,6 @@ const ROUTES = {
   'POST /api/transfer-check': handleTransferCheck,
   'POST /api/transfer-preview': handleTransferPreview,
   'POST /api/transfer-apply': handleTransferApply,
-  'POST /api/aio-push': handleAioPush,
   'POST /api/organize': handleOrganize,
   'POST /api/factory-reset': handleFactoryReset,
   'POST /api/trakt-status': handleTraktStatus,
@@ -93,7 +92,6 @@ function errorType(error) {
   if (/aiostreams|aio\b/.test(m)) return 'aiostreams';
   if (/nuvio/.test(m)) return 'nuvio';
   if (/stremio/.test(m)) return 'stremio';
-  if (/429|too many|demasiad/.test(m)) return 'rate_limit';
   return 'other';
 }
 

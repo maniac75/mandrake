@@ -13,8 +13,8 @@
   --field:#FFFCF6;--display:"Archivo Black","Arial Black",Impact,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   /* variables from the earlier stylesheets, for whatever still uses them */
-  --bg:var(--paper);--panel:transparent;--panel2:var(--soft);--line:var(--hair);--line2:var(--hair);--text:var(--ink);
-  --accent:var(--redText);--accent2:var(--redText);--accent3:var(--redText);--shadow:none;
+  --panel:transparent;--panel2:var(--soft);--line:var(--hair);--text:var(--ink);
+  --accent:var(--redText);--accent2:var(--redText);--accent3:var(--redText);
 }
 
 /* ---- Base ---- */
@@ -118,12 +118,11 @@ button.platformChoice.selected{transform:rotate(-1deg)}
 .tag-es,.tag-redundant{background:transparent!important;color:var(--ink)!important;border:2px solid var(--rule)!important}
 
 /* ---- Collapsibles: a row with «Abrir / Cerrar» ---- */
-.fold,.fold.optionDisclosure,.card:not(.setupCard):has(>.fold) .fold.optionDisclosure{
+.fold{
   background:transparent!important;border:0!important;border-top:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 .fold+.fold{border-top:0!important}
-.fold>summary,.fold.optionDisclosure>summary{color:var(--ink)!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.02em;font-size:16px!important;padding:14px 0!important}
-.fold>summary:after,.fold.optionDisclosure>summary:after{color:var(--redText)!important;background:transparent!important;border:0!important;border-radius:0!important;font-family:var(--body);font-weight:800!important;text-transform:none;font-size:15px!important;padding:0!important}
-.fold.optionDisclosure:hover{background:transparent!important}
+.fold>summary{color:var(--ink)!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.02em;font-size:16px!important;padding:14px 0!important}
+.fold>summary:after{color:var(--redText)!important;background:transparent!important;border:0!important;border-radius:0!important;font-family:var(--body);font-weight:800!important;text-transform:none;font-size:15px!important;padding:0!important}
 .fold[open]{padding-bottom:14px!important}
 
 /* ---- Connected account ---- */
@@ -142,7 +141,7 @@ button.platformChoice.selected{transform:rotate(-1deg)}
 .supportCard h3,.supportCard p{color:var(--ink)!important}
 
 /* ---- Lists, sorters and others ---- */
-.langList li,.debrid,.customize .orderRow,.catalogRow{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important}
+.langList li,.debrid{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important}
 .debrid>div{background:transparent!important}
 .langList button{border-radius:0!important}
 .posterPreview{border-radius:0!important}
@@ -171,8 +170,7 @@ footer{color:var(--muted)!important;border-top:4px solid var(--rule)!important;p
 .btn{border-radius:0!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.03em;box-shadow:none!important}
 .btn.primary,.btn:not(.secondary):first-child{background:var(--red)!important;color:var(--onRed)!important;border:0!important;box-shadow:5px 5px 0 var(--rule)!important;text-decoration:none!important}
 .btn.secondary,.btn+.btn{background:transparent!important;color:var(--ink)!important;border:3px solid var(--rule)!important;text-decoration:none!important}
-.path span,.toplink,.languageMenu summary,.languageOptions,.mini{border-radius:0!important;background:transparent!important;border-color:var(--rule)!important;color:var(--ink)!important;box-shadow:none!important}
-.languageOptions{background:var(--paper)!important;border:2px solid var(--rule)!important}
+.path span,.toplink,.mini{border-radius:0!important;background:transparent!important;border-color:var(--rule)!important;color:var(--ink)!important;box-shadow:none!important}
 .brand{font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;color:var(--ink)!important}
 .shareFeedback{background:var(--ink)!important;color:var(--paper)!important;border-radius:0!important}
 code{background:var(--soft)!important;color:var(--ink)!important;border-radius:0!important}
@@ -184,14 +182,13 @@ label .small,.check label .small,.check label div.small{font-weight:400!importan
 #skippedTitle{font-family:var(--display);font-weight:400}
 /* guides */
 .hero h1 span{color:var(--muted)!important;font-family:var(--body)!important;text-transform:none!important;letter-spacing:0!important;font-weight:700!important}
-.lead,.panel p,.panel ol,.panel ul,.addonList li,.altDebrid span,.mini,.affiliate,.langNote,.toc strong,.path,.footer{color:var(--muted)!important}
+.lead,.panel p,.panel ol,.panel ul,.addonList li,.altDebrid span,.mini,.affiliate,.toc strong,.path,.footer{color:var(--muted)!important}
 .panel p,.panel ol,.panel ul,.addonList li{color:var(--ink)!important}
-.addonList strong,.altDebrid b,.toc a,.toplink,.languageMenu,.languageOptions a{color:var(--ink)!important}
-.toc a:hover,.languageOptions a:hover{color:var(--redText)!important}
+.addonList strong,.altDebrid b,.toc a,.toplink{color:var(--ink)!important}
+.toc a:hover{color:var(--redText)!important}
 .iconAction{border:2px solid var(--rule)!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important}
 .iconAction:hover{background:var(--ink)!important;color:var(--paper)!important}
 .referralRow button,.referralRow a{border:2px solid var(--rule)!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important}
-.languageMenu select{border:0!important;background-image:none!important;padding-right:4px!important}
 
 .topbar select,.topbarActions select{border-bottom:0!important}
 
@@ -241,7 +238,6 @@ input,select,textarea,button,details,summary,option{color-scheme:light}
 #serviceStatus.bad{color:var(--bad)!important}
 .statusbar:not(:has(#serviceStatus.bad)){display:none!important}
 /* guides: the language menu as text, no box */
-.languageMenu summary{border:0!important;background:none!important;box-shadow:none!important;font-family:var(--display);letter-spacing:.04em;color:var(--ink)!important;padding:0 2px!important}
 
 /* v0.47.2: copy to the other app in three steps, with the close button always at hand. */
 dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:var(--paper);margin:-22px -22px 10px;padding:16px 22px 12px;border-bottom:2px solid var(--rule)}
@@ -299,6 +295,6 @@ button.statsButton:hover{border-color:var(--good)}button.statsButton:focus-visib
 .statsCountries li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}.statsCountries b{font-variant-numeric:tabular-nums}
 @media(max-width:550px){.statsChart{gap:2px;height:120px}.statsVal{display:none}}
 .guideInvite{margin-top:4px;font-size:14px}
-.guideInvite a,.guideNext a{font-weight:700}
+.guideInvite a{font-weight:700}
 /* Token links under the key fields: the paste button looks like the link next to it. */
 .linkrow .linkButton{font-size:15px;font-weight:650}

@@ -1,9 +1,9 @@
 // Main steps: connect, back up, analyze and apply the config.
-import { AIOMETA_BASE, AIO_BASE, isOwnAioBase, logError } from './config.js';
+import { AIOMETA_BASE, AIO_BASE, logError } from './config.js';
 import {
   accountBackups, accountOwnsBackup, addonSummary, backupCollection, backupLabel, buildNuvioCollections,
   collectionFingerprint, fetchJson, fingerprintMatches, getAddonCollection, hashText, isArgentinaTvAddon, mergeNuvioSettings,
-  pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings, readBackup, resolveStremioAuth, setAddonCollection, traktAuthUrl,
+  pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings, readBackup, resolveStremioAuth, setAddonCollection,
   uniqueNuvioAddons
 } from './accounts.js';
 import { basicAuth, buildAioConfig, parseAioManifest, rollbackAioChange } from './aiostreams.js';
@@ -24,64 +24,30 @@ async function handleAnalyze(body) {
       throw new Error('El respaldo ya no corresponde a esta cuenta o su colección cambió');
     }
     if (!options.noStreams) {
-    const proposed = await buildAioConfig(options);
-    aioPreview = {
-      resultFormat: options.resultFormat,
-      templateVersion: proposed.templateVersion,
-      previousProtected: !!prepared.aioSnapshot,
-      newInstallation: options.aioInstallMode === 'new',
-      changedFields: prepared.aioSnapshot
-        ? configChangePaths(prepared.aioSnapshot.config, proposed.config) : null
-    };
-    const installedAio = findAioAddon(addons);
-    if (installedAio && options.aioInstallMode === 'update' && !prepared.aioSnapshot) {
-      throw new Error('Para actualizar el AIOStreams existente, adjunta su exportación JSON en el respaldo o elige instalar uno nuevo.');
-    }
-    const parsedInstalled = installedAio && parseAioManifest(installedAio.transportUrl);
-    aioPreview.instance = {
-      from: installedAio ? (() => { try { return new URL(installedAio.transportUrl).hostname; } catch { return 'desconocida'; } })() : null,
-      to: options.aioInstallMode === 'update' && installedAio && (options.instanceMode === 'keep' || isOwnAioBase(parsedInstalled?.base))
-        ? (() => { try { return new URL(installedAio.transportUrl).hostname; } catch { return 'desconocida'; } })()
-        : new URL(AIO_BASE).hostname,
-      changing: !!installedAio && (options.aioInstallMode === 'new' ||
-        (options.instanceMode !== 'keep' && !isOwnAioBase(parsedInstalled?.base)))
-    };
-    if (parsedInstalled) {
-      try {
-        const live = await fetchJson(parsedInstalled.base + '/api/v1/user?raw=true', {
-          headers: { Authorization: basicAuth(parsedInstalled.uuid, options.aioPassword || parsedInstalled.token) }
-        }, 20000);
-        const currentConfig = live?.data?.userData;
-        if (!currentConfig) throw new Error('La instancia no devolvió la configuración');
-        aioPreview.changedFields = configChangePaths(currentConfig, proposed.config);
-        let liveStatus = null;
-        try { liveStatus = await fetchJson(parsedInstalled.base + '/api/v1/status', {}, 8000); } catch {}
-        aioPreview.push = {
-          available: true, host: new URL(parsedInstalled.base).hostname,
-          version: liveStatus?.data?.version || null, channel: liveStatus?.data?.channel || null,
-          expectedHash: hashText(JSON.stringify(currentConfig)),
-          proposedHash: hashText(JSON.stringify(proposed.config))
-        };
-      } catch (error) {
-        aioPreview.push = { available: false, reason: 'No pude leer la configuración del AIOStreams instalado' };
+      const proposed = await buildAioConfig(options);
+      const installed = findAioAddon(addons);
+      const host = url => { try { return new URL(url).hostname; } catch { return 'desconocida'; } };
+      aioPreview = {
+        resultFormat: options.resultFormat,
+        templateVersion: proposed.templateVersion,
+        previousProtected: !!prepared.aioSnapshot,
+        // What differs from the installed AIOStreams (its live config if readable, else the backed-up one).
+        changedFields: prepared.aioSnapshot ? configChangePaths(prepared.aioSnapshot.config, proposed.config) : null,
+        instance: { from: installed ? host(installed.transportUrl) : null, to: new URL(AIO_BASE).hostname, changing: !!installed }
+      };
+      const parsed = installed && parseAioManifest(installed.transportUrl);
+      if (parsed) {
+        try {
+          const live = await fetchJson(parsed.base + '/api/v1/user?raw=true', {
+            headers: { Authorization: basicAuth(parsed.uuid, parsed.token) }
+          }, 20000);
+          if (live?.data?.userData) aioPreview.changedFields = configChangePaths(live.data.userData, proposed.config);
+        } catch {}
       }
-    } else if (installedAio) {
-      aioPreview.push = { available: false, reason: 'La URL de ese AIOStreams no permite un push verificado desde el wizard' };
-    }
-    if (options.aioInstallMode === 'new' && installedAio) {
-      aioPreview.push = { available: false, reason: 'Elegiste una instalación nueva. Aplicar en ' + (options.platform === 'nuvio' ? 'Nuvio' : 'Stremio') + ' creará otro AIOStreams sin modificar el anterior' };
-    } else if (aioPreview.instance.changing) {
-      aioPreview.push = { available: false, reason: 'Elegiste cambiar de instancia. Configurar ' + (options.platform === 'nuvio' ? 'Nuvio' : 'Stremio') + ' hará la migración' };
-    }
     }
   }
 
-  const aioAddon = addons.find(addon => {
-    const name = String(addon?.manifest?.name || '').toLowerCase();
-    const url = String(addon?.transportUrl || '').toLowerCase();
-    return name.startsWith('aiostreams') || url.includes('aiostreams');
-  });
-
+  const aioAddon = findAioAddon(addons);
   let aio = null;
   if (aioAddon) {
     const parsed = parseAioManifest(aioAddon.transportUrl);
@@ -90,7 +56,7 @@ async function handleAnalyze(body) {
     if (parsed) {
       try {
         const cfg = await fetchJson(parsed.base + '/api/v1/user?raw=true', {
-          headers: { 'Authorization': basicAuth(parsed.uuid, options.aioPassword || parsed.token) }
+          headers: { 'Authorization': basicAuth(parsed.uuid, parsed.token) }
         }, 20000);
         aio = {
           detected: true,
@@ -214,7 +180,7 @@ function findAioAddon(addons) {
   });
 }
 
-async function readAioSnapshot(addons, supplied, password) {
+async function readAioSnapshot(addons, supplied) {
   const aio = findAioAddon(addons);
   if (!aio) return { needed: false, snapshot: null, manageable: false };
   let host = '';
@@ -233,7 +199,7 @@ async function readAioSnapshot(addons, supplied, password) {
     reason: 'La URL instalada no permite administrar AIOStreams desde el wizard' };
   try {
     const data = await fetchJson(parsed.base + '/api/v1/user?raw=true', {
-      headers: { Authorization: basicAuth(parsed.uuid, password || parsed.token) }
+      headers: { Authorization: basicAuth(parsed.uuid, parsed.token) }
     }, 15000);
     if (!data?.data?.userData) throw new Error('Configuración no disponible');
     if (!snapshot) snapshot = { host, config: data.data.userData, source: 'live' };
@@ -243,8 +209,7 @@ async function readAioSnapshot(addons, supplied, password) {
     return { needed: true, snapshot, host, manageable: false,
       reason: needsRaw
         ? 'Midnight exige la contraseña original de AIOStreams y rechaza el token de la URL'
-        : password ? 'La contraseña de AIOStreams no fue aceptada o la instancia no respondió'
-          : 'No se pudo autenticar con el token de la URL instalada' };
+        : 'No se pudo autenticar con el token de la URL instalada' };
   }
 }
 
@@ -308,11 +273,6 @@ async function handleConfigure(body) {
   }
   if (!fingerprintMatches(preparedBackup.fingerprint, current)) {
     throw new Error('La cuenta cambió después del respaldo. Vuelve a crear el respaldo antes de configurar');
-  }
-
-  if (!options.noStreams && options.aioInstallMode === 'update' && findAioAddon(current) &&
-      !preparedBackup.aioSnapshot) {
-    throw new Error('Para actualizar el AIOStreams existente, respalda primero sus ajustes o elige una instalación nueva.');
   }
 
   const backupId = preparedBackupId;
@@ -419,7 +379,6 @@ async function handleConfigure(body) {
       skippedAddons: built.skippedAddons,
       keptCatalogs: built.keptCatalogs, keptMissing: built.keptMissing,
       watchly: options.watchly ? { installed: built.watchlyInstalled, reused: built.watchlyReused } : null,
-      trakt: auth.platform === 'nuvio' ? null : { connected: auth.traktConnected, authUrl: traktAuthUrl(auth.stremioUserId) },
       sourceFingerprint: collectionFingerprint(installed)
     };
   } catch (error) {

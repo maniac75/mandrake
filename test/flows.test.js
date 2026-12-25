@@ -327,6 +327,10 @@ test('home order: without extra Watchly rows the saved order is cleared, with an
     // Nothing saved and no premium flag: the notice stays quiet.
     assert.strictEqual((await api('/api/home-order', { authKey: 'K' })).differs, false);
     assert.strictEqual((await api('/api/home-order', { authKey: 'K', op: 'reset' })).changed, false);
+    // That backup has no addons: the addon restore refuses it instead of emptying the account.
+    const wrong = await api('/api/restore', { authKey: 'K', backupId: reset.undoId });
+    assert.notStrictEqual(wrong.status, 200);
+    assert.match(wrong.error, /orden del inicio/);
     const undo = await api('/api/home-order', { authKey: 'K', op: 'undo', undoId: reset.undoId });
     assert.strictEqual(undo.rows, 3);
     assert.deepStrictEqual(weights.board, [3, -1, [2, 'Mine']]);
@@ -688,7 +692,7 @@ async function installWith({ main, backup }) {
   let done;
   const before = JSON.stringify(s.colls.K);
   await withFetch(handler, async () => {
-    const base = { platform: 'stremio', authKey: 'K', language: 'en', noDebrid: true, aioInstallMode: 'new',
+    const base = { platform: 'stremio', authKey: 'K', language: 'en', noDebrid: true,
       trailers: false, subtitles: false, openSubtitles: false, watchly: false };
     const saved = await api('/api/backup', base);
     assert.strictEqual(saved.status, 200, saved.error);
@@ -741,4 +745,18 @@ test('AIOStreams: with both servers down the account is left as it was, with a c
   assert.notStrictEqual(r.done.status, 200);
   assert.match(r.done.error, /servidores de AIOStreams no responden/);
   assert.ok(r.untouched);
+});
+
+test('health: with the main AIOStreams server down it says whether the backup one answers', async () => {
+  const health = async backup => {
+    // A fresh copy of the module: the result is cached for five minutes.
+    const { handleHealth } = await import('../core/review.js?backup=' + backup);
+    return withFetch(u => {
+      if (u.startsWith('https://aiostreams.fortheweak.cloud/')) return backup ? J({ data: { version: '2' } }) : page(521)();
+      if (u.endsWith('/api/v1/status')) return page(521)();
+      return J([]);
+    }, handleHealth);
+  };
+  assert.deepStrictEqual((await health(true)).aio, { online: false, backup: true });
+  assert.deepStrictEqual((await health(false)).aio, { online: false, backup: false });
 });

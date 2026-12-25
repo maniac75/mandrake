@@ -89,3 +89,15 @@ test('nuvio: «Fijar colecciones arriba» marca todas las colecciones', async ()
     assert.deepStrictEqual(normal.map(c => c.pinToTop), [false, false]);
   });
 });
+
+test('nuvio: with every collection unticked none is installed; untouched, the preset list is used', async () => {
+  const preset = { nuvioCollectionsConfig: [
+    { id: 'a', title: 'Watch Now', folders: [{ id: 'f', title: 'X', sources: [] }] },
+    { id: 'b', title: 'Genres', folders: [] }] };
+  const ids = async layout => (await buildNuvioCollections(normalizeOptions({ language: 'en', noDebrid: true, nuvioCollectionLayout: layout }), preset)).map(c => c.id);
+  await withFetch(() => J({}), async () => {
+    assert.deepStrictEqual(await ids([]), []);
+    assert.deepStrictEqual(await ids([{ id: 'a', folders: ['f'] }]), ['a']);
+    assert.deepStrictEqual(await ids(null), ['a', 'b']);
+  });
+});

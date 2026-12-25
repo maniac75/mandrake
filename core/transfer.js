@@ -1,13 +1,12 @@
 // Copying between Stremio, Nuvio and profiles; home order, reset and restore.
 import crypto from 'node:crypto';
-import { FACTORY_KEYS, PRESET_URL, isOwnAioBase, logError } from './config.js';
+import { FACTORY_KEYS, PRESET_URL, logError } from './config.js';
 import {
   accountOwnsBackup, addonSummary, backupCollection, backupLabel, buildNuvioCollections, collectionFingerprint,
   deepClone, fetchJson, fingerprintMatches, getAddonCollection, hashText, nuvioUrlKey, pullNuvioCollections,
   pullNuvioSettings, pushNuvioCollections, pushNuvioSettings, readBackup, resolveStremioAuth, setAddonCollection, uniqueNuvioAddons
 } from './accounts.js';
-import { basicAuth, buildAioConfig, parseAioManifest } from './aiostreams.js';
-import { presetAddon, validateMetadataOptions } from './services.js';
+import { presetAddon } from './services.js';
 import { createWatchlyAddon, isWatchlyAddon, normalizeOptions } from './plan.js';
 import { findAioAddon } from './setup.js';
 import { restoreHomeOrder, savedHomeOrder } from './homeorder.js';
@@ -21,13 +20,13 @@ function recordTransferActivity(activity) {
   }
 }
 
-// Addons that exist only in the target (not from the source, nor the skipped built-ins).
 function wizardCoreKind(addon) {
   if (findAioAddon([addon])) return 'aiostreams';
   if (isAioMetadataAddon(addon)) return 'aiometadata';
   return isWatchlyAddon(addon) ? 'watchly' : '';
 }
 
+// Addons that exist only in the target (not from the source, nor the skipped built-ins).
 function transferTargetOnly(source, targetCurrent) {
   const sourceKeys = new Set(source.map(nuvioUrlKey));
   const sourceIds = new Set(source.map(a => String(a?.manifest?.id || '').toLowerCase()).filter(Boolean));
@@ -78,7 +77,7 @@ async function transferContext(body) {
   }
   if (sourcePlatform === 'nuvio' && targetPlatform === 'stremio' &&
       source.some(addon => String(addon?.manifest?.id || '').startsWith('nuvio.existing.'))) {
-    throw new Error('Nuvio contiene complementos cuyo manifiesto no responde. No se copiaran datos incompletos a Stremio.');
+    throw new Error('Nuvio contiene complementos cuyo manifiesto no responde. No se copiarán datos incompletos a Stremio.');
   }
   const targetAuth = await resolveStremioAuth(body.target);
   if (profileCopy && targetAuth.identity === sourceAuth.identity) throw new Error('Elige un perfil distinto al de origen');
@@ -159,9 +158,7 @@ async function handleTransferApply(body) {
       } catch (error) { logError('Watchly del perfil:', error); watchlyNote = 'shared'; }
     }
   }
-  let attempted = false;
   try {
-    attempted = true;
     try { await setAddonCollection(targetAuth, desired); }
     catch (error) {
       if (targetPlatform !== 'nuvio') throw error;
@@ -193,115 +190,21 @@ async function handleTransferApply(body) {
       aioUrlReused: findAioAddon(installed)?.transportUrl };
   } catch (error) {
     let restoration = '';
-    if (attempted) {
-      try { await setAddonCollection(targetAuth, targetCurrent); }
-      catch { restoration = ' No se pudo confirmar la restauración; revisa la segunda cuenta.'; }
-    }
+    try { await setAddonCollection(targetAuth, targetCurrent); }
+    catch { restoration = ' No se pudo confirmar la restauración; revisa la segunda cuenta.'; }
     throw new Error('No se pudo copiar la colección en ' + targetPlatform +
       ': ' + error.message + '.' + restoration + ' La cuenta de origen no se modificó.');
   }
 }
 
-async function handleAioPush(body) {
-  const options = normalizeOptions(body);
-  if (options.aioInstallMode === 'new') throw new Error('La actualización directa de AIOStreams no está disponible; el wizard instala uno nuevo.');
-  await validateMetadataOptions(options);
-  if (!options.debrids.length) throw new Error('Ingresa las claves Debrid antes de actualizar AIOStreams');
-  const auth = await resolveStremioAuth(options);
-  const current = await getAddonCollection(auth);
-  const prepared = await readBackup(String(body.preparedBackupId || ''));
-  if (!accountOwnsBackup(auth, prepared) ||
-      !fingerprintMatches(prepared.fingerprint, current)) {
-    throw new Error('Crea un respaldo de la colección actual antes de actualizar AIOStreams');
-  }
-  const addon = findAioAddon(current);
-  const target = addon && parseAioManifest(addon.transportUrl);
-  if (!target) throw new Error('No hay un AIOStreams instalado en una instancia compatible para actualizar');
-  if (options.instanceMode !== 'keep' && !isOwnAioBase(target.base)) {
-    throw new Error('Elegiste cambiar de instancia: usa Configurar Stremio o elige mantener la actual');
-  }
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: basicAuth(target.uuid, options.aioPassword || target.token)
-  };
-  const previous = (await fetchJson(target.base + '/api/v1/user?raw=true',
-    { headers }, 30000))?.data?.userData;
-  if (!previous) throw new Error('No se pudo leer el AIOStreams instalado');
-  if (hashText(JSON.stringify(previous)) !== body.expectedHash) {
-    throw new Error('AIOStreams cambió después de la revisión. Revisa nuevamente antes de actualizar');
-  }
-  const built = await buildAioConfig(options);
-  if (hashText(JSON.stringify(built.config)) !== body.proposedHash) {
-    throw new Error('El template o las opciones cambiaron. Revisa nuevamente antes de actualizar');
-  }
-  if (JSON.stringify(previous) === JSON.stringify(built.config)) {
-    return { ok: true, unchanged: true, host: new URL(target.base).hostname, manifestChanged: false };
-  }
-  const backupId = await backupCollection(auth.identity, current, {
-    host: new URL(target.base).hostname, config: previous, source: 'pre-push'
-  });
-  if (!(await readBackup(backupId))?.aioSnapshot?.config) {
-    throw new Error('No pude verificar la copia de AIOStreams antes de actualizar');
-  }
-  let attempted = false;
-  try {
-    attempted = true;
-    await fetchJson(target.base + '/api/v1/user', {
-      method: 'PUT', headers, body: JSON.stringify({ config: built.config })
-    }, 30000);
-    const saved = (await fetchJson(target.base + '/api/v1/user?raw=true',
-      { headers }, 30000))?.data?.userData;
-    if (!saved || JSON.stringify(saved) !== JSON.stringify(built.config)) {
-      throw new Error('AIOStreams no confirmó la configuración enviada');
-    }
-    let manifestChanged = false;
-    try {
-      const latestManifest = await fetchJson(target.url, {}, 20000);
-      const signature = manifest => JSON.stringify({
-        id: manifest?.id, name: manifest?.name,
-        resources: manifest?.resources, types: manifest?.types, catalogs: manifest?.catalogs
-      });
-      manifestChanged = signature(latestManifest) !== signature(addon.manifest);
-    } catch {
-      manifestChanged = true;
-    }
-    return { ok: true, backupId, host: new URL(target.base).hostname,
-      templateVersion: built.templateVersion, manifestChanged };
-  } catch (error) {
-    if (attempted) {
-      try {
-        await fetchJson(target.base + '/api/v1/user', {
-          method: 'PUT', headers, body: JSON.stringify({ config: previous })
-        }, 30000);
-      } catch (rollbackError) {
-        throw new Error(error.message + '; además falló la restauración automática: ' +
-          rollbackError.message + '. Usa el respaldo descargable para recuperar AIO.');
-      }
-    }
-    throw error;
-  }
-}
-
-// Orders addons and, on Stremio, hides or renames catalogs.
-// Before setup: requires the prepared backup. After install: requires the fingerprint returned by
-// the install (the account hasn't changed since) and creates a safety backup before writing.
+// Orders addons and, on Stremio, hides catalogs. Requires the prepared backup.
 async function handleOrganize(body) {
   const auth = await resolveStremioAuth(body);
   const current = await getAddonCollection(auth);
   const nuvio = auth.platform === 'nuvio';
-  let safetyBackupId = null;
-  if (body.expectedFingerprint) {
-    if (!fingerprintMatches(String(body.expectedFingerprint), current)) {
-      throw new Error('Tus complementos cambiaron desde la instalación. Vuelve a conectar la cuenta antes de personalizar');
-    }
-    const extra = nuvio ? { nuvioCollections: await pullNuvioCollections(auth) } : null;
-    safetyBackupId = await backupCollection(auth.identity, current, null, extra);
-  } else {
-    const backup = await readBackup(String(body.preparedBackupId || ''));
-    if (!accountOwnsBackup(auth, backup) ||
-        !fingerprintMatches(backup.fingerprint, current)) {
-      throw new Error('Crea un respaldo nuevo de la colección actual antes de organizar');
-    }
+  const backup = await readBackup(String(body.preparedBackupId || ''));
+  if (!accountOwnsBackup(auth, backup) || !fingerprintMatches(backup.fingerprint, current)) {
+    throw new Error('Crea un respaldo nuevo de la colección actual antes de organizar');
   }
   const order = body.order;
   if (!Array.isArray(order) || order.length !== current.length ||
@@ -311,7 +214,6 @@ async function handleOrganize(body) {
   }
   // Nuvio stores only each addon's URL: catalogs are chosen inside the app.
   const catalogChoices = nuvio ? {} : (body.catalogChoices || {});
-  const catalogNames = nuvio ? {} : (body.catalogNames || {});
   const edited = current.map((addon, index) => {
     const copy = deepClone(addon);
     const original = copy.manifest?.catalogs;
@@ -328,15 +230,6 @@ async function handleOrganize(body) {
         copy.manifest.catalogs = original.filter(c => keys.has(String(c.type) + ':' + String(c.id)));
       }
     }
-    const names = catalogNames[index];
-    if (names && typeof names === 'object' && Array.isArray(copy.manifest?.catalogs)) {
-      copy.manifest.catalogs = copy.manifest.catalogs.map(c => {
-        const key = String(c.type) + ':' + String(c.id);
-        if (!Object.prototype.hasOwnProperty.call(names, key)) return c;
-        const name = String(names[key] || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-        return name ? { ...c, name } : c;
-      });
-    }
     return copy;
   });
   const desired = order.map(index => edited[index]);
@@ -351,7 +244,7 @@ async function handleOrganize(body) {
       throw new Error('La app no confirmó el orden y los catálogos');
     }
     return { ok: true, count: actual.length, addons: addonSummary(actual),
-      sourceFingerprint: collectionFingerprint(actual), safetyBackupId };
+      sourceFingerprint: collectionFingerprint(actual) };
   } catch (error) {
     try { await setAddonCollection(auth, current); }
     catch (restoreError) { logError('Falló restauración tras organizar:', restoreError.message); }
@@ -437,6 +330,8 @@ async function handleRestore(body) {
   const auth = await resolveStremioAuth(body);
   const backup = await readBackup(backupId);
   if (!accountOwnsBackup(auth, backup)) throw new Error('Ese respaldo pertenece a otra cuenta');
+  // A home-order backup carries no addons: restoring it here would empty the account.
+  if (backup.kind === 'home-order') throw new Error('Ese respaldo sólo guarda el orden del inicio, no tus complementos');
   await setAddonCollection(auth, backup.addons);
   // The home order saved with those addons comes back with them (Stremio, paid accounts).
   const homeOrderRestored = await restoreHomeOrder(auth, backup.catalogWeights);
@@ -477,6 +372,6 @@ async function handleRestoreJson(body) {
 }
 
 export {
-  handleAioPush, handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
+  handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
   handleRestoreJson, handleTransferApply, handleTransferCheck, handleTransferPreview
 };

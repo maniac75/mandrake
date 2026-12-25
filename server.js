@@ -72,7 +72,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
   '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json; charset=utf-8' };
 
 function serveStatic(pathname, res) {
-  const file = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+  let file = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+  if (!path.extname(file)) file += '.html';   // /guia and /guide, as on the public site
   const full = path.join(PUBLIC, file);
   const ext = path.extname(full).toLowerCase();
   if (!full.startsWith(PUBLIC + path.sep) || !TYPES[ext] || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return false;

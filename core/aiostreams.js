@@ -1,5 +1,5 @@
 // AIOStreams: Tamtaro template, config building, and creation or update on the instance.
-import { AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS, REMOVE, RESULT_FORMATS, SUBTITLE_CODES, TAMTARO_URL, isOwnAioBase, logError } from './config.js';
+import { AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS, REMOVE, RESULT_FORMATS, SUBTITLE_CODES, TAMTARO_URL, logError } from './config.js';
 import { deepClone, fetchJson, randomSecret } from './accounts.js';
 import { findAioAddon } from './setup.js';
 
@@ -643,71 +643,21 @@ async function createAio(config) {
   }
 }
 
-async function createOrUpdateAio(options, currentAddons) {
+// Always a new AIOStreams: an installed one is never touched here («Revisar y actualizar» does that).
+async function createAioForPlan(options, currentAddons) {
   const built = await buildAioConfig(options);
-  const installed = findAioAddon(currentAddons);
-  const parsed = installed && parseAioManifest(installed.transportUrl);
-  const existing = options.aioInstallMode === 'update' && parsed &&
-    (options.instanceMode === 'keep' || isOwnAioBase(parsed.base))
-    ? { addon: installed, parsed } : null;
-  if (installed && options.aioInstallMode === 'update' && options.instanceMode === 'keep' && !parsed) {
-    throw new Error('No se puede conservar AIOStreams: su instancia no permite una actualización verificada. Elige instalar uno nuevo.');
-  }
-
-  let manifestUrl;
-  let rollback = null;
-
-  try {
-    if (existing) {
-      const { uuid, token, url, base } = existing.parsed;
-      const adminPassword = options.aioPassword || token;
-      const previous = await fetchJson(base + '/api/v1/user?raw=true', {
-        headers: { 'Authorization': basicAuth(uuid, adminPassword) }
-      }, 30000);
-      const previousConfig = previous?.data?.userData;
-      if (!previousConfig) throw new Error('No pude respaldar la configuración AIOStreams actual');
-
-      rollback = { kind: 'updated', base, uuid, token: adminPassword, previousConfig };
-      await fetchJson(base + '/api/v1/user', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': basicAuth(uuid, adminPassword)
-        },
-        body: JSON.stringify({ config: built.config })
-      }, 30000);
-      manifestUrl = url;
-    } else {
-      const created = await createAio(built.config);
-      return {
-        addon: { transportUrl: created.manifestUrl, transportName: 'http', manifest: created.manifest },
-        recovery: created.recovery,
-        rollback: created.rollback,
-        mode: installed ? 'migrated' : 'created',
-        backupServer: created.backupServer,
-        templateVersion: built.templateVersion
-      };
-    }
-
-    const manifest = await fetchJson(manifestUrl, {}, 30000);
-    return {
-      addon: { transportUrl: manifestUrl, transportName: 'http', manifest },
-      recovery: null,
-      rollback,
-      mode: 'updated',
-      backupServer: false,
-      templateVersion: built.templateVersion
-    };
-  } catch (error) {
-    if (rollback) {
-      try { await rollbackAioChange(rollback); }
-      catch (rollbackError) { logError('Falló rollback AIOStreams:', rollbackError.message); }
-    }
-    throw error;
-  }
+  const created = await createAio(built.config);
+  return {
+    addon: { transportUrl: created.manifestUrl, transportName: 'http', manifest: created.manifest },
+    recovery: created.recovery,
+    rollback: created.rollback,
+    mode: findAioAddon(currentAddons) ? 'migrated' : 'created',
+    backupServer: created.backupServer,
+    templateVersion: built.templateVersion
+  };
 }
 
 export {
-  applyMaxSize, basicAuth, buildAioConfig, createOrUpdateAio, handleTemplateHealth, tamtaroContractProblems, friendlyAioError, languageProfile, parseAioManifest,
+  applyMaxSize, basicAuth, buildAioConfig, createAioForPlan, handleTemplateHealth, tamtaroContractProblems, friendlyAioError, languageProfile, parseAioManifest,
   rollbackAioChange
 };

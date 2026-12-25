@@ -28,13 +28,11 @@ Stremio no entregó un enlace. Prueba con correo y contraseña.	Stremio did not 
 También se restauraron las colecciones de inicio de Nuvio.	The Nuvio home collections were restored too.
 También volvió el orden del inicio que tenías.	The home order you had is back too.
 Diferencias con el AIOStreams anterior	Differences from the previous AIOStreams
-Campos AIOStreams que cambiarán	AIOStreams fields that will change
 Colecciones de inicio de Nuvio: no se pudieron agregar	Nuvio home collections: could not be added
 Colecciones de inicio de Nuvio: no aplica	Nuvio home collections: not applicable
 En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.	In Nuvio you will also see new home rows: Watch now, Genres, Decades and more.
 sin AIOStreams instalado	no AIOStreams installed
 nueva instalación	new installation
-se actualiza la instalación existente	the existing installation is updated
 AIOStreams nuevo; el anterior no se modifica y su URL queda respaldada	new AIOStreams; the previous one is not changed and its URL stays in the backup
 desconocida	unknown
 COPIA CREADA Y VERIFICADA	BACKUP CREATED AND VERIFIED
@@ -61,10 +59,7 @@ Respaldo no válido	Invalid backup
 El respaldo fue alterado o no pertenece a este servidor	The backup was altered or does not belong to this server
 Falta el respaldo	The backup is missing
 No encontré el template Tamtaro Complete	The Tamtaro Complete template was not found
-El perfil AIOStreams base no es válido	The base AIOStreams profile is not valid
 La plantilla AIOStreams no incluyó Debridio; no se aplicaron cambios.	The AIOStreams template did not include Debridio; no changes were applied.
-No se puede conservar AIOStreams: su instancia no permite una actualización verificada. Elige instalar uno nuevo.	AIOStreams cannot be kept: its instance does not allow a verified update. Choose to install a new one.
-No pude respaldar la configuración AIOStreams actual	Could not back up the current AIOStreams configuration
 AIOStreams no devolvió UUID/token	AIOStreams did not return a UUID/token
 La instancia de AIOMetadata no ofrece clave TMDB ahora. Usa tu propia clave.	The AIOMetadata instance is not offering a TMDB key right now. Use your own key.
 La instancia de AIOMetadata no ofrece clave TVDB ahora. Usa tu propia clave.	The AIOMetadata instance is not offering a TVDB key right now. Use your own key.
@@ -89,38 +84,23 @@ Watchly no devolvió una URL de instalación	Watchly did not return an install U
 El manifiesto de Watchly no es válido	The Watchly manifest is not valid
 El respaldo ya no corresponde a esta cuenta o su colección cambió	The backup no longer matches this account, or its add-on list changed
 Tus complementos cambiaron desde el respaldo. Creando uno nuevo antes de revisar…	Your add-ons changed since the backup. Creating a new one before reviewing…
-Para actualizar el AIOStreams existente, adjunta su exportación JSON en el respaldo o elige instalar uno nuevo.	To update the existing AIOStreams, attach its JSON export in the backup or choose to install a new one.
-La instancia no devolvió la configuración	The instance did not return the configuration
-No pude leer la configuración del AIOStreams instalado	Could not read the configuration of the installed AIOStreams
 La exportación AIOStreams no tiene una configuración válida	The AIOStreams export does not contain a valid configuration
 La URL instalada no permite administrar AIOStreams desde el wizard	The installed URL does not allow managing AIOStreams from the wizard
 Configuración no disponible	Configuration not available
 Midnight exige la contraseña original de AIOStreams y rechaza el token de la URL	Midnight requires the original AIOStreams password and rejects the token in the URL
-La contraseña de AIOStreams no fue aceptada o la instancia no respondió	The AIOStreams password was not accepted, or the instance did not respond
 No se pudo autenticar con el token de la URL instalada	Could not authenticate with the token in the installed URL
 El respaldo se creó pero no pasó la verificación de integridad	The backup was created but did not pass the integrity check
 Primero crea y verifica el respaldo seguro	First create and verify the safe backup
 Ese respaldo pertenece a otra cuenta de Stremio	That backup belongs to another Stremio account
 Ese respaldo es antiguo. Crea un respaldo seguro nuevo antes de configurar	That backup is old. Create a new safe backup before configuring
 La cuenta cambió después del respaldo. Vuelve a crear el respaldo antes de configurar	The account changed after the backup. Create the backup again before configuring
-Para actualizar el AIOStreams existente, respalda primero sus ajustes o elige una instalación nueva.	To update the existing AIOStreams, back up its settings first or choose a new installation.
 La lista de origen cambió desde la instalación. Revísala antes de copiar.	The source list changed since the installation. Review it before copying.
-Nuvio contiene complementos cuyo manifiesto no responde. No se copiaran datos incompletos a Stremio.	Nuvio has add-ons whose manifest does not respond. Incomplete data will not be copied to Stremio.
+Nuvio contiene complementos cuyo manifiesto no responde. No se copiarán datos incompletos a Stremio.	Nuvio has add-ons whose manifest does not respond. Incomplete data will not be copied to Stremio.
 Elige al menos un complemento para copiar	Choose at least one add-on to copy
 El origen no contiene AIOStreams; no se copiará una lista incompleta.	The source has no AIOStreams; an incomplete list will not be copied.
 No se pudo verificar el respaldo de la segunda cuenta	Could not verify the backup of the second account
 La segunda cuenta cambió después del respaldo. Revisa el plan de nuevo.	The second account changed after the backup. Review the plan again.
 La lista instalada no coincide con el plan	The installed list does not match the plan
-La actualización directa de AIOStreams no está disponible; el wizard instala uno nuevo.	Direct AIOStreams update is not available; the wizard installs a new one.
-Ingresa las claves Debrid antes de actualizar AIOStreams	Enter the Debrid keys before updating AIOStreams
-Crea un respaldo de la colección actual antes de actualizar AIOStreams	Create a backup of the current add-on list before updating AIOStreams
-No hay un AIOStreams instalado en una instancia compatible para actualizar	There is no AIOStreams installed on a compatible instance to update
-Elegiste cambiar de instancia: usa Configurar Stremio o elige mantener la actual	You chose to switch instance: use Configure Stremio or choose to keep the current one
-No se pudo leer el AIOStreams instalado	Could not read the installed AIOStreams
-AIOStreams cambió después de la revisión. Revisa nuevamente antes de actualizar	AIOStreams changed after the review. Review again before updating
-El template o las opciones cambiaron. Revisa nuevamente antes de actualizar	The template or the options changed. Review again before updating
-No pude verificar la copia de AIOStreams antes de actualizar	Could not verify the AIOStreams backup before updating
-AIOStreams no confirmó la configuración enviada	AIOStreams did not confirm the configuration sent
 Crea un respaldo nuevo de la colección actual antes de organizar	Create a new backup of the current add-on list before organizing
 El orden de complementos no es válido	The add-on order is not valid
 Selección de catálogos inválida	Invalid catalog selection
@@ -144,8 +124,6 @@ La cuenta no quedó como se esperaba; tu respaldo quedó guardado y puedes resta
 Elige al menos un complemento para quitar	Choose at least one add-on to remove
 Ninguno de los complementos elegidos se puede quitar	None of the chosen add-ons can be removed
 No se pudieron quitar todos; tu respaldo quedó guardado.	Not all of them could be removed; your backup was saved.
-Sube o baja complementos: el orden define qué filas y fuentes aparecen primero. En Nuvio, los catálogos de cada complemento se eligen dentro de la app. Antes de guardar se crea un respaldo de seguridad.	Move addons up or down: the order decides which rows and sources come first. In Nuvio, each addon's catalogs are chosen inside the app. A safety backup is created before saving.
-El wizard ya dejó un orden recomendado: no necesitas cambiar nada. Antes de guardar se crea un respaldo de seguridad.	The wizard already left a recommended order: you do not need to change anything. A safety backup is created before saving.
 ✓ Respaldo de seguridad creado y verificado.	✓ Safety backup created and verified.
 ✗ No se pudo crear el respaldo automático. Al continuar podrás reintentarlo.	✗ The automatic backup couldn't be created. You can retry it when you continue.
 Se instalaron	Installed
@@ -210,7 +188,6 @@ Detalles técnicos	Technical details
 Tus otros complementos: marca los que quieres conservar	Your other add-ons: tick the ones to keep
 Los marcados se vuelven a agregar con su misma configuración. Los que no marques se quitan, pero siguen en tu respaldo. Si hay variantes con el mismo ID, elige sólo una.	Ticked ones are added back with the same configuration. Unticked ones are removed but stay in your backup. If there are variants with the same ID, pick only one.
 ↗ Extra opcional: Subtitle Sync	↗ Optional extra: Subtitle Sync
-Busca subtítulos en tus idiomas y los ajusta al archivo exacto que estás viendo. Funciona mejor con TorBox. El wizard no lo instala: se configura en su propia página con una cuenta gratuita de OpenSubtitles.	Finds subtitles in your languages and times them to the exact file you're watching. Works best with TorBox. The wizard doesn't install it: you set it up on its own page with a free OpenSubtitles account.
 Abrir subtitlesync.stream	Open subtitlesync.stream
 Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.	Mandrake is free and I maintain it myself: I fix add-ons that break and test new ones. If it helped you, a tip helps keep it that way.
 ☕ Apoyar en Ko-fi	☕ Support on Ko-fi
@@ -236,28 +213,7 @@ Extras	Extras
 Respaldo de tu cuenta	Your account backup
 Respaldo y restauración	Backup and restore
 ← Atrás	← Back
-Qué harás:	What you'll do:
-Qué se instala:	What gets installed:
-Para qué sirve:	What it's for:
-Qué necesitas:	What you need:
-Elegir el idioma de tu contenido.	Choose the language of your content.
-El wizard deja las fichas y los subtítulos en ese idioma. En español, el audio prefiere el original (casi siempre inglés) y después el doblaje.	The wizard sets titles and subtitles to that language. For Spanish, audio prefers the original (usually English) and then the dub.
-Nada. En modo Simple, lo demás queda con lo recomendado.	Nothing. In Simple mode everything else uses the recommended settings.
-Decir si tienes un servicio Debrid y pegar su clave.	Say whether you have a Debrid service and paste its key.
-Con Debrid los videos parten al instante y en mejor calidad. Sin Debrid se usan fuentes gratuitas.	With Debrid, videos start instantly and in better quality. Without it, free sources are used.
-La clave (API key) de tu servicio, o elegir «No tengo Debrid».	Your service's API key, or choose “I don't have Debrid”.
-SubSense y OpenSubtitles PRO, que buscan subtítulos en tu idioma y en inglés.	SubSense and OpenSubtitles PRO, which look for subtitles in your language and in English.
-Que casi todo lo que veas tenga subtítulos.	So that almost everything you watch has subtitles.
-Nada. Con las claves gratuitas de SubDL y SubSource aparecen muchos más en español latino.	Nothing. With the free SubDL and SubSource keys you get many more.
-AIOMetadata, que muestra títulos, sinopsis, pósteres y filas de inicio en tu idioma.	AIOMetadata, which shows titles, synopses, posters and home rows in your language.
-Con tu clave de TMDB, además, AIOStreams comprueba que cada resultado sea el título correcto.	With your TMDB key, AIOStreams also checks that each result is the right title.
 Recomendado: tu clave y tu token gratuitos de TMDB.	Recommended: your free TMDB key and token.
-Conectar Trakt, Simkl o MyAnimeList, y activar Watchly si quieres.	Connect Trakt, Simkl or MyAnimeList, and turn on Watchly if you like.
-Ver «Continuar viendo» y tus listas en el inicio, y recibir recomendaciones.	See “Continue watching” and your lists on the home screen, and get recommendations.
-Una cuenta en esos servicios. Todo es opcional.	An account on those services. Everything is optional.
-Elegir tráileres, catálogos de tu Debrid y fuentes adicionales.	Choose trailers, catalogs of your Debrid and extra sources.
-Sumar extras. AIOStreams ya incluye las fuentes principales.	Add extras. AIOStreams already includes the main sources.
-Nada. Todo es opcional.	Nothing. Everything is optional.
 ¿Cuánto quieres decidir?	How much do you want to decide?
 Simple	Simple
 Personalizado	Custom
@@ -283,7 +239,6 @@ Sin TMDB.	No TMDB.
 La instalación rápida no pide la clave gratuita de TMDB. Sin ella, AIOStreams no comprueba que cada video sea de la película o serie que buscas, así que a veces puede aparecer un resultado equivocado. Si te pasa, agrégala después desde «Revisar y actualizar» o elige «Paso a paso».	Quick install doesn't ask for the free TMDB key. Without it, AIOStreams doesn't check that each video belongs to the movie or show you're looking for, so a wrong result may sometimes show up. If that happens, add it later from “Check & update” or choose “Step by step”.
 Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.	Set up your account step by step: language, sources, subtitles and titles. Nothing changes until the last step.
 ¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.	Already set it up before? Check that your addons respond and bring them up to date, without starting over.
-Prueba automática	Automatic test
 Creando un respaldo nuevo antes de revisar…	Creating a new backup before reviewing…
 Respaldando…	Backing up…
 No se pudo crear el respaldo. Ábrelo desde «Respaldo y restauración», en el paso 1, y vuelve a intentar.	The backup could not be created. Open it from “Backup and restore”, in step 1, and try again.
@@ -318,7 +273,6 @@ Copia «API Key» y «API Read Access Token» y pégalos aquí arriba.	Copy “A
 ¿Prefieres no hacerlo ahora? Déjalos vacíos y continúa: todo funciona, salvo que AIOStreams no comprobará que cada resultado sea el título correcto. Puedes agregarlos después con «Revisar y actualizar».	Rather not do it now? Leave them empty and continue: everything works, except AIOStreams will not check that each result is the right title. You can add them later with “Check & update”.
 Este sitio usa TMDB y las API de TMDB, pero no está avalado, certificado ni aprobado de otro modo por TMDB.	This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 Verás todas las opciones, ordenadas por tema.	You'll see every option, grouped by topic.
-Más subtítulos de otras fuentes, con español latino aparte. Al marcarlo, aquí abajo puedes agregar una clave de Gemini para que además traduzca con IA.	More subtitles from other sources, with Latin American Spanish listed separately. When you tick it, you can add a Gemini key right below so it also translates with AI.
 Traducción con IA para SubMaker (Gemini)	AI translation for SubMaker (Gemini)
 Con una clave gratuita de Google AI Studio, SubMaker traduce con IA («Make …») cuando no hay subtítulos en tu idioma; tarda 1 a 3 minutos. Sin clave, sólo busca. Es la misma clave de «Búsqueda con IA»: basta escribirla una vez.	With a free Google AI Studio key, SubMaker translates with AI (“Make …”) when there are no subtitles in your language; it takes 1 to 3 minutes. Without a key it only searches. It is the same key as “AI search”: enter it once.
 Más fuentes para SubSense: SubDL y SubSource	More sources for SubSense: SubDL and SubSource
@@ -365,13 +319,11 @@ Escribe la clave de edición que Mandrake te mostró al crear tu AIOStreams (o u
 El navegador no tiene una clave guardada para este AIOStreams.	The browser has no saved password for this AIOStreams.
 Escribe la clave de edición de AIOStreams.	Enter the AIOStreams edit password.
 Clave olvidada en este navegador.	Password forgotten in this browser.
-Recordar en este navegador para actualizarlo después	Remember in this browser to update it later
 Recordado en este navegador ✓	Remembered in this browser ✓
 Quedó cifrado en este navegador. Para actualizar AIOStreams después, conecta tu cuenta y pulsa «Revisar y actualizar».	Saved encrypted in this browser. To update AIOStreams later, connect your account and tap “Check & update”.
 Este navegador no permitió guardarlo cifrado.	This browser didn't allow saving it encrypted.
 La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.	Same AIOStreams address: nothing to reinstall. A backup is saved first.
 Recordar mis claves en este navegador	Remember my keys in this browser
-Guarda tus claves cifradas en este navegador, nunca en el servidor, para no escribirlas de nuevo. Úsalo sólo en un equipo personal: quien use este navegador podrá volver a usarlas.	Saves your keys encrypted in this browser, never on the server, so you do not have to type them again. Use it only on a personal device: anyone using this browser can reuse them.
 Olvidar claves guardadas	Forget saved keys
 Claves guardadas en este navegador.	Keys saved in this browser.
 Este navegador no permitió guardar las claves cifradas.	This browser did not allow saving the encrypted keys.
@@ -394,7 +346,6 @@ Busca escribiendo lo que quieres ver, por ejemplo «película de terror en un ba
 Clave de Gemini (opcional)	Gemini key (optional)
 Google rechazó la clave de Gemini.	Google rejected the Gemini key.
 Clave de Gemini verificada.	Gemini key verified.
-Catálogos de inicio (opcional)	Home catalogs (optional)
 Elige qué grupos de filas quieres ver en el inicio y en qué orden.	Choose which groups of rows you want on your home screen, and in what order.
 Tendencias y novedades	Trending and new
 Plataformas de streaming	Streaming services
@@ -459,7 +410,6 @@ Arma tu paquete en	Build your pack on
 y copia el enlace.	and copy the link.
 En Nuvio, abre Perfil › Diseño › Fuentes.	In Nuvio, open Profile › Layout › Streams.
 Pega el enlace en «Fusion badge URLs» y borra la caché.	Paste the link into “Fusion badge URLs” and clear the cache.
-Idiomas de audio y subtítulos (avanzado)	Audio and subtitle languages (advanced)
 Por defecto se usan los del idioma principal (en español, el audio original va primero). Suma otros idiomas y ordénalos: el primero es el preferido. La versión original, multi y dual se siguen mostrando.	By default the main language is used (for Spanish, original audio comes first). Add other languages and order them: the first is preferred. Original, multi and dual versions are still shown.
 Audio, en orden de preferencia	Audio, in order of preference
 Subtítulos, en orden de preferencia	Subtitles, in order of preference
@@ -469,9 +419,7 @@ Agregar idioma de subtítulos	Add subtitle language
 Volver a los del idioma principal	Reset to the main language
 ↑ Subir	↑ Move up
 ↓ Bajar	↓ Move down
-Recomendaciones personalizadas (opcional)	Personalized recommendations (optional)
-Agrega filas con recomendaciones según lo que ves, como «Porque viste…». Watchly (ElfHosted, código abierto) recibe acceso de sólo lectura a tu historial, nunca tu contraseña. En cuentas nuevas, las filas aparecen cuando haya historial.	Adds rows with recommendations based on what you watch, like “Because you watched…”. Watchly (ElfHosted, open source) gets read-only access to your history, never your password. On new accounts the rows appear once there is history.
-¿Usas Trakt? Al terminar te mostramos cómo conectarlo para sincronizar lo que ves entre apps y mejorar las recomendaciones.	Use Trakt? When you finish, we show you how to connect it to sync what you watch across apps and improve recommendations.
+¿Usas Trakt? Conéctalo arriba, en esta misma página, para sincronizar lo que ves entre apps y mejorar las recomendaciones.	Use Trakt? Connect it above, on this same page, to sync what you watch across apps and improve recommendations.
 Cambiaste los idiomas: revisa nuevamente el plan.	You changed the languages: review the plan again.
 Cambiaste las recomendaciones: revisa nuevamente el plan.	You changed the recommendations: review the plan again.
 Watchly instalado.	Watchly installed.
@@ -479,21 +427,12 @@ Watchly no respondió	Watchly did not respond
 , así que se conservó el Watchly que ya tenías. Puedes volver a intentarlo más tarde.	, so the Watchly you already had was kept. You can try again later.
 Watchly no respondió y no se instaló.	Watchly did not respond and was not installed.
 El resto quedó configurado. Puedes intentarlo más tarde repitiendo el wizard con Watchly marcado.	Everything else was set up. You can try again later by running the wizard with Watchly checked.
-En Stremio, las filas del inicio salen agrupadas por complemento, en el orden de esta lista. «Subir» o «Bajar» mueve juntas todas las filas de ese complemento.	In Stremio, home rows are grouped by addon, in the order of this list. “Move up” or “Move down” moves all of that addon's rows together.
-«Ver sus filas» muestra las filas de cada complemento: desmarca las que no quieras ver o cámbiales el nombre.	“View its rows” shows each addon's rows: uncheck the ones you do not want or rename them.
-El orden de las filas dentro de un mismo complemento no se cambia aquí: lo define ese complemento.	The order of rows inside one addon is not changed here: that addon defines it.
-No agrega filas al inicio.	It adds no rows to the home screen.
-Mostrar catálogo	Show catalog
-Nombre del catálogo	Catalog name
 Películas	Movies
 Series	Series
-Vuelve a conectar la cuenta para personalizar.	Connect the account again to customize.
-Deja al menos un catálogo marcado en cada complemento.	Keep at least one catalog checked in each addon.
 Esperando que autorices en la pestaña de Trakt… se detecta solo.	Waiting for you to authorize in the Trakt tab… it's detected automatically.
 No detecté la autorización. Si ya la diste, aprieta «Ya lo autoricé, comprobar».	I didn't detect the authorization. If you already gave it, press “I authorized it, check”.
 Watchly se vuelve a conectar con tu cuenta y el idioma elegido.	Watchly is reconnected to your account and chosen language.
 Recomendaciones personalizadas según lo que ves.	Personalized recommendations based on what you watch.
-Tus complementos cambiaron desde la instalación. Vuelve a conectar la cuenta antes de personalizar	Your addons changed since the installation. Connect the account again before customizing
 La app no confirmó el orden y los catálogos	The app did not confirm the order and catalogs
 Idioma de la página	Page language
 Volver al inicio	Back to start
@@ -502,14 +441,10 @@ Novedades	What’s new
 ¿Primera vez? Lee la	First time? Read the
 guía de uso	user guide
 (5 minutos) para sacarle el máximo provecho.	(5 minutes) to get the most out of it.
-¿Qué sigue?	What’s next?
-Lee en la	Read in the
-cómo mantenerlo al día con «Revisar y actualizar», usar perfiles y volver atrás con el respaldo si algo no te gusta.	how to keep it up to date with “Check & update”, use profiles and go back with the backup if you don’t like something.
 Más apps de maniac75 ↗	More apps by maniac75 ↗
 Fijar colecciones arriba	Pin collections on top
 Las filas de colecciones aparecen primero en el inicio, antes que las de los complementos.	Collection rows come first on the home screen, before the add-on rows.
 Ajustes recomendados de la app Nuvio	Recommended Nuvio app settings
-Deja listos los ajustes del perfil: sigue el orden de los complementos, usa AIOMetadata para las fichas y activa los datos de TMDB (inicio moderno, imágenes, tráileres, «Más como esto» y sagas; en el teléfono, sólo con tu clave de TMDB). Sólo cambia esos ajustes; los demás quedan como están y los anteriores van en el respaldo.	Sets up the profile's settings: follows the add-on order, uses AIOMetadata for detail pages and turns on TMDB data (modern home, artwork, trailers, “More like this” and collections; on phones, only with your TMDB key). Only those settings change; the rest stay as they are and the previous ones go into the backup.
 Debrid instantáneo en Nuvio	Instant Debrid in Nuvio
 Con TorBox o Premiumize, Nuvio también usa tu clave para abrir los videos directamente. Se guarda en los ajustes de tu perfil de Nuvio.	With TorBox or Premiumize, Nuvio also uses your key to open videos directly. It is saved in your Nuvio profile settings.
 Configura Stremio o Nuvio paso a paso, con respaldo y revisión antes de aplicar.	Set up Stremio or Nuvio step by step, with a backup and a review before applying changes.
@@ -542,7 +477,6 @@ Exportación JSON de AIOStreams	AIOStreams JSON export
 No hace falta para seguir. Guárdala en privado: puede contener claves.	Not needed to continue. Keep it private: it may contain keys.
 Reemplaza tus complementos actuales por los de un respaldo.	Replaces your current addons with those from a backup.
 Restaurar desde JSON	Restore from JSON
-Restaurar respaldo anterior	Restore previous backup
 Ordenar complementos y elegir catálogos	Reorder addons and choose catalogs
 Las flechas mueven complementos. Desmarcar un catálogo lo quita de Inicio y Descubrir.	The arrows move addons. Unticking a catalog removes it from Home and Discover.
 Guardar orden y catálogos	Save order and catalogs
@@ -582,7 +516,6 @@ Perfil Kids	Kids profile
 Catálogos infantiles y filtro de edad más estricto en AIOMetadata.	Kids catalogs and a stricter age filter in AIOMetadata.
 Anime / Kitsu	Anime / Kitsu
 Agrega Kitsu para catálogos, metadata y búsquedas de anime.	Adds Kitsu for anime catalogs, metadata, and search.
-Películas y series sólo en español latino, del mismo equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish movies and series only, from the Cometa team. Requires TorBox or Premiumize.
 RECOMENDADO LATINO	RECOMMENDED LATAM
 RECOMENDADO CASTELLANO	RECOMMENDED SPAIN
 Estadísticas de Mandrake	Mandrake stats
@@ -632,7 +565,7 @@ Más subtítulos de otras fuentes, con español latino aparte. Con una clave de 
 Filas con recomendaciones según lo que ves, como «Porque viste…». Solo lee tu historial, nunca tu contraseña.	Rows with recommendations based on what you watch, such as “Because you watched…”. It only reads your history, never your password.
 Muy útil para castellano. Se configura en español y usa tu Debrid.	Very useful for Castilian Spanish. Set up in Spanish and uses your Debrid.
 Comet enfocado en contenido hispano; prioriza español.	Comet focused on Hispanic content; prioritizes Spanish.
-Sólo español latino, del equipo de Cometa. Requiere TorBox o Premiumize.	Latin American Spanish only, from the Cometa team. Requires TorBox or Premiumize.
+Sólo español latino, del equipo de Cometa. Requiere TorBox, Premiumize u Offcloud.	Latin American Spanish only, from the Cometa team. Requires TorBox, Premiumize or Offcloud.
 Sólo español de España, del mismo autor que Latinobrid. Requiere TorBox, Premiumize u Offcloud.	Spanish from Spain only, by the author of Latinobrid. Requires TorBox, Premiumize or Offcloud.
 Elige el idioma de tu contenido: fichas y subtítulos quedan en ese idioma. En español, el audio prefiere el original y después el doblaje.	Choose your content language: metadata and subtitles will use it. In Spanish, audio prefers the original and then the dub.
 Di si tienes un servicio Debrid y pega su clave. Con Debrid los videos parten al instante; sin él se usan fuentes gratuitas.	Say whether you have a Debrid service and paste its key. With Debrid, videos start instantly; without it, free sources are used.
@@ -677,19 +610,15 @@ Busca subtítulos en varias fuentes y los reúne en un solo complemento.	Searche
 Segundo proveedor de subtítulos para ampliar cobertura y servir de respaldo.	A second subtitle provider for broader coverage and backup.
 Store por Debrid	Debrid store
 Catálogo para explorar lo que ya tienes guardado en cada servicio Debrid.	A catalog to explore files already saved in each Debrid service.
-Complementos en español (opcional)	Spanish-language addons (optional)
 Estas opciones aparecen en la guía de	These options appear in the
 . Se configuran automáticamente cuando es posible.	guide. They are configured automatically when possible.
 RECOMENDADO ES	RECOMMENDED FOR SPANISH
-Muy útil para castellano. El wizard lo configura en español, excluye 3D/VHS/Screener y usa tu Debrid.	Useful for Spanish-language content. The wizard sets it to Spanish, excludes 3D/VHS/Screener, and uses your Debrid.
-Versión de Comet enfocada en contenido hispano; prioriza español y puede usar Debrid o P2P según el modo elegido.	A Comet version focused on Spanish-language content; prioritizes Spanish and can use Debrid or P2P depending on the selected mode.
 SI VES ANIME	IF YOU WATCH ANIME
 ⚠ Inestable estos días: se ha caído varias veces. Puedes instalarlo, pero puede fallar.	⚠ Unstable these days: it has gone down several times. You can install it, but it may fail.
 AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams.	AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime, and more, with catalogs and streams.
 OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.	Useful for older content in Spanish from Spain. Automated with TorBox or AllDebrid.
 Otra base de torrents; útil como redundancia.	Another torrent database; useful as a fallback.
-Agregar un complemento por URL (opcional)	Add an addon by URL (optional)
 Una URL	One URL
 por línea	per line
 Validar URLs	Validate URLs
@@ -698,12 +627,10 @@ Exporta las selecciones del wizard sin contraseñas, claves Debrid ni URL privad
 Descargar perfil sin claves	Download profile without keys
 Importar perfil	Import profile
 Continuar a revisión →	Continue to review →
-5 · Revisa y aplica los cambios	5 · Review and apply changes
 ← Modificar opciones	← Change options
 Actualizar el plan	Refresh plan
 Confirmo el respaldo y el plan mostrado	I confirm the backup and the plan shown
 Aplicar en Stremio	Apply to Stremio
-Actualizar sólo AIOStreams	Update AIO only
 Privacidad:	Privacy:
 tu correo y contraseña sólo se usan para iniciar sesión en Stremio o Nuvio y no se guardan. Los respaldos quedan cifrados en este navegador por 30 días. «Recordar cuenta» guarda el acceso cifrado aquí: úsalo sólo en un equipo personal.	your email and password are only used to sign in to Stremio or Nuvio and are not stored. Backups stay encrypted in this browser for 30 days. “Remember account” keeps the access encrypted here: use it only on a personal device.
 Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wizard no aloja ni enlaza contenido: sólo configura complementos de terceros en tu cuenta.	Independent, unofficial project, not affiliated with Stremio or Nuvio. The wizard does not host or link to any content: it only configures third-party add-ons in your account.
@@ -711,11 +638,7 @@ Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wiza
 Código fuente	Source code
 ¿Dudas o problemas?	Questions or problems?
 Únete al Discord	Join the Discord
-¿Dudas? Pregunta en el	Questions? Ask on the
-Discord de Mandrake	Mandrake Discord
 Continuar →	Continue →
-Abrir opciones  ▾	Open options  ▾
-Ocultar opciones  ▴	Hide options  ▴
 Correo de Nuvio	Nuvio email
 Contraseña de Nuvio	Nuvio password
 Contraseña de Stremio	Stremio password
@@ -740,7 +663,6 @@ Usar esta configuración también en Nuvio	Use this setup in Nuvio too
 ¿Usas Stremio y Nuvio?	Do you use Stremio and Nuvio?
 Entrar con Stremio	Sign in with Stremio
 Cambiar de cuenta	Switch account
-Corrige el desfase que va creciendo durante la película, cuando el subtítulo fue hecho para otra velocidad de video. No pide cuentas ni claves. Es un complemento nuevo: si no te convence, desactívalo.	Fixes the drift that grows during the movie, when the subtitle was made for a different video speed. No accounts or keys needed. It is a new addon: if you do not like it, turn it off.
 Corrige subtítulos desfasados por la velocidad del video.	Fixes subtitles that drift because of the video speed.
 Clave de API corta (32 caracteres)	Short API key (32 characters)
 Ese es el «Token de acceso de lectura» (el largo). Pega la «Clave de API» corta, de 32 caracteres, que aparece en la misma página de TMDB.	That's the long “API Read Access Token”. Paste the short 32-character “API Key” shown on the same TMDB page.
@@ -818,12 +740,11 @@ AuthKey de Stremio	Stremio AuthKey
 Mandrake · asistente de configuración para Stremio y Nuvio · creado por maniac75 · 2026	Mandrake · setup wizard for Stremio & Nuvio · created by maniac75 · 2026
 Mandrake · asistente de configuración para Stremio y Nuvio · creado por	Mandrake · setup wizard for Stremio & Nuvio · created by
 ✓ Servicios OK	✓ Services OK
+✓ Servicios OK · AIOStreams se creará en el servidor de respaldo	✓ Services OK · AIOStreams will be created on the backup server
+Ese respaldo sólo guarda el orden del inicio, no tus complementos	That backup only holds the home screen order, not your addons
 Restaurar una configuración anterior	Restore a previous setup
 Colecciones de inicio en Nuvio	Nuvio home collections
-Agrega filas al inicio de Nuvio: Ver ahora, Géneros, Décadas, Temáticas e Internacional; con tu clave de TMDB, también Franquicias. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.	Adds rows to the Nuvio home screen: Watch now, Genres, Decades, Themed and International; with your TMDB key, Franchises too. It replaces the profile's current collections, which stay in the backup.
-Fuentes adicionales (opcional)	Extra sources (optional)
 AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Esta puede sumar resultados que AIOStreams no encuentra.	AIOStreams already searches Torrentio, Comet, MediaFusion and other sources, so there is no need to install them separately. This one can add results AIOStreams does not find.
-Cómo comprobar que funciona:	How to check it works:
 ¿Tienes más perfiles en Nuvio?	Do you have more Nuvio profiles?
 Copia esta misma configuración a otros perfiles de la cuenta. Antes de cambiar cada perfil, el wizard guarda su respaldo.	Copy this same setup to other profiles on the account. Before changing each profile, the wizard saves its backup.
 Aplicar a los perfiles marcados	Apply to the selected profiles
@@ -869,6 +790,9 @@ También se agregaron las colecciones de inicio de Nuvio.	Nuvio home collections
 Acceso directo ✓	Direct access ✓
 Wizard sin conexión	Wizard offline
 AIOStreams destino offline	Target AIO offline
+Progreso del asistente	Wizard progress
+AIOStreams: servidor de respaldo	AIOStreams: backup server
+Nuvio no lo usa: la app ya trae esa función.	Nuvio doesn't use it: the app already has that feature.
 Este paso no cambia tus complementos.	This step does not change your addons.
 Ingresa tu correo y contraseña de Stremio.	Enter your Stremio email and password.
 No se pudo recuperar la cuenta guardada. Conéctala de nuevo.	Could not restore the saved account. Connect again.
@@ -1244,19 +1168,15 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^¿Cambiar AIOStreams de (.*?) a (.*?) y aplicar el plan\? El respaldo conservará la instalación anterior\.$/,'Switch AIO from $1 to $2 and apply the plan? The backup will keep the previous installation.'],
     [/^Esto reemplazará la colección actual por (\d+) complementos del JSON\. Antes se creará un respaldo de seguridad\. ¿Continuar\?$/,'This will replace the current addon list with $1 addons from the JSON file. A safety backup will be created first. Continue?'],
     [/^¿Guardar el nuevo orden y los catálogos seleccionados en (.*?)\? El respaldo permite deshacerlo\.$/,'Save the new order and selected catalogs in $1? You can undo this using the backup.'],
-    [/^¿Actualizar la configuración completa de AIOStreams en (.*?)\? Se guardará una copia antes del cambio\. La URL y los demás complementos se conservarán\.$/,'Update the full AIOStreams setup on $1? A backup will be saved before the change. The URL and other addons will be kept.']
   );
   patterns.push(
     [/^Unas (\d+) filas\.( Son demasiadas para Stremio: desmarca grupos hasta dejar (\d+) o menos para continuar\.)?$/,function(m,a,b,c){return 'About '+a+' rows.'+(b?' Too many for Stremio: untick groups until '+c+' or fewer are left to continue.':'');}],
     [/^Elegiste unas (\d+) filas de catálogos y Stremio muestra hasta (\d+)\. Desmarca algunos grupos en «Catálogos de inicio» para continuar\.$/,'You chose about $1 catalog rows and Stremio shows up to $2. Untick some groups under “Home catalogs” to continue.'],
     [/^¿Restablecer (Stremio|Nuvio) a los complementos oficiales\? Se quitarán todos los demás, incluido AIOStreams\. Tu respaldo permite volver atrás\.$/,'Reset $1 to the official addons? All others will be removed, including AIOStreams. Your backup lets you go back.'],
-    [/^✓ (Stremio|Nuvio) quedó con (\d+) complementos oficiales\. Para volver atrás, usa «Restaurar respaldo anterior»\. Para configurar de nuevo, crea otro respaldo\.$/,'✓ $1 now has $2 official addons. To go back, use “Restore previous backup”. To set it up again, create another backup.'],
+    [/^✓ (Stremio|Nuvio) quedó con (\d+) complementos oficiales\. Para volver atrás, usa «Restaurar este respaldo»\. Para configurar de nuevo, crea otro respaldo\.$/,'✓ $1 now has $2 official addons. To go back, use “Restore this backup”. To set it up again, create another backup.'],
     [/^No se pudo restablecer: ([\s\S]*)$/,function(m,a){return 'Could not reset: '+translate(a);}],
     [/^Catálogos \((\d+)\)$/,'Catalogs ($1)'],
-    [/^Ver sus filas \((\d+)\): ocultar o renombrar$/,'View its rows ($1): hide or rename'],
     [/^Tus filas de recomendaciones aparecerán en el inicio a medida que (Stremio|Nuvio) tenga historial\. La primera carga puede tardar un par de minutos\.$/,'Your recommendation rows will appear on the home screen as $1 builds up history. The first load can take a couple of minutes.'],
-    [/^¿Guardar el nuevo orden y los catálogos en (Stremio|Nuvio)\? Antes se guarda un respaldo para poder volver atrás\.$/,'Save the new order and catalogs in $1? A backup is saved first so you can go back.'],
-    [/^✓ Guardado\. Cierra y vuelve a abrir (Stremio|Nuvio) para ver el nuevo orden\. El respaldo previo quedó guardado en este navegador\.$/,'✓ Saved. Close and reopen $1 to see the new order. The previous backup was saved in this browser.'],
     [/^No se pudo guardar: ([\s\S]*)$/,function(m,a){return 'Could not save: '+translate(a);}]
   );
   // Compound messages: translate the variable part with the same dictionary.

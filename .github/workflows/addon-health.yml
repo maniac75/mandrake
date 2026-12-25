@@ -3,7 +3,7 @@ name: Addon health
 # Checks once an hour that the addons the wizard installs respond.
 # If any fails twice in a row (3 minutes apart), opens or updates an issue;
 # when they all respond again, closes it.
-# Discord notices for addons now come from the site's own hourly cron (worker.js «scheduled»),
+# Discord notices for addons now come from the site's own cron (worker.js «scheduled»),
 # because GitHub ran this schedule about once a day. This job only keeps the GitHub issue.
 # The Tamtaro template step below still posts to Discord.
 on:

@@ -7,9 +7,7 @@ var connected = false;
 var backupReady = false;
 var preparedBackupId = '';
 var analysisDone = false;
-var aioPushPlan = null;
 var aioInstancePlan = null;
-var lastBackupId = '';
 // Backups this browser knows for the connected account, newest first: the user picks which one to restore.
 var knownBackups = [];
 function backupWhen(iso){
@@ -257,9 +255,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
       }).join('');
       profileSelect.value=String(d.profileId);
     }
-    aioPushPlan=null;
     aioInstancePlan=null;
-    document.getElementById('aioPushBtn').disabled=true;
     backupReady=false;
     preparedBackupId='';
     analysisDone=false;
@@ -269,7 +265,6 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     document.getElementById('configureBtn').disabled=true;
     setKnownBackups(d.backups);
     if(d.backups&&d.backups.length){
-      lastBackupId=d.backups[0].id;
       document.getElementById('restoreBtn').style.display='inline-block';
     }else{
       document.getElementById('restoreBtn').style.display='none';
@@ -338,7 +333,7 @@ document.getElementById('restoreJsonInput').addEventListener('change',async func
     if(!confirm('Esto reemplazará la colección actual por '+addons.length+' complementos del JSON. Antes se creará un respaldo de seguridad. ¿Continuar?'))return;
     var payload=Object.assign({},authPayload(),{addons:addons});
     var d=await post('/api/restore-json',payload);
-    lastBackupId=d.safetyBackupId;noteBackup(d.safetyBackupId);
+    noteBackup(d.safetyBackupId);
     document.getElementById('restoreBtn').style.display='inline-block';
     backupReady=false;
     preparedBackupId='';
@@ -509,7 +504,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
         }
       }else{
         summary.push('AIOStreams detectado en otra instancia ('+(d.aio.host||'desconocida')+')');
-        summary.push(c.aioInstallMode==='new'?'→ Se instalará otro AIOStreams en el servidor recomendado y la URL anterior quedará en el respaldo.':c.instanceMode==='keep'?'→ No se puede actualizar esta instancia desde el wizard. Elige cambiar.':'→ Se instalará en la instancia recomendada; la URL anterior quedará en el respaldo.');
+        summary.push('→ Se instalará otro AIOStreams en el servidor recomendado y la URL anterior quedará en el respaldo.');
       }
     }else{
       summary.push('AIOStreams no detectado → se creará uno nuevo.');
@@ -523,15 +518,12 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
       if(d.aioPreview.instance){
         var ins=d.aioPreview.instance;
         summary.push(ins.changing?'Instancia AIOStreams: '+ins.from+' → '+ins.to+' (AIOStreams nuevo; el anterior no se modifica y su URL queda respaldada).':
-          'Instancia AIOStreams: '+(ins.from||'sin AIOStreams instalado')+' → '+ins.to+(ins.from?' (se actualiza la instalación existente).':' (nueva instalación).'));
+          'Instancia AIOStreams: '+(ins.from||'sin AIOStreams instalado')+' → '+ins.to+' (nueva instalación).');
       }
-      aioPushPlan=null;
-      document.getElementById('aioPushBtn').disabled=true;
       summary.push('Plantilla a aplicar: Tamtaro '+d.aioPreview.templateVersion+' · formato '+resultFormatLabel(d.aioPreview.resultFormat));
-      summary.push('AIOStreams anterior: '+(d.aioPreview.previousProtected?'configuración interna respaldada':d.aioPreview.newInstallation?'queda intacto; su URL está respaldada, pero sus ajustes internos no están disponibles':'sin configuración interna respaldada'));
-      if(d.aioPreview.changedFields)summary.push((d.aioPreview.newInstallation?'Diferencias con el AIOStreams anterior':'Campos AIOStreams que cambiarán')+' ('+d.aioPreview.changedFields.length+' mostrados): '+d.aioPreview.changedFields.join(', '));
-      else if(d.aioPreview.newInstallation)summary.push('AIOStreams nuevo: se aplicará el perfil seleccionado desde cero.');
-      else summary.push('Comparación detallada AIOStreams no disponible: adjunta su exportación en el respaldo.');
+      summary.push('AIOStreams anterior: '+(d.aioPreview.previousProtected?'configuración interna respaldada':'queda intacto; su URL está respaldada, pero sus ajustes internos no están disponibles'));
+      if(d.aioPreview.changedFields)summary.push('Diferencias con el AIOStreams anterior ('+d.aioPreview.changedFields.length+' mostrados): '+d.aioPreview.changedFields.join(', '));
+      else summary.push('AIOStreams nuevo: se aplicará el perfil seleccionado desde cero.');
     }
     var willAdd=additions.length+fixed.filter(function(p){return p.action==='replace';}).length;
     var willRemove=fixed.filter(function(p){return p.action!=='replace';}).length;
@@ -582,9 +574,7 @@ document.getElementById('reviewBtn').addEventListener('click',async function(){
     analysisDone=false;
     document.getElementById('confirmPlan').hidden=true;
     document.getElementById('confirmPlanCheck').checked=false;
-    aioPushPlan=null;
     aioInstancePlan=null;
-    document.getElementById('aioPushBtn').disabled=true;
     document.getElementById('configureBtn').disabled=true;
     box.className='result note bad show';
     box.textContent=e.message;
@@ -611,26 +601,6 @@ document.getElementById('validateBtn').addEventListener('click',async function()
   }
   hint.textContent=out.join(' · ');
   setBusy(btn,false);
-});
-document.getElementById('aioPushBtn').addEventListener('click',async function(){
-  var btn=this,box=document.getElementById('configureResult');
-  if(!analysisDone||!backupReady||!preparedBackupId||!aioPushPlan||!document.getElementById('confirmPlanCheck').checked)return;
-  var c=collect();
-  c.preparedBackupId=preparedBackupId;
-  c.expectedHash=aioPushPlan.expectedHash;
-  c.proposedHash=aioPushPlan.proposedHash;
-  if(!confirm('¿Actualizar la configuración completa de AIOStreams en '+aioPushPlan.host+'? Se guardará una copia antes del cambio. La URL y los demás complementos se conservarán.'))return;
-  setBusy(btn,true,'Enviando configuración…');
-  try{
-    var d=await post('/api/aio-push',c);
-    if(d.backupId){lastBackupId=d.backupId;noteBackup(d.backupId);}
-    box.className='result note good show';
-    box.textContent=d.unchanged?'AIOStreams ya tiene este perfil; no hubo cambios.':
-      'AIOStreams actualizado y verificado en '+d.host+'. La URL y la colección Stremio siguen iguales. '+
-      (d.manifestChanged?'Cambió el manifiesto: actualiza o reinstala sólo AIOStreams en Stremio para que reconozca los nuevos catálogos o recursos.':'No cambió el manifiesto: no necesitas reinstalar.');
-    clearReview('Push completado. Revisa nuevamente antes de enviar otros cambios.');
-  }catch(e){box.className='result note bad show';box.textContent='No se pudo actualizar AIOStreams: '+e.message;}
-  finally{setBusy(btn,false);}
 });
 var NO_ADDON_PERM=' (sin permiso de complementos en la app)';
 document.getElementById('copyAccountsBtn').addEventListener('click',openCopyAccounts);
@@ -661,7 +631,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     // The draft (without keys) is kept so that, on return, the checkboxes stay as they were left.
     saveDraft();trackView('done');
     lastConfigureOptions=c;
-    lastBackupId=d.backupId;noteBackup(d.backupId);
+    noteBackup(d.backupId);
     lastRecovery=d.aio&&d.aio.recovery;
     showInstalledAddons(d.addons);
     document.getElementById('restoreBtn').style.display='inline-block';
@@ -797,19 +767,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       });
     }
 
-    var dl=document.getElementById('downloadRecovery');
-    if(dl)dl.addEventListener('click',function(){
-      var blob=new Blob([JSON.stringify(lastRecovery,null,2)],{type:'application/json'});
-      var a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);
-      a.download='AIOStreams-recovery.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-
-
     latestSourceFingerprint=d.sourceFingerprint||'';
-    startCustomizer(d.addons,d.platform);
     var copyAfter=document.getElementById('copyAfterSuccess');
     if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
     afterInstallProfiles(box);
@@ -1041,7 +999,6 @@ document.getElementById('nextBackup').addEventListener('click',function(){if(bac
 document.getElementById('confirmPlanCheck').addEventListener('change',function(){
   if(this.checked)trackView('plan-confirm');
   document.getElementById('configureBtn').disabled=!(analysisDone&&this.checked);
-  document.getElementById('aioPushBtn').disabled=!(analysisDone&&this.checked&&aioPushPlan);
 });
 document.querySelectorAll('[data-goto]').forEach(function(btn){
   btn.addEventListener('click',function(){var n=Number(btn.dataset.goto);if(n===4&&isQuickMode()&&btn.closest('#applyCard'))n=3;if(n<=currentWizardStep||installationComplete&&n===5)showWizardStep(n);});
@@ -1167,27 +1124,6 @@ document.getElementById('uiLanguage').addEventListener('change',function(){setTi
   try{new MutationObserver(mark).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}catch(_){}
 })();
 document.getElementById('watchly').addEventListener('change',function(){if(backupReady)clearReview('Cambiaste las recomendaciones: revisa nuevamente el plan.');});
-var customize={addons:[],order:[],catalogs:{},names:{},platform:'stremio'};
-document.addEventListener('click',function(e){
-  var btn=e.target.closest('.customizeMove');if(!btn)return;
-  var from=Number(btn.dataset.position),to=from+Number(btn.dataset.dir);
-  if(to<0||to>=customize.order.length)return;
-  customize.order.splice(to,0,customize.order.splice(from,1)[0]);
-  renderCustomizer();
-});
-document.addEventListener('change',function(e){
-  if(e.target.classList.contains('customizeCatalog')){
-    var index=Number(e.target.dataset.index),key=e.target.dataset.key,set=new Set(customize.catalogs[index]||[]);
-    if(e.target.checked)set.add(key);else set.delete(key);
-    customize.catalogs[index]=Array.from(set);
-  }
-});
-document.addEventListener('input',function(e){
-  if(!e.target.classList.contains('customizeName'))return;
-  var index=Number(e.target.dataset.index);
-  customize.names[index]=customize.names[index]||{};
-  customize.names[index][e.target.dataset.key]=e.target.value;
-});
 var traktPoll=null;
 // Once the authorization is opened, the wizard checks on its own every 5 s for 3 minutes.
 document.addEventListener('click',function(e){
@@ -1214,39 +1150,6 @@ document.addEventListener('click',async function(e){
     if(r.connected){traktConnectedUi();return;}
   }catch(err){state.textContent='No se pudo comprobar: '+err.message;}
   finally{if(document.body.contains(check))setBusy(check,false);}
-});
-document.addEventListener('click',async function(e){
-  var btn=e.target.closest('#customizeSave');if(!btn)return;
-  var result=document.getElementById('customizeResult');
-  if(!latestSourceFingerprint){result.textContent='Vuelve a conectar la cuenta para personalizar.';return;}
-  var empty=Object.keys(customize.catalogs).some(function(i){
-    return (customize.addons[i].catalogs||[]).length&&!(customize.catalogs[i]||[]).length;
-  });
-  if(empty){result.textContent='Deja al menos un catálogo marcado en cada complemento.';return;}
-  var choices={},names={};
-  customize.addons.forEach(function(a,i){
-    var all=(a.catalogs||[]).map(catalogKey);
-    if(customize.platform!=='nuvio'&&(customize.catalogs[i]||[]).length!==all.length)choices[i]=customize.catalogs[i];
-    var changed={};
-    Object.keys(customize.names[i]||{}).forEach(function(key){
-      var original=(a.catalogs||[]).find(function(c){return catalogKey(c)===key;});
-      var value=String(customize.names[i][key]||'').trim();
-      if(original&&value&&value!==original.name)changed[key]=value;
-    });
-    if(customize.platform!=='nuvio'&&Object.keys(changed).length)names[i]=changed;
-  });
-  if(!confirm('¿Guardar el nuevo orden y los catálogos en '+platformName()+'? Antes se guarda un respaldo para poder volver atrás.'))return;
-  setBusy(btn,true,'Guardando…');
-  try{
-    var r=await post('/api/organize',Object.assign({},authPayload(),{
-      expectedFingerprint:latestSourceFingerprint,order:customize.order,catalogChoices:choices,catalogNames:names
-    }));
-    latestSourceFingerprint=r.sourceFingerprint||'';
-    showInstalledAddons(r.addons);
-    startCustomizer(r.addons,customize.platform);
-    result.textContent='✓ Guardado. Cierra y vuelve a abrir '+platformName()+' para ver el nuevo orden. El respaldo previo quedó guardado en este navegador.';
-  }catch(err){result.textContent='No se pudo guardar: '+err.message;}
-  finally{setBusy(btn,false);}
 });
 // ---- Starting point (ready-made configs) ----
 var PRESET_HINTS={
@@ -1352,7 +1255,7 @@ document.getElementById('factoryBtn').addEventListener('click',async function(){
     document.getElementById('nextBackup').hidden=true;
     document.getElementById('organizer').hidden=true;document.getElementById('factoryFold').hidden=true;
     box.className='result note good show';
-    box.textContent='✓ '+platformName()+' quedó con '+d.count+' complementos oficiales. Para volver atrás, usa «Restaurar respaldo anterior». Para configurar de nuevo, crea otro respaldo.';
+    box.textContent='✓ '+platformName()+' quedó con '+d.count+' complementos oficiales. Para volver atrás, usa «Restaurar este respaldo». Para configurar de nuevo, crea otro respaldo.';
   }catch(e){box.className='result note bad show';box.textContent='No se pudo restablecer: '+e.message;}
   finally{setBusy(btn,false);}
 });
@@ -1408,7 +1311,7 @@ document.getElementById('language').addEventListener('change',function(){
   if(collectionLayout){collectionCatalogLang='';loadCollectionCatalog();}
 });
 if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEventListener('change',renderCollectionLayout);
-(function nameNews(){
+(function legacyBackupNote(){
   // Backups from before the move: they remain at the old address until 2026-12-28.
   var legacy=document.getElementById('legacyBackupNote');
   if(legacy&&location.hostname!=='wizard.stremio-nuvio.workers.dev'&&Date.now()<Date.parse('2026-12-29T03:00:00Z'))legacy.hidden=false;
@@ -1418,7 +1321,6 @@ if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEv
   if(!sub||!fold)return;
   var sync=function(){fold.hidden=!sub.checked;};
   sub.addEventListener('change',sync);sync();
-  document.querySelectorAll('.selectGroup[data-group="subtitleAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
 })();
 // The Gemini key is requested next to SubMaker (which uses it to translate) and also in «Búsqueda con IA».
 // It's a single value: the SubMaker field mirrors #geminiKey, which is the one validated and sent.
@@ -1429,7 +1331,6 @@ if(document.getElementById('tmdbMode'))document.getElementById('tmdbMode').addEv
   if(!box||!wrap||!mirror||!main)return;
   var sync=function(){wrap.hidden=!box.checked;if(box.checked)mirror.value=main.value;};
   box.addEventListener('change',sync);sync();
-  document.querySelectorAll('.selectGroup[data-group="subtitleAddons"]').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0);});});
   mirror.addEventListener('input',function(){main.value=mirror.value;main.dispatchEvent(new Event('input'));});
   mirror.addEventListener('blur',function(){main.dispatchEvent(new Event('blur'));});
   main.addEventListener('input',function(){if(mirror.value!==main.value)mirror.value=main.value;});
@@ -1478,7 +1379,7 @@ document.addEventListener('click',function(e){
   }
 },true);
 // Reveals a field that ended up hidden (Simple mode, another screen or step), e.g. a rejected key.
-document.getElementById('openSubKeys').addEventListener('click',function(e){e.preventDefault();var el=document.getElementById('subdlKey');revealField(el);document.getElementById('subsenseKeysFold').open=true;try{el.focus();}catch(_){}});
+document.getElementById('openSubKeys').addEventListener('click',function(e){e.preventDefault();var el=document.getElementById('subdlKey');revealField(el);try{el.focus();}catch(_){}});
 document.getElementById('modeSimple').addEventListener('click',function(){setWizardMode('simple',true);});
 document.getElementById('modeCustom').addEventListener('click',function(){setWizardMode('custom',true);});
 document.getElementById('openBackupStep').addEventListener('click',function(){

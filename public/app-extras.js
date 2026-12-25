@@ -114,38 +114,6 @@ function fusionBadgesHtml(){
     '<li>En Nuvio, abre Perfil › Diseño › Fuentes.</li>'+
     '<li>Pega el enlace en «Fusion badge URLs» y borra la caché.</li></ol></div>';
 }
-function startCustomizer(addons,platform){
-  customize={addons:Array.isArray(addons)?addons:[],order:[],catalogs:{},names:{},platform:platform==='nuvio'?'nuvio':'stremio'};
-  customize.order=customize.addons.map(function(_,i){return i;});
-  customize.addons.forEach(function(a,i){customize.catalogs[i]=(a.catalogs||[]).map(catalogKey);});
-  renderCustomizer();
-}
-function renderCustomizer(){
-  var box=document.getElementById('customizeList');if(!box)return;
-  var open={};box.querySelectorAll('details[data-index]').forEach(function(d){if(d.open)open[d.dataset.index]=true;});
-  var html='';
-  customize.order.forEach(function(index,position){
-    var a=customize.addons[index];
-    html+='<div class="check orderRow"><b>'+(position+1)+'. '+esc(a.name)+'</b>'+
-      '<div class="actions"><button class="secondary customizeMove" type="button" data-position="'+position+'" data-dir="-1" '+(position===0?'disabled':'')+'>↑ Subir</button>'+
-      '<button class="secondary customizeMove" type="button" data-position="'+position+'" data-dir="1" '+(position===customize.order.length-1?'disabled':'')+'>↓ Bajar</button></div>';
-    if(customize.platform!=='nuvio'&&a.catalogs&&a.catalogs.length){
-      html+='<details data-index="'+index+'"'+(open[index]?' open':'')+'><summary class="small">Ver sus filas ('+a.catalogs.length+'): ocultar o renombrar</summary>';
-      a.catalogs.forEach(function(c){
-        var key=catalogKey(c),checked=(customize.catalogs[index]||[]).indexOf(key)>=0;
-        var name=(customize.names[index]&&customize.names[index][key]!==undefined)?customize.names[index][key]:c.name;
-        html+='<div class="catalogRow"><input class="customizeCatalog" type="checkbox" aria-label="Mostrar catálogo" data-index="'+index+'" data-key="'+esc(key)+'" '+(checked?'checked':'')+'>'+
-          '<input class="customizeName" type="text" maxlength="60" aria-label="Nombre del catálogo" data-index="'+index+'" data-key="'+esc(key)+'" value="'+esc(name)+'">'+
-          '<span class="small">'+esc(c.type==='movie'?'Películas':c.type==='series'?'Series':c.type)+'</span></div>';
-      });
-      html+='</details>';
-    }else if(customize.platform!=='nuvio'){
-      html+='<div class="small">No agrega filas al inicio.</div>';
-    }
-    html+='</div>';
-  });
-  box.innerHTML=html;
-}
 function markPreset(name){
   document.getElementById('startPreset').value=name;
   document.querySelectorAll('.presetBtn').forEach(function(b){b.classList.toggle('active',b.dataset.preset===name);b.setAttribute('aria-pressed',b.dataset.preset===name?'true':'false');});
@@ -318,14 +286,12 @@ async function restoreRememberedKeys(){
     if(keys.simkl)document.getElementById('simklTokenKey').value=keys.simkl;
     if(keys.mal)document.getElementById('malTokenKey').value=keys.mal;
     if(typeof syncTrackerRow==='function')syncTrackerRow();
-    if(keys.simkl||keys.mal)document.getElementById('otherTrackers').open=true;
     syncTraktChoices();
     ['tmdb','tvdb','rpdb'].forEach(function(s){
       if(keys[s]){document.getElementById(s+'Mode').value='personal';document.getElementById(s+'Key').value=keys[s];}
     });
     if(keys.subdl)document.getElementById('subdlKey').value=keys.subdl;
     if(keys.subsource)document.getElementById('subsourceKey').value=keys.subsource;
-    if(keys.subdl||keys.subsource)document.getElementById('subsenseKeysFold').open=true;
     if(keys.tmdbToken){document.getElementById('tmdbMode').value='personal';document.getElementById('tmdbToken').value=keys.tmdbToken;}
     syncMetadataModes();
     document.getElementById('rememberKeys').checked=true;
@@ -434,7 +400,6 @@ async function setupAioUpdate(d){
         '<li>Formato de los resultados: '+(p.resultFormat?'cambia a <b>'+esc(resultFormatLabel(p.resultFormat))+'</b>':'se conserva el que tienes')+'</li>'+
         '<li>La misma dirección de AIOStreams: no hay que reinstalar nada. Antes se guarda un respaldo.</li></ul>';
       applyBtn.hidden=false;
-      if(p.tmdb&&!p.tmdb.apiKey&&!p.tmdb.token)document.getElementById('aioTmdbFold').open=true;
     }catch(e){result.textContent=e.message;applyBtn.hidden=true;}
     finally{setBusy(previewBtn,false);}
   });

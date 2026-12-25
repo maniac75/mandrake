@@ -20,17 +20,13 @@ function configure(options) {
   if (options.resolveHost) RESOLVE_HOST = options.resolveHost;
 }
 
-// New AIOStreams instances are created on Midnight's stable version. Those created earlier on nightly
-// (same operator, same features) keep being updated where they are.
+// New AIOStreams instances are created on Midnight's stable version. Existing ones are updated on
+// their own server (see AIO_HOSTS and handleAioUpdate).
 const AIO_BASE = 'https://aiostreamsfortheweebsstable.midnightignite.me';
 
 // Used only when AIO_BASE is down while creating a new AIOStreams. Same program, other operator; it also
 // allows Torrentio and trusts the Tamtaro template's synced lists. Accounts are not moved between the two.
 const AIO_BACKUP_BASE = 'https://aiostreams.fortheweak.cloud';
-
-const AIO_FAMILY = new Set([AIO_BASE, 'https://aiostreamsfortheweebs.midnightignite.me']);
-
-const isOwnAioBase = base => AIO_FAMILY.has(String(base || '').replace(/\/+$/, ''));
 
 const TAMTARO_URL = 'https://git.tamtaro.de/complete.json';
 
@@ -40,7 +36,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '1.0.0';
+const WIZARD_VERSION = '1.0.1';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -228,5 +224,5 @@ export {
   NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
   STREMIO_API, STUDIO_CATALOGS, SUBMAKER_BASE, SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE,
   SUBSYNC_CODES, SUBTITLE_CODES, TAMTARO_URL, TEST_TITLE, WATCHLY_BASE, WATCHLY_LOCALES, WIZARD_VERSION,
-  configure, isOwnAioBase, logError
+  configure, logError
 };

@@ -130,7 +130,7 @@ function showInstalledAddons(addons){
   installedAddons=Array.isArray(addons)?addons:[];
   // The «keep what I have» choice only makes sense with an AIOMetadata already installed.
   if(typeof syncKeepCatalogs==='function')syncKeepCatalogs();
-  syncAioInstallMode(true);
+  syncAioIntro();
   var box=document.getElementById('installedAddons');
   var counts={};
   installedAddons.forEach(function(a){var key=addonIdentity(a);if(key)counts[key]=(counts[key]||0)+1;});
@@ -169,7 +169,7 @@ function showInstalledAddons(addons){
 function hasInstalledAio(){
   return installedAddons.some(function(a){return /aiostreams/i.test([a.name,a.id,a.url].join(' '));});
 }
-function syncAioInstallMode(){
+function syncAioIntro(){
   var exists=hasInstalledAio();
   document.getElementById('aioExportField').hidden=!exists;
   document.getElementById('backupIntro').textContent=exists
@@ -205,7 +205,7 @@ function renderOrganizer(reset){
 }
 function buildWizardProfile(){
   var c=collect();
-  var profile={format:'stremio-wizard-profile-v1',language:c.language,resultFormat:c.resultFormat,instanceMode:c.instanceMode,
+  var profile={format:'stremio-wizard-profile-v1',language:c.language,resultFormat:c.resultFormat,
     noDebrid:c.noDebrid,
     debridServices:c.noDebrid?[]:Array.from(document.querySelectorAll('.debrid .service')).map(function(x){return x.value;}),
     tmdbMode:c.tmdbMode,tvdbMode:c.tvdbMode,rpdbMode:c.rpdbMode,postersPlusStyle:c.postersPlusStyle,
@@ -221,9 +221,8 @@ function exportWizardProfile(){downloadJsonFile('Stremio-Wizard-perfil-sin-clave
 // Applies a keyless profile (imported from a file or restored from this browser's draft).
 function applyWizardProfile(p){
   if(p.maxSizeGb!==undefined)p.maxSizeGb=String(p.maxSizeGb);
-  ['language','resultFormat','instanceMode','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle','maxSizeGb'].forEach(function(id){
+  ['language','resultFormat','tmdbMode','tvdbMode','rpdbMode','postersPlusStyle','maxSizeGb'].forEach(function(id){
     var el=document.getElementById(id);
-    // instanceMode is a hidden fixed-value field: only the selectors are restored.
     if(el&&el.options&&p[id]&&Array.from(el.options).some(function(x){return x.value===p[id];}))el.value=p[id];
   });
   setLanguageOrder(p.audioLanguages,p.subtitleLanguages);
@@ -265,17 +264,7 @@ function syncDebridMode(markChanged){
   document.getElementById('freeModeNote').hidden=!free;
   document.getElementById('freeAddonNotice').hidden=!free;
 
-  ['cachedOnly','stores'].forEach(function(id){
-    var input=document.getElementById(id),card=input.closest('.check');
-    if(free){
-      if(input.dataset.freePrevious===undefined)input.dataset.freePrevious=input.checked?'1':'0';
-      input.checked=false;input.disabled=true;if(card)card.classList.add('freeUnavailable');
-    }else{
-      input.disabled=false;
-      if(input.dataset.freePrevious!==undefined){input.checked=input.dataset.freePrevious==='1';delete input.dataset.freePrevious;}
-      if(card)card.classList.remove('freeUnavailable');
-    }
-  });
+  ['cachedOnly','stores'].forEach(function(id){rememberCheckboxState(document.getElementById(id),free);});
 
   document.querySelectorAll('.standaloneAddon').forEach(function(input){
     if(freeStandaloneAddons.has(input.value)){
@@ -429,8 +418,6 @@ function collect(){
     simklTrack:document.getElementById('simklTrack').checked,malTrack:document.getElementById('malTrack').checked,libraryToWatchlist:document.getElementById('libraryToWatchlist').checked,
     nuvioCollectionLayout:collectionLayoutPayload(),
     resultFormat:document.getElementById('resultFormat').value,
-    instanceMode:document.getElementById('instanceMode').value,
-    aioInstallMode:document.getElementById('aioInstallMode').value,
     debrids:debrids,
     debridioKey:free?'':document.getElementById('debridioKey').value.trim(),
     tmdbMode:document.getElementById('tmdbMode').value,
@@ -512,9 +499,7 @@ function clearReview(message){
   document.getElementById('confirmPlanCheck').checked=false;
   document.getElementById('confirmPlanCheck').disabled=true;
   document.getElementById('confirmPlan').hidden=true;
-  aioPushPlan=null;
   aioInstancePlan=null;
-  document.getElementById('aioPushBtn').disabled=true;
   document.getElementById('configureBtn').disabled=true;
   var box=document.getElementById('analysisResult');
   box.className='result note';
@@ -560,14 +545,12 @@ function disconnectState(message){
   document.getElementById('copyAccountsDialog').close();
   connected=false;sessionCreds=null;
   installationComplete=false;
-  aioPushPlan=null;
   aioInstancePlan=null;
-  document.getElementById('aioPushBtn').disabled=true;
   backupReady=false;
   preparedBackupId='';
   analysisDone=false;
   installedAddons=[];
-  syncAioInstallMode(true);
+  syncAioIntro();
   document.getElementById('organizer').hidden=true;document.getElementById('factoryFold').hidden=true;
   document.getElementById('installedAddons').className='result note';
   document.getElementById('installedAddons').textContent='';
@@ -752,7 +735,7 @@ function syncServiceSummary(){
   // Names the failing services (author's request, 2026-12-02: "how do I know which services are failing?").
   var labels={accessStatus:'inicio de sesión',wizardStatus:'servidor del wizard',aioStatus:'AIOStreams (servidor donde se crea)',tamStatus:'plantilla Tamtaro'};
   var failing=parts.filter(function(el){return el&&/\bbad\b/.test(el.className);}).map(function(el){return labels[el.id]||el.textContent;});
-  pill.textContent=pending?'Comprobando…':bad?'⚠ No responde: '+failing.join(', ')+'. Puede que la instalación falle; inténtalo en unos minutos.':'✓ Servicios OK';
+  pill.textContent=pending?'Comprobando…':bad?'⚠ No responde: '+failing.join(', ')+'. Puede que la instalación falle; inténtalo en unos minutos.':aioOnBackup?'✓ Servicios OK · AIOStreams se creará en el servidor de respaldo':'✓ Servicios OK';
   pill.className='pill '+(pending?'':bad?'bad':'good');
   pill.title=parts.filter(Boolean).map(function(el){return el.textContent;}).join(' · ');
 }
@@ -842,6 +825,7 @@ async function openStats(){
   if(close&&dialog)close.addEventListener('click',function(){dialog.close();});
   if(dialog)dialog.addEventListener('click',function(e){if(e.target===dialog)dialog.close();});
 })();
+var aioOnBackup=false;
 async function health(){
   try{
     var r=await fetch('/api/health',{cache:'no-store'});
@@ -850,8 +834,10 @@ async function health(){
     var sv=document.getElementById('siteVersion');if(sv&&d.wizard)sv.textContent='v'+d.wizard;
     document.getElementById('wizardStatus').className='pill good';
     var a=document.getElementById('aioStatus');
-    a.textContent=d.aio&&d.aio.online?'AIOStreams destino '+d.aio.version+' · '+d.aio.channel:'AIOStreams destino offline';
-    a.className=d.aio&&d.aio.online?'pill good':'pill bad';
+    // Main server down but the backup one up: new installs work, so it is a notice and not a failure.
+    aioOnBackup=!!(d.aio&&!d.aio.online&&d.aio.backup);
+    a.textContent=d.aio&&d.aio.online?'AIOStreams destino '+d.aio.version+' · '+d.aio.channel:aioOnBackup?'AIOStreams: servidor de respaldo':'AIOStreams destino offline';
+    a.className=d.aio&&(d.aio.online||aioOnBackup)?'pill good':'pill bad';
     latestTamtaro=d.tamtaro||null;
     if(d.aio&&typeof d.aio.tmdb==='boolean'){aioInstanceHasTmdb=d.aio.tmdb;syncMetadataModes();}
     var t=document.getElementById('tamStatus');

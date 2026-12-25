@@ -169,6 +169,11 @@ test('no sources: trailers and WatchHub keep their own rule even though they off
   assert.strictEqual(core._addonPlan(mk('org.streailer.trailer', 'Streailer'), o).action, 'remove');
   assert.strictEqual(core._addonPlan(mk('org.streailer.trailer', 'Streailer'), { ...o, trailers: true }).action, 'replace');
   assert.strictEqual(core._addonPlan(mk('com.stremio.watchhub', 'WatchHub'), o).action, 'remove');
+  // Nuvio never gets Cinemeta nor Streailer: the plan must not announce them as kept.
+  for (const id of ['com.linvo.cinemeta', 'org.streailer.trailer']) {
+    assert.strictEqual(core._addonPlan(mk(id, id), { ...o, trailers: true, platform: 'nuvio' }).action, 'remove');
+  }
+  assert.strictEqual(core._addonPlan(mk('com.linvo.cinemeta', 'Cinemeta'), o).action, 'replace');
   assert.strictEqual(core._addonPlan(mk('stremthru.store.tb', 'Store | TB'), o).keep, true);
 });
 

@@ -253,7 +253,7 @@ async function resolveStremioAuth(body) {
       traktConnected: traktActive(user),
       identity: 'user:' + String(user._id) + ':profile:' + profile.id,
       legacyIdentities: [], mode: pasted ? 'authkey' : 'login',
-      stremioProfiles: profiles, stremioProfileId: profile.id, stremioProfileName: profile.name
+      stremioProfiles: profiles, stremioProfileId: profile.id
     };
   }
   return {
@@ -265,7 +265,6 @@ async function resolveStremioAuth(body) {
     legacyIdentities: aliases,
     mode: pasted ? 'authkey' : 'login',
     stremioProfiles: profiles, stremioProfileId: (profiles.find(p => p.isMaster) || {}).id || '',
-    stremioProfileName: (profiles.find(p => p.isMaster) || {}).name || ''
   };
 }
 
@@ -510,9 +509,9 @@ async function buildNuvioCollections(options, preset) {
   return translateNuvioCollections(list, messages);
 }
 
-// Order and selection chosen by the user: [{ id, folders: [folderId…] }]. Without a layout, the preset's is used.
+// Order and selection chosen by the user: [{ id, folders: [folderId…] }]. null = untouched, the preset's is used; [] = none.
 function applyCollectionLayout(list, layout) {
-  if (!Array.isArray(layout) || !layout.length) return list;
+  if (!Array.isArray(layout)) return list;
   const byId = new Map(list.map(c => [String(c.id), c]));
   const out = [];
   for (const item of layout) {
@@ -527,11 +526,10 @@ function applyCollectionLayout(list, layout) {
 
 function normalizeCollectionLayout(value) {
   if (!Array.isArray(value)) return null;
-  const clean = value.slice(0, 12).map(item => ({
+  return value.slice(0, 12).map(item => ({
     id: String(item?.id || '').slice(0, 80),
     folders: (Array.isArray(item?.folders) ? item.folders : []).slice(0, 120).map(f => String(f).slice(0, 80))
   })).filter(item => item.id);
-  return clean.length ? clean : [];
 }
 
 // List of available (translated) collections for the user to pick and order.
@@ -721,5 +719,5 @@ export {
   bootstrapperLocale, buildNuvioCollections, collectionFingerprint, deepClone, deepMerge, fetchJson,
   fingerprintMatches, getAddonCollection, handleNuvioCollectionsCatalog, handleTraktStatus, hashText,
   isArgentinaTvAddon, mergeNuvioSettings, normalizeCollectionLayout, nuvioUrlKey, pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings,
-  randomSecret, readBackup, resolveStremioAuth, setAddonCollection, stremioPost, stremioUser, traktAuthUrl, uniqueNuvioAddons
+  randomSecret, readBackup, resolveStremioAuth, setAddonCollection, stremioPost, stremioUser, uniqueNuvioAddons
 };

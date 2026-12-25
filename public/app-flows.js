@@ -39,51 +39,45 @@ async function runBackup(btn,auto){
       try{aioConfig=JSON.parse(await input.files[0].text());}
       catch(_){throw new Error('La exportación AIOStreams no es un JSON válido.');}
     }
-    var mode=document.getElementById('aioInstallMode').value;
     var gen=authGeneration;
     var d=await post('/api/backup',Object.assign({},authPayload(),{aioConfig:aioConfig}));
     if(gen!==authGeneration)return false; // the account or profile changed during the backup
     if(!d.verified)throw new Error('El servidor no confirmó la verificación');
-    var partial=false;
-    preparedBackupId=partial?'':d.backupId;
-    lastBackupId=d.backupId;noteBackup(d.backupId,typeof installedAddons!=='undefined'?installedAddons.length:undefined);
-    backupReady=!partial;
+    preparedBackupId=d.backupId;
+    noteBackup(d.backupId,typeof installedAddons!=='undefined'?installedAddons.length:undefined);
+    backupReady=true;
     installationComplete=false;
     analysisDone=false;
     aioInstancePlan=null;
-    aioPushPlan=null;
-    document.getElementById('aioPushBtn').disabled=true;
-    document.getElementById('organizer').hidden=partial;
-    document.getElementById('factoryFold').hidden=partial;
-    if(!partial)renderOrganizer(true);
+    document.getElementById('organizer').hidden=false;
+    document.getElementById('factoryFold').hidden=false;
+    renderOrganizer(true);
     if(typeof loadAppTrakt==='function')loadAppTrakt();
-    setSetupLocked(partial);
-    maxWizardStep=partial?2:3;
+    setSetupLocked(false);
+    maxWizardStep=3;
     if(!auto)showWizardStep(2);
-    document.getElementById('nextBackup').hidden=partial;
-    if(!partial){
-      document.getElementById('backupBtn').className='secondary';
-      document.getElementById('backupBtn').dataset.original='Rehacer respaldo';
-      document.getElementById('backupBtn').textContent='Rehacer respaldo';
-      document.querySelector('.backupCallout .section-kicker').textContent='RESPALDO VERIFICADO ✓';
-      document.querySelector('.backupCallout p').textContent='Ya puedes pulsar «Continuar a preferencias» aquí mismo.';
-      document.getElementById('backupIntro').textContent='Tus complementos y sus URL quedaron guardados y verificados. El AIOStreams anterior no se modificó.';
-    }
+    document.getElementById('nextBackup').hidden=false;
+    document.getElementById('backupBtn').className='secondary';
+    document.getElementById('backupBtn').dataset.original='Rehacer respaldo';
+    document.getElementById('backupBtn').textContent='Rehacer respaldo';
+    document.querySelector('.backupCallout .section-kicker').textContent='RESPALDO VERIFICADO ✓';
+    document.querySelector('.backupCallout p').textContent='Ya puedes pulsar «Continuar a preferencias» aquí mismo.';
+    document.getElementById('backupIntro').textContent='Tus complementos y sus URL quedaron guardados y verificados. El AIOStreams anterior no se modificó.';
     var notice=document.getElementById('backupNotice');
-    notice.className='note'+(partial?' bad':' good');
-    notice.textContent=partial?'Tu lista de complementos está respaldada. Para actualizar el AIOStreams existente, adjunta su exportación JSON y crea otra copia.':'Respaldo verificado. '+(mode==='new'?'Se instalará un AIOStreams nuevo y el anterior permanecerá intacto.':'Puedes continuar con tus preferencias.');
+    notice.className='note good';
+    notice.textContent='Respaldo verificado. Se instalará un AIOStreams nuevo y el anterior permanecerá intacto.';
     document.getElementById('configureBtn').disabled=true;
     document.getElementById('restoreBtn').style.display='inline-block';
     var lines=[
       '✓ COPIA CREADA Y VERIFICADA',
       'Complementos protegidos: '+d.count,
-      'AIOStreams anterior: '+(d.aio.needed?(d.aio.protected?'ajustes respaldados ('+(d.aio.source==='imported'?'exportación adjunta':'lectura de la instancia')+')':mode==='new'?'URL respaldada; ajustes internos no disponibles':'ajustes internos pendientes de respaldo'):'no hay AIOStreams instalado'),
+      'AIOStreams anterior: '+(d.aio.needed?(d.aio.protected?'ajustes respaldados ('+(d.aio.source==='imported'?'exportación adjunta':'lectura de la instancia')+')':'URL respaldada; ajustes internos no disponibles'):'no hay AIOStreams instalado'),
       'Creado: '+new Date(d.createdAt).toLocaleString(),
       'Huella: '+d.fingerprint,
       '',
       'Se instalará un AIOStreams nuevo; el anterior no se modificará.'
     ];
-    box.className='result note'+(partial?' bad':' good')+' show';
+    box.className='result note good show';
     box.innerHTML='<pre>'+esc(lines.join('\n'))+'</pre>'+
       '<div class="actions"><button class="secondary" id="downloadJsonBackup">Descargar copia JSON</button><span class="small">Guárdala en privado: puede contener URLs configuradas con tokens.</span></div>';
     var jsonBtn=document.getElementById('downloadJsonBackup');
@@ -95,8 +89,8 @@ async function runBackup(btn,auto){
       a.click();
       URL.revokeObjectURL(a.href);
     });
-    document.getElementById('accountHint').textContent=partial?'El AIOStreams actual requiere la contraseña original o su exportación JSON para actualizarlo.':'Copia verificada ✓. Ya puedes configurar.';
-    return !partial;
+    document.getElementById('accountHint').textContent='Copia verificada ✓. Ya puedes configurar.';
+    return true;
   }catch(e){
     backupReady=false;
     preparedBackupId='';
@@ -105,7 +99,7 @@ async function runBackup(btn,auto){
     document.getElementById('backupBtn').dataset.original='Crear respaldo seguro';
     document.querySelector('.backupCallout .section-kicker').textContent='RESPALDO PENDIENTE';
     document.querySelector('.backupCallout p').textContent='No se pudo crear el respaldo. Revisa el mensaje de error y vuelve a pulsar «Crear respaldo seguro».';
-    syncAioInstallMode();
+    syncAioIntro();
     setSetupLocked(true);
     box.className='result note bad show';
     box.textContent='No se habilitó la configuración: '+e.message;
@@ -263,12 +257,16 @@ function openCopyAccounts(){
   if(!dialog.open)dialog.showModal();
 }
 function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
+  // The source may have changed on this same page (Christmas row, order, removed add-ons): each review starts from what it has now.
+  async function readSource(){
+    var now=await post('/api/connect',sourceAuth);
+    sourceFingerprint=now.sourceFingerprint||sourceFingerprint;
+  }
   var sourceName=sourceAuth.platform==='nuvio'?'Nuvio':'Stremio';
   var targetPlatform=sourceAuth.platform==='nuvio'?'stremio':'nuvio';
   var targetName=targetPlatform==='nuvio'?'Nuvio':'Stremio';
   var box=container||document.getElementById('copyAccountsContent');
   var panel=document.createElement('div');
-  panel.className='note';
   panel.style.marginTop='18px';
   // Redesign 2026-12-02 (author's request: it wasn't clear what to do or which button to press): three numbered steps,
   // one main button at a time and, when finished, «Listo» with a close button.
@@ -276,7 +274,6 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
   panel.innerHTML='<h3>Copiar a '+targetName+'</h3>'+
     '<p class="small">'+sourceName+' no se modifica. Antes de cambiar '+targetName+', el wizard la respalda.'+
       (targetPlatform==='nuvio'?' Cinemeta y Streailer no se copian porque Nuvio no los usa; AIOStreams y el resto quedan iguales.':' Se conservan Cinemeta y Streailer si ya estaban en Stremio.')+'</p>'+
-    '<button class="secondary" type="button" id="transferOpen" hidden>Configurar mi '+targetName+'</button>'+
     '<div id="transferForm">'+
       '<div class="copyStep" id="copyStep1"><div class="copyStepHead"><span class="copyNum">1</span><b>Entra a tu cuenta de '+targetName+'</b></div>'+
         '<div class="row"><div class="field"><label for="transferEmail">Correo de '+targetName+'</label><input id="transferEmail" type="email" autocomplete="username"></div>'+
@@ -290,16 +287,11 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
         '<div id="transferPlan" hidden></div></div>'+
       '<div id="transferStatus" class="small" role="status" style="margin-top:12px"></div></div>';
   box.appendChild(panel);
-  panel.querySelector('#transferOpen').hidden=true;
-  panel.querySelector('#transferForm').hidden=false;
   var form=panel.querySelector('#transferForm'),status=panel.querySelector('#transferStatus');
   var connect=panel.querySelector('#transferConnect'),preview=panel.querySelector('#transferPreview'),check=panel.querySelector('#transferCheck');
   var plan=panel.querySelector('#transferPlan'), connectedTarget=null, transferBackup='';
   function stepState(n,state){var el=panel.querySelector('#copyStep'+n);if(!el)return;el.classList.toggle('done',state==='done');el.setAttribute('aria-disabled',state==='off'?'true':'false');}
   function reveal(el){try{el.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(_){}}
-  panel.querySelector('#transferOpen').addEventListener('click',function(){
-    form.hidden=false;this.hidden=true;
-  });
   function targetAuth(){
     return {platform:targetPlatform,
       email:panel.querySelector('#transferEmail').value.trim(),
@@ -312,7 +304,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
   connect.addEventListener('click',async function(){
     var auth=targetAuth();
     if(!hasAuth(auth)){status.textContent='Ingresa el acceso de '+targetName+'.';return;}
-    setBusy(connect,true,'Conectando⬦');
+    setBusy(connect,true,'Conectando…');
     try{
       var result=await post('/api/connect',auth);
       if(targetPlatform==='nuvio'){
@@ -339,6 +331,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
     if(!connectedTarget)return;
     setBusy(check,true,'Comprobando…');
     try {
+      await readSource();
       var result=await post('/api/transfer-check',{source:sourceAuth,sourceFingerprint:sourceFingerprint,target:targetAuth()});
       status.textContent=result.matches&&result.sameAio
         ? 'Verificado: '+targetName+' ya tiene los '+result.actualCount+' complementos esperados y usa el mismo AIOStreams.'
@@ -349,8 +342,9 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
   preview.addEventListener('click',async function(){
     if(!connectedTarget)return;
     var target=targetAuth();
-    setBusy(preview,true,'Respaldando⬦');
+    setBusy(preview,true,'Respaldando…');
     try{
+      await readSource();
       var result=await post('/api/transfer-preview',{source:sourceAuth,sourceFingerprint:sourceFingerprint,target:target});
       transferBackup=result.backupId;
       plan.hidden=false;stepState(2,'done');stepState(3,'on');
@@ -372,7 +366,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
       plan.querySelector('#transferApply').addEventListener('click',async function(){
         if(!confirm('¿Copiar la configuración de '+sourceName+' a '+targetName+'? Se reemplazará la lista de '+targetName+'; su respaldo ya está guardado y '+sourceName+' no se modificará.'))return;
         var button=this;
-        setBusy(button,true,'Instalando⬦');
+        setBusy(button,true,'Instalando…');
         try{
           var applied=await post('/api/transfer-apply',{source:sourceAuth,sourceFingerprint:sourceFingerprint,
             target:targetAuth(),backupId:transferBackup,

@@ -10,7 +10,7 @@ body:
     id: where
     attributes:
       label: "Where? / ¿Dónde?"
-      options: ["Step 1 · Account", "Step 2 · Backup", "Step 3 · Preferences", "Step 4 · Addons", "Step 5 · Review & apply", "Copy Stremio ↔ Nuvio", "Check my setup", "Guide / Guía", "Other / Otro"]
+      options: ["Step 1 · Account and backup", "Step 2 · Preferences", "Step 3 · Addons", "Step 4 · Review & apply", "Copy Stremio ↔ Nuvio", "Check my setup", "Guide / Guía", "Other / Otro"]
     validations:
       required: true
   - type: dropdown

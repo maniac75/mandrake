@@ -1,6 +1,6 @@
 // «Revisar y actualizar» (Review and update), service status, tests and targeted fixes.
 import {
-  ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_BASE, AIO_PREF_KEYS, PRESET_URL, RETIRED_ADDONS,
+  ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_BACKUP_BASE, AIO_BASE, AIO_PREF_KEYS, PRESET_URL, RETIRED_ADDONS,
   SUBMAKER_BASE, SUBSENSE_BASE, SUBSYNC_BASE, TAMTARO_URL, TEST_TITLE, WIZARD_VERSION, logError
 } from './config.js';
 import {
@@ -47,7 +47,7 @@ async function computeHealth() {
       buildTime: aio.buildTime,
       // Does the AIOStreams instance have its own TMDB keys? If not, the user's is better.
       tmdb: !!(aio.settings?.metadata?.tmdb?.accessToken || aio.settings?.metadata?.tmdb?.apiKey)
-    } : { online: false },
+    } : { online: false, backup: await fetchJson(AIO_BACKUP_BASE + '/api/v1/status', {}, 8000).then(r => !!r?.data, () => false) },
     tamtaro,
     metadata: metaResult.status === 'fulfilled' ? {
       tmdb: metaResult.value.hasBuiltInTmdb === true,

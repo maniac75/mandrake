@@ -207,7 +207,7 @@ export default {
     return result ? reply(result.status, result.body) : reply(404, { error: 'No encontrado' });
   },
 
-  // Hourly addon watchdog (cron trigger in wrangler.jsonc). Posts to Discord only when an addon goes
+  // Addon watchdog, every 5 minutes (cron trigger in wrangler.jsonc). Posts to Discord only when an addon goes
   // down or comes back; needs the DISCORD_WEBHOOK secret for that, and keeps its state in STATS.
   async scheduled(event, env, ctx) {
     if (!env.STATS) return;

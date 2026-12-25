@@ -26,11 +26,11 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 - **Copy between apps:** Stremio → Nuvio and Nuvio → Stremio, reusing the same AIOStreams instance.
 - **Nuvio extras:** home-screen collections (Watch now, Genres, Decades, Themed, International, and Franchises with your own TMDB key), and one-click copy of the setup to the other profiles of the account. Collections are included in the backup.
 - **Watchly recommendations (optional):** “Because you watched…” rows from your Stremio or Nuvio history, plus one-click Trakt connect for Stremio (auto-detected).
-- **Customize after installing:** reorder add-ons and, in Stremio, hide or rename catalogs, with a safety backup first.
+- **Reorder what you have:** move your add-ons and, in Stremio, hide catalogs, right after connecting (a backup is made first).
 - **Remember my keys (optional):** service keys saved encrypted in your own browser for the next run.
 - **Restore** any previous backup or an exported JSON.
 - **Check & update:** one button brings everything up to date (add-ons with a new version and your AIOStreams, each with a backup first), and you can change the result format there. In detail, it finds broken or retired add-ons and removes them; refreshes add-ons that have a new version from their same URL (your keys don't change); and updates your AIOStreams to the latest configuration while keeping your services and keys. It also tests a movie, checks your keys and when your Debrid expires, reconnects Watchly, removes duplicate add-ons and can rebuild AIOMetadata on its own. Always with a backup first.
-- **Daily add-on monitor:** a GitHub Action checks every add-on the wizard installs and opens an issue if one goes down.
+- **Add-on monitor:** the site checks the add-ons it installs every few minutes, warns you before you pick one that is down and posts outages on Discord; a GitHub Action also opens an issue.
 - **Posters with ratings:** free PostersPlus styles (no key, with live preview), RPDB with your own key, or your own pattern (private PostersPlus, Pictorium…).
 - **Nuvio quality badges:** a short guide to add a community Fusion badge pack.
 - **Optional MDBList key** for watch tracking and MDBList search in AIOMetadata.

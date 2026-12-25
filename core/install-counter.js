@@ -13,7 +13,7 @@ export function chileDay(date = new Date()) {
 }
 
 // Adds one install (ok) or one failed install to a day's record. Pure, for tests.
-export function addToDay(record, { ok = true, platform = null, country = null } = {}) {
+function addToDay(record, { ok = true, platform = null, country = null } = {}) {
   const day = { ok: 0, failed: 0, stremio: 0, nuvio: 0, countries: {}, ...(record || {}) };
   day.countries = { ...(day.countries || {}) };
   if (!ok) { day.failed += 1; return day; }

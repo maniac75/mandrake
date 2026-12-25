@@ -4,7 +4,7 @@ import {
   POSTERSPLUS_STYLES, PRESET_URL, RESULT_FORMATS, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
 } from './config.js';
 import { deepClone, fetchJson, isArgentinaTvAddon, normalizeCollectionLayout } from './accounts.js';
-import { createOrUpdateAio } from './aiostreams.js';
+import { createAioForPlan } from './aiostreams.js';
 import {
   buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
   customAddonFromUrl, decodeTransportData, encodeTransportData, manifestAddon, normalizeManifestUrl,
@@ -198,6 +198,9 @@ function isWatchHubId(id) {
   return id === 'org.stremio.watchhub' || id === 'com.stremio.watchhub';
 }
 
+// Nuvio has its own metadata and trailers: these two are never installed there.
+const NOT_IN_NUVIO = ['com.linvo.cinemeta', 'org.streailer.trailer'];
+
 function addonPlan(addon, options) {
   const id = String(addon?.manifest?.id || '');
   const name = String(addon?.manifest?.name || '');
@@ -214,14 +217,13 @@ function addonPlan(addon, options) {
   }
   if (low.startsWith('aiostreams') || url.includes('aiostreams')) {
     if (keepStream) return keepStream;
-    return { action: 'replace', reason: options.aioInstallMode === 'new'
-      ? 'Se instalará otro AIOStreams en el servidor recomendado; el anterior no se modificará y su URL está en el respaldo.'
-      : options.instanceMode === 'keep'
-        ? 'Se actualiza el AIOStreams en su instancia actual.'
-        : 'Se cambiará a Midnight nightly si está en otra instancia.' };
+    return { action: 'replace', reason: 'Se instalará otro AIOStreams en el servidor recomendado; el anterior no se modificará y su URL está en el respaldo.' };
   }
   if (low.startsWith('aiometadata') || url.includes('aiometadata')) {
     return { action: 'replace', reason: 'Se configurará AIOMetadata; si su clave TMDB compartida falla, se conservará la instalación actual.' };
+  }
+  if (options.platform === 'nuvio' && NOT_IN_NUVIO.includes(id)) {
+    return { action: 'remove', reason: 'Nuvio no lo usa: la app ya trae esa función.' };
   }
   if (id === 'com.linvo.cinemeta') {
     return { action: 'replace', reason: 'Se conserva Cinemeta en la versión base del wizard.' };
@@ -439,7 +441,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
       else skipped.push('Watchly');
     }
   }
-  const aio = options.noStreams ? null : await createOrUpdateAio(options, currentAddons);
+  const aio = options.noStreams ? null : await createAioForPlan(options, currentAddons);
   // Order recommended by the guides: Watchly rows before AIOMetadata catalogs.
   const desired = [
     ...(options.trailers ? [staticDesired[1]] : []),
@@ -462,7 +464,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
   });
 
   const platformAddons = options.platform === 'nuvio'
-    ? unique.filter(addon => !['com.linvo.cinemeta', 'org.streailer.trailer'].includes(addon?.manifest?.id))
+    ? unique.filter(addon => !NOT_IN_NUVIO.includes(addon?.manifest?.id))
     : unique;
   return { desired: platformAddons, aio, metadataReused, keptCatalogs: options.keptCatalogs ? options.keptCatalogs.length - (options.keptMissing || []).length : null,
     keptMissing: options.keptMissing || [], skippedAddons: skipped, watchlyInstalled: !!watchly && !watchlyReused, watchlyReused };
@@ -501,11 +503,10 @@ function nuvioSettingsPatch(options) {
     const debrid = { debrid_enabled: on(), preferred_resolver_provider_id: text(instant[0].service) };
     for (const d of instant) debrid[d.service + '_api_key'] = text(d.key);
     tv.debrid_settings = debrid;
-    mobile.debrid_settings = deepCloneSettings(debrid);
+    mobile.debrid_settings = deepClone(debrid);
   }
   return { tv, mobile, instantDebrid: instant.map(d => d.service) };
 }
-function deepCloneSettings(value) { return JSON.parse(JSON.stringify(value)); }
 
 function normalizeOptions(body) {
   // "No sources" starting point: only catalogs, metadata and subtitles; the user's stream addons stay as they are.
@@ -563,8 +564,6 @@ function normalizeOptions(body) {
     // "HTTP only": free mode without P2P torrents (doesn't expose the IP to other users).
     httpOnly: body.startPreset === 'http' && body.noDebrid === true,
     resultFormat: Object.prototype.hasOwnProperty.call(RESULT_FORMATS, body.resultFormat) ? body.resultFormat : 'lightgdrive',
-    instanceMode: 'recommended',
-    aioInstallMode: 'new',
     debrids,
     easynews,
     debridioKey: noDebrid ? '' : String(body.debridioKey || '').trim(),
@@ -634,6 +633,6 @@ function configChangePaths(before, after, prefix = '', out = []) {
 }
 
 export {
-  addonPlan, isWatchHubId, providesStreams, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
+  addonPlan, isWatchHubId, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
   isWatchlyAddon, normalizeOptions, nuvioSettingsPatch
 };

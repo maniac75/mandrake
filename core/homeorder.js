@@ -138,4 +138,4 @@ async function handleHomeOrder(body) {
   throw new Error('Operación desconocida');
 }
 
-export { cleanWeights, handleHomeOrder, homeOrderSummary, naturalBoardCount, restoreHomeOrder, savedHomeOrder, wizardBoard };
+export { handleHomeOrder, homeOrderSummary, naturalBoardCount, restoreHomeOrder, savedHomeOrder, wizardBoard };

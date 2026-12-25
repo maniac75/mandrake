@@ -123,7 +123,7 @@ async function handleValidateKey(body) {
       return { status: 'invalid', message: 'Debridio rechazó la clave o la suscripción no está activa.' };
     }
     if (/^(trakt|simkl|mal)token$/.test(service) && (response.status === 404 || response.status === 400)) {
-      const label = { traktToken: 'Trakt', simkltoken: 'Simkl', maltoken: 'MyAnimeList', trakttoken: 'Trakt' }[service];
+      const label = { simkltoken: 'Simkl', maltoken: 'MyAnimeList', trakttoken: 'Trakt' }[service];
       return { status: 'invalid', message: 'AIOMetadata no reconoce ese Token ID. Vuelve a conectar ' + label + ' y copia el código completo.' };
     }
     if (response.status === 401 || response.status === 403) {
