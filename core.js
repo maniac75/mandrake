@@ -14,7 +14,7 @@ import {
 } from './core/transfer.js';
 import {
   aioKeysFromConfig, checkAddonTarget, computeAddonHealth, findDuplicateAddons, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
-  handleAddSeasonal, handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
+  handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, manifestUpdate, summarizeTestStreams,
   summarizeTestSubtitles
 } from './core/review.js';
@@ -42,7 +42,6 @@ const ROUTES = {
   'POST /api/remove-duplicates': handleRemoveDuplicates,
   'POST /api/retry-skipped': handleRetrySkipped,
   'POST /api/remove-addons': handleRemoveAddons,
-  'POST /api/add-seasonal': handleAddSeasonal,
   'POST /api/refresh-addons': handleRefreshAddons,
   'POST /api/aio-update': handleAioUpdate,
   'POST /api/restore-json': handleRestoreJson,

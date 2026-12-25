@@ -257,7 +257,7 @@ function openCopyAccounts(){
   if(!dialog.open)dialog.showModal();
 }
 function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
-  // The source may have changed on this same page (Christmas row, order, removed add-ons): each review starts from what it has now.
+  // The source may have changed on this same page (order, removed or updated add-ons): each review starts from what it has now.
   async function readSource(){
     var now=await post('/api/connect',sourceAuth);
     sourceFingerprint=now.sourceFingerprint||sourceFingerprint;

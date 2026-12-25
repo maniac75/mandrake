@@ -649,25 +649,3 @@ function renderFormatPreview(selectId,boxId){
   if(formatPreviews){draw();return;}
   fetch('/format-previews.json').then(function(r){return r.json();}).then(function(d){formatPreviews=d||{};draw();}).catch(function(){formatPreviews={};draw();});
 }
-
-// Seasonal card: 15-31 December (device date), one button that adds only Stremio's «Christmas Movies».
-(function(){
-  var card=document.getElementById('xmasCard');if(!card)return;
-  var now=new Date();
-  if(!(now.getMonth()===11&&now.getDate()>=15))return;
-  card.hidden=false;
-  var btn=document.getElementById('xmasAddBtn'),status=document.getElementById('xmasStatus');
-  btn.addEventListener('click',async function(){
-    if(!connected){
-      status.textContent='Primero conecta tu cuenta aquí abajo y vuelve a tocar el botón.';
-      var step=document.querySelector('section[data-step="1"]');if(step)step.scrollIntoView({behavior:'smooth',block:'start'});
-      return;
-    }
-    setBusy(btn,true,'Agregando…');status.textContent='';
-    try{
-      var d=await post('/api/add-seasonal',Object.assign({},authPayload(),{addon:'christmas'}));
-      status.textContent=d.already?'Ya tenías «Christmas Movies». No se cambió nada.':'¡Listo! «Christmas Movies» quedó al final de tus complementos. Cierra y abre la app para verla. Respaldo previo guardado.';
-    }catch(e){status.textContent='No se pudo agregar: '+e.message;}
-    finally{setBusy(btn,false);}
-  });
-})();

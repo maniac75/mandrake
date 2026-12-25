@@ -5,10 +5,11 @@ What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. 
 ## 1.0 — 24 Dec 2026
 - **1.0.1** (25 Dec): fixes from a full review of the code.
   - **Nuvio collections:** if you untick all of them, none is installed. Before, all five were.
-  - **Copying between Stremio and Nuvio** works right after you change something on the page, like adding the Christmas row or reordering. Before, it stopped with an error.
+  - **Copying between Stremio and Nuvio** works right after you change something on the page, like reordering or removing add-ons. Before, it stopped with an error.
   - **Nuvio plan:** it no longer says Cinemeta is kept. Nuvio doesn't use it.
   - **Main AIOStreams server down:** the page now tells you the backup one will be used.
   - **Guide and texts:** correct step numbers, where to connect Trakt, and Latinobrid also works with Offcloud.
+  - The Christmas card is gone. If you added the “Christmas Movies” row, it stays in your account.
   - Old code that was no longer used is gone.
 - **1.0.0** (24 Dec): Mandrake leaves 0.x. This version brings together the latest changes:
   - **Backup AIOStreams server:** if the main one is down while you set up, your AIOStreams is created on a backup server with the same setup, and the last screen tells you. Existing installs are not moved.
