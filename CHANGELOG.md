@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 1.0 — 24 Dec 2026
+- **1.0.2** (26 Dec): the Subtitle Sync link opens its Spanish page when you use Mandrake in Spanish.
 - **1.0.1** (25 Dec): fixes from a full review of the code.
   - **Nuvio collections:** if you untick all of them, none is installed. Before, all five were.
   - **Copying between Stremio and Nuvio** works right after you change something on the page, like reordering or removing add-ons. Before, it stopped with an error.

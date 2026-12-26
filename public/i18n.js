@@ -1290,6 +1290,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     scan(document.body);
     document.querySelectorAll('.guideTopLink:not(.appsTopLink),.guideLink').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
     document.querySelectorAll('.appsTopLink,.appsFooterLink').forEach(function(a){a.href=locale==='en'?'https://maniac75.com/':'https://maniac75.com/es/';});
+    document.querySelectorAll('.subtitleSyncTip a').forEach(function(a){a.href='https://subtitlesync.stream/'+(locale==='en'?'':'es/');});
     if(typeof syncFloatingNext==='function')syncFloatingNext();
   }
   selector.addEventListener('change',function(){setLanguage(this.value);});
