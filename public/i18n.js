@@ -630,7 +630,7 @@ Estas opciones aparecen en la guía de	These options appear in the
 RECOMENDADO ES	RECOMMENDED FOR SPANISH
 SI VES ANIME	IF YOU WATCH ANIME
 ⚠ Inestable estos días: se ha caído varias veces. Puedes instalarlo, pero puede fallar.	⚠ Unstable these days: it has gone down several times. You can install it, but it may fail.
-AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime y más, con catálogos y streams.	AnimeFLV, AnimeAV1, TioAnime, AnimeJara, JKAnime, and more, with catalogs and streams.
+AnimeAV1, Henaojara, TioAnime, Latanime y más, con catálogos y streams.	AnimeAV1, Henaojara, TioAnime, Latanime, and more, with catalogs and streams.
 OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.	Useful for older content in Spanish from Spain. Automated with TorBox or AllDebrid.
 Otra base de torrents; útil como redundancia.	Another torrent database; useful as a fallback.

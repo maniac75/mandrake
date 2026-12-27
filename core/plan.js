@@ -131,7 +131,7 @@ async function buildStandaloneAddons(preset, options) {
 
   if (selected.has('animes')) {
     try {
-      const url = 'https://pigamer37.alwaysdata.net/onAirCatalogs=animeav1/manifest.json';
+      const url = 'https://eb33844c60da-animeflv-stremio-addon.baby-beamup.club/onAirCatalogs=animeav1/manifest.json';
       out.push(await optional({ transportUrl: url }, url));
     } catch (error) {
       skipped.push('animes' + ': ' + String(error?.message || error).slice(0, 120));

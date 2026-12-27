@@ -36,7 +36,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '1.1.0';
+const WIZARD_VERSION = '1.1.1';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -207,8 +207,8 @@ const ADDON_HEALTH_STATIC = [
   { key: 'cometa', name: 'Cometa', url: 'https://cometa.stremx.net/manifest.json' },
   { key: 'latinobrid', name: 'Latinobrid', url: 'https://latinobrid.stremx.net/manifest.json' },
   { key: 'castellanobrid', name: 'Castellanobrid', url: 'https://castellanobrid.stremx.net/manifest.json' },
-  // AnimES's host sleeps when idle and can take 10+ seconds to answer the first request.
-  { key: 'animes', name: 'AnimES', url: 'https://pigamer37.alwaysdata.net/onAirCatalogs=animeav1/manifest.json', timeout: 25000 },
+  // AnimES can take several seconds to answer the first request after being idle.
+  { key: 'animes', name: 'AnimES', url: 'https://eb33844c60da-animeflv-stremio-addon.baby-beamup.club/onAirCatalogs=animeav1/manifest.json', timeout: 25000 },
   { key: 'linkanol', name: 'Linkañol', url: 'https://8bcec99c5d97-spanish-links-addon.baby-beamup.club/manifest.json' }
 ];
 
