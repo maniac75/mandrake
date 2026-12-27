@@ -2,6 +2,12 @@
 
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
+## 1.1 — 27 Dec 2026
+- **1.1.0** (27 Dec): **copy what you already watched to another Nuvio profile.** Connect Nuvio and choose “Copy watched history to another profile”.
+  - You see the movies and series that will be added before copying. It only adds what is missing: the other profile keeps everything it had.
+  - You can undo the copy while the page stays open.
+  - It does not copy what is half-watched in “Continue Watching” or the library. If a profile gets its history from Trakt, Simkl or MDBList, Nuvio shows that history instead.
+
 ## 1.0 — 24 Dec 2026
 - **1.0.2** (26 Dec): the Subtitle Sync link opens its Spanish page when you use Mandrake in Spanish.
 - **1.0.1** (25 Dec): fixes from a full review of the code.
