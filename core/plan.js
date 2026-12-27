@@ -5,6 +5,7 @@ import {
 } from './config.js';
 import { deepClone, fetchJson, isArgentinaTvAddon, normalizeCollectionLayout } from './accounts.js';
 import { createAioForPlan } from './aiostreams.js';
+import { isDirectoryAddon, movedAddonUrl } from './directory.js';
 import {
   buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
   customAddonFromUrl, decodeTransportData, encodeTransportData, manifestAddon, normalizeManifestUrl,
@@ -16,11 +17,19 @@ async function buildStandaloneAddons(preset, options) {
   const skipped = [];
   if (options.simulateSkipped) { const none = []; none.skipped = [...selected]; return none; }
   // A down or retired optional addon must not block the whole setup.
-  const optional = async (addon, url) => {
+  const optional = async (addon, url, key) => {
     try { return await manifestAddon(addon, url); }
     catch (firstError) {
       // A second attempt: many failures are a transient timeout.
       try { return await manifestAddon(addon, url); } catch {}
+      // Still failing: it may have moved. The public directory knows its current address.
+      const moved = key ? await movedAddonUrl(key, url) : null;
+      if (moved) {
+        try {
+          const found = await manifestAddon({ transportUrl: moved }, moved);
+          if (isDirectoryAddon(key, found.manifest)) return found;
+        } catch {}
+      }
       const error = firstError;
       let host = 'complemento';
       try { host = new URL(url || addon.transportUrl).hostname; } catch {}
@@ -96,7 +105,7 @@ async function buildStandaloneAddons(preset, options) {
       if (lbDebrid) {
         const config = { service: lbDebrid.service, apiKey: lbDebrid.key, uncached: !options.cachedOnly, extraCatalogs: false };
         const url = 'https://' + key + '.stremx.net/' + Buffer.from(JSON.stringify(config)).toString('base64') + '/manifest.json';
-        out.push(await optional({ transportUrl: url }, url));
+        out.push(await optional({ transportUrl: url }, url, key));
       } else {
         skipped.push(name + ' (requiere TorBox, Premiumize u Offcloud)');
       }
@@ -132,7 +141,7 @@ async function buildStandaloneAddons(preset, options) {
   if (selected.has('animes')) {
     try {
       const url = 'https://eb33844c60da-animeflv-stremio-addon.baby-beamup.club/onAirCatalogs=animeav1/manifest.json';
-      out.push(await optional({ transportUrl: url }, url));
+      out.push(await optional({ transportUrl: url }, url, 'animes'));
     } catch (error) {
       skipped.push('animes' + ': ' + String(error?.message || error).slice(0, 120));
       logError('Complemento omitido:', 'animes', error);

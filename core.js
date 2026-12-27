@@ -177,7 +177,7 @@ async function watchdog(env) {
 
 export default { configure, handleApi, WIZARD_VERSION, watchdog,
   // For tests only (test/):
-  buildStandaloneAddons, debridExpiry, findDuplicateAddons,
+  buildStandaloneAddons, computeAddonHealth, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
   _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,

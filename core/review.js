@@ -13,6 +13,7 @@ import {
   buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata, normalizeManifestUrl,
   presetAddon
 } from './services.js';
+import { isDirectoryAddon, movedAddonUrl } from './directory.js';
 import { buildStandaloneAddons, configChangePaths, createWatchlyAddon, isWatchlyAddon, normalizeOptions } from './plan.js';
 import { findAioAddon } from './setup.js';
 
@@ -619,6 +620,14 @@ async function computeAddonHealth() {
   for (let i = 0; i < results.length; i++) {
     if (!results[i].ok && targets[i].url !== 'https://invalid.invalid/') results[i] = await checkAddonTarget(targets[i]);
   }
+  // An addon that moved can still be installed (core/directory.js), so it isn't reported as down.
+  await Promise.all(results.map(async (r, i) => {
+    if (r.ok) return;
+    const moved = await movedAddonUrl(r.key, targets[i].url);
+    if (!moved) return;
+    const again = await checkAddonTarget({ ...targets[i], url: moved, expect: d => isDirectoryAddon(r.key, d) });
+    if (again.ok) results[i] = { ...again, note: 'moved: update the address in the code' };
+  }));
   results.unshift({ key: 'bootstrapper-preset', name: 'Bootstrapper preset', host: 'raw.githubusercontent.com', ok: presetOk, ms: null, error: presetError });
   const failing = results.filter(r => !r.ok).map(r => r.key);
   console.log(JSON.stringify({ event: 'addon_health', failing, total: results.length }));

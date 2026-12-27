@@ -179,6 +179,63 @@ test('Castellanobrid is built like Latinobrid; Jackettio is no longer installed 
   assert.strictEqual(jack.action, 'remove');
 });
 
+test('an addon that moved is found in the public directory, and only when it is safe', async () => {
+  const OLD = 'eb33844c60da-animeflv-stremio-addon.baby-beamup.club';
+  const DIR = 'https://stremio-addons.net/api/v0/addons/';
+  const ANIMES = 'com.animeflv.stremio.addon', LATINO = 'community.latinobrid';
+  const run = async ({ key = 'animes', id = ANIMES, listedId = id, servedId = id, manifestUrl, oldWorks = false, directory = 200 }) => {
+    const asked = [];
+    const out = await withFetch(url => {
+      asked.push(url);
+      const host = new URL(url).hostname;
+      if (url.startsWith(DIR)) return J({ uuid: url.slice(DIR.length), manifestUrl, manifest: { id: listedId } }, directory);
+      if (host === OLD || host === 'latinobrid.stremx.net') return oldWorks ? J({ id, name: 'Old' }) : J({ error: 'gone' }, 404);
+      return J({ id: servedId, name: 'New' });
+    }, () => core.buildStandaloneAddons({ languages: {} }, {
+      standaloneAddons: [key], debrids: [{ service: 'torbox', key: 'tb-key' }], cachedOnly: true, language: 'es-MX' }));
+    return { urls: out.map(a => a.transportUrl), skipped: out.skipped, asked };
+  };
+  const good = 'https://animes.example.com/manifest.json';
+
+  // Our address works: the directory is never asked.
+  let r = await run({ manifestUrl: good, oldWorks: true });
+  assert.strictEqual(new URL(r.urls[0]).hostname, OLD);
+  assert.ok(!r.asked.some(u => u.startsWith(DIR)));
+  // It moved: installed from the new one, with the same settings.
+  r = await run({ manifestUrl: good });
+  assert.deepStrictEqual(r.urls, ['https://animes.example.com/onAirCatalogs=animeav1/manifest.json']);
+  assert.deepStrictEqual(r.skipped, []);
+  // Anything odd is skipped, as before.
+  for (const bad of [
+    { manifestUrl: good, listedId: 'other' }, { manifestUrl: good, servedId: 'other' }, { manifestUrl: good, directory: 500 },
+    { manifestUrl: 'http://animes.example.com/manifest.json' }, { manifestUrl: 'https://u:p@animes.example.com/manifest.json' },
+    { manifestUrl: 'https://animes.example.com/x/manifest.json' }, { manifestUrl: 'https://' + OLD + '/manifest.json' }, { manifestUrl: undefined }
+  ]) {
+    r = await run(bad);
+    assert.deepStrictEqual([r.urls, r.skipped], [[], [OLD]], JSON.stringify(bad));
+  }
+  // With a Debrid key in the URL, only inside the author's own domain.
+  const latino = { key: 'latinobrid', id: LATINO };
+  r = await run({ ...latino, manifestUrl: 'https://latino2.stremx.net/manifest.json' });
+  assert.ok(r.urls[0].startsWith('https://latino2.stremx.net/ey'), r.urls[0]);
+  for (const host of ['evil.example.com', 'evilstremx.net', 'stremx.net.evil.com']) {
+    r = await run({ ...latino, manifestUrl: 'https://' + host + '/manifest.json' });
+    assert.deepStrictEqual(r.urls, []);
+    assert.ok(!r.asked.some(u => new URL(u).hostname === host), host);
+  }
+});
+
+test('addon health: one that moved counts as working, with a note', async () => {
+  const health = await withFetch(url => {
+    if (url.startsWith('https://stremio-addons.net/')) return J({ uuid: url.split('/').pop(), manifestUrl: 'https://animes.example.com/manifest.json', manifest: { id: 'com.animeflv.stremio.addon' } });
+    if (url.startsWith('https://animes.example.com/')) return J({ id: 'com.animeflv.stremio.addon', name: 'AnimES' });
+  }, () => core.computeAddonHealth());
+  const animes = health.results.find(x => x.key === 'animes');
+  assert.deepStrictEqual([animes.ok, animes.host], [true, 'animes.example.com']);
+  assert.match(animes.note, /moved/);
+  assert.ok(!health.failing.includes('animes') && health.failing.includes('latinobrid'));
+});
+
 test('no sources: the plan keeps the stream addons and does not add an AIOStreams', async () => {
   const s = stremioWithProfiles();
   // The metadata instance is asked for its settings before the plan is built.

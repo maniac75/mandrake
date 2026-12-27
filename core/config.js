@@ -212,13 +212,23 @@ const ADDON_HEALTH_STATIC = [
   { key: 'linkanol', name: 'Linkañol', url: 'https://8bcec99c5d97-spanish-links-addon.baby-beamup.club/manifest.json' }
 ];
 
+// Public directory asked for an addon's new address when ours fails (core/directory.js). `domain`: the
+// addon's URL carries a Debrid key, so a new address only counts inside that domain. Linkañol is left out
+// (its key would go to a shared hosting domain) and so is Peerflix (the address listed there doesn't answer).
+const ADDON_DIRECTORY_API = 'https://stremio-addons.net/api/v0/addons/';
+const ADDON_DIRECTORY = {
+  animes: { uuid: 'a6a8d1d8-e564-42dc-bd55-0f027b8ca494', id: 'com.animeflv.stremio.addon' },
+  latinobrid: { uuid: 'b79853eb-1cf9-49a7-b8c1-d027b966b4e1', id: 'community.latinobrid', domain: 'stremx.net' },
+  castellanobrid: { uuid: '78d2c504-5bda-414e-a92e-d0f8e1a37dfc', id: 'community.castellanobrid', domain: 'stremx.net' }
+};
+
 const ADDON_HEALTH_PRESET = [
   ['cinemeta', 'Cinemeta'], ['streailer', 'Streailer'], ['subsense', 'SubSense'],
   ['opensubtitlespro', 'OpenSubtitles PRO'], ['torrentsdb', 'TorrentsDB']
 ];
 
 export {
-  ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS,
+  ADDON_DIRECTORY, ADDON_DIRECTORY_API, ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS,
   AIO_PREF_KEYS, MAX_SIZE_CHOICES, COMMUNITY_LISTS, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
   CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, MANAGED_IDS, NUVIO_API,
   NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
