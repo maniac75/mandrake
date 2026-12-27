@@ -718,6 +718,6 @@ export {
   accountBackups, accountOwnsBackup, addonSummary, assertPublicUrl, backupCollection, backupLabel,
   bootstrapperLocale, buildNuvioCollections, collectionFingerprint, deepClone, deepMerge, fetchJson,
   fingerprintMatches, getAddonCollection, handleNuvioCollectionsCatalog, handleTraktStatus, hashText,
-  isArgentinaTvAddon, mergeNuvioSettings, normalizeCollectionLayout, nuvioUrlKey, pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings,
+  isArgentinaTvAddon, mergeNuvioSettings, normalizeCollectionLayout, nuvioRpc, nuvioUrlKey, pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings,
   randomSecret, readBackup, resolveStremioAuth, setAddonCollection, stremioPost, stremioUser, uniqueNuvioAddons
 };

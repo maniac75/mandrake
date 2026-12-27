@@ -89,6 +89,7 @@ document.getElementById('stremioProfileSel').addEventListener('change',function(
     document.getElementById('profilePick').scrollIntoView({block:'center',behavior:'smooth'});
   },true);
 });
+document.getElementById('nuvioWatchedBtn').addEventListener('click',function(){openWatchedCopy();});
 document.getElementById('profileCopyBtn').addEventListener('click',function(){openProfileCopy();});
 document.getElementById('profilePins').addEventListener('input',function(e){if(e.target.dataset.profile)profilePins[e.target.dataset.profile]=e.target.value.trim();});
 document.getElementById('profileApplyBtn').addEventListener('click',function(){
@@ -280,6 +281,7 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     if(curProfile&&stremioProfilesList.length>1)shown=(shown?shown+' · ':'')+'perfil «'+curProfile.name+'»';
     showConnectedCard(auth.platform,shown,rememberNotice);
     renderProfilePick();
+    document.getElementById('nuvioWatchedRow').hidden=!(auth.platform==='nuvio'&&(d.profiles||[]).length>1);
     if(profileError){var pn=document.getElementById('profileNote');pn.textContent=profileError;pn.style.color='var(--bad)';profileError='';}
     else document.getElementById('profileNote').style.color='';
     showInstalledAddons(d.addons);
@@ -678,7 +680,8 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         '<div class="checks">'+d.profiles.filter(function(p){return p.id!==d.profileId;}).map(function(p){
           return '<div class="check"><input class="nuvioProfileTarget" type="checkbox" value="'+Number(p.id)+'" id="np'+Number(p.id)+'"><label for="np'+Number(p.id)+'"><b>'+esc(p.name)+'</b></label></div>';
         }).join('')+'</div>'+
-        '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus"></div></div>':'')+
+        '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus"></div>'+
+        '<div class="small">Lo que ya viste no se copia con esto. <button class="linkButton" id="watchedAfter" type="button">Copiar lo visto a otro perfil</button></div></div>':'')+
       watchlyResultHtml(d)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
       '<div class="note subtitleSyncTip"><b>Extra opcional: Subtitle Sync</b><div class="small">Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream/'+(document.documentElement.lang==='en'?'':'es/')+'" target="_blank" rel="noopener">Abrir subtitlesync.stream ↗</a></div></div>'+
@@ -694,6 +697,8 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     if(d.skippedAddons&&d.skippedAddons.length)autoRetrySkipped().then(runSetupTest,runSetupTest);
     else runSetupTest();
 
+    var watchedAfter=document.getElementById('watchedAfter');
+    if(watchedAfter)watchedAfter.addEventListener('click',function(){openWatchedCopy();});
     var otherProfilesButton=document.getElementById('applyOtherProfiles');
     if(otherProfilesButton)otherProfilesButton.addEventListener('click',async function(){
       var targets=Array.from(document.querySelectorAll('.nuvioProfileTarget:checked')).map(function(x){return Number(x.value);});

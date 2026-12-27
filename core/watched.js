@@ -1,0 +1,106 @@
+// Copying what was already watched from one Nuvio profile to another (same account).
+// Only adds what the target profile lacks: nothing is replaced or removed there, except by the undo.
+import { nuvioRpc, resolveStremioAuth } from './accounts.js';
+
+const PAGE_SIZE = 900;
+// Cloudflare limits the outbound calls each request can make: reading both profiles (up to 2 × 15 pages)
+// plus 8 writes stays below it. The page repeats the copy request while something remains.
+const MAX_PAGES = 15;
+const BATCH_SIZE = 500;
+const MAX_BATCHES = 8;
+
+const intOrNull = value => value === null || value === undefined || value === '' || !Number.isInteger(Number(value)) ? null : Number(value);
+
+function watchedRow(row) {
+  const id = String(row?.content_id || '').trim();
+  if (!id) return null;
+  return { content_id: id, content_type: String(row.content_type || ''), title: String(row.title || ''),
+    season: intOrNull(row.season), episode: intOrNull(row.episode), watched_at: Number(row.watched_at) || 0 };
+}
+
+// Same key Nuvio uses to delete: title, season and episode.
+const watchedKey = row => JSON.stringify([row.content_id, row.season, row.episode]);
+
+// Map of everything watched in the profile. It never returns a partial history: any doubt is an error.
+async function pullWatched(auth, profileId) {
+  const rows = new Map();
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const data = await nuvioRpc(auth, 'sync_pull_watched_items', { p_profile_id: profileId, p_page: page, p_page_size: PAGE_SIZE });
+    if (!Array.isArray(data)) throw new Error('Nuvio no devolvió el historial del perfil');
+    const before = rows.size;
+    for (const raw of data) {
+      const row = watchedRow(raw);
+      if (row) rows.set(watchedKey(row), row);
+    }
+    if (data.length < PAGE_SIZE) return rows;
+    if (rows.size === before) throw new Error('Nuvio no devolvió el historial del perfil');
+  }
+  throw new Error('El historial de ese perfil es demasiado grande para copiarlo desde aquí');
+}
+
+async function watchedAccount(body) {
+  if (body?.platform !== 'nuvio') throw new Error('Copiar lo visto solo funciona con Nuvio');
+  const auth = await resolveStremioAuth(body);
+  const known = new Set(auth.profiles.map(p => Number(p.profile_index)));
+  const target = Number(body.targetProfile);
+  if (!known.has(target)) throw new Error('Selecciona un perfil existente de Nuvio');
+  return { auth, known, target };
+}
+
+async function watchedContext(body) {
+  const { auth, known, target } = await watchedAccount(body);
+  const source = Number(body.sourceProfile);
+  if (!known.has(source)) throw new Error('Selecciona un perfil existente de Nuvio');
+  if (source === target) throw new Error('Elige un perfil distinto al de origen');
+  const [from, to] = await Promise.all([pullWatched(auth, source), pullWatched(auth, target)]);
+  const missing = [...from].filter(([key]) => !to.has(key)).map(([, row]) => row);
+  return { auth, target, from, to, missing };
+}
+
+const isMovie = row => row.season === null && row.episode === null && row.content_type === 'movie';
+
+// Read only. «missing» stays in the page: it is what the undo is allowed to remove.
+async function handleNuvioWatchedPreview(body) {
+  const { from, to, missing } = await watchedContext(body);
+  const movies = missing.filter(isMovie).length;
+  return { ok: true, source: from.size, target: to.size, movies, episodes: missing.length - movies,
+    missing: missing.map(r => [r.content_id, r.season, r.episode, r.watched_at]) };
+}
+
+async function handleNuvioWatchedCopy(body) {
+  const { auth, target, missing } = await watchedContext(body);
+  const now = missing.slice(0, BATCH_SIZE * MAX_BATCHES);
+  for (let i = 0; i < now.length; i += BATCH_SIZE) {
+    const data = await nuvioRpc(auth, 'sync_push_watched_items', { p_profile_id: target, p_items: now.slice(i, i + BATCH_SIZE) });
+    if (data?.success === false) throw new Error('Nuvio rechazó lo visto');
+  }
+  return { ok: true, sent: now.length, remaining: missing.length - now.length };
+}
+
+// Removes only what the copy added. If the date no longer matches, the person watched it again there: it stays.
+async function handleNuvioWatchedUndo(body) {
+  const { auth, target } = await watchedAccount(body);
+  const wanted = new Map((Array.isArray(body.items) ? body.items : []).filter(Array.isArray).map(item => {
+    const row = watchedRow({ content_id: item[0], season: item[1], episode: item[2], watched_at: item[3] });
+    return row && [watchedKey(row), row];
+  }).filter(Boolean));
+  if (!wanted.size) throw new Error('No hay nada que deshacer');
+  const current = await pullWatched(auth, target);
+  const added = [...wanted].filter(([key, row]) => current.has(key) && Math.abs(current.get(key).watched_at - row.watched_at) < 1000);
+  const addedKeys = new Set(added.map(([key]) => key));
+  // A key without season is the whole title. If the profile has its own episodes of it, leave the mark alone:
+  // it isn't documented whether Nuvio would delete those episodes too.
+  const ownEpisodes = new Set([...current].filter(([key, row]) => row.season !== null && !addedKeys.has(key)).map(([, row]) => row.content_id));
+  const mine = added.map(([, row]) => row).filter(row => row.season !== null || !ownEpisodes.has(row.content_id));
+  const now = mine.slice(0, BATCH_SIZE * MAX_BATCHES);
+  for (let i = 0; i < now.length; i += BATCH_SIZE) {
+    const keys = now.slice(i, i + BATCH_SIZE).map(r => ({ content_id: r.content_id,
+      ...(r.season === null ? {} : { season: r.season }), ...(r.episode === null ? {} : { episode: r.episode }) }));
+    const data = await nuvioRpc(auth, 'sync_delete_watched_items', { p_profile_id: target, p_keys: keys });
+    if (data?.success === false) throw new Error('Nuvio rechazó el cambio');
+  }
+  return { ok: true, removed: now.length, remaining: mine.length - now.length,
+    kept: [...wanted.keys()].filter(key => current.has(key)).length - mine.length };
+}
+
+export { handleNuvioWatchedCopy, handleNuvioWatchedPreview, handleNuvioWatchedUndo };

@@ -19,6 +19,7 @@ This describes the public instance of Mandrake at <https://mandrake.maniac75.com
 - **No analytics cookies, ads or third-party trackers.**
 - **Third parties.** Your requests reach Stremio, Nuvio, AIOStreams, AIOMetadata and the add-ons you choose, under their own policies.
 - **PostersPlus (only if you pick it).** Your apps load poster images from postersplus.elfhosted.com, which receives the title's IMDb ID, like any image host.
+- **Copying watched history between Nuvio profiles (only if you use it).** The wizard reads what those two profiles marked as watched to add what is missing. The list needed to undo it stays in the open page. It is not stored or logged.
 - **Watchly (only if you tick it).** To build recommendations, the wizard sends Watchly (watchly.elfhosted.com, open source, run by ElfHosted) your Stremio session key or, in Nuvio, your Nuvio session for the chosen profile, plus your content language and, if you entered your own TMDB API key, that key (so its rows don't depend on a shared key). Watchly keeps that access to read your watch history, under its own policy. Your password is never sent. You can revoke it by changing your password or signing out of all sessions in the app.
 
 There is nothing to delete on the server. To remove your backups, clear this site's data in your browser.
@@ -41,4 +42,5 @@ There is nothing to delete on the server. To remove your backups, clear this sit
 - **Sin cookies de analítica, publicidad ni rastreadores.**
 - **PostersPlus (sólo si lo eliges):** tus apps cargan los pósteres desde postersplus.elfhosted.com, que recibe el ID de IMDb del título, como cualquier servidor de imágenes.
 - **PIN de perfiles de Stremio Pro:** si un perfil tiene PIN, se envía a Stremio sólo para abrir ese perfil y queda únicamente en la página abierta; nunca se guarda ni se registra.
+- **Copiar lo visto entre perfiles de Nuvio (sólo si lo usas):** el wizard lee lo marcado como visto en esos dos perfiles para agregar lo que falta. La lista para deshacerlo queda en la página abierta. No se guarda ni se registra.
 - **Watchly (sólo si lo marcas):** para crear recomendaciones, el wizard le envía a Watchly (watchly.elfhosted.com, código abierto, operado por ElfHosted) la clave de sesión de Stremio o, en Nuvio, la sesión del perfil elegido, más el idioma del contenido y, si escribiste tu propia clave de API de TMDB, esa clave (para que sus filas no dependan de una clave compartida). Watchly conserva ese acceso para leer tu historial, según su propia política. Tu contraseña nunca se envía. Puedes revocarlo cambiando la contraseña o cerrando todas las sesiones en la app.

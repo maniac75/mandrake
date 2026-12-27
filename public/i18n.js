@@ -138,6 +138,24 @@ Copiando la configuración a los demás perfiles…	Copying the setup to the oth
 ¿Usas otros perfiles de Stremio?	Do you use other Stremio profiles?
 Copia esta configuración, completa o solo algunos complementos, a otro perfil. Antes se respalda ese perfil.	Copy this setup, whole or just some add-ons, to another profile. That profile is backed up first.
 Copiar a otro perfil	Copy to another profile
+Copiar lo visto a otro perfil	Copy watched history to another profile
+Pasa las películas y episodios ya vistos de un perfil de Nuvio a otro. Solo agrega lo que falta.	Copies watched movies and episodes from one Nuvio profile to another. It only adds what is missing.
+Lo que ya viste no se copia con esto.	This does not copy what you have already watched.
+Marca como vistas en un perfil las películas y episodios que ya viste en otro. Solo agrega lo que falta: no borra ni cambia nada de lo que ese perfil ya tenía.	Marks the movies and episodes you watched in one profile as watched in another. It only adds what is missing: nothing that profile already had is removed or changed.
+Copiar lo visto en	Copy what was watched in
+Agregarlo a	Add it to
+No incluye «Continuar viendo» ni la biblioteca. Si ese perfil toma el historial de Trakt, Simkl o MDBList, Nuvio mostrará el de ese servicio y no esta copia.	It does not include “Continue Watching” or the library. If that profile gets its history from Trakt, Simkl or MDBList, Nuvio will show that service's history instead of this copy.
+Deshacer esta copia	Undo this copy
+Puedes deshacerla mientras no cierres ni recargues esta página.	You can undo it as long as you don't close or reload this page.
+Deshaciendo…	Undoing…
+Leyendo…	Reading…
+Elige dos perfiles distintos.	Choose two different profiles.
+Nuvio no devolvió el historial del perfil	Nuvio did not return the profile's history
+El historial de ese perfil es demasiado grande para copiarlo desde aquí	That profile's history is too large to copy from here
+Copiar lo visto solo funciona con Nuvio	Copying watched history only works with Nuvio
+Nuvio rechazó lo visto	Nuvio rejected the watched history
+Nuvio rechazó el cambio	Nuvio rejected the change
+No hay nada que deshacer	There is nothing to undo
 Elige el perfil de destino	Choose the target profile
 Perfil	Profile
 PIN del perfil	Profile PIN
@@ -1120,6 +1138,18 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^(Trakt|Simkl|MyAnimeList) conectado como @(.*?)\.$/,'$1 connected as @$2.'],
     [/^(Trakt|Simkl|MyAnimeList) conectado\.$/,'$1 connected.'],
     [/^No se pudo cargar la lista: ([\s\S]+)$/,function(m,a){return 'Could not load the list: '+translate(a);}],
+    [/^Se agregarán a «(.+)»:$/,'These will be added to “$1”:'],
+    [/^Películas: (\d+) · Episodios y series: (\d+)$/,'Movies: $1 · Episodes and series: $2'],
+    [/^Copiados (\d+) de (\d+)…$/,'Copied $1 of $2…'],
+    [/^«(.+)» ya tiene todo lo visto en «(.+)»\.$/,'“$1” already has everything watched in “$2”.'],
+    [/^«(.+)» no tiene nada marcado como visto en Nuvio\.$/,'“$1” has nothing marked as watched in Nuvio.'],
+    [/^✓ Listo\. «(.+)» quedó con (\d+) vistos\. Cierra y vuelve a abrir Nuvio en ese perfil\.$/,'✓ Done. “$1” now has $2 watched. Close and reopen Nuvio in that profile.'],
+    [/^Nuvio no guardó (\d+) de (\d+)$/,'Nuvio did not save $1 of $2'],
+    [/^No se completó la copia: ([\s\S]+)\.$/,function(m,a){return 'The copy did not finish: '+translate(a)+'.';}],
+    [/^No se pudo leer lo visto: ([\s\S]+)$/,function(m,a){return 'Could not read the watched history: '+translate(a);}],
+    [/^No se pudo deshacer: ([\s\S]+)$/,function(m,a){return 'Could not undo: '+translate(a);}],
+    [/^¿Quitar de «(.+)» lo que agregó esta copia\? Lo demás no se toca\.$/,'Remove what this copy added to “$1”? Everything else stays as it is.'],
+    [/^✓ Copia deshecha: se quitaron (\d+) de «(.+)»\.(?: Se dejaron (\d+) que cambiaron después o que Nuvio podría borrar con otros episodios\.)?$/,function(m,a,b,c){return '✓ Copy undone: '+a+' removed from “'+b+'”.'+(c?' '+c+' were kept because they changed later or Nuvio might delete other episodes with them.':'');}],
     [/^Aplicando perfil (\d+) de (\d+)…$/,'Applying profile $1 of $2…'],
     [/^Conectado a (Stremio|Nuvio)$/,'Connected to $1'],
     [/^Cuenta: (.*)$/,'Account: $1'],

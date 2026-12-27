@@ -539,6 +539,7 @@ function disconnectState(message){
   authGeneration++;autoBackupPromise=null;var cb=document.getElementById('connectedBackup');if(cb)cb.textContent='';
   stremioProfilesList=[];currentProfileId='';profileMode='one';profilePins={};
   document.getElementById('profilePick').hidden=true;
+  document.getElementById('nuvioWatchedRow').hidden=true;
   hideConnectedCard();
   nuvioToken='';
   latestSourceFingerprint='';

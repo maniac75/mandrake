@@ -18,6 +18,7 @@ import {
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, manifestUpdate, summarizeTestStreams,
   summarizeTestSubtitles
 } from './core/review.js';
+import { handleNuvioWatchedCopy, handleNuvioWatchedPreview, handleNuvioWatchedUndo } from './core/watched.js';
 
 const ROUTES = {
   'POST /api/validate-key': handleValidateKey,
@@ -35,6 +36,9 @@ const ROUTES = {
   'POST /api/restore': handleRestore,
   'POST /api/home-order': handleHomeOrder,
   'POST /api/nuvio-apply-profiles': handleNuvioApplyProfiles,
+  'POST /api/nuvio-watched-preview': handleNuvioWatchedPreview,
+  'POST /api/nuvio-watched-copy': handleNuvioWatchedCopy,
+  'POST /api/nuvio-watched-undo': handleNuvioWatchedUndo,
   'POST /api/check-setup': handleCheckSetup,
   'POST /api/test-setup': handleTestSetup,
   'POST /api/watchly-reconnect': handleWatchlyReconnect,
