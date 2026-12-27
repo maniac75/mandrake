@@ -59,11 +59,40 @@ async function watchedContext(body) {
 
 const isMovie = row => row.season === null && row.episode === null && row.content_type === 'movie';
 
+// Names for the person to recognize what will be copied. Nuvio stores the episode's own title in some rows and the
+// series' name in others, so a series is grouped only when its name is certain; if not, each episode is listed.
+const MAX_TITLES = 300;
+function watchedTitles(from, missing) {
+  const nameOf = row => row.title && row.title !== row.content_id ? row.title : '';
+  const seriesNames = new Map(), seen = new Map();
+  for (const row of from.values()) {
+    const name = nameOf(row);
+    if (!name || isMovie(row)) continue;
+    if (row.season === null) { seriesNames.set(row.content_id, name); continue; }
+    const key = JSON.stringify([row.content_id, name]);
+    if (seen.has(key) && !seriesNames.has(row.content_id)) seriesNames.set(row.content_id, name);
+    seen.set(key, true);
+  }
+  const list = [], groups = new Map();
+  for (const row of [...missing].sort((a, b) => isMovie(b) - isMovie(a) || b.watched_at - a.watched_at)) {
+    const series = !isMovie(row) && seriesNames.get(row.content_id);
+    if (!series) { list.push({ title: nameOf(row) || row.content_id, season: row.season, episode: row.episode }); continue; }
+    if (!groups.has(row.content_id)) {
+      const group = { title: series, episodes: 0 };
+      groups.set(row.content_id, group);
+      list.push(group);
+    }
+    if (row.season !== null) groups.get(row.content_id).episodes++;
+  }
+  return { titles: list.slice(0, MAX_TITLES), moreTitles: Math.max(0, list.length - MAX_TITLES) };
+}
+
 // Read only. «missing» stays in the page: it is what the undo is allowed to remove.
 async function handleNuvioWatchedPreview(body) {
   const { from, to, missing } = await watchedContext(body);
   const movies = missing.filter(isMovie).length;
   return { ok: true, source: from.size, target: to.size, movies, episodes: missing.length - movies,
+    ...watchedTitles(from, missing),
     missing: missing.map(r => [r.content_id, r.season, r.episode, r.watched_at]) };
 }
 

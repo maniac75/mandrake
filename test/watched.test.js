@@ -99,3 +99,22 @@ test('visto: ante una lectura dudosa o un perfil inválido no escribe nada', asy
     assert.ok(!wrote(calls));
   });
 });
+
+test('visto: los nombres agrupan una serie solo cuando su nombre es seguro', () => {
+  const t = (row, title) => ({ ...row, title });
+  const store = { 1: [t(movie('tt1', 10), 'Peli'), movie('tt2', 5),
+    t(ep('tt3', 1, 1, 9), 'Serie A'), t(ep('tt3', 1, 2, 8), 'Serie A'),
+    t(ep('tt4', 1, 1, 7), 'Piloto'), t(ep('tt4', 1, 2, 6), 'Otro'),
+    t(ep('tt5', 1, 1, 4), 'Comienzo'), t(ep('tt5', null, null, 3), 'Serie B')], 2: [] };
+  return nuvio(store, async api => {
+    const { body } = await api('preview');
+    assert.deepStrictEqual(body.titles, [
+      { title: 'Peli', season: null, episode: null }, { title: 'tt2', season: null, episode: null },
+      { title: 'Serie A', episodes: 2 }, { title: 'Piloto', season: 1, episode: 1 }, { title: 'Otro', season: 1, episode: 2 },
+      { title: 'Serie B', episodes: 1 }]);
+    assert.strictEqual(body.moreTitles, 0);
+    store[1] = Array.from({ length: 350 }, (_, i) => movie('m' + i));
+    const long = (await api('preview')).body;
+    assert.deepStrictEqual([long.titles.length, long.moreTitles, long.missing.length], [300, 50, 350]);
+  });
+});

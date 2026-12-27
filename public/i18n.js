@@ -144,7 +144,11 @@ Lo que ya viste no se copia con esto.	This does not copy what you have already w
 Marca como vistas en un perfil las películas y episodios que ya viste en otro. Solo agrega lo que falta: no borra ni cambia nada de lo que ese perfil ya tenía.	Marks the movies and episodes you watched in one profile as watched in another. It only adds what is missing: nothing that profile already had is removed or changed.
 Copiar lo visto en	Copy what was watched in
 Agregarlo a	Add it to
-No incluye «Continuar viendo» ni la biblioteca. Si ese perfil toma el historial de Trakt, Simkl o MDBList, Nuvio mostrará el de ese servicio y no esta copia.	It does not include “Continue Watching” or the library. If that profile gets its history from Trakt, Simkl or MDBList, Nuvio will show that service's history instead of this copy.
+No incluye lo que está a medias en «Seguir viendo» ni la biblioteca. Si ese perfil toma el historial de Trakt, Simkl o MDBList, Nuvio mostrará el de ese servicio y no esta copia.	It does not include what is half-watched in “Continue Watching” or the library. If that profile gets its history from Trakt, Simkl or MDBList, Nuvio will show that service's history instead of this copy.
+Títulos	Titles
+Cómo verlo en Nuvio	How to see it in Nuvio
+Cierra y vuelve a abrir Nuvio, entra a ese perfil y abre uno de estos títulos. Una película copiada muestra el botón «Marcar como no visto»; en una serie, los episodios copiados llevan ✓. Nuvio no tiene una lista con todo lo visto.	Close and reopen Nuvio, go into that profile and open one of these titles. A copied movie shows the “Mark as unwatched” button; in a series, the copied episodes have a ✓. Nuvio has no list of everything watched.
+1 episodio	1 episode
 Deshacer esta copia	Undo this copy
 Puedes deshacerla mientras no cierres ni recargues esta página.	You can undo it as long as you don't close or reload this page.
 Deshaciendo…	Undoing…
@@ -1140,10 +1144,14 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo cargar la lista: ([\s\S]+)$/,function(m,a){return 'Could not load the list: '+translate(a);}],
     [/^Se agregarán a «(.+)»:$/,'These will be added to “$1”:'],
     [/^Películas: (\d+) · Episodios y series: (\d+)$/,'Movies: $1 · Episodes and series: $2'],
+    [/^Copiado a «(.+)»:$/,'Copied to “$1”:'],
+    [/^(\d+) episodios$/,'$1 episodes'],
+    [/^T(\d+) E(\d+)$/,'S$1 E$2'],
+    [/^y (\d+) más$/,'and $1 more'],
     [/^Copiados (\d+) de (\d+)…$/,'Copied $1 of $2…'],
     [/^«(.+)» ya tiene todo lo visto en «(.+)»\.$/,'“$1” already has everything watched in “$2”.'],
     [/^«(.+)» no tiene nada marcado como visto en Nuvio\.$/,'“$1” has nothing marked as watched in Nuvio.'],
-    [/^✓ Listo\. «(.+)» quedó con (\d+) vistos\. Cierra y vuelve a abrir Nuvio en ese perfil\.$/,'✓ Done. “$1” now has $2 watched. Close and reopen Nuvio in that profile.'],
+    [/^✓ Listo\. «(.+)» quedó con (\d+) vistos\.$/,'✓ Done. “$1” now has $2 watched.'],
     [/^Nuvio no guardó (\d+) de (\d+)$/,'Nuvio did not save $1 of $2'],
     [/^No se completó la copia: ([\s\S]+)\.$/,function(m,a){return 'The copy did not finish: '+translate(a)+'.';}],
     [/^No se pudo leer lo visto: ([\s\S]+)$/,function(m,a){return 'Could not read the watched history: '+translate(a);}],
@@ -1254,7 +1262,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
   }
   var nodeState=new WeakMap(),attrState=new WeakMap();
   var locale='es';
-  var excluded='SCRIPT,STYLE,CODE,NOSCRIPT,SVG';
+  var excluded='SCRIPT,STYLE,CODE,NOSCRIPT,SVG,.watchedTitle';
   function textNode(node){
     if(!node.parentElement||node.parentElement.closest(excluded))return;
     var state=nodeState.get(node);

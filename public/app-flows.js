@@ -244,7 +244,8 @@ function openProfileCopy(){
   });
 }
 // ---- Copy what was watched to another Nuvio profile ----
-// Undo data for this visit, by account and target profile: only what each copy added. It is never stored.
+// By account and target profile, only for this visit and never stored: what each copy added (to undo it)
+// and, once it is confirmed, the names to show.
 var watchedUndo={};
 async function watchedRepeat(path,body,onStep){
   // The server moves a limited amount per request; repeat until nothing remains.
@@ -256,6 +257,12 @@ async function watchedRepeat(path,body,onStep){
     if(onStep)onStep(total);
   }
   return Object.assign({},r,{total:total});
+}
+function watchedList(r){
+  return '<ul class="watchedList" tabindex="0" aria-label="Títulos">'+r.titles.map(function(t){
+    var detail=t.episodes?(t.episodes===1?'1 episodio':t.episodes+' episodios'):t.season!==null&&t.season!==undefined?'T'+t.season+' E'+t.episode:'';
+    return '<li><span class="watchedTitle" translate="no">'+esc(t.title)+'</span>'+(detail?' <span class="small">'+detail+'</span>':'')+'</li>';
+  }).join('')+(r.moreTitles?'<li class="small">y '+r.moreTitles+' más</li>':'')+'</ul>';
 }
 function openWatchedCopy(){
   var dialog=document.getElementById('copyAccountsDialog'),content=document.getElementById('copyAccountsContent');
@@ -270,8 +277,8 @@ function openWatchedCopy(){
     '<div class="copyStep"><div class="field"><label for="wcSource">Copiar lo visto en</label><select id="wcSource">'+options()+'</select></div>'+
       '<div class="field"><label for="wcTarget">Agregarlo a</label><select id="wcTarget">'+options()+'</select></div>'+
       '<div class="actions"><button class="primary" type="button" id="wcPreview">Ver qué se copiará</button></div></div>'+
-    '<div id="wcPlan"></div><div id="wcStatus" class="small" role="status"></div>'+
-    '<p class="small">No incluye «Continuar viendo» ni la biblioteca. Si ese perfil toma el historial de Trakt, Simkl o MDBList, Nuvio mostrará el de ese servicio y no esta copia.</p></div>';
+    '<div id="wcStatus" class="small" role="status"></div><div id="wcPlan"></div>'+
+    '<p class="small">No incluye lo que está a medias en «Seguir viendo» ni la biblioteca. Si ese perfil toma el historial de Trakt, Simkl o MDBList, Nuvio mostrará el de ese servicio y no esta copia.</p></div>';
   if(!dialog.open)dialog.showModal();
   var source=content.querySelector('#wcSource'),target=content.querySelector('#wcTarget');
   var plan=content.querySelector('#wcPlan'),status=content.querySelector('#wcStatus'),btn=content.querySelector('#wcPreview');
@@ -282,14 +289,15 @@ function openWatchedCopy(){
   function lock(on){source.disabled=target.disabled=btn.disabled=on;}
   function undoButton(){
     var saved=watchedUndo[undoKey(target.value)];plan.textContent='';
-    if(!saved||!saved.length)return;
-    plan.innerHTML='<div class="actions"><button class="secondary" type="button" id="wcUndo">Deshacer esta copia</button></div><div class="small">Puedes deshacerla mientras no cierres ni recargues esta página.</div>';
+    if(!saved)return;
+    plan.innerHTML=(saved.titles.length?'<div class="copyStep"><div><b>Copiado a «'+esc(nameOf(target.value))+'»:</b></div>'+watchedList(saved)+
+      '<div><b>Cómo verlo en Nuvio</b></div><div class="small">Cierra y vuelve a abrir Nuvio, entra a ese perfil y abre uno de estos títulos. Una película copiada muestra el botón «Marcar como no visto»; en una serie, los episodios copiados llevan ✓. Nuvio no tiene una lista con todo lo visto.</div></div>':'')+'<div class="actions"><button class="secondary" type="button" id="wcUndo">Deshacer esta copia</button></div><div class="small">Puedes deshacerla mientras no cierres ni recargues esta página.</div>';
     plan.querySelector('#wcUndo').addEventListener('click',async function(){
       var id=target.value;
       if(!confirm('¿Quitar de «'+nameOf(id)+'» lo que agregó esta copia? Lo demás no se toca.'))return;
       setBusy(this,true,'Deshaciendo…');lock(true);status.className='small';status.textContent='';
       try{
-        var r=await watchedRepeat('/api/nuvio-watched-undo',body({items:watchedUndo[undoKey(id)]}));
+        var r=await watchedRepeat('/api/nuvio-watched-undo',body({items:watchedUndo[undoKey(id)].items}));
         delete watchedUndo[undoKey(id)];plan.textContent='';
         status.textContent='✓ Copia deshecha: se quitaron '+r.total+' de «'+nameOf(id)+'».'+(r.kept?' Se dejaron '+r.kept+' que cambiaron después o que Nuvio podría borrar con otros episodios.':'');
       }catch(e){status.textContent='No se pudo deshacer: '+e.message;setBusy(this,false);}
@@ -309,19 +317,21 @@ function openWatchedCopy(){
         status.textContent=pre.source?'«'+nameOf(to)+'» ya tiene todo lo visto en «'+nameOf(source.value)+'».':'«'+nameOf(source.value)+'» no tiene nada marcado como visto en Nuvio.';
         return;
       }
-      plan.innerHTML='<div class="copyStep"><div>Se agregarán a «'+esc(nameOf(to))+'»:</div><div><b>Películas: '+pre.movies+' · Episodios y series: '+pre.episodes+'</b></div>'+
+      plan.innerHTML='<div class="copyStep"><div>Se agregarán a «'+esc(nameOf(to))+'»:</div><div><b>Películas: '+pre.movies+' · Episodios y series: '+pre.episodes+'</b></div>'+watchedList(pre)+
         '<div class="actions"><button class="primary" type="button" id="wcApply">Copiar a «'+esc(nameOf(to))+'»</button></div></div>';
       plan.querySelector('#wcApply').addEventListener('click',async function(){
         setBusy(this,true,'Copiando…');lock(true);status.textContent='';
         // Kept before writing, so a copy that stops halfway can be undone too.
-        watchedUndo[undoKey(to)]=(watchedUndo[undoKey(to)]||[]).concat(pre.missing);
+        var saved=watchedUndo[undoKey(to)]=watchedUndo[undoKey(to)]||{items:[],titles:[],moreTitles:0};
+        saved.items=saved.items.concat(pre.missing);
         try{
           await watchedRepeat('/api/nuvio-watched-copy',body(),function(n){status.textContent='Copiados '+n+' de '+pre.missing.length+'…';});
           var after=await post('/api/nuvio-watched-preview',body());
           if(after.missing.length)throw new Error('Nuvio no guardó '+after.missing.length+' de '+pre.missing.length);
+          saved.titles=pre.titles.concat(saved.titles);saved.moreTitles+=pre.moreTitles;
           undoButton();
           status.className='copyDone';
-          status.textContent='✓ Listo. «'+nameOf(to)+'» quedó con '+after.target+' vistos. Cierra y vuelve a abrir Nuvio en ese perfil.';
+          status.textContent='✓ Listo. «'+nameOf(to)+'» quedó con '+after.target+' vistos.';
         }catch(e){undoButton();status.textContent='No se completó la copia: '+e.message+'.';}
         finally{lock(false);}
       });

@@ -252,6 +252,9 @@ dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:v
 .copyStep.done .copyNum{background:var(--good)}
 .copyStep.done .copyNum{font-size:0}.copyStep.done .copyNum::after{content:"✓";font-size:17px}
 .copyStep .linkButton{font-size:15px}
+.watchedList{list-style:none;margin:10px 0 14px;padding:0;max-height:260px;overflow:auto;border:2px solid var(--rule)}
+.watchedList li{padding:7px 10px;overflow-wrap:anywhere}
+.watchedList li+li{border-top:1px solid var(--rule)}
 .copyDone{font-size:17px!important;font-weight:700;color:var(--ink);border-top:4px solid var(--good);padding-top:12px}
 
 /* v0.48.0: diagnostics in «Revisar y actualizar». */
