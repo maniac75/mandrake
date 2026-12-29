@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 1.1 — 27 Dec 2026
+- **1.1.3** (28 Dec): **help for people without a TorBox account.** A link next to the TorBox key opens the part of the guide that explains how to create one. The guide now says exactly what the referral code gives: 7 extra days per month bought, on your first purchase.
 - **1.1.2** (27 Dec): If AnimES, Latinobrid or Castellanobrid move to a new address, Mandrake now looks it up in the stremio-addons.net directory and installs them from there.
 - **1.1.1** (27 Dec): **AnimES works again.** Its old server was shut down, so Mandrake now installs it from its new address. If you already had it, run Mandrake again to replace the old one.
 - **1.1.0** (27 Dec): **copy what you already watched to another Nuvio profile.** Connect Nuvio and choose “Copy watched history to another profile”.
