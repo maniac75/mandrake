@@ -616,6 +616,8 @@ OPCIONAL VISUAL	VISUAL OPTION
 Clave integrada de AIOMetadata	Built-in AIOMetadata key
 Usar mi propia clave	Use my own key
 Obtener API key ↗	Get API key ↗
+¿No tienes cuenta?	No account yet?
+Mira cómo crearla paso a paso.	See how to create one, step by step.
 Mi API key de TVDB	My TVDB API key
 Mi API key de RPDB	My RPDB API key
 Modo gratuito activo.	Free mode active.
@@ -1326,7 +1328,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     if(typeof renderLanguageOrder==='function')renderLanguageOrder();
     if(typeof renderStatsPanel==='function')renderStatsPanel();
     scan(document.body);
-    document.querySelectorAll('.guideTopLink:not(.appsTopLink),.guideLink').forEach(function(a){a.href=locale==='en'?'/guide':'/guia';});
+    document.querySelectorAll('.guideTopLink:not(.appsTopLink),.guideLink').forEach(function(a){a.href=(locale==='en'?'/guide':'/guia')+(a.dataset.hash||'');});
     document.querySelectorAll('.appsTopLink,.appsFooterLink').forEach(function(a){a.href=locale==='en'?'https://maniac75.com/':'https://maniac75.com/es/';});
     document.querySelectorAll('.subtitleSyncTip a').forEach(function(a){a.href='https://subtitlesync.stream/'+(locale==='en'?'':'es/');});
     if(typeof syncFloatingNext==='function')syncFloatingNext();

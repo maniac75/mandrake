@@ -645,8 +645,11 @@ function addDebrid(service){
     '</select></div>'+
     '<div><label class="keyLabel">API key</label><input class="key" type="password" autocomplete="off" placeholder="API key">'+
     '<div class="secretField" hidden><label>Contraseña de Easynews</label><input class="secret" type="password" autocomplete="off" placeholder="Contraseña"></div>'+
-    '<div class="linkrow"><a class="link apiKeyLink" target="_blank" rel="noreferrer noopener">Obtener API key ↗</a></div><div class="small keyStatus" role="status"></div></div>'+
+    '<div class="linkrow"><a class="link apiKeyLink" target="_blank" rel="noreferrer noopener">Obtener API key ↗</a></div><div class="small keyStatus" role="status"></div>'+
+    // The guide opens in a new tab so nothing typed here is lost.
+    '<div class="small torboxHelp" hidden><span>¿No tienes cuenta?</span> <a class="link guideLink" data-hash="#debrid" target="_blank" rel="noopener">Mira cómo crearla paso a paso.</a></div></div>'+
     '<button class="danger remove" type="button" title="Quitar"><span aria-hidden="true">×</span><span class="removeText"> Quitar</span></button>';
+  row.querySelector('.guideLink').href=(document.documentElement.lang==='en'?'/guide':'/guia')+'#debrid';
   document.getElementById('debridList').appendChild(row);
 
   function sync(){
@@ -656,6 +659,7 @@ function addDebrid(service){
     row.querySelector('.key').placeholder=usenet?'Usuario':'API key';
     row.querySelector('.key').type=usenet?'text':'password';
     row.querySelector('.secretField').hidden=!usenet;
+    row.querySelector('.torboxHelp').hidden=s!=='torbox';
     row.querySelector('.apiKeyLink').textContent=usenet?'Crear cuenta de Easynews ↗':'Obtener API key ↗';
     var link=row.querySelector('.apiKeyLink');
     link.href=serviceApiLinks[s]||'#';

@@ -80,6 +80,7 @@ select:not(.uiLanguage select){appearance:none;-webkit-appearance:none;cursor:po
 select option{background:var(--paper);color:var(--ink)}
 input[type=checkbox],input[type=radio]{accent-color:var(--red)!important;box-shadow:none!important}
 .keyStatus{font-weight:600}
+.torboxHelp{margin:8px 0 10px}.torboxHelp .link{font-size:inherit}
 
 /* ---- Checkboxes: rows, not cards ---- */
 .check{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:14px 0!important}
