@@ -69,11 +69,17 @@ function legacyRedirect(request, url) {
 // maniac75.com (the domain root) is the author's home page: static files in public/_site/.
 const SITE_HOST = 'maniac75.com';
 const SITE_PREFIX = '/_site';
+// Short links on the site's own domain (2026-12-30). Temporary redirects, so a target can change later.
+const SHORT_LINKS = {
+  '/meds': 'https://chromewebstore.google.com/detail/homopnnhffhpnhomaecgaodhkodjndof',
+};
 
 async function serveSite(request, env, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
   // English became the main page (2026-12-08): the old /en/ address redirects to the root.
   if (url.pathname === '/en' || url.pathname === '/en/') return Response.redirect(url.origin + '/', 301);
+  const short = SHORT_LINKS[url.pathname.replace(/\/$/, '')];
+  if (short) return Response.redirect(short, 302);
   const target = new URL(url);
   target.pathname = SITE_PREFIX + url.pathname;
   let res = await env.ASSETS.fetch(new Request(target, request));
