@@ -828,6 +828,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
   var btn=this, box=document.getElementById('checkSetupResult');
   setBusy(btn,true,'Revisando…');
   box.className='result note show';box.textContent='Revisando cada complemento instalado…';
+  try{box.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}
   try{
     var d=await post('/api/check-setup',authPayload());
     var problems=d.results.filter(function(r){return r.status==='down'||r.status==='retired';});

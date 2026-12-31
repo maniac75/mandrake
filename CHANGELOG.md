@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 2.0 — 31 Dec 2026
+- **2.0.3** (31 Dec): “Check & update” now scrolls down to its result. Before, the result appeared below the three options and it looked like nothing had happened. In English, one sentence of that screen was half in Spanish; fixed.
 - **2.0.2** (31 Dec): in “Home catalogs”, the “Your lists” group now shows a ticked box like the others, and a line below explains that it is always included while Trakt, Simkl or MyAnimeList is connected. Before, it had no box and looked broken.
 - **2.0.1** (31 Dec): “Step by step” is now a button the same size as “Quick install”. Before, it was a small link under it.
 - **2.0.0** (31 Dec): **the wizard is reorganised: one question per screen.**
