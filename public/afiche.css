@@ -48,13 +48,6 @@ header:before,.card:before{display:none!important}
 .uiLanguage::after{color:var(--ink)!important}
 
 /* ---- Steps: text with a rule; current in red, completed ones struck through ---- */
-.steps{gap:4px 22px!important;border-bottom:1px solid var(--hair);padding-bottom:2px}
-.steps button{background:transparent!important;border:0!important;border-bottom:4px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.03em;padding:8px 2px!important;min-height:44px}
-.steps button span{background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important}
-.steps button.active{color:var(--redText)!important;border-bottom-color:var(--red)!important}
-.steps button.done{color:var(--ink)!important}
-.steps button.done b{text-decoration:line-through;text-decoration-thickness:2px}
-.steps button:disabled{opacity:.55!important}
 
 /* ---- Screens: no boxes; a thick rule above each section ---- */
 .card,.card.full{background:transparent!important;border:0!important;border-top:4px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:26px 0 10px!important;overflow:visible!important}
@@ -178,7 +171,6 @@ code{background:var(--soft)!important;color:var(--ink)!important;border-radius:0
 
 /* ---- Tweaks after reviewing the screenshots ---- */
 label .small,.check label .small,.check label div.small{font-weight:400!important}
-.crossAppCard>b,.crossAppCard b{color:var(--ink)!important;font-family:var(--display);font-weight:400!important;text-transform:uppercase}
 .successBanner p{color:var(--ink)!important}
 #skippedTitle{font-family:var(--display);font-weight:400}
 /* guides */
@@ -200,7 +192,6 @@ label .small,.check label .small,.check label div.small{font-weight:400!importan
   .debrid>.remove{width:auto!important;height:auto!important;min-height:0!important;justify-self:end;border:0!important;padding:2px 0!important;margin:-2px 0 0!important;font-family:inherit!important;font-size:15px!important;text-transform:none!important;letter-spacing:0!important;text-decoration:underline;text-underline-offset:3px}
   .debrid>.remove .removeText{display:inline}
 }
-@media(max-width:400px){.steps{gap:4px 12px!important}.steps button{letter-spacing:0!important}}
 
 /* v0.46.1 (author's request, Dec 1): menus and fields stand out from the paper. Lighter background
    (in dark, lighter than the background) and a full border; the menu also gets its arrow. */

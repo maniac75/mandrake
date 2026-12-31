@@ -66,9 +66,6 @@ pre{white-space:pre-wrap;word-break:break-word;padding:13px;max-height:340px;ove
 @keyframes spin{to{transform:rotate(360deg)}}
 footer{margin-top:28px}
 [data-step][hidden],.fold[hidden]{display:none!important}
-.steps{display:flex;margin:0 0 17px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
-.steps button{flex:1;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;white-space:nowrap}
-.steps button span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%}.steps button b{font:inherit;font-weight:inherit}
 .step-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:3px 0 15px}
 .presetSwitch{display:grid;grid-template-columns:repeat(5,1fr);border-radius:15px}
 .presetSwitch button{padding:9px 4px;min-height:0}
@@ -102,8 +99,6 @@ button.floatingNext .fnStep{font-weight:600;margin-right:8px;font-size:.88em}but
 dialog.toolDialog{width:min(740px,calc(100% - 24px));max-height:min(88vh,920px);overflow:auto;padding:22px}
 .dialogHeader{display:flex;justify-content:space-between;align-items:center;gap:16px}.dialogHeader h2{margin:0}.dialogHeader button{flex:none}
 .copyLead{margin:14px 0 12px;line-height:1.55}
-.crossAppCard{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:20px}
-.crossAppCard>b,.crossAppCard b{display:block;margin-bottom:4px}.crossAppCard>.secondary{flex:none;white-space:nowrap}
 .debridModeSwitch{display:grid;grid-template-columns:1fr 1fr;border-radius:15px}
 .check.freeUnavailable{display:none!important}
 @media(max-width:550px){dialog.toolDialog{padding:16px}.dialogHeader{align-items:flex-start}.dialogHeader button{padding:8px 10px}}
@@ -117,9 +112,6 @@ dialog.toolDialog{width:min(740px,calc(100% - 24px));max-height:min(88vh,920px);
   .statusbar .pill{width:auto;min-width:0;flex:0 1 auto;text-align:center;padding:8px 11px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .statusbar .uiLanguage{width:auto;min-width:0;flex:0 0 auto;justify-content:center;padding:8px 10px}
   .statusbar .uiLanguage select{min-height:0!important;height:auto!important;font-size:12px!important;line-height:1!important;border-radius:0!important}
-  .crossAppCard{display:block;margin-top:18px}.crossAppCard>.secondary{width:100%;margin-top:11px;white-space:normal}
-  .steps{margin:0 0 10px;padding:2px 0 6px;overflow:hidden}
-  .steps button{flex:1 1 0;min-width:0;gap:4px;font-size:0}.steps button b{display:none}.steps button::after{content:attr(data-short);font-size:11px}.steps button span{width:19px;height:19px;font-size:11px;flex:0 0 19px}
   .grid{display:block}.card,.card.full{width:100%;margin:0 0 10px}.card h2{font-size:20px;line-height:1.25;margin-bottom:13px}
   .row,.checks{grid-template-columns:1fr;gap:9px}.field{margin-bottom:11px}
   label,.platformLabel{font-size:15px}input,select,textarea{font-size:17px;min-height:48px;border-radius:12px;padding:11px 12px}
@@ -161,7 +153,6 @@ section.isConnected .stremioLinkBox,section.isConnected #passwordLoginRow,sectio
 .planOverview li{margin:4px 0}
 @media(max-width:550px){.statusbar{flex-wrap:nowrap;gap:6px;align-items:center}.statusbar>*{margin:0!important}.statusbar>*{height:32px;display:inline-flex;align-items:center;box-sizing:border-box}.statusbar .pill{flex:0 1 auto}.statusbar .uiLanguage{flex:0 0 auto;gap:5px}}
 .quickOnly{display:none}body.quickMode .quickOnly{display:block}body.quickMode .noQuick,body.quickMode section[data-step="3"] .pageIntro{display:none!important}.quickIntro{margin-bottom:16px}.quickIntro .linkButton{font-size:inherit}body.simpleMode [data-adv]{display:none!important}.simpleOnly{display:none}body.simpleMode span.simpleOnly{display:inline}body.simpleMode div.simpleOnly{display:block}.simpleTip{margin:10px 0 4px}body.simpleMode #tmdbMode,body.simpleMode #tmdbAioHint{display:none!important}body.simpleMode #tmdbOwn{display:block!important}.howTo{margin:6px 0 2px;padding-left:22px}.howTo li{margin:6px 0;font-size:15px;line-height:1.5}#tmdbSkipNote{margin-top:10px}
-.steps button[data-goto="2"]:not(.active){display:none}
 .pageIntro{margin-bottom:16px}.pageIntro div+div{margin-top:5px}
 .modeSwitch{margin-top:6px}
 .pageCount{margin-left:auto}

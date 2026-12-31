@@ -2,6 +2,16 @@
 
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
+## 2.0 — 31 Dec 2026
+- **2.0.0** (31 Dec): **the wizard is reorganised: one question per screen.**
+  - **Home:** it only asks which app you use and signs you in. Then one screen asks what you want to do: set up your account, check what you already have, or open Tools.
+  - **Tools:** a new screen for everything that is not installing. Copy to another profile, use the same setup in Stremio and Nuvio, watched history, backups, order addons and catalogs, reset the account, and export or import your choices.
+  - **Copy to another Nuvio profile** without installing again. Before, it was only offered right after an install.
+  - **Watched history from Stremio to Nuvio:** marks as watched in a Nuvio profile the movies and episodes you watched in Stremio. You see the titles first and it only adds what is missing.
+  - **Real progress bar:** it shows the steps of the path you chose (2 in Quick install, 4 in Simple, 9 in Custom, 10 on Nuvio). Tap a step you already passed to go back.
+  - **Shorter screens:** preferences and metadata are split into smaller ones.
+  - **Shorter final screen:** result, test, your AIOStreams key and what to do next. The “Save in browser” button is gone; “Copy both values” and the download remain.
+
 ## 1.1 — 27 Dec 2026
 - **1.1.3** (28 Dec): **help for people without a TorBox account.** A link next to the TorBox key opens the part of the guide that explains how to create one. The guide now says exactly what the referral code gives: 7 extra days per month bought, on your first purchase.
 - **1.1.2** (27 Dec): If AnimES, Latinobrid or Castellanobrid move to a new address, Mandrake now looks it up in the stremio-addons.net directory and installs them from there.

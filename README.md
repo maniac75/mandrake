@@ -25,7 +25,7 @@ A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account,
 - **Stremio Pro profiles:** set up one profile or all of them; afterwards, copy the whole setup or only the add-ons you pick to another profile (each one backed up first). Trakt, Simkl and MyAnimeList are shared; each profile gets its own Watchly.
 - **Copy between apps:** Stremio → Nuvio and Nuvio → Stremio, reusing the same AIOStreams instance.
 - **Nuvio extras:** home-screen collections (Watch now, Genres, Decades, Themed, International, and Franchises with your own TMDB key), and one-click copy of the setup to the other profiles of the account. Collections are included in the backup.
-- **Watched history between Nuvio profiles:** copy the movies and episodes already watched in one profile to another. It shows the titles first, only adds what is missing and can be undone while the page stays open.
+- **Watched history:** copy the movies and episodes already watched from one Nuvio profile to another, or from Stremio to a Nuvio profile. It shows the titles first, only adds what is missing and can be undone while the page stays open.
 - **Watchly recommendations (optional):** “Because you watched…” rows from your Stremio or Nuvio history, plus one-click Trakt connect for Stremio (auto-detected).
 - **Reorder what you have:** move your add-ons and, in Stremio, hide catalogs, right after connecting (a backup is made first).
 - **Remember my keys (optional):** service keys saved encrypted in your own browser for the next run.
