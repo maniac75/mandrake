@@ -118,3 +118,101 @@ test('visto: los nombres agrupan una serie solo cuando su nombre es seguro', () 
     assert.deepStrictEqual([long.titles.length, long.moreTitles, long.missing.length], [300, 50, 350]);
   });
 });
+
+// ---- From Stremio ----
+import zlib from 'node:zlib';
+import { watchedEpisodes } from '../core/watched.js';
+
+const videos = n => Array.from({ length: n }, (_, i) => ({ id: 'tt2934286:1:' + (i + 1), season: 1, episode: i + 1 }));
+const field = (anchor, length, bits, total) => {
+  const bytes = new Uint8Array(Math.ceil(total / 8));
+  bits.forEach(i => { bytes[i >> 3] |= 1 << (i & 7); });
+  return anchor + ':' + length + ':' + zlib.deflateSync(bytes).toString('base64');
+};
+const eps = list => list && list.map(v => v.season + 'x' + v.episode);
+
+test('visto de Stremio: lee el ejemplo oficial de stremio-core', async () => {
+  assert.deepStrictEqual(eps(await watchedEpisodes('tt2934286:1:5:5:eJyTZwAAAEAAIA==', videos(16))), ['1x1', '1x2', '1x3', '1x4', '1x5']);
+});
+
+test('visto de Stremio: ordena como Stremio (especiales al final) y se ajusta si la lista de episodios cambió', async () => {
+  const list = [{ id: 's:0:1', season: 0, episode: 1 }, { id: 's:2:1', season: 2, episode: 1 }, { id: 's:1:2', season: 1, number: 2 }, { id: 's:1:1', season: 1, episode: 1 }];
+  assert.deepStrictEqual(eps(await watchedEpisodes(field('s:2:1', 3, [0, 2, 3], 4), list)), ['1x1', '2x1', '0x1']);
+  // The mark was saved when the list had one more episode in front: the anchor moves it back in place.
+  assert.deepStrictEqual(eps(await watchedEpisodes(field('tt2934286:1:3', 4, [1, 3], 9), videos(8))), ['1x1', '1x3']);
+});
+
+test('visto de Stremio: si no reconoce la marca, no inventa episodios', async () => {
+  assert.strictEqual(await watchedEpisodes(field('otra:1:1', 1, [0], 8), videos(8)), null);
+  assert.strictEqual(await watchedEpisodes('tt2934286:1:1:1:no-es-base64-válido', videos(8)), null);
+  assert.strictEqual(await watchedEpisodes('roto', videos(8)), null);
+});
+
+async function stremio(library, store, run) {
+  const calls = [], original = globalThis.fetch, err = console.error, log = console.log;
+  console.error = console.log = () => {};
+  globalThis.fetch = async (url, opt = {}) => {
+    const u = String(url), fn = u.split('/').pop().split('?')[0], b = opt.body ? JSON.parse(opt.body) : {};
+    calls.push({ fn, b, u });
+    if (fn === 'getUser') return J({ result: { _id: 'su1', email: 's@b.cl' } });
+    if (fn === 'datastoreGet') return J({ result: library });
+    if (u.includes('cinemeta')) return fn === 'tt0000003.json' ? J({ meta: { videos: videos(8).map(v => ({ ...v, id: v.id.replace('tt2934286', 'tt0000003') })) } }) : J({ err: 'x' }, 404);
+    if (fn === 'sync_pull_profiles') return J(Object.keys(store).map(i => ({ profile_index: Number(i), name: 'P' + i })));
+    if (fn === 'sync_pull_watched_items') return J(store[b.p_profile_id].slice((b.p_page - 1) * b.p_page_size, b.p_page * b.p_page_size));
+    if (fn === 'sync_push_watched_items') { store[b.p_profile_id].push(...b.p_items); return J(null); }
+    if (fn === 'sync_delete_watched_items') { store[b.p_profile_id] = store[b.p_profile_id].filter(r => !b.p_keys.some(k => same(r, k))); return J(null); }
+    return J({ error: 'sin simular' }, 500);
+  };
+  const api = (path, body) => core.handleApi('POST', '/api/' + path, body);
+  try { return await run(api, calls); } finally { globalThis.fetch = original; console.error = err; console.log = log; }
+}
+
+const LIBRARY = [
+  { _id: 'tt0000001', type: 'movie', name: 'Vista', state: { timesWatched: 1, lastWatched: '2026-01-02T00:00:00.000Z' } },
+  { _id: 'tt0000002', type: 'movie', name: 'Sin ver', state: { timesWatched: 0, timeOffset: 500 } },
+  { _id: 'tt0000004', type: 'movie', name: 'Marcada', removed: true, state: { flaggedWatched: 1 }, _mtime: '2026-01-03T00:00:00.000Z' },
+  { _id: 'tt0000003', type: 'series', name: 'Serie', state: { watched: field('tt0000003:1:2', 2, [0, 1], 8), lastWatched: '2026-02-01T00:00:00.000Z' } },
+  { _id: 'tt0000009', type: 'series', name: 'Sin lista', state: { watched: field('tt0000009:1:1', 1, [0], 8) } },
+  { _id: 'kitsu:1', type: 'series', name: 'Anime', state: { watched: 'kitsu:1:1:1:x', timesWatched: 2 } }
+];
+const NUVIO = { platform: 'nuvio', email: 'a@b.cl', password: 'x', nuvioToken: TOKEN, profileId: 2 };
+
+test('visto de Stremio: lee la biblioteca, pasa solo lo que falta, lo verifica y se puede deshacer', () => {
+  const store = { 1: [], 2: [movie('tt0000001', 5), movie('propia', 6)] };
+  return stremio(LIBRARY, store, async (api, calls) => {
+    const lib = (await api('stremio-watched-read', { source: { platform: 'stremio', authKey: 'k' } })).body;
+    assert.deepStrictEqual(lib.movies.map(m => m[0]), ['tt0000001', 'tt0000004']);
+    assert.deepStrictEqual([lib.series.map(s => s[0]), lib.skipped], [['tt0000003', 'tt0000009'], 1]);
+    const read = (await api('stremio-watched-episodes', { series: lib.series })).body;
+    assert.deepStrictEqual(read.unread, ['Sin lista']);
+    const at = Date.parse('2026-02-01T00:00:00.000Z');
+    assert.deepStrictEqual(read.rows, [['tt0000003', 'series', 'Serie', 1, 1, at - 1000], ['tt0000003', 'series', 'Serie', 1, 2, at]]);
+    assert.ok(!calls.some(c => /push|delete|datastorePut/.test(c.fn)));
+
+    const items = lib.movies.concat(read.rows), body = { target: NUVIO, items };
+    const pre = (await api('stremio-watched-preview', body)).body;
+    assert.deepStrictEqual([pre.movies, pre.episodes, pre.target], [1, 2, 2]);
+    assert.deepStrictEqual((await api('stremio-watched-copy', body)).body, { ok: true, sent: 3, remaining: 0 });
+    assert.deepStrictEqual(store[1], []);
+    assert.strictEqual(store[2].find(r => r.content_id === 'tt0000001').watched_at, 5);
+    assert.deepStrictEqual(store[2].filter(r => r.content_id === 'tt0000003').map(r => [r.content_type, r.title, r.season, r.episode]),
+      [['series', 'Serie', 1, 1], ['series', 'Serie', 1, 2]]);
+    assert.strictEqual((await api('stremio-watched-preview', body)).body.missing.length, 0);
+
+    const undo = (await api('nuvio-watched-undo', { ...NUVIO, targetProfile: 2, items: pre.missing })).body;
+    assert.strictEqual(undo.removed, 3);
+    assert.deepStrictEqual(store[2].map(r => r.content_id), ['tt0000001', 'propia']);
+  });
+});
+
+test('visto de Stremio: rechaza listas vacías, identificadores raros y una cuenta de Nuvio como origen', () => {
+  const store = { 1: [], 2: [] };
+  return stremio(LIBRARY, store, async (api, calls) => {
+    assert.strictEqual((await api('stremio-watched-read', { source: { platform: 'nuvio', email: 'a@b.cl', password: 'x' } })).status, 400);
+    assert.strictEqual((await api('stremio-watched-copy', { target: NUVIO, items: [] })).status, 400);
+    assert.strictEqual((await api('stremio-watched-copy', { target: NUVIO, items: [['../x', 'movie', 't', null, null, 1], ['tt0000001', 'series', 't', 1, null, 1]] })).status, 400);
+    assert.strictEqual((await api('stremio-watched-episodes', { series: Array(21).fill(['tt0000003', 'a', 'b', 1]) })).status, 400);
+    assert.ok(!calls.some(c => /push|delete/.test(c.fn)));
+    assert.deepStrictEqual(store[2], []);
+  });
+});

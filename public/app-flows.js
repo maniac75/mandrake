@@ -339,6 +339,65 @@ function openWatchedCopy(){
     finally{setBusy(btn,false);lock(false);}
   });
 }
+// ---- Bring what was watched in Stremio into a Nuvio profile ----
+// «box» is the optional block of the copy to Nuvio. Stremio is only read. What the copy added stays in this
+// visit, to undo it; nothing is stored.
+function stremioWatched(box,sourceAuth,targetAuth,targetName){
+  var btn=box.querySelector('#swPreview'),status=box.querySelector('#swStatus'),plan=box.querySelector('#swPlan');
+  function say(text,done){status.className=done?'copyDone':'small';status.textContent=text||'';}
+  async function read(){
+    var lib=await post('/api/stremio-watched-read',{source:sourceAuth}),items=lib.movies.slice(),unread=[];
+    for(var i=0;i<lib.series.length;i+=20){
+      say('Leyendo series: '+i+' de '+lib.series.length+'…');
+      var r=await post('/api/stremio-watched-episodes',{series:lib.series.slice(i,i+20)});
+      items=items.concat(r.rows);unread=unread.concat(r.unread);
+    }
+    return {items:items,unread:unread,skipped:lib.skipped};
+  }
+  function notes(lib){
+    return (lib.unread.length?'<div class="small">'+esc('No se pudo leer lo visto de '+lib.unread.length+' series: '+lib.unread.slice(0,8).join(', ')+(lib.unread.length>8?'…':'')+'.')+'</div>':'')+
+      (lib.skipped?'<div class="small">'+esc(lib.skipped+' títulos de Stremio no tienen un identificador que Nuvio reconozca y no se pasan.')+'</div>':'');
+  }
+  function undoButton(to,name,added,titles){
+    plan.innerHTML=(titles?'<div class="copyStep"><div><b>Copiado a «'+esc(name)+'»:</b></div>'+watchedList(titles)+
+      '<div><b>Cómo verlo en Nuvio</b></div><div class="small">Cierra y vuelve a abrir Nuvio, entra a ese perfil y abre uno de estos títulos. Una película copiada muestra el botón «Marcar como no visto»; en una serie, los episodios copiados llevan ✓. Nuvio no tiene una lista con todo lo visto.</div></div>':'')+
+      '<div class="actions"><button class="secondary" type="button" id="swUndo">Deshacer esta copia</button></div><div class="small">Puedes deshacerla mientras no cierres ni recargues esta página.</div>';
+    plan.querySelector('#swUndo').addEventListener('click',async function(){
+      if(!confirm('¿Quitar de «'+name+'» lo que agregó esta copia? Lo demás no se toca.'))return;
+      setBusy(this,true,'Deshaciendo…');btn.disabled=true;say('');
+      try{
+        var r=await watchedRepeat('/api/nuvio-watched-undo',Object.assign({},to,{targetProfile:to.profileId,items:added}));
+        plan.textContent='';
+        say('✓ Copia deshecha: se quitaron '+r.total+' de «'+name+'».'+(r.kept?' Se dejaron '+r.kept+' que cambiaron después o que Nuvio podría borrar con otros episodios.':''));
+      }catch(e){say('No se pudo deshacer: '+e.message);setBusy(this,false);}
+      finally{btn.disabled=false;}
+    });
+  }
+  btn.addEventListener('click',async function(){
+    say('');plan.textContent='';setBusy(btn,true,'Leyendo…');
+    try{
+      var to=targetAuth(),name=targetName(),lib=await read();
+      if(!lib.items.length){plan.innerHTML=notes(lib);say('Esta cuenta de Stremio no tiene nada marcado como visto que se pueda pasar.');return;}
+      var pre=await post('/api/stremio-watched-preview',{target:to,items:lib.items});
+      say('');
+      if(!pre.missing.length){plan.innerHTML=notes(lib);say('«'+name+'» ya tiene todo lo visto en «Stremio».');return;}
+      plan.innerHTML='<div class="copyStep"><div>Se agregarán a «'+esc(name)+'»:</div><div><b>Películas: '+pre.movies+' · Episodios y series: '+pre.episodes+'</b></div>'+watchedList(pre)+notes(lib)+
+        '<div class="actions"><button class="primary" type="button" id="swApply">Copiar a «'+esc(name)+'»</button></div></div>';
+      plan.querySelector('#swApply').addEventListener('click',async function(){
+        setBusy(this,true,'Copiando…');btn.disabled=true;say('');
+        try{
+          await watchedRepeat('/api/stremio-watched-copy',{target:to,items:lib.items},function(n){say('Copiados '+n+' de '+pre.missing.length+'…');});
+          var after=await post('/api/stremio-watched-preview',{target:to,items:lib.items});
+          if(after.missing.length)throw new Error('Nuvio no guardó '+after.missing.length+' de '+pre.missing.length);
+          undoButton(to,name,pre.missing,pre);
+          say('✓ Listo. «'+name+'» quedó con '+after.target+' vistos.',true);
+        }catch(e){undoButton(to,name,pre.missing,null);say('No se completó la copia: '+e.message+'.');}
+        finally{btn.disabled=false;}
+      });
+    }catch(e){say('No se pudo leer lo visto: '+e.message);}
+    finally{setBusy(btn,false);}
+  });
+}
 function openCopyAccounts(){
   var dialog=document.getElementById('copyAccountsDialog');
   var content=document.getElementById('copyAccountsContent');
@@ -381,11 +440,21 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
         '<button class="linkButton" type="button" id="transferCheck" disabled>¿Ya lo copiaste antes? Comprobar si '+targetName+' está igual</button></div></div>'+
       '<div class="copyStep" id="copyStep3" aria-disabled="true"><div class="copyStepHead"><span class="copyNum">3</span><b>Copia la configuración</b></div>'+
         '<div id="transferPlan" hidden></div></div>'+
-      '<div id="transferStatus" class="small" role="status" style="margin-top:12px"></div></div>';
+      '<div id="transferStatus" class="small" role="status" style="margin-top:12px"></div></div>'+
+    (targetPlatform==='nuvio'?'<div class="copyStep" id="copyWatched" hidden><div class="copyStepHead"><b>Lo que ya viste en Stremio (opcional)</b></div>'+
+      '<p class="small">Marca como vistas en ese perfil de Nuvio las películas y episodios que ya viste en Stremio. Solo agrega lo que falta: no borra nada en Nuvio y Stremio no se modifica.</p>'+
+      '<div class="actions"><button class="secondary" type="button" id="swPreview">Ver qué se pasará</button></div>'+
+      '<div id="swStatus" class="small" role="status"></div><div id="swPlan"></div>'+
+      '<p class="small">No incluye lo que está a medias en «Seguir viendo» ni la biblioteca. Si ese perfil toma el historial de Trakt, Simkl o MDBList, Nuvio mostrará el de ese servicio y no esta copia.</p></div>':'');
   box.appendChild(panel);
   var form=panel.querySelector('#transferForm'),status=panel.querySelector('#transferStatus');
   var connect=panel.querySelector('#transferConnect'),preview=panel.querySelector('#transferPreview'),check=panel.querySelector('#transferCheck');
-  var plan=panel.querySelector('#transferPlan'), connectedTarget=null, transferBackup='';
+  var plan=panel.querySelector('#transferPlan'), connectedTarget=null, transferBackup='', targetToken='';
+  var watchedBox=panel.querySelector('#copyWatched');
+  if(watchedBox)stremioWatched(watchedBox,sourceAuth,function(){return Object.assign(targetAuth(),{nuvioToken:targetToken});},function(){
+    var select=panel.querySelector('#transferProfile'),option=select&&select.options[select.selectedIndex];
+    return option?option.textContent:'Nuvio';
+  });
   function stepState(n,state){var el=panel.querySelector('#copyStep'+n);if(!el)return;el.classList.toggle('done',state==='done');el.setAttribute('aria-disabled',state==='off'?'true':'false');}
   function reveal(el){try{el.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(_){}}
   function targetAuth(){
@@ -395,7 +464,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
       authKey:'',
       profileId:targetPlatform==='nuvio'?Number(panel.querySelector('#transferProfile')?.value||0):0};
   }
-  form.addEventListener('input',function(e){if(plan.contains(e.target))return;connectedTarget=null;transferBackup='';preview.disabled=true;check.disabled=true;plan.hidden=true;stepState(1,'on');stepState(2,'off');stepState(3,'off');connect.className='primary';});
+  form.addEventListener('input',function(e){if(plan.contains(e.target))return;connectedTarget=null;transferBackup='';targetToken='';if(watchedBox)watchedBox.hidden=true;preview.disabled=true;check.disabled=true;plan.hidden=true;stepState(1,'on');stepState(2,'off');stepState(3,'off');connect.className='primary';});
   form.addEventListener('change',function(e){if(plan.contains(e.target))return;transferBackup='';plan.hidden=true;});
   connect.addEventListener('click',async function(){
     var auth=targetAuth();
@@ -414,6 +483,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
           select.appendChild(option);
         });
         panel.querySelector('#transferProfileField').hidden=false;
+        targetToken=result.nuvioToken||'';watchedBox.hidden=false;
       }
       connectedTarget=targetAuth();
       preview.disabled=false;check.disabled=false;

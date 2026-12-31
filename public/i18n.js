@@ -158,6 +158,15 @@ Nuvio no devolvió el historial del perfil	Nuvio did not return the profile's hi
 El historial de ese perfil es demasiado grande para copiarlo desde aquí	That profile's history is too large to copy from here
 Copiar lo visto solo funciona con Nuvio	Copying watched history only works with Nuvio
 Nuvio rechazó lo visto	Nuvio rejected the watched history
+Lo que ya viste en Stremio (opcional)	What you already watched in Stremio (optional)
+Marca como vistas en ese perfil de Nuvio las películas y episodios que ya viste en Stremio. Solo agrega lo que falta: no borra nada en Nuvio y Stremio no se modifica.	Marks the movies and episodes you watched in Stremio as watched in that Nuvio profile. It only adds what is missing: nothing is removed in Nuvio and Stremio is not changed.
+Ver qué se pasará	See what will be brought over
+Esta cuenta de Stremio no tiene nada marcado como visto que se pueda pasar.	This Stremio account has nothing marked as watched that can be brought over.
+Conecta la cuenta de Stremio de donde quieres traer lo visto	Connect the Stremio account you want to bring the watched history from
+Stremio no devolvió la biblioteca de la cuenta	Stremio did not return the account's library
+Lista de series no válida	Invalid list of series
+No hay nada visto en Stremio para pasar	There is nothing watched in Stremio to bring over
+El historial de esa cuenta es demasiado grande para copiarlo desde aquí	That account's history is too large to copy from here
 Nuvio rechazó el cambio	Nuvio rejected the change
 No hay nada que deshacer	There is nothing to undo
 Elige el perfil de destino	Choose the target profile
@@ -1151,6 +1160,9 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^T(\d+) E(\d+)$/,'S$1 E$2'],
     [/^y (\d+) más$/,'and $1 more'],
     [/^Copiados (\d+) de (\d+)…$/,'Copied $1 of $2…'],
+    [/^Leyendo series: (\d+) de (\d+)…$/,'Reading series: $1 of $2…'],
+    [/^No se pudo leer lo visto de (\d+) series: ([\s\S]+)\.$/,'Could not read the watched episodes of $1 series: $2.'],
+    [/^(\d+) títulos de Stremio no tienen un identificador que Nuvio reconozca y no se pasan\.$/,'$1 Stremio titles have no identifier that Nuvio recognizes and are not brought over.'],
     [/^«(.+)» ya tiene todo lo visto en «(.+)»\.$/,'“$1” already has everything watched in “$2”.'],
     [/^«(.+)» no tiene nada marcado como visto en Nuvio\.$/,'“$1” has nothing marked as watched in Nuvio.'],
     [/^✓ Listo\. «(.+)» quedó con (\d+) vistos\.$/,'✓ Done. “$1” now has $2 watched.'],
