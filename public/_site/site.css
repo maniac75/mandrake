@@ -44,7 +44,7 @@ h2{font-size:clamp(44px,7vw,88px);line-height:.9;letter-spacing:-.02em;margin-bo
 .phones img{width:44%;max-width:250px;border:3px solid var(--ink);border-radius:30px;box-shadow:10px 10px 0 var(--ink);transform:rotate(-3deg)}
 .phones img+img{box-shadow:10px 10px 0 var(--red);transform:rotate(2.5deg);margin-top:44px}
 .appHead{display:flex;align-items:center;gap:18px;margin-bottom:18px}.appHead h2{margin:0}
-.tvicon{display:flex;justify-content:center}.tvicon img{width:72%;max-width:260px;border:3px solid var(--ink);border-radius:44px;box-shadow:14px 14px 0 var(--red);transform:rotate(-2deg)}
+.clip{margin:0}.clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:3px solid var(--ink);box-shadow:14px 14px 0 var(--red)}.clip figcaption{margin-top:30px;font-size:15px;line-height:1.4;color:var(--muted)}
 .appHead img{width:76px;height:76px;border-radius:18px;border:3px solid var(--ink);flex:none}
 .facts+.note{margin:-12px 0 30px;font-size:15px;color:var(--muted)}
 #principios .kicker{margin-bottom:36px}
@@ -64,6 +64,6 @@ h3{font-size:24px;line-height:1.1;margin-bottom:10px}.three p{margin:0;color:var
  body{font-size:17px}.wrap{padding-left:20px;padding-right:20px}
  .stamp{display:none}.hero .kicker{padding-right:0}.hero{padding-top:48px;padding-bottom:64px}
  .lead,.sub{font-size:19px}.block{padding-bottom:64px}.kicker.row{margin-bottom:30px}
- .poster{box-shadow:8px 8px 0 var(--red)}.nav{gap:4px 20px}.btn{padding:14px 20px}
+ .poster,.clip video{box-shadow:8px 8px 0 var(--red)}.nav{gap:4px 20px}.btn{padding:14px 20px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}

@@ -74,6 +74,26 @@ const SHORT_LINKS = {
   '/meds': 'https://chromewebstore.google.com/detail/homopnnhffhpnhomaecgaodhkodjndof',
 };
 
+// Static Assets answers a file whole. Safari plays a video only from a server that gives it in parts.
+async function inParts(request, res) {
+  const headers = new Headers(res.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  const m = request.method === 'GET' && /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') || '');
+  if (!m || (!m[1] && !m[2]) || (m[1] && m[2] && Number(m[2]) < Number(m[1]))) return new Response(res.body, { status: 200, headers });
+  const all = await res.arrayBuffer();
+  const size = all.byteLength;
+  const from = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const to = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (from >= size) {
+    headers.set('Content-Range', `bytes */${size}`);
+    headers.delete('Content-Length');
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set('Content-Range', `bytes ${from}-${to}/${size}`);
+  headers.set('Content-Length', String(to - from + 1));
+  return new Response(all.slice(from, to + 1), { status: 206, headers });
+}
+
 async function serveSite(request, env, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
   // English became the main page (2026-12-08): the old /en/ address redirects to the root.
@@ -83,6 +103,7 @@ async function serveSite(request, env, url) {
   const target = new URL(url);
   target.pathname = SITE_PREFIX + url.pathname;
   let res = await env.ASSETS.fetch(new Request(target, request));
+  if (res.status === 200 && url.pathname.endsWith('.mp4')) return inParts(request, res);
   if (res.status === 404) {
     const miss = new URL(url); miss.pathname = SITE_PREFIX + '/404.html'; miss.search = '';
     const page = await env.ASSETS.fetch(new Request(miss, { headers: request.headers }));
