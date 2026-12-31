@@ -38,9 +38,9 @@ var organizerCatalogs = {};
 var rememberedStorageKey = 'stremio-wizard-account-v1';
 var restoringRemembered = false;
 var currentWizardStep = 1;
-var currentPage=1,pendingPage=0,lastPagedStep=0;
+var currentPage=1,pendingPage=0,lastPagedStep=0,toolsOpen=false,nuvioProfilesList=[];
 // Declared here because showWizardStep is called at startup, before the end of the file is reached.
-var viewedScreens={},SCREEN_NAMES={'1':'account','2':'backup','3.1':'preferences','3.2':'debrid','4.1':'subtitles','4.2':'metadata','4.3':'tracking','4.4':'extras','5':'review'};
+var viewedScreens={},SCREEN_NAMES={'1':'account','2':'backup','5':'review'};
 var FINAL_STEP_LABEL={3:'Continuar a complementos →',4:'Continuar a revisión →'};
 var maxWizardStep = 1;
 var installationComplete = false;
@@ -80,7 +80,7 @@ document.getElementById('stremioProfileSel').addEventListener('change',function(
   if(profileChangePending()&&!document.querySelector('.profilePinInput'))document.getElementById('profileApplyBtn').click();
 });
 // While the chosen profile isn't the connected one, actions don't start: they'd act on the previous profile.
-['quickInstallBtn','nextAccount','checkSetupBtn','profileCopyBtn'].forEach(function(id){
+['quickInstallBtn','nextAccount','checkSetupBtn','openTools'].forEach(function(id){
   document.getElementById(id).addEventListener('click',function(e){
     if(!profileChangePending())return;
     e.preventDefault();e.stopImmediatePropagation();
@@ -281,7 +281,8 @@ document.getElementById('connectBtn').addEventListener('click',async function(){
     if(curProfile&&stremioProfilesList.length>1)shown=(shown?shown+' · ':'')+'perfil «'+curProfile.name+'»';
     showConnectedCard(auth.platform,shown,rememberNotice);
     renderProfilePick();
-    document.getElementById('nuvioWatchedRow').hidden=!(auth.platform==='nuvio'&&(d.profiles||[]).length>1);
+    nuvioProfilesList=auth.platform==='nuvio'&&Array.isArray(d.profiles)?d.profiles.map(function(p){return {id:Number(p.profile_index),name:p.name||p.profile_name||'Perfil '+p.profile_index};}):[];
+    document.getElementById('nuvioWatchedRow').hidden=nuvioProfilesList.length<2;
     if(profileError){var pn=document.getElementById('profileNote');pn.textContent=profileError;pn.style.color='var(--bad)';profileError='';}
     else document.getElementById('profileNote').style.color='';
     showInstalledAddons(d.addons);
@@ -656,14 +657,11 @@ document.getElementById('configureBtn').addEventListener('click',async function(
           '<div class="credentialBox"><span class="small">UUID de AIOStreams</span><code class="credentialValue">'+esc(lastRecovery.uuid)+'</code></div>'+
           '<div class="credentialBox"><span class="small">Clave de edición / contraseña</span><code class="credentialValue">'+esc(lastRecovery.password)+'</code></div>'+
         '</div>'+
-        '<div class="credentialActions linkrow">'+
-          '<button class="linkButton" id="copyAioUuid" type="button">Copiar UUID</button>'+
-          '<button class="linkButton" id="copyAioPassword" type="button">Copiar clave</button>'+
-          '<button class="linkButton" id="copyAioCredentials" type="button">Copiar ambos</button>'+
-          (window.PasswordCredential&&navigator.credentials?'<button class="linkButton" id="storeAioCredentials" type="button">Guardar en el navegador</button>':'')+
-          '<button class="linkButton" id="exportAioCsv" type="button">Descargar para gestor de contraseñas</button>'+
-          '<button class="linkButton" id="rememberAioBtn" type="button">Recordar en este navegador</button>'+
+        '<div class="credentialActions actions">'+
+          '<button class="secondary" id="copyAioCredentials" type="button">Copiar los dos datos</button>'+
+          '<button class="secondary" id="exportAioCsv" type="button">Descargar para gestor de contraseñas</button>'+
         '</div>'+
+        '<div class="check credentialRemember"><input id="rememberAio" type="checkbox"><label for="rememberAio"><b>Recordar en este navegador</b><div class="small">Queda cifrado aquí, para actualizar AIOStreams después con «Revisar y actualizar».</div></label></div>'+
         '<p class="small" id="aioSaveHint" hidden></p>'+
         '<div class="credentialWarning"><b>Importante:</b> el wizard no guarda esta clave, ni en sus respaldos. Guárdala antes de cerrar esta página.</div>'+
       '</div>';
@@ -671,21 +669,17 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     box.className='result note good show';
     box.innerHTML='<div class="successBanner" role="status"><div class="successIcon" aria-hidden="true">✓</div><div><h2>¡Lo lograste! '+platformName()+' está configurado</h2><p>Se instalaron <span id="installedTotal">'+d.total+'</span> complementos: '+d.managed+' configurados por el wizard y '+d.preserved+' conservados. La colección quedó verificada en tu cuenta.</p></div></div>'+
       (d.aio&&d.aio.backupServer?'<div class="note"><b>Tu AIOStreams quedó en el servidor de respaldo</b><div class="small">El servidor principal no respondía. El de respaldo usa el mismo programa y la misma configuración: no tienes que hacer nada.</div></div>':'')+
-      recoveryHtml+
       (d.skippedAddons&&d.skippedAddons.length?'<div class="note skippedNote" id="skippedNote"><b id="skippedTitle">Terminando la instalación…</b><div class="small" id="skippedIntro">Algunos servicios tardaron en responder. El wizard los está instalando ahora; no tienes que hacer nada.</div><ul class="small" id="skippedList">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="actions"><button class="primary" id="retrySkippedBtn" type="button" hidden>Reintentar lo que faltó</button></div><div class="small" id="retrySkippedStatus" role="status"></div></div>':'')+
       '<div class="note setupTest" id="setupTest"><div class="small" id="setupTestStatus" role="status"></div><button class="linkButton" id="setupTestBtn" type="button" hidden>Probar de nuevo</button></div>'+
+      recoveryHtml+
       (d.collections&&d.collections.applied?'<div class="small" style="margin:10px 0">En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.</div>':'')+
-      (d.platform==='nuvio'&&Array.isArray(d.profiles)&&d.profiles.length>1?
-        '<div class="note nuvioProfiles"><b>¿Tienes más perfiles en Nuvio?</b><div class="small">Copia esta misma configuración a otros perfiles de la cuenta. Antes de cambiar cada perfil, el wizard guarda su respaldo.</div>'+
-        '<div class="checks">'+d.profiles.filter(function(p){return p.id!==d.profileId;}).map(function(p){
-          return '<div class="check"><input class="nuvioProfileTarget" type="checkbox" value="'+Number(p.id)+'" id="np'+Number(p.id)+'"><label for="np'+Number(p.id)+'"><b>'+esc(p.name)+'</b></label></div>';
-        }).join('')+'</div>'+
-        '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus"></div>'+
-        '<div class="small">Lo que ya viste no se copia con esto. <button class="linkButton" id="watchedAfter" type="button">Copiar lo visto a otro perfil</button></div></div>':'')+
       watchlyResultHtml(d)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
-      '<div class="note subtitleSyncTip"><b>Extra opcional: Subtitle Sync</b><div class="small">Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles. <a class="link" href="https://subtitlesync.stream/'+(document.documentElement.lang==='en'?'':'es/')+'" target="_blank" rel="noopener">Abrir subtitlesync.stream ↗</a></div></div>'+
-      '<div class="actions" id="otherAppRow"><button class="primary" id="copyAfterSuccess" type="button">Usar esta configuración también en '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></div>'+
+      '<div class="nextSteps" id="otherAppRow"><h3>¿Y ahora?</h3><ul>'+
+        '<li><button class="linkButton" id="copyAfterSuccess" type="button">Copiar esto a otro perfil o a '+(d.platform==='nuvio'?'Stremio':'Nuvio')+'</button></li>'+
+        '<li><a class="link guideLink" data-hash="#resultados" href="'+(document.documentElement.lang==='en'?'/guide':'/guia')+'#resultados">Cómo leer los resultados</a></li>'+
+        '<li><a class="link" href="https://subtitlesync.stream/'+(document.documentElement.lang==='en'?'':'es/')+'" target="_blank" rel="noopener">Subtitle Sync: ajusta los subtítulos al archivo exacto ↗</a></li>'+
+      '</ul></div>'+
       '<div class="supportCard"><h3>☕ ¿Te ahorró tiempo?</h3><p>Mandrake es gratis y lo mantengo yo: arreglo los complementos que se caen y pruebo nuevos. Si te sirvió, un aporte ayuda a que siga así.</p>'+
         '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
         '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>';
@@ -697,64 +691,26 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     if(d.skippedAddons&&d.skippedAddons.length)autoRetrySkipped().then(runSetupTest,runSetupTest);
     else runSetupTest();
 
-    var watchedAfter=document.getElementById('watchedAfter');
-    if(watchedAfter)watchedAfter.addEventListener('click',function(){openWatchedCopy();});
-    var otherProfilesButton=document.getElementById('applyOtherProfiles');
-    if(otherProfilesButton)otherProfilesButton.addEventListener('click',async function(){
-      var targets=Array.from(document.querySelectorAll('.nuvioProfileTarget:checked')).map(function(x){return Number(x.value);});
-      var status=document.getElementById('otherProfilesStatus');
-      if(!targets.length){status.textContent='Marca al menos un perfil.';return;}
-      if(!confirm('¿Copiar la configuración de este perfil a '+targets.length+' perfil(es)? Sus complementos actuales se reemplazarán; cada uno queda respaldado antes del cambio.'))return;
-      setBusy(otherProfilesButton,true,'Aplicando…');
-      try{
-        // One profile per request: Cloudflare limits the outbound calls each request can make.
-        var all=[];
-        for(var ti=0;ti<targets.length;ti++){
-          status.textContent='Aplicando perfil '+(ti+1)+' de '+targets.length+'…';
-          var one=await post('/api/nuvio-apply-profiles',Object.assign({},authPayload(),{targetProfiles:[targets[ti]],includeCollections:true}));
-          all=all.concat(one.results||[]);
-        }
-        var r={results:all};
-        status.innerHTML=r.results.map(function(x){
-          return x.ok?'✓ '+esc(x.name)+': '+x.total+' complementos'+(x.collections?' y colecciones':'')+(x.settings?', con los ajustes de la app':'')+'.':'✗ '+esc(x.name)+': '+esc(x.error);
-        }).join('<br>');
-      }catch(e){status.textContent='No se pudo aplicar: '+e.message;}
-      finally{setBusy(otherProfilesButton,false);}
-    });
-
     if(lastRecovery){
-      var uuidButton=document.getElementById('copyAioUuid');
-      var passwordButton=document.getElementById('copyAioPassword');
       var bothButton=document.getElementById('copyAioCredentials');
-      if(uuidButton)uuidButton.addEventListener('click',function(){copyTextValue(lastRecovery.uuid,uuidButton,'UUID copiado ✓');});
-      if(passwordButton)passwordButton.addEventListener('click',function(){copyTextValue(lastRecovery.password,passwordButton,'Clave copiada ✓');});
       if(bothButton)bothButton.addEventListener('click',function(){
         copyTextValue('AIOStreams\nUUID: '+lastRecovery.uuid+'\nClave de edición: '+lastRecovery.password,bothButton,'Credenciales copiadas ✓');
       });
       var aioOrigin='';
       try{aioOrigin=new URL(lastRecovery.manifestUrl).origin;}catch(_){}
       var saveHint=document.getElementById('aioSaveHint');
-      var storeButton=document.getElementById('storeAioCredentials');
-      if(storeButton)storeButton.addEventListener('click',async function(){
+      var rememberAio=document.getElementById('rememberAio');
+      if(rememberAio)rememberAio.addEventListener('change',async function(){
+        saveHint.hidden=false;
         try{
-          // Chrome/Edge: opens the browser's native "Save password?" prompt.
-          await navigator.credentials.store(new PasswordCredential({id:lastRecovery.uuid,password:lastRecovery.password,
-            name:'AIOStreams'+(aioOrigin?' ('+new URL(aioOrigin).hostname+')':'')}));
-          storeButton.textContent='Guardado en el navegador ✓';
-          saveHint.hidden=false;
-          saveHint.textContent='Queda guardado para este sitio. Búscalo como «AIOStreams» en el gestor de contraseñas del navegador.';
-        }catch(_){
-          saveHint.hidden=false;
-          saveHint.textContent='El navegador no permitió guardarlo. Usa «Descargar para gestor de contraseñas» o cópialo a mano.';
-        }
-      });
-      var rememberAioBtn=document.getElementById('rememberAioBtn');
-      if(rememberAioBtn)rememberAioBtn.addEventListener('click',async function(){
-        try{
-          await saveRememberedAio(lastRecovery.uuid,lastRecovery.password,aioPrefsFromForm());
-          rememberAioBtn.textContent='Recordado en este navegador ✓';rememberAioBtn.disabled=true;
-          saveHint.hidden=false;saveHint.textContent='Quedó cifrado en este navegador. Para actualizar AIOStreams después, conecta tu cuenta y pulsa «Revisar y actualizar».';
-        }catch(_){saveHint.hidden=false;saveHint.textContent='Este navegador no permitió guardarlo cifrado.';}
+          if(rememberAio.checked){
+            await saveRememberedAio(lastRecovery.uuid,lastRecovery.password,aioPrefsFromForm());
+            saveHint.textContent='Quedó cifrado en este navegador. Para actualizar AIOStreams después, conecta tu cuenta y pulsa «Revisar y actualizar».';
+          }else{
+            await forgetRememberedAio(lastRecovery.uuid);
+            saveHint.textContent='Ya no está guardado en este navegador.';
+          }
+        }catch(_){rememberAio.checked=false;saveHint.textContent='Este navegador no permitió guardarlo cifrado.';}
       });
       var csvButton=document.getElementById('exportAioCsv');
       if(csvButton)csvButton.addEventListener('click',function(){
@@ -774,7 +730,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
 
     latestSourceFingerprint=d.sourceFingerprint||'';
     var copyAfter=document.getElementById('copyAfterSuccess');
-    if(copyAfter)copyAfter.addEventListener('click',openCopyAccounts);
+    if(copyAfter)copyAfter.addEventListener('click',openTools);
     afterInstallProfiles(box);
     if(d.keptCatalogs!=null){
       var kl=document.createElement('div');kl.className='small';kl.id='keptCatalogsResult';
@@ -1387,10 +1343,15 @@ document.addEventListener('click',function(e){
 document.getElementById('openSubKeys').addEventListener('click',function(e){e.preventDefault();var el=document.getElementById('subdlKey');revealField(el);try{el.focus();}catch(_){}});
 document.getElementById('modeSimple').addEventListener('click',function(){setWizardMode('simple',true);});
 document.getElementById('modeCustom').addEventListener('click',function(){setWizardMode('custom',true);});
-document.getElementById('openBackupStep').addEventListener('click',function(){
-  if(!connected)return;
-  maxWizardStep=Math.max(maxWizardStep,2);showWizardStep(2);
-});
+document.getElementById('openTools').addEventListener('click',openTools);
+document.getElementById('toolsBack').addEventListener('click',function(){showWizardStep(1);});
+document.getElementById('openBackupStep').addEventListener('click',function(){openBackupTool('backup');});
+document.getElementById('openOrderTool').addEventListener('click',function(){openBackupTool('order');});
+document.getElementById('openResetTool').addEventListener('click',function(){openBackupTool('reset');});
+document.getElementById('backupBack').addEventListener('click',function(){if(document.getElementById('backupCard').dataset.tool)openTools();else showWizardStep(1);});
+document.getElementById('stremioWatchedBtn').addEventListener('click',function(){openStremioWatched();});
+document.getElementById('progressHome').addEventListener('click',function(){showWizardStep(1);});
+document.getElementById('progressDots').addEventListener('click',function(e){var b=e.target.closest('button[data-screen]');if(b&&!b.disabled)goToScreen(Number(b.dataset.screen));});
 (function(){var saved='simple';try{saved=localStorage.getItem('mandrake-mode')||'simple';}catch(_){}setWizardMode(saved,false);})();
 
 document.getElementById('restorePick').addEventListener('change',renderBackupPick);

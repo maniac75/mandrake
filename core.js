@@ -135,7 +135,7 @@ function errorReason(error) {
 
 // Anonymous screen-view counter: only the screen name (from a fixed list), the mode,
 // the app and the country. Shows on which screen people abandon the wizard. No account, IP or keys.
-const VIEW_SCREENS = ['account', 'backup', 'quick', 'preferences', 'debrid', 'subtitles', 'metadata', 'tracking', 'extras', 'review', 'plan', 'plan-details', 'plan-confirm', 'done'];
+const VIEW_SCREENS = ['account', 'backup', 'tools', 'quick', 'preferences', 'content', 'nuvio', 'debrid', 'subtitles', 'metadata', 'catalogs', 'tracking', 'extras', 'review', 'plan', 'plan-details', 'plan-confirm', 'done'];
 
 function recordView(body, context) {
   try {

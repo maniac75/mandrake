@@ -138,19 +138,14 @@ function addResultLine(box,line){
 function otherProfiles(){return stremioProfilesList.filter(function(p){return p.id!==currentProfileId;});}
 function lockedHint(p){return p&&p.canManageAddons===false?' En Stremio, «'+p.name+'» no tiene permiso para administrar complementos: si el problema sigue, actívalo en los perfiles de Stremio (desde la cuenta principal) y vuelve a intentarlo.':'';}
 function afterInstallProfiles(box){
-  if(document.getElementById('platform').value==='nuvio'||stremioProfilesList.length<2)return;
+  // Only when «Todos los perfiles» was chosen: copying to one more profile is a tool now.
+  if(document.getElementById('platform').value==='nuvio'||stremioProfilesList.length<2||profileMode!=='all')return;
   var wrap=document.createElement('div');wrap.className='note';wrap.id='profilesAfter';wrap.style.marginTop='14px';
   // Stremio things first: the other profiles go above the «use it in the other app» button.
   var otherApp=box.querySelector('#otherAppRow');
   if(otherApp)box.insertBefore(wrap,otherApp);else box.appendChild(wrap);
-  if(profileMode==='all'){
-    wrap.innerHTML='<b>Otros perfiles</b><div class="small" id="profilesAfterState">Copiando la configuración a los demás perfiles…</div>';
-    copyToAllProfiles(wrap.querySelector('#profilesAfterState'));
-  }else{
-    wrap.innerHTML='<b>¿Usas otros perfiles de Stremio?</b><div class="small">Copia esta configuración, completa o solo algunos complementos, a otro perfil. Antes se respalda ese perfil.</div>'+
-      '<div class="actions"><button class="primary" type="button" id="copyProfileAfter">Copiar a otro perfil</button></div>';
-    wrap.querySelector('#copyProfileAfter').addEventListener('click',function(){openProfileCopy();});
-  }
+  wrap.innerHTML='<b>Otros perfiles</b><div class="small" id="profilesAfterState">Copiando la configuración a los demás perfiles…</div>';
+  copyToAllProfiles(wrap.querySelector('#profilesAfterState'));
 }
 async function profileTransfer(path,target,extra){
   var tmdb=document.getElementById('tmdbKey');
@@ -174,7 +169,43 @@ async function copyToAllProfiles(state){
   }
   state.innerHTML=lines.join('')+'<div class="small">Lo que ya tenían esos perfiles y no es parte de esta configuración se conservó. Cierra y vuelve a abrir Stremio en cada perfil.</div>';
 }
+// Nuvio: the same setup on other profiles of the account. Lived on the final screen until the tools screen existed.
+function openNuvioProfileCopy(){
+  var dialog=document.getElementById('copyAccountsDialog'),content=document.getElementById('copyAccountsContent');
+  document.getElementById('copyAccountsTitle').textContent='Copiar a otro perfil';
+  var lead=document.querySelector('#copyAccountsDialog .copyLead');if(lead)lead.hidden=true;
+  var current=Number(document.getElementById('profileId').value);
+  content.innerHTML='<div class="copyFlow nuvioProfiles"><p class="small">Copia la configuración de este perfil a otros perfiles de la cuenta de Nuvio. Antes de cambiar cada perfil, el wizard guarda su respaldo.</p>'+
+    '<div class="checks">'+nuvioProfilesList.filter(function(p){return Number(p.id)!==current;}).map(function(p){
+      return '<div class="check"><input class="nuvioProfileTarget" type="checkbox" value="'+Number(p.id)+'" id="np'+Number(p.id)+'"><label for="np'+Number(p.id)+'"><b>'+esc(p.name)+'</b></label></div>';
+    }).join('')+'</div>'+
+    '<div class="actions"><button class="primary" id="applyOtherProfiles" type="button">Aplicar a los perfiles marcados</button></div><div class="small" id="otherProfilesStatus" role="status"></div>'+
+    '<p class="small">Lo que ya viste no se copia con esto. <button class="linkButton" id="watchedAfter" type="button">Copiar lo visto a otro perfil</button></p></div>';
+  content.querySelector('#watchedAfter').addEventListener('click',function(){openWatchedCopy();});
+  var apply=content.querySelector('#applyOtherProfiles'),status=content.querySelector('#otherProfilesStatus');
+  apply.addEventListener('click',async function(){
+    var targets=Array.from(content.querySelectorAll('.nuvioProfileTarget:checked')).map(function(x){return Number(x.value);});
+    if(!targets.length){status.textContent='Marca al menos un perfil.';return;}
+    if(!confirm('¿Copiar la configuración de este perfil a '+targets.length+' perfil(es)? Sus complementos actuales se reemplazarán; cada uno queda respaldado antes del cambio.'))return;
+    setBusy(apply,true,'Aplicando…');
+    try{
+      // One profile per request: Cloudflare limits the outbound calls each request can make.
+      var all=[];
+      for(var ti=0;ti<targets.length;ti++){
+        status.textContent='Aplicando perfil '+(ti+1)+' de '+targets.length+'…';
+        var one=await post('/api/nuvio-apply-profiles',Object.assign({},authPayload(),{targetProfiles:[targets[ti]],includeCollections:true}));
+        all=all.concat(one.results||[]);
+      }
+      status.innerHTML=all.map(function(x){
+        return x.ok?'✓ '+esc(x.name)+': '+x.total+' complementos'+(x.collections?' y colecciones':'')+(x.settings?', con los ajustes de la app':'')+'.':'✗ '+esc(x.name)+': '+esc(x.error);
+      }).join('<br>');
+    }catch(e){status.textContent='No se pudo aplicar: '+e.message;}
+    finally{setBusy(apply,false);}
+  });
+  if(!dialog.open)dialog.showModal();
+}
 function openProfileCopy(){
+  if(document.getElementById('platform').value==='nuvio'){openNuvioProfileCopy();return;}
   var dialog=document.getElementById('copyAccountsDialog'),content=document.getElementById('copyAccountsContent');
   document.getElementById('copyAccountsTitle').textContent='Copiar a otro perfil';
   var lead=document.querySelector('#copyAccountsDialog .copyLead');if(lead)lead.hidden=true;
@@ -398,6 +429,15 @@ function stremioWatched(box,sourceAuth,targetAuth,targetName){
     finally{setBusy(btn,false);}
   });
 }
+// From the tools screen: only the watched history, without copying add-ons.
+function openStremioWatched(){
+  var dialog=document.getElementById('copyAccountsDialog'),content=document.getElementById('copyAccountsContent');
+  document.getElementById('copyAccountsTitle').textContent='Pasar lo visto a Nuvio';
+  var lead=document.querySelector('#copyAccountsDialog .copyLead');if(lead)lead.hidden=true;
+  content.textContent='';
+  offerSecondPlatform(authPayload(),latestSourceFingerprint,content,{watchedOnly:true});
+  if(!dialog.open)dialog.showModal();
+}
 function openCopyAccounts(){
   var dialog=document.getElementById('copyAccountsDialog');
   var content=document.getElementById('copyAccountsContent');
@@ -411,7 +451,8 @@ function openCopyAccounts(){
   }
   if(!dialog.open)dialog.showModal();
 }
-function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
+function offerSecondPlatform(sourceAuth, sourceFingerprint, container, options) {
+  var watchedOnly=!!(options&&options.watchedOnly);
   // The source may have changed on this same page (order, removed or updated add-ons): each review starts from what it has now.
   async function readSource(){
     var now=await post('/api/connect',sourceAuth);
@@ -425,10 +466,11 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
   panel.style.marginTop='18px';
   // Redesign 2026-12-02 (author's request: it wasn't clear what to do or which button to press): three numbered steps,
   // one main button at a time and, when finished, «Listo» with a close button.
-  panel.className='copyFlow';
-  panel.innerHTML='<h3>Copiar a '+targetName+'</h3>'+
+  panel.className='copyFlow'+(watchedOnly?' watchedOnly':'');
+  panel.innerHTML=(watchedOnly?'<p class="small">Entra a la cuenta de Nuvio y elige el perfil. Los complementos de ese perfil no se tocan.</p>':
+    '<h3>Copiar a '+targetName+'</h3>'+
     '<p class="small">'+sourceName+' no se modifica. Antes de cambiar '+targetName+', el wizard la respalda.'+
-      (targetPlatform==='nuvio'?' Cinemeta y Streailer no se copian porque Nuvio no los usa; AIOStreams y el resto quedan iguales.':' Se conservan Cinemeta y Streailer si ya estaban en Stremio.')+'</p>'+
+      (targetPlatform==='nuvio'?' Cinemeta y Streailer no se copian porque Nuvio no los usa; AIOStreams y el resto quedan iguales.':' Se conservan Cinemeta y Streailer si ya estaban en Stremio.')+'</p>')+
     '<div id="transferForm">'+
       '<div class="copyStep" id="copyStep1"><div class="copyStepHead"><span class="copyNum">1</span><b>Entra a tu cuenta de '+targetName+'</b></div>'+
         '<div class="row"><div class="field"><label for="transferEmail">Correo de '+targetName+'</label><input id="transferEmail" type="email" autocomplete="username"></div>'+
@@ -441,7 +483,7 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
       '<div class="copyStep" id="copyStep3" aria-disabled="true"><div class="copyStepHead"><span class="copyNum">3</span><b>Copia la configuración</b></div>'+
         '<div id="transferPlan" hidden></div></div>'+
       '<div id="transferStatus" class="small" role="status" style="margin-top:12px"></div></div>'+
-    (targetPlatform==='nuvio'?'<div class="copyStep" id="copyWatched" hidden><div class="copyStepHead"><b>Lo que ya viste en Stremio (opcional)</b></div>'+
+    (targetPlatform==='nuvio'?'<div class="copyStep" id="copyWatched" hidden><div class="copyStepHead"><b>Lo que ya viste en Stremio'+(watchedOnly?'':' (opcional)')+'</b></div>'+
       '<p class="small">Marca como vistas en ese perfil de Nuvio las películas y episodios que ya viste en Stremio. Solo agrega lo que falta: no borra nada en Nuvio y Stremio no se modifica.</p>'+
       '<div class="actions"><button class="secondary" type="button" id="swPreview">Ver qué se pasará</button></div>'+
       '<div id="swStatus" class="small" role="status"></div><div id="swPlan"></div>'+
@@ -488,8 +530,8 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container) {
       connectedTarget=targetAuth();
       preview.disabled=false;check.disabled=false;
       stepState(1,'done');stepState(2,'on');connect.className='secondary';
-      status.textContent='✓ Entraste a '+targetName+'. Sigue con el paso 2: «Ver qué se copiará».';
-      reveal(panel.querySelector('#copyStep2'));
+      status.textContent=watchedOnly?'✓ Entraste a Nuvio. Elige el perfil y pulsa «Ver qué se pasará».':'✓ Entraste a '+targetName+'. Sigue con el paso 2: «Ver qué se copiará».';
+      reveal(watchedOnly?watchedBox:panel.querySelector('#copyStep2'));
     }catch(error){status.textContent='No se pudo conectar: '+error.message;}
     finally{setBusy(connect,false);}
   });

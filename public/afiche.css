@@ -302,3 +302,80 @@ button.statsButton:hover{border-color:var(--good)}button.statsButton:focus-visib
 .guideInvite a{font-weight:700}
 /* Token links under the key fields: the paste button looks like the link next to it. */
 .linkrow .linkButton{font-size:15px;font-weight:650}
+
+/* ---- Reorganisation (2026-12-31): one question per screen ---- */
+/* Home: choose the app and sign in. Once connected, the same card asks what to do. */
+section.isConnected #accountTitle,section.isConnected #platformField{display:none}
+/* The header rule and the first card's rule were two lines in a row once the step bar left the home screen. */
+header{border-bottom:0!important;padding-bottom:14px!important;margin-bottom:0!important}
+section.card.full.isConnected{border-top:0!important;padding-top:0!important}
+.wrap:has(section.isConnected) .aboutCard{display:none}
+.connectedCard{border-bottom:0!important;padding:14px 0 0!important}
+.connectedBar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.connectedBar .connectedTitle{font-family:var(--display);font-size:16px!important}
+.connectedBar .connectedLinks{margin:0 0 0 auto}
+#connectedWho{margin-top:0}
+h2.connectedAsk{font-size:clamp(26px,4.4vw,38px)!important;margin:30px 0 14px!important;text-wrap:balance}
+/* A door: what it is on the left, its one action on the right. Rules between them, no boxes. */
+.door{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 28px;padding:18px 0;border-top:1px solid var(--rule)}
+.door[hidden]{display:none}
+.doors .door:first-child{border-top:3px solid var(--rule)}
+.doorText b{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:18px;line-height:1.15}
+.doorText .small{margin-top:5px;max-width:58ch}
+.doorAct{display:grid;gap:10px;justify-items:stretch;min-width:232px;text-align:center}
+.doorAct button{width:100%}
+.doorAct .linkButton{font-size:15px;font-weight:650}
+.doorMain .doorText b{font-size:22px}
+.door:has(.doorAct>button.secondary[hidden]){display:none}
+.profilePending .doors{opacity:.45}
+.toolsGroup{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:14px;letter-spacing:.06em;color:var(--muted);margin:30px 0 0;padding-bottom:8px;border-bottom:3px solid var(--rule)}
+.toolsGroup+.door,.toolsGroup+.door[hidden]+.door{border-top:0}
+.toolsBack{font-size:15px!important;font-weight:650;margin-bottom:10px}
+#toolsCard h2{margin-bottom:6px!important}
+.toolsExtra .small{max-width:68ch}
+@media(max-width:720px){
+  .door{grid-template-columns:1fr;padding:16px 0}
+  .doorAct{min-width:0}
+  .connectedBar .connectedLinks{margin-left:0}
+}
+/* The backup card opened as a single tool shows only that tool. */
+#backupCard[data-tool="backup"] :is(#organizer,#factoryFold),
+#backupCard[data-tool="order"] :is(#restoreOptions,#installedAddons,#aioExportField,#factoryFold),
+#backupCard[data-tool="reset"] :is(#restoreOptions,#installedAddons,#aioExportField,#organizer){display:none!important}
+#backupCard[data-tool] #nextBackup{display:none!important}
+#backupCard[data-tool]:has(#nextBackup:not([hidden])) .backupCallout p{display:none}
+#backupCard:is([data-tool="order"],[data-tool="reset"]):has(#nextBackup:not([hidden])) :is(.backupCallout,#backupStatus){display:none!important}
+#backupCard:is([data-tool="order"],[data-tool="reset"]) .optGroup{border-top:0;margin-top:0;padding-top:0}
+#backupCard:is([data-tool="order"],[data-tool="reset"]) .optTitle{display:none}
+.copyFlow.watchedOnly :is(#copyStep2,#copyStep3){display:none}
+/* Progress: where you are on the path you chose. */
+.progress{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px 18px;margin:0 0 14px}
+.progress[hidden]{display:none}
+.progress .linkButton{font-size:14px;font-weight:650}
+.progressText{text-align:right;font-family:var(--display);text-transform:uppercase;font-size:13px;letter-spacing:.05em}
+.progressText span{color:var(--muted);margin-right:10px}
+.progressText b{font-weight:400;color:var(--redText)}
+.progressDots{grid-column:1/-1;display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.progressDots li{flex:1}
+.progressDots button{display:block;width:100%;height:16px;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(var(--hair),var(--hair)) center/100% 4px no-repeat!important;cursor:default}
+.progressDots .done button{background-image:linear-gradient(var(--ink),var(--ink))!important}
+.progressDots .now button{background-image:linear-gradient(var(--red),var(--red))!important;background-size:100% 6px!important}
+.progressDots button:not(:disabled){cursor:pointer}
+.progressDots button:not(:disabled):hover{background-size:100% 8px!important}
+/* Final screen: the result first, then the key to keep, then what to do next. */
+.credentialRemember{margin-top:14px}
+.nextSteps{margin-top:22px;padding-top:16px;border-top:3px solid var(--rule)}
+.nextSteps h3{font-size:20px;text-transform:uppercase;margin:0 0 10px}
+.nextSteps ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.nextSteps li{padding-left:22px;position:relative}
+.nextSteps li::before{content:"→";position:absolute;left:0;top:0;font-weight:700}
+.nextSteps .linkButton,.nextSteps .link{font-size:16px;font-weight:650}
+#applyCard.isDone>:not(#configureResult){display:none!important}
+#applyCard.isDone #configureResult{border-top:0!important;padding-top:0!important;margin-top:0!important}
+@media(max-width:720px){
+  .progress{grid-template-columns:1fr;gap:4px}
+  .progressText{text-align:left}
+}
+.progress .linkButton{justify-self:start}
+.progressText span:empty{display:none}
+.progressDots button:disabled{opacity:1!important}

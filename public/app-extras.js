@@ -7,6 +7,7 @@ function afterPreferences(){
 }
 function floatingAction(){
   var id;
+  if(toolsOpen||document.getElementById('backupCard').dataset.tool)return null;
   if(currentWizardStep===1)id=connected?'quickInstallBtn':(document.getElementById('platform').value==='stremio'&&!passwordLoginMode?'stremioLoginBtn':'connectBtn');
   else if(currentWizardStep===2)id=backupReady?'nextBackup':'backupBtn';
   else if(currentWizardStep===3)id='nextPreferences';
@@ -35,7 +36,8 @@ function syncFloatingNext(){
   floating.classList.toggle('isDisabled',target.disabled&&!busy);
   floating.setAttribute('aria-disabled',target.disabled?'true':'false');
   var label=target.id==='confirmPlanCheck'?'Confirmar plan para aplicar':target.textContent.trim();
-  floating.innerHTML='<span class="fnStep">Paso '+({1:1,2:1,3:2,4:3,5:4})[currentWizardStep]+'/4</span><span class="fnLabel">'+esc(label)+'</span>';
+  var pos=progressPosition();
+  floating.innerHTML=(pos?'<span class="fnStep">Paso '+(pos.index+1)+'/'+pos.list.length+'</span>':'')+'<span class="fnLabel">'+esc(label)+'</span>';
   floating.setAttribute('aria-label',label);
 }
 function languageLabel(name){var l=LANGUAGE_LABELS[name];return l?l[document.documentElement.lang==='en'?1:0]:name;}
@@ -444,10 +446,13 @@ function restoreDraft(){
 // Each step can have several screens (section[data-page]). Simple mode hides the advanced
 // options ([data-adv]) and skips advanced screens ([data-adv-page]); their defaults still apply.
 function stepPages(step){
-  var simple=document.body.classList.contains('simpleMode');
-  return Array.from(document.querySelectorAll('section[data-step="'+step+'"][data-page]')).filter(function(sec){return !(simple&&sec.hasAttribute('data-adv-page'));});
+  var simple=document.body.classList.contains('simpleMode'),platform=document.getElementById('platform').value;
+  return Array.from(document.querySelectorAll('section[data-step="'+step+'"][data-page]')).filter(function(sec){
+    return !(simple&&sec.hasAttribute('data-adv-page'))&&!(sec.dataset.platform&&sec.dataset.platform!==platform);
+  });
 }
-function applyPages(){
+function applyPages(){applyStepPages();renderProgress();}
+function applyStepPages(){
   var step=currentWizardStep,pages=stepPages(step);
   if(!pages.length){lastPagedStep=step;trackCurrentScreen();return;}
   if(lastPagedStep!==step){currentPage=pendingPage==='last'?pages.length:1;lastPagedStep=step;}
@@ -466,7 +471,7 @@ function applyPages(){
   if(nav){
     var next=nav.querySelector('button.primary'),count=nav.querySelector('.pageCount');
     next.textContent=currentPage===pages.length?FINAL_STEP_LABEL[step]:'Continuar →';
-    if(count)count.textContent=pages.length>1?'Parte '+currentPage+' de '+pages.length:'';
+    if(count)count.textContent='';
   }
   trackCurrentScreen();
 }
@@ -603,9 +608,72 @@ function trackView(screen){
 }
 function trackCurrentScreen(){
   var sec=document.querySelector('section[data-step="'+currentWizardStep+'"][data-page]:not([hidden])');
-  var name=currentWizardStep===3&&document.body.classList.contains('quickMode')?'quick':SCREEN_NAMES[sec?currentWizardStep+'.'+sec.dataset.page:String(currentWizardStep)];
+  var name=currentWizardStep===3&&document.body.classList.contains('quickMode')?'quick':(sec?sec.dataset.screen:SCREEN_NAMES[String(currentWizardStep)]);
   // Deferred: on startup, Simple mode is applied after the first step is shown.
   setTimeout(function(){trackView(name);},0);
+}
+// ---- Progress: the real screens of the path the person chose, one dot each ----
+function flowScreens(){
+  var list=[];
+  if(isQuickMode())list.push({step:3,page:1,name:'Idioma y Debrid'});
+  else [3,4].forEach(function(step){stepPages(step).forEach(function(sec,i){
+    var h=sec.querySelector('h2:not(.quickOnly h2)');
+    list.push({step:step,page:i+1,name:sec.dataset.title||(h?h.textContent:'')});
+  });});
+  list.push({step:5,page:1,name:'Revisar y aplicar'});
+  return list;
+}
+function progressPosition(){
+  if(toolsOpen||!connected||currentWizardStep<3)return null;
+  var list=flowScreens(),index=list.length-1;
+  if(currentWizardStep<5&&!isQuickMode())index=list.findIndex(function(x){return x.step===currentWizardStep&&x.page===currentPage;});
+  else if(currentWizardStep<5)index=0;
+  return {list:list,index:Math.max(index,0)};
+}
+function renderProgress(){
+  var nav=document.getElementById('progress'),pos=progressPosition();
+  if(!nav)return;
+  // Once installed, the final screen is the result alone: the plan and its buttons no longer apply.
+  document.getElementById('applyCard').classList.toggle('isDone',installationComplete);
+  nav.hidden=!pos;
+  if(!pos)return;
+  var done=installationComplete&&currentWizardStep===5;
+  document.getElementById('progressCount').textContent=done?'':'Paso '+(pos.index+1)+' de '+pos.list.length;
+  document.getElementById('progressName').textContent=done?'✓ Listo':pos.list[pos.index].name;
+  document.getElementById('progressDots').innerHTML=pos.list.map(function(x,i){
+    var state=done||i<pos.index?'done':i===pos.index?'now':'';
+    return '<li class="'+state+'"><button type="button" data-screen="'+i+'" aria-label="'+esc(x.name)+'"'+(i===pos.index?' aria-current="step"':'')+(!done&&i<pos.index?'':' disabled')+'></button></li>';
+  }).join('');
+}
+function goToScreen(i){
+  var x=flowScreens()[i];if(!x)return;
+  showWizardStep(x.step);
+  if(x.step<5&&!isQuickMode())goToPage(x.page);
+}
+// ---- Tools: everything that isn't installing lives on one screen ----
+function openTools(){
+  if(!connected)return;
+  toolsOpen=true;
+  var backupCard=document.getElementById('backupCard');
+  if(backupCard.dataset.tool){delete backupCard.dataset.tool;document.getElementById('backupTitle').textContent='Respaldo de tu cuenta';}
+  document.querySelectorAll('[data-step]').forEach(function(el){el.hidden=el.id!=='toolsCard';});
+  var nuvio=document.getElementById('platform').value==='nuvio';
+  document.getElementById('toolProfile').hidden=(nuvio?nuvioProfilesList.length:stremioProfilesList.length)<2;
+  document.getElementById('stremioWatchedRow').hidden=nuvio;
+  var who=document.getElementById('connectedWho').textContent;
+  document.getElementById('toolsWho').textContent=document.getElementById('connectedText').textContent+(who?' · '+who:'');
+  renderProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+  syncFloatingNext();trackView('tools');
+}
+var BACKUP_TOOL_TITLES={backup:'Respaldos',order:'Ordenar complementos y catálogos',reset:'Restablecer la cuenta'};
+function openBackupTool(tool){
+  if(!connected)return;
+  maxWizardStep=Math.max(maxWizardStep,2);
+  showWizardStep(2);
+  document.getElementById('backupCard').dataset.tool=tool;
+  document.getElementById('backupTitle').textContent=BACKUP_TOOL_TITLES[tool];
+  syncFloatingNext();
 }
 function goToPage(n){currentPage=n;applyPages();window.scrollTo({top:0,behavior:'smooth'});syncFloatingNext();}
 function setWizardMode(mode,save){

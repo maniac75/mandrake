@@ -808,6 +808,58 @@ El wizard verificará la lista actual de complementos. Al terminar, podrás pasa
 Un	A
 es un servicio pagado (como TorBox o Real-Debrid) que entrega el video rápido y sin cortes. Sin Debrid también funciona, con menos resultados y más esperas.	is a paid service (such as TorBox or Real-Debrid) that delivers the video fast and without stutter. It also works without Debrid, with fewer results and more waiting.
 También se agregaron las colecciones de inicio de Nuvio.	Nuvio home collections were added too.
+Deja Stremio o Nuvio listo en pocos minutos. Con respaldo, y nada cambia hasta que lo apruebes.	Get Stremio or Nuvio ready in a few minutes. With a backup, and nothing changes until you approve it.
+¿Qué app usas?	Which app do you use?
+← Inicio	← Home
+Configurar mi cuenta	Set up my account
+Eliges idioma y Debrid; lo demás queda con lo recomendado. Antes de instalar ves el plan.	You choose language and Debrid; everything else uses the recommended values. You see the plan before installing.
+Prefiero elegir todo paso a paso	I'd rather choose everything step by step
+Ya la configuré antes	I already set it up
+Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.	Check that your addons respond and bring them up to date, without starting over.
+Herramientas	Tools
+Copiar a otro perfil o a la otra app, pasar lo que ya viste, respaldos.	Copy to another profile or to the other app, bring your watched history, backups.
+Abrir herramientas	Open tools
+← Volver	← Back
+Copiar	Copy
+A otro perfil	To another profile
+La misma configuración en otro perfil de la cuenta. Antes se respalda ese perfil.	The same setup on another profile of the account. That profile is backed up first.
+A Stremio o Nuvio	To Stremio or Nuvio
+Deja las dos apps con los mismos complementos sin configurar dos veces. Antes se respalda la cuenta que cambia.	Leave both apps with the same addons without setting up twice. The account that changes is backed up first.
+Lo que ya viste, a otro perfil	Watched history, to another profile
+Lo que ya viste, de Stremio a Nuvio	Watched history, from Stremio to Nuvio
+Marca como vistas en Nuvio las películas y episodios que ya viste en Stremio. Solo agrega lo que falta.	Marks as watched in Nuvio the movies and episodes you already watched in Stremio. It only adds what is missing.
+Pasar lo visto a Nuvio	Bring watched history to Nuvio
+Cuidar tu cuenta	Look after your account
+Respaldos	Backups
+Vuelve a una configuración anterior o descarga una copia.	Go back to an earlier setup or download a copy.
+Ordenar complementos y catálogos	Order addons and catalogs
+Cambia el orden y elige qué catálogos se ven en Inicio y Descubrir.	Change the order and choose which catalogs show in Home and Discover.
+Ordenar	Order
+Deja solo los complementos oficiales, como una cuenta recién creada.	Leaves only the official addons, like a newly created account.
+Restablecer	Reset
+Tus opciones del asistente (sin claves)	Your wizard choices (without keys)
+¿Uso Stremio y Nuvio?	I use both Stremio and Nuvio
+Configura una y copia lo mismo a la otra desde «Herramientas», sin hacerlo dos veces. Ambas apps quedan con el mismo AIOStreams.	Set up one and copy the same to the other from “Tools”, without doing it twice. Both apps end up with the same AIOStreams.
+Idioma	Language
+Contenido y formato	Content and format
+Ajustes de Nuvio	Nuvio settings
+Subtítulos	Subtitles
+Seguimiento	Tracking
+Idioma y Debrid	Language and Debrid
+Revisar y aplicar	Review and apply
+Listo	Done
+Revisa y aplica los cambios	Review and apply the changes
+Copiar los dos datos	Copy both values
+Queda cifrado aquí, para actualizar AIOStreams después con «Revisar y actualizar».	It stays encrypted here, to update AIOStreams later with “Check & update”.
+Ya no está guardado en este navegador.	It is no longer saved in this browser.
+¿Y ahora?	What now?
+Copiar esto a otro perfil o a Nuvio	Copy this to another profile or to Nuvio
+Copiar esto a otro perfil o a Stremio	Copy this to another profile or to Stremio
+Cómo leer los resultados	How to read the results
+Subtitle Sync: ajusta los subtítulos al archivo exacto ↗	Subtitle Sync: match subtitles to the exact file ↗
+Entra a la cuenta de Nuvio y elige el perfil. Los complementos de ese perfil no se tocan.	Sign in to the Nuvio account and choose the profile. That profile's addons are not touched.
+Entraste a Nuvio. Elige el perfil y pulsa «Ver qué se pasará».	You are signed in to Nuvio. Choose the profile and press “See what will be brought over”.
+Lo que ya viste en Stremio	What you already watched in Stremio
 `;
   var exact = new Map(entries.trim().split('\n').map(function(line){
     var cut=line.indexOf('\t');return [line.slice(0,cut),line.slice(cut+1)];
@@ -1145,7 +1197,8 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se completó la instalación en (.*): (.*)$/,'Could not finish installing in $1: $2'],
     [/^Copiar (Stremio|Nuvio) → (Stremio|Nuvio)$/,'Copy $1 → $2'],
     [/^Configurar mi (Stremio|Nuvio)$/,'Set up my $1'],
-    [/^Paso (\d)\/(\d)$/,'Step $1/$2'],
+    [/^Paso (\d+)\/(\d+)$/,'Step $1/$2'],
+    [/^Paso (\d+) de (\d+)$/,'Step $1 of $2'],
     [/^Parte (\d) de (\d)$/,'Part $1 of $2'],
     [/^AIOMetadata no reconoce ese Token ID\. Vuelve a conectar (.+?) y copia el código completo\.$/,'AIOMetadata does not recognize that Token ID. Connect $1 again and copy the full code.'],
     [/^Ese Token ID no es de (.+?)\.$/,'That Token ID is not from $1.'],
@@ -1342,7 +1395,7 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     scan(document.body);
     document.querySelectorAll('.guideTopLink:not(.appsTopLink),.guideLink').forEach(function(a){a.href=(locale==='en'?'/guide':'/guia')+(a.dataset.hash||'');});
     document.querySelectorAll('.appsTopLink,.appsFooterLink').forEach(function(a){a.href=locale==='en'?'https://maniac75.com/':'https://maniac75.com/es/';});
-    document.querySelectorAll('.subtitleSyncTip a').forEach(function(a){a.href='https://subtitlesync.stream/'+(locale==='en'?'':'es/');});
+    document.querySelectorAll('.nextSteps a[href*="subtitlesync"]').forEach(function(a){a.href='https://subtitlesync.stream/'+(locale==='en'?'':'es/');});
     if(typeof syncFloatingNext==='function')syncFloatingNext();
   }
   selector.addEventListener('change',function(){setLanguage(this.value);});

@@ -8,15 +8,12 @@ function showWizardStep(step){
   if(step>=2&&!connected)return;
   if(step>=3&&!backupReady&&step!==currentWizardStep&&!(installationComplete&&step===5))return;
   currentWizardStep=step;
+  toolsOpen=false;
+  // The backup card doubles as three tools (backup, order, reset); a plain visit shows all of it.
+  var backupCard=document.getElementById('backupCard');
+  if(backupCard.dataset.tool){delete backupCard.dataset.tool;document.getElementById('backupTitle').textContent='Respaldo de tu cuenta';}
   document.querySelectorAll('[data-step]').forEach(function(el){el.hidden=Number(el.dataset.step)!==step;});
   applyPages();
-  document.querySelectorAll('.steps button').forEach(function(btn){
-    var n=Number(btn.dataset.goto);
-    btn.disabled=(n>currentWizardStep&&!(installationComplete&&n===5))||n>maxWizardStep||n>=2&&!connected||n>=3&&!backupReady&&!(installationComplete&&n===5);
-    btn.classList.toggle('active',n===step);
-    btn.classList.toggle('done',n<step);
-    if(n===step)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current');
-  });
   window.scrollTo({top:0,behavior:'smooth'});
   syncFloatingNext();
 }
@@ -357,7 +354,6 @@ function hasAuth(a){
 function platformName(){return document.getElementById('platform').value==='nuvio'?'Nuvio':'Stremio';}
 function syncPlatform(){
   var nuvio=platformName()==='Nuvio';
-  document.getElementById('accountTitle').textContent='1 · Conecta tu cuenta '+platformName();
   document.getElementById('nuvioProfileField').hidden=!nuvio;
   document.getElementById('stremioAuthField').hidden=nuvio;
   document.getElementById('rememberAccountField').hidden=nuvio;
@@ -517,27 +513,19 @@ function showConnectedCard(platform,account,notice){
   var name=platform==='nuvio'?'Nuvio':'Stremio';
   document.getElementById('connectedText').textContent='Conectado a '+name;
   document.getElementById('connectedWho').textContent=account?(account.indexOf('@')>0?'Cuenta: '+account:account.charAt(0).toUpperCase()+account.slice(1)):'';
-  // Each button has its explanation below: what each path does and what «Revisar y actualizar» does.
-  var choiceNext=document.getElementById('choiceNext'),choiceCheck=document.getElementById('choiceCheck');
-  var choiceQuick=document.getElementById('choiceQuick');
-  choiceQuick.insertBefore(document.getElementById('quickInstallBtn'),choiceQuick.firstChild);
-  choiceNext.insertBefore(document.getElementById('nextAccount'),choiceNext.firstChild);
-  choiceCheck.insertBefore(document.getElementById('checkSetupBtn'),choiceCheck.firstChild);
   document.getElementById('connectedForgetWrap').hidden=!(platform==='stremio'&&localStorage.getItem(rememberedStorageKey));
   document.getElementById('connectedNotice').textContent=notice||'';
   section.classList.add('isConnected');
   card.hidden=false;
-  var stepNumber=document.querySelector('.steps button[data-goto="1"] span');if(stepNumber)stepNumber.textContent='✓';
 }
 function hideConnectedCard(){
   var section=document.querySelector('section[data-step="1"]');
   if(section)section.classList.remove('isConnected');
   document.getElementById('connectedCard').hidden=true;
-  var stepNumber=document.querySelector('.steps button[data-goto="1"] span');if(stepNumber)stepNumber.textContent='1';
 }
 function disconnectState(message){
   authGeneration++;autoBackupPromise=null;var cb=document.getElementById('connectedBackup');if(cb)cb.textContent='';
-  stremioProfilesList=[];currentProfileId='';profileMode='one';profilePins={};
+  stremioProfilesList=[];nuvioProfilesList=[];currentProfileId='';profileMode='one';profilePins={};
   document.getElementById('profilePick').hidden=true;
   document.getElementById('nuvioWatchedRow').hidden=true;
   hideConnectedCard();

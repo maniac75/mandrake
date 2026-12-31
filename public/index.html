@@ -33,14 +33,12 @@
 </head>
 <body>
 <div class="wrap">
-<div class="topLine"><nav class="langSwitch notranslate" translate="no" aria-label="Idioma de la página"><button type="button" data-ui-lang="es" lang="es">ES</button><span aria-hidden="true">·</span><button type="button" data-ui-lang="en" lang="en">EN</button></nav><a class="guideTopLink" href="/guia">Guía de uso ↗</a><a class="guideTopLink appsTopLink" href="https://maniac75.com/es/">Más apps de maniac75 ↗</a></div>
+<div class="topLine"><nav class="langSwitch notranslate" translate="no" aria-label="Idioma de la página"><button type="button" data-ui-lang="es" lang="es">ES</button><span aria-hidden="true">·</span><button type="button" data-ui-lang="en" lang="en">EN</button></nav><a class="guideTopLink" href="/guia">Guía de uso ↗</a></div>
 <header>
   <div>
     <h1><a id="homeLink" href="/" title="Volver al inicio">Mandrake</a></h1>
-    <div class="subtitle">Configura Stremio o Nuvio paso a paso, con respaldo y revisión antes de aplicar.</div>
-    <div class="small" style="margin-top:5px">Creado por <b>maniac75</b> · <span id="siteVersion" class="notranslate" translate="no">v1.1.3</span> · <a class="changelogLink" href="https://github.com/maniac75/mandrake/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a></div>
+    <div class="subtitle">Deja Stremio o Nuvio listo en pocos minutos. Con respaldo, y nada cambia hasta que lo apruebes.</div>
     <div class="installRow" id="installRow" hidden><span class="installCount" id="installCount"></span><button type="button" class="statsButton" id="statsButton" title="Ver estadísticas" aria-label="Ver estadísticas" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
-    <div class="guideInvite small">¿Primera vez? Lee la <a class="guideLink" href="/guia">guía de uso</a> (5 minutos) para sacarle el máximo provecho.</div>
   </div>
   <div class="statusbar">
     <span class="pill" id="serviceStatus" title="">Comprobando…</span>
@@ -61,35 +59,28 @@
   <p class="copyLead">Deja Stremio y Nuvio con los mismos complementos sin configurar dos veces. La cuenta que conectaste en el paso 1 sirve de modelo y no se modifica.</p>
   <div id="copyAccountsContent"></div>
 </dialog>
-<nav class="steps" aria-label="Progreso del asistente"><button type="button" data-goto="1" data-short="Cuenta" class="active"><span>1</span><b>Cuenta</b></button><button type="button" data-goto="2" data-short="Respaldo" disabled><span>·</span><b>Respaldo</b></button><button type="button" data-goto="3" data-short="Prefs." disabled><span>2</span><b>Preferencias</b></button><button type="button" data-goto="4" data-short="Complem." disabled><span>3</span><b>Complementos</b></button><button type="button" data-goto="5" data-short="Revisar" disabled><span>4</span><b>Revisar</b></button></nav>
+<nav class="progress" id="progress" aria-label="Progreso del asistente" hidden><button class="linkButton" type="button" id="progressHome">← Inicio</button><div class="progressText"><span id="progressCount"></span><b id="progressName"></b></div><ol class="progressDots" id="progressDots"></ol></nav>
 <div class="grid">
 <section class="card full" data-step="1">
-  <h2 id="accountTitle">1 · Conecta tu cuenta Stremio</h2>
-  <div class="field"><div class="platformLabel">¿Dónde quieres instalar los complementos?</div><input id="platform" type="hidden" value="stremio"><div class="platformSwitch" role="group" aria-label="Aplicación donde instalar"><button id="platformStremio" class="platformChoice selected" type="button" aria-pressed="true"><img src="/stremio-icon.svg" alt="" width="34" height="34">Stremio</button><button id="platformNuvio" class="platformChoice" type="button" aria-pressed="false"><img src="/nuvio-icon.png" alt="" width="34" height="34">Nuvio</button></div><div class="small">Elige la app que quieres configurar. Stremio y Nuvio guardan sus complementos por separado.</div></div>
+  <h2 id="accountTitle">¿Qué app usas?</h2>
+  <div class="field" id="platformField"><input id="platform" type="hidden" value="stremio"><div class="platformSwitch" role="group" aria-label="Aplicación donde instalar"><button id="platformStremio" class="platformChoice selected" type="button" aria-pressed="true"><img src="/stremio-icon.svg" alt="" width="34" height="34">Stremio</button><button id="platformNuvio" class="platformChoice" type="button" aria-pressed="false"><img src="/nuvio-icon.png" alt="" width="34" height="34">Nuvio</button></div></div>
   <div id="connectedCard" class="connectedCard" hidden role="status">
-    <div class="connectedTitle">✓ <span id="connectedText">Conectado</span></div>
-    <div class="small" id="connectedWho"></div>
+    <div class="connectedBar"><span class="connectedTitle">✓ <span id="connectedText">Conectado</span></span><span class="small" id="connectedWho"></span><span class="small connectedLinks"><button class="linkButton" type="button" id="changeAccount">Cambiar de cuenta</button><span id="connectedForgetWrap" hidden> · <button class="linkButton" type="button" id="connectedForget">Olvidar cuenta guardada</button></span></span></div>
     <div class="small" id="connectedBackup" aria-live="polite"></div>
+    <div class="small" id="connectedNotice"></div>
     <div id="profilePick" class="profilePick" hidden>
       <label for="stremioProfileSel">¿En qué perfil de Stremio?</label>
       <select id="stremioProfileSel"></select>
       <div id="profilePins"></div>
       <div class="small" id="profileNote"></div>
-      <div class="actions"><button class="secondary" id="profileApplyBtn" type="button" hidden>Usar este perfil</button><button class="secondary" id="profileCopyBtn" type="button">Copiar a otro perfil</button></div>
-      <div class="small">«Copiar a otro perfil» copia lo que ya tiene instalado este perfil, sin volver a instalar.</div>
+      <div class="actions"><button class="secondary" id="profileApplyBtn" type="button" hidden>Usar este perfil</button></div>
     </div>
-    <div class="connectedAsk">¿Qué quieres hacer?</div>
-    <div class="connectedChoices" id="connectedActions">
-      <div class="connectedChoice" id="choiceQuick"><div class="small">Eliges idioma y Debrid en una sola pantalla; lo demás queda con lo recomendado. Antes de instalar ves el plan.</div></div>
-      <div class="connectedChoice" id="choiceNext"><div class="small">Configura tu cuenta paso a paso: idioma, fuentes, subtítulos y fichas. Nada cambia hasta el último paso.</div></div>
-      <div class="connectedChoice" id="choiceCheck"><div class="small">¿Ya la configuraste antes? Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.</div></div>
+    <h2 class="connectedAsk">¿Qué quieres hacer?</h2>
+    <div class="doors" id="connectedActions">
+      <div class="door doorMain" id="choiceQuick"><div class="doorText"><b>Configurar mi cuenta</b><div class="small">Eliges idioma y Debrid; lo demás queda con lo recomendado. Antes de instalar ves el plan.</div></div><div class="doorAct"><button class="primary" id="quickInstallBtn" type="button" hidden>Instalación rápida →</button><button class="linkButton" id="nextAccount" type="button" hidden>Prefiero elegir todo paso a paso</button></div></div>
+      <div class="door" id="choiceCheck"><div class="doorText"><b>Ya la configuré antes</b><div class="small">Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.</div></div><div class="doorAct"><button class="secondary" id="checkSetupBtn" type="button" hidden>Revisar y actualizar</button></div></div>
+      <div class="door" id="choiceTools"><div class="doorText"><b>Herramientas</b><div class="small">Copiar a otro perfil o a la otra app, pasar lo que ya viste, respaldos.</div></div><div class="doorAct"><button class="secondary" id="openTools" type="button">Abrir herramientas</button></div></div>
     </div>
-    <div id="nuvioWatchedRow" class="profilePick" hidden>
-      <div class="actions"><button class="secondary" id="nuvioWatchedBtn" type="button">Copiar lo visto a otro perfil</button></div>
-      <div class="small">Pasa las películas y episodios ya vistos de un perfil de Nuvio a otro. Solo agrega lo que falta.</div>
-    </div>
-    <div class="small connectedLinks"><button class="linkButton" type="button" id="changeAccount">Cambiar de cuenta</button><span> · <button class="linkButton" type="button" id="openBackupStep">Respaldo y restauración</button></span><span id="connectedForgetWrap" hidden> · <button class="linkButton" type="button" id="connectedForget">Olvidar cuenta guardada</button></span></div>
-    <div class="small" id="connectedNotice"></div>
   </div>
   <div class="field" id="nuvioProfileField" hidden><label for="profileId">Perfil de Nuvio</label><select id="profileId"><option value="1">Se detectará al conectar</option></select><div class="small">Si hay varios perfiles, elige cuál vas a configurar antes de crear el respaldo.</div></div>
   <div id="stremioLinkBox" class="stremioLinkBox">    <button class="primary" type="button" id="stremioLoginBtn">Entrar con Stremio</button>
@@ -118,19 +109,27 @@
   </div>
   <div class="small accountHint" id="accountHint">Este paso no cambia tus complementos.</div>
   <div id="accountResult" class="result note"></div>
-  <div class="actions"><button class="primary" id="quickInstallBtn" type="button" hidden>Instalación rápida →</button><button class="secondary" id="nextAccount" type="button" hidden>Paso a paso →</button><button class="secondary" id="checkSetupBtn" type="button" hidden>Revisar y actualizar</button></div>
   <div id="checkSetupResult" class="result note"></div>
-  <div class="crossAppCard">
-    <div>
-      <b>¿Usas Stremio y Nuvio?</b>
-      <div class="small">Deja tus cuentas de Stremio y Nuvio con los mismos complementos sin configurar todo dos veces. Antes de cambiar nada, el wizard respalda la cuenta que se va a configurar, y ambas apps usan el mismo AIOStreams.</div>
-    </div>
-    <button class="secondary" type="button" id="copyAccountsBtn">Usar en Stremio y Nuvio</button>
-  </div>
+</section>
+
+<section class="card full" id="toolsCard" data-step="tools" hidden>
+  <button class="linkButton toolsBack" type="button" id="toolsBack">← Volver</button>
+  <h2>Herramientas</h2>
+  <div class="small" id="toolsWho"></div>
+  <h3 class="toolsGroup">Copiar</h3>
+  <div class="door" id="toolProfile"><div class="doorText"><b>A otro perfil</b><div class="small">La misma configuración en otro perfil de la cuenta. Antes se respalda ese perfil.</div></div><div class="doorAct"><button class="secondary" id="profileCopyBtn" type="button">Copiar a otro perfil</button></div></div>
+  <div class="door"><div class="doorText"><b>A Stremio o Nuvio</b><div class="small">Deja las dos apps con los mismos complementos sin configurar dos veces. Antes se respalda la cuenta que cambia.</div></div><div class="doorAct"><button class="secondary" type="button" id="copyAccountsBtn">Usar en Stremio y Nuvio</button></div></div>
+  <div class="door" id="nuvioWatchedRow" hidden><div class="doorText"><b>Lo que ya viste, a otro perfil</b><div class="small">Pasa las películas y episodios ya vistos de un perfil de Nuvio a otro. Solo agrega lo que falta.</div></div><div class="doorAct"><button class="secondary" id="nuvioWatchedBtn" type="button">Copiar lo visto a otro perfil</button></div></div>
+  <div class="door" id="stremioWatchedRow"><div class="doorText"><b>Lo que ya viste, de Stremio a Nuvio</b><div class="small">Marca como vistas en Nuvio las películas y episodios que ya viste en Stremio. Solo agrega lo que falta.</div></div><div class="doorAct"><button class="secondary" id="stremioWatchedBtn" type="button">Pasar lo visto a Nuvio</button></div></div>
+  <h3 class="toolsGroup">Cuidar tu cuenta</h3>
+  <div class="door"><div class="doorText"><b>Respaldos</b><div class="small">Vuelve a una configuración anterior o descarga una copia.</div></div><div class="doorAct"><button class="secondary" type="button" id="openBackupStep">Respaldo y restauración</button></div></div>
+  <div class="door"><div class="doorText"><b>Ordenar complementos y catálogos</b><div class="small">Cambia el orden y elige qué catálogos se ven en Inicio y Descubrir.</div></div><div class="doorAct"><button class="secondary" type="button" id="openOrderTool">Ordenar</button></div></div>
+  <div class="door"><div class="doorText"><b>Restablecer la cuenta</b><div class="small">Deja solo los complementos oficiales, como una cuenta recién creada.</div></div><div class="doorAct"><button class="secondary" type="button" id="openResetTool">Restablecer</button></div></div>
+  <div class="toolsExtra"><h3 class="toolsGroup">Tus opciones del asistente (sin claves)</h3><div class="small" style="margin:8px 0">Exporta las selecciones del wizard sin contraseñas, claves Debrid ni URL privadas. Al importar tendrás que ingresar las claves y URLs personalizadas de esa cuenta.</div><div class="actions"><button class="secondary" id="exportProfile" type="button">Descargar perfil sin claves</button><button class="secondary" id="importProfile" type="button">Importar perfil</button><input id="profileInput" type="file" accept=".json,application/json" hidden></div></div>
 </section>
 
 <section class="card full locked" id="backupCard" data-step="2" hidden>
-  <h2>Respaldo de tu cuenta</h2>
+  <h2 id="backupTitle">Respaldo de tu cuenta</h2>
   <div class="backupCallout"><div class="section-kicker">PASO NECESARIO PARA CONTINUAR</div><p><b>Crea un respaldo antes de continuar.</b> El wizard verificará la lista actual de complementos. Al terminar, podrás pasar a preferencias.</p><div class="small" id="backupIntro">Guardaremos tus complementos y sus URL antes de instalar un AIOStreams nuevo. El AIOStreams anterior no se modificará.</div><div class="actions"><button class="primary" id="backupBtn" type="button" disabled>Crear respaldo seguro</button><button class="primary" id="nextBackup" type="button" hidden>Continuar a preferencias →</button></div></div>
   <div class="optGroup" id="restoreOptions"><h3 class="optTitle">Restaurar una configuración anterior</h3><div class="small" style="margin:8px 0">Reemplaza tus complementos actuales por los de un respaldo.</div><div class="small" id="legacyBackupNote" hidden>¿Tienes respaldos creados antes del 28-nov-2026? Siguen en la dirección anterior hasta el 28-dic-2026: <a href="https://wizard.stremio-nuvio.workers.dev/?legacy=1" target="_blank" rel="noopener">abrir la dirección anterior</a>.</div><div class="field" id="restorePickField" hidden><label for="restorePick">Respaldo a restaurar</label><select id="restorePick"></select></div><div class="actions"><button class="secondary" id="restoreJsonBtn" type="button" disabled>Restaurar desde JSON</button><button class="danger" id="restoreBtn" type="button" style="display:none" disabled>Restaurar este respaldo</button><input id="restoreJsonInput" type="file" accept=".json,application/json" style="display:none"></div></div>
   <div id="installedAddons" class="result note"></div>
@@ -138,12 +137,12 @@
   <div class="optGroup" id="aioExportField"><h3 class="optTitle">Copia de los ajustes de tu AIOStreams anterior (opcional)</h3><div class="field"><label for="aioBackupInput">Exportación JSON de AIOStreams</label><input id="aioBackupInput" type="file" accept=".json,application/json"><div class="small">No hace falta para seguir. Guárdala en privado: puede contener claves.</div></div></div>
   <div class="optGroup" id="organizer" hidden><h3 class="optTitle">Ordenar complementos y elegir catálogos</h3><div class="small" style="margin:8px 0">Las flechas mueven complementos. Desmarcar un catálogo lo quita de Inicio y Descubrir.</div><div id="organizerList"></div><div class="actions"><button class="secondary" id="organizeBtn" type="button">Guardar orden y catálogos</button></div><div id="organizeResult" class="result note"></div></div>
   <div class="optGroup" id="factoryFold" hidden><h3 class="optTitle">Restablecer la cuenta</h3><div class="small" style="margin:8px 0">Deja sólo los complementos oficiales de Stremio, como una cuenta recién creada. Tu respaldo permite volver atrás.</div><div class="actions"><button class="danger" id="factoryBtn" type="button">Restablecer cuenta</button></div><div id="factoryResult" class="result note"></div></div>
-  <div class="actions"><button class="secondary" type="button" data-goto="1">← Volver a la cuenta</button></div>
+  <div class="actions"><button class="secondary" type="button" id="backupBack">← Volver</button></div>
 </section>
 
-<section class="card full setupCard locked" data-step="3" data-page="1" hidden>
+<section class="card full setupCard locked" data-step="3" data-page data-screen="preferences" data-title="Idioma" hidden>
   <div class="quickOnly quickIntro"><h2>Instalación rápida</h2><div class="small">Elige el idioma y tu Debrid. Todo lo demás queda con lo recomendado: subtítulos, fichas y catálogos. Antes de instalar verás el plan y nada cambia hasta que lo apruebes. <button class="linkButton" type="button" id="quickExit">Prefiero elegir paso a paso</button></div></div>
-  <h2 class="noQuick">2 · Preferencias</h2>
+  <h2 class="noQuick">Idioma</h2>
   <div class="note pageIntro">Elige el idioma de tu contenido: fichas y subtítulos quedan en ese idioma. En español, el audio prefiere el original y después el doblaje.</div>
   <div class="field noQuick" id="modeField"><div class="platformLabel">¿Cuánto quieres decidir?</div><div class="debridModeSwitch modeSwitch" role="group" aria-label="Modo del asistente"><button class="active" type="button" id="modeSimple">Simple</button><button type="button" id="modeCustom">Personalizado</button></div><div class="small" id="modeHint" style="margin-top:7px"></div></div>
   <div class="note" id="backupNotice" role="status" style="margin-bottom:15px"></div>
@@ -188,6 +187,11 @@
   </div>
   <div class="actions"><button class="secondary" type="button" id="resetLanguageOrder">Volver a los del idioma principal</button></div>
   </div>
+  </div>
+</section>
+
+<section class="card full setupCard locked" data-step="3" data-page data-screen="content" data-title="Contenido y formato" data-adv-page hidden>
+  <h2>Contenido y formato</h2>
   <div class="optGroup"><h3 class="optTitle">Preferencias adicionales de contenido</h3>
   <div class="checks" id="contentPreferences">
     <div class="check"><input id="kids" type="checkbox"><label for="kids"><b>Perfil Kids</b><div class="small">Catálogos infantiles y filtro de edad más estricto en AIOMetadata.</div></label></div>
@@ -197,16 +201,6 @@
     <div class="check"><input id="removeWatchHub" type="checkbox" checked><label for="removeWatchHub"><b>Quitar WatchHub</b><div class="small">Elimina el complemento oficial de enlaces a servicios comerciales; no afecta tu biblioteca.</div></label></div>
   <div class="field" id="maxSizeField"><label for="maxSizeGb">Tamaño máximo por archivo</label><select id="maxSizeGb"><option value="0" selected>Sin límite</option><option value="2">2 GB</option><option value="5">5 GB</option><option value="10">10 GB</option><option value="15">15 GB</option><option value="20">20 GB</option><option value="25">25 GB</option><option value="30">30 GB</option></select><div class="small">Oculta los resultados de AIOStreams (y de Cometa o TorrentsDB, si los agregas) que pesen más que esto. Útil con internet lento o un equipo modesto. Vale para películas y episodios.</div></div>
   </div></div>
-  <div class="field" id="nuvioCollectionsField" hidden><div class="check"><input id="nuvioCollections" type="checkbox" checked><label for="nuvioCollections"><b>Colecciones de inicio en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Filas en el inicio de Nuvio: Ver ahora, Géneros, Décadas y más. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.</div></label></div>
-  <div class="optGroup" id="collectionLayoutFold"><h3 class="optTitle">Elegir y ordenar colecciones</h3>
-  <div class="small" style="margin:8px 0">Marca las que quieres y ordénalas con las flechas. Sin cambios, se instalan todas.</div>
-  <ul class="collectionLayout" id="collectionLayoutList"><li class="small">Abriendo la lista…</li></ul>
-  <div class="actions"><button class="secondary" type="button" id="collectionLayoutReset">Restablecer orden y selección</button></div>
-  </div>
-  <div class="check"><input id="nuvioPinCollections" type="checkbox"><label for="nuvioPinCollections"><b>Fijar colecciones arriba</b> <span class="rec-tag">OPCIONAL</span><div class="small">Las filas de colecciones aparecen primero en el inicio, antes que las de los complementos.</div></label></div>
-  <div class="check"><input id="nuvioSettings" type="checkbox" checked><label for="nuvioSettings"><b>Ajustes recomendados de la app Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Deja listo el perfil: orden de los complementos, fichas de AIOMetadata y datos de TMDB. Los ajustes anteriores van en el respaldo.</div></label></div>
-  <div class="check"><input id="nuvioInstantDebrid" type="checkbox" checked><label for="nuvioInstantDebrid"><b>Debrid instantáneo en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Con TorBox o Premiumize, Nuvio usa tu clave para abrir los videos directamente.</div></label></div>
-  </div>
   <div class="optGroup" id="resultFormatFold"><h3 class="optTitle">Formato de los resultados</h3>
   <div class="small" style="margin:8px 0 12px">Cómo se ve cada resultado en la lista de fuentes. Solo cambia el aspecto: los resultados y su orden son los mismos.</div>
   <div class="field"><label for="resultFormat">Formato</label><select id="resultFormat">
@@ -218,10 +212,23 @@
   <div class="formatPreview notranslate" id="formatPreview" translate="no"></div>
   <div class="small" style="margin:12px 0 0">El AIOStreams nuevo se crea en un servidor público y gratuito de AIOStreams, con la plantilla Tamtaro vigente. La dirección del anterior queda guardada en el respaldo.</div>
   </div>
+</section>
+
+<section class="card full setupCard locked" data-step="3" data-page data-screen="nuvio" data-title="Ajustes de Nuvio" data-adv-page data-platform="nuvio" hidden>
+  <h2>Ajustes de Nuvio</h2>
+  <div class="field" id="nuvioCollectionsField" hidden><div class="check"><input id="nuvioCollections" type="checkbox" checked><label for="nuvioCollections"><b>Colecciones de inicio en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Filas en el inicio de Nuvio: Ver ahora, Géneros, Décadas y más. Reemplaza las colecciones actuales del perfil, que quedan en el respaldo.</div></label></div>
+  <div class="optGroup" id="collectionLayoutFold"><h3 class="optTitle">Elegir y ordenar colecciones</h3>
+  <div class="small" style="margin:8px 0">Marca las que quieres y ordénalas con las flechas. Sin cambios, se instalan todas.</div>
+  <ul class="collectionLayout" id="collectionLayoutList"><li class="small">Abriendo la lista…</li></ul>
+  <div class="actions"><button class="secondary" type="button" id="collectionLayoutReset">Restablecer orden y selección</button></div>
+  </div>
+  <div class="check"><input id="nuvioPinCollections" type="checkbox"><label for="nuvioPinCollections"><b>Fijar colecciones arriba</b> <span class="rec-tag">OPCIONAL</span><div class="small">Las filas de colecciones aparecen primero en el inicio, antes que las de los complementos.</div></label></div>
+  <div class="check"><input id="nuvioSettings" type="checkbox" checked><label for="nuvioSettings"><b>Ajustes recomendados de la app Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Deja listo el perfil: orden de los complementos, fichas de AIOMetadata y datos de TMDB. Los ajustes anteriores van en el respaldo.</div></label></div>
+  <div class="check"><input id="nuvioInstantDebrid" type="checkbox" checked><label for="nuvioInstantDebrid"><b>Debrid instantáneo en Nuvio</b> <span class="rec-tag tag-rec">RECOMENDADO</span><div class="small">Con TorBox o Premiumize, Nuvio usa tu clave para abrir los videos directamente.</div></label></div>
   </div>
 </section>
 
-<section class="card full setupCard locked" data-step="3" data-page="2" hidden>
+<section class="card full setupCard locked" data-step="3" data-page data-screen="debrid" data-title="Fuentes de streaming" hidden>
   <h2>Fuentes de streaming</h2>
   <div class="note pageIntro">Di si tienes un servicio Debrid y pega su clave. Con Debrid los videos parten al instante; sin él se usan fuentes gratuitas.</div>
   <div class="check rememberKeys" style="margin:0 0 4px"><input id="rememberKeys" type="checkbox"><label for="rememberKeys"><b>Recordar mis claves en este navegador</b><div class="small">Las guarda cifradas en este navegador, nunca en el servidor. Úsalo sólo en un equipo personal.</div></label></div>
@@ -247,8 +254,8 @@
 
 <div class="step-actions" data-step="3" hidden><button class="secondary pagePrev" type="button">← Atrás</button><button class="primary" id="nextPreferences" type="button">Continuar a complementos →</button><span class="small" id="preferencesHint"></span><span class="small pageCount"></span></div>
 
-<section class="card full setupCard locked" data-step="4" data-page="1" data-adv-page hidden>
-  <h2>3 · Subtítulos</h2>
+<section class="card full setupCard locked" data-step="4" data-page data-screen="subtitles" data-title="Subtítulos" data-adv-page hidden>
+  <h2>Subtítulos</h2>
   <div class="note pageIntro">Se instalan SubSense y OpenSubtitles PRO, sin claves. Con las claves gratuitas de SubDL y SubSource aparecen muchos más subtítulos en español latino.</div>
   <div data-adv>
   <div class="checks" id="subtitleAddons">
@@ -266,8 +273,8 @@
   </div>
 </section>
 
-<section class="card full setupCard locked" data-step="4" data-page="2" hidden>
-  <h2><span class="simpleOnly">3 · </span>Fichas y pósteres</h2>
+<section class="card full setupCard locked" data-step="4" data-page data-screen="metadata" data-title="Fichas y pósteres" hidden>
+  <h2>Fichas y pósteres</h2>
   <div class="note pageIntro">Se instala AIOMetadata: títulos, sinopsis, pósteres y filas de inicio en tu idioma. Recomendado: tu clave y tu token gratuitos de TMDB, para que AIOStreams compruebe que cada resultado sea el título correcto.</div>
   <div class="small simpleOnly simpleTip">Los subtítulos ya vienen incluidos (SubSense y OpenSubtitles), sin claves. ¿Quieres más, sobre todo en español latino? <a class="link" href="#" id="openSubKeys">Agrega las claves gratuitas de SubDL y SubSource</a></div>
   <div class="field"><label for="tmdbMode">TMDB <span class="rec-tag tag-rec">RECOMENDADO</span></label><select id="tmdbMode" class="metadataMode"><option value="instance">Clave integrada de AIOMetadata</option><option value="personal">Usar mi propia clave</option></select><div class="small" id="tmdbAioHint" hidden>Con la clave integrada, tu AIOStreams queda sin TMDB y no puede comprobar que cada resultado sea el título correcto. Recomendado: usa tu propia clave (gratis, 2 minutos).</div><div id="tmdbOwn" class="metadataOwn" hidden><label for="tmdbKey">Clave de API de TMDB (la corta, 32 caracteres)</label><input id="tmdbKey" type="password" autocomplete="off" placeholder="Clave de API corta (32 caracteres)"><div class="small keyStatus" id="tmdbKeyStatus" role="status"></div><div style="margin-top:8px"><label for="tmdbToken">Token de acceso de lectura de TMDB (el largo, empieza con «eyJ») <span class="rec-tag tag-rec">RECOMENDADO</span></label><input id="tmdbToken" type="password" autocomplete="off" placeholder="eyJ…"><div class="small keyStatus" id="tmdbTokenStatus" role="status"></div></div><div class="small">Los dos están en la misma página de TMDB. AIOMetadata usa la clave y AIOStreams usa los dos.</div>
@@ -285,7 +292,13 @@
   <div class="field"><label for="rpdbMode">Pósteres con notas <span class="rec-tag tag-opt">OPCIONAL VISUAL</span></label><select id="rpdbMode" class="metadataMode"><option value="none">Pósteres normales</option><option value="postersplus">PostersPlus (gratis, sin clave)</option><option value="personal">RPDB (con mi propia clave)</option><option value="custom">Patrón propio (PostersPlus privado u otro)</option></select><div id="posterPatternOwn" class="metadataOwn" hidden><label for="posterPattern">Patrón de URL de pósteres</label><input id="posterPattern" type="text" autocomplete="off" spellcheck="false" placeholder="https://tu-usuario-postersplus.elfhosted.com/poster?imdb_id={imdb_id}&amp;type={type}"><div class="small">Pega el patrón que entrega el configurador de tu servicio para AIOMetadata. Debe empezar con https:// e incluir un identificador como {imdb_id} o {tmdb_id}. Si trae claves, quedan sólo en tu AIOMetadata.</div><div class="small keyStatus" id="posterPatternStatus" role="status"></div></div><div id="postersPlusOwn" class="metadataOwn" hidden><div class="small" style="margin:8px 0">Pósteres con nota, género y premios, de la instancia pública y gratuita de PostersPlus (ElfHosted). Sólo recibe el ID de cada título.</div><label for="postersPlusStyle">Estilo</label><select id="postersPlusStyle"><option value="bar_sash" selected>Barra con franja</option><option value="bar_notch">Barra con muesca</option><option value="ratingbar_sash">Barra de color según nota, con franja</option><option value="ratingbar_notch">Barra de color según nota, con muesca</option><option value="clean_sash">Limpio con franja</option><option value="clean_notch">Limpio con muesca</option><option value="tinted_mini_sash">Minimalista teñido con franja</option><option value="tinted_mini_notch">Minimalista teñido con muesca</option><option value="mini_sash_oa">Arte original, mínimo con franja</option><option value="bar_notch_oa">Arte original, barra con muesca</option></select><img id="postersPlusPreview" class="posterPreview" alt="Vista previa del estilo" width="120" height="180" loading="lazy"><div class="linkrow"><a class="link" href="https://postersplus.elfhosted.com/" target="_blank" rel="noreferrer noopener">Ver estilos en PostersPlus ↗</a><a class="link" href="https://store.elfhosted.com/product/posters-plus/" target="_blank" rel="noreferrer noopener">¿Más estilos y ajustes? PostersPlus privado ↗</a></div></div><div id="rpdbOwn" class="metadataOwn" hidden><label for="rpdbKey">Mi API key de RPDB</label><input id="rpdbKey" type="password" autocomplete="off"><div class="linkrow"><a class="link" href="https://ratingposterdb.com/api-key/" target="_blank" rel="noreferrer noopener">Obtener API key ↗</a></div><div class="small keyStatus" id="rpdbKeyStatus" role="status"></div></div></div>
   <div class="field"><label for="mdblistKey">MDBList <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Con tu clave gratuita de MDBList, AIOMetadata registra ahí lo que ves y tus pendientes. En Nuvio, la misma clave muestra notas de IMDb y Rotten Tomatoes (Ajustes → Integraciones → MDBList). Opcional.</div><input id="mdblistKey" type="password" autocomplete="off" placeholder="Clave API de MDBList (opcional)"><div class="linkrow"><a class="link" href="https://mdblist.com/preferences/" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="mdblistKeyStatus" role="status"></div></div>
   <div class="field"><label for="geminiKey">Búsqueda con IA (Gemini) <span class="rec-tag tag-opt">OPCIONAL</span></label><div class="small" style="margin-bottom:8px">Busca escribiendo lo que quieres ver, por ejemplo «película de terror en un barco». Necesita una clave gratuita de Google AI Studio, que también sirve para SubMaker.</div><input id="geminiKey" type="password" autocomplete="off" placeholder="Clave de Gemini (opcional)"><div class="linkrow"><a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer noopener">Obtener clave gratis ↗</a></div><div class="small keyStatus" id="geminiKeyStatus" role="status"></div></div>
-  <div class="optGroup" id="catalogGroupsFold"><h3 class="optTitle">Catálogos de inicio</h3>
+  <div class="small" id="metadataHint">TMDB y TVDB pueden usar las claves internas de la instancia, sin mostrarlas ni guardarlas en el wizard. PostersPlus es gratis; RPDB requiere una clave propia.</div>
+  </div>
+</section>
+
+<section class="card full setupCard locked" data-step="4" data-page data-screen="catalogs" data-title="Catálogos de inicio" data-adv-page hidden>
+  <h2>Catálogos de inicio</h2>
+  <div id="catalogGroupsFold">
   <div class="small" style="margin:8px 0">Elige qué grupos de filas quieres ver en el inicio y en qué orden.</div>
   <div class="check keepOrderCheck" hidden><input id="keepHomeOrder" type="checkbox"><label for="keepHomeOrder"><b>No ordenar catálogos y dejar la configuración que ya tengo</b></label></div>
   <div class="small" id="keepHomeOrderNote" hidden>El wizard deja los mismos catálogos, con los mismos nombres y en el mismo orden que tienes hoy, y no toca el orden del inicio guardado en Stremio. Las listas que hayas agregado a mano en el complemento de fichas no se pueden conservar.</div>
@@ -306,11 +319,9 @@
   <div class="small" id="communityCredit" style="margin-top:8px">Las listas en español (películas, series, documentales y «El Peliculote del día») son de <a class="link" href="https://stremio-and-nuvio-esp.gitbook.io/" target="_blank" rel="noreferrer noopener">Stremio &amp; Nuvio ESP ↗</a>, que las crea y mantiene: pueden cambiar. ¡Gracias!</div>
   <div class="small" id="catalogGroupsHint" style="margin-top:8px"></div>
   </div>
-  <div class="small" id="metadataHint">TMDB y TVDB pueden usar las claves internas de la instancia, sin mostrarlas ni guardarlas en el wizard. PostersPlus es gratis; RPDB requiere una clave propia.</div>
-  </div>
 </section>
 
-<section class="card full setupCard locked" data-step="4" data-page="3" data-adv-page hidden>
+<section class="card full setupCard locked" data-step="4" data-page data-screen="tracking" data-title="Seguimiento" data-adv-page hidden>
   <h2>Seguimiento y recomendaciones</h2>
   <div class="note pageIntro">Conecta Trakt, Simkl o MyAnimeList para ver «Continuar viendo» y tus listas en el inicio, y activa Watchly si quieres recomendaciones. Todo es opcional.</div>
   <div class="field" id="appTraktField" hidden><label id="appTraktLabel">Trakt en Stremio</label><div class="small">Sincroniza lo que ves entre apps y dispositivos. <span id="traktState"></span></div><div class="linkrow" id="appTraktRow"><a class="link" id="traktConnect" href="#" target="_blank" rel="noopener noreferrer">Conectar Trakt ↗</a><span aria-hidden="true">·</span><button class="linkButton" type="button" id="traktCheck">Ya lo autoricé, comprobar</button></div></div>
@@ -330,7 +341,7 @@
   </div>
 </section>
 
-<section class="card full setupCard locked" data-step="4" data-page="4" data-adv-page hidden>
+<section class="card full setupCard locked" data-step="4" data-page data-screen="extras" data-title="Extras" data-adv-page hidden>
   <h2>Extras</h2>
   <div class="note pageIntro">Tráileres, catálogos de tu Debrid y fuentes adicionales. Todo es opcional: AIOStreams ya incluye las fuentes principales.</div>
   <div id="freeAddonNotice" class="note" hidden style="margin-bottom:12px"><b>Modo gratuito activo.</b> AIOStreams ya usará fuentes gratuitas. Aquí sólo aparecen los complementos que funcionan sin Debrid.</div>
@@ -372,13 +383,12 @@
   <textarea id="customAddons" rows="4" placeholder="https://.../manifest.json&#10;stremio://.../manifest.json"></textarea>
   <div class="actions"><button class="secondary" id="validateBtn">Validar URLs</button><span class="small" id="validateHint"></span></div>
   </div>
-  <div class="optGroup"><h3 class="optTitle">Exportar o importar tus opciones (sin claves)</h3><div class="small" style="margin:8px 0">Exporta las selecciones del wizard sin contraseñas, claves Debrid ni URL privadas. Al importar tendrás que ingresar las claves y URLs personalizadas de esa cuenta.</div><div class="actions"><button class="secondary" id="exportProfile" type="button">Descargar perfil sin claves</button><button class="secondary" id="importProfile" type="button">Importar perfil</button><input id="profileInput" type="file" accept=".json,application/json" hidden></div></div>
 </section>
 
 <div class="step-actions" data-step="4" hidden><button class="secondary pagePrev" type="button">← Atrás</button><button class="primary" id="nextAddons" type="button">Continuar a revisión →</button><span class="small pageCount"></span></div>
 
 <section class="card full setupCard locked" id="applyCard" data-step="5" hidden>
-  <h2>4 · Revisa y aplica los cambios</h2>
+  <h2>Revisa y aplica los cambios</h2>
   <div class="small" id="applyIntro">Comprueba qué se añadirá, reemplazará o conservará antes de cambiar Stremio.</div>
   <div class="actions"><button class="secondary" type="button" data-goto="4">← Modificar opciones</button><button class="secondary" id="reviewBtn">Actualizar el plan</button></div>
   <div id="analysisResult" class="result note"></div>
@@ -395,6 +405,8 @@
   <p>No. Un servicio Debrid es opcional y se paga aparte; suele cargar más rápido. Sin él, Mandrake usa fuentes gratuitas.</p>
   <h3>¿Puedo volver atrás?</h3>
   <p>Sí. Antes de cambiar algo se guarda un respaldo cifrado en tu navegador, que puedes restaurar durante 30 días.</p>
+  <h3>¿Uso Stremio y Nuvio?</h3>
+  <p>Configura una y copia lo mismo a la otra desde «Herramientas», sin hacerlo dos veces. Ambas apps quedan con el mismo AIOStreams.</p>
   <h3>¿Sirve si ya tengo complementos instalados?</h3>
   <p>Sí. Antes de aplicar ves cuáles se agregan, se reemplazan o se conservan.</p>
   <p>Todo está explicado en la <a class="link guideLink" href="/guia">guía para configurar Stremio y Nuvio</a>.</p>
@@ -402,7 +414,7 @@
 
 </div>
 <button class="floatingNext primary" id="floatingNext" type="button" hidden aria-label="Continuar al siguiente paso">Continuar →</button>
-<footer><span>Mandrake · asistente de configuración para Stremio y Nuvio · creado por <a class="appsFooterLink" href="https://maniac75.com/es/">maniac75</a> · 2026</span>
+<footer><span>Mandrake · asistente de configuración para Stremio y Nuvio · creado por <a class="appsFooterLink" href="https://maniac75.com/es/">maniac75</a> · 2026 · <span id="siteVersion" class="notranslate" translate="no">v1.1.3</span> · <a class="changelogLink" href="https://github.com/maniac75/mandrake/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a></span>
 <div class="tmdbCredit">Este sitio usa TMDB y las API de TMDB, pero no está avalado, certificado ni aprobado de otro modo por TMDB.</div>
   <div class="footerNote">Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wizard no aloja ni enlaza contenido: sólo configura complementos de terceros en tu cuenta.</div>
   <div class="footerSupport"><span>¿Te sirvió? Apoya el proyecto:</span> <a class="link" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">Ko-fi</a> · <a class="link" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a> · <a class="link" href="https://github.com/maniac75/mandrake" target="_blank" rel="noopener noreferrer">Código fuente</a></div>
