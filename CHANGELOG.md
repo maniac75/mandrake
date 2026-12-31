@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 2.0 — 31 Dec 2026
+- **2.0.1** (31 Dec): “Step by step” is now a button the same size as “Quick install”. Before, it was a small link under it.
 - **2.0.0** (31 Dec): **the wizard is reorganised: one question per screen.**
   - **Home:** it only asks which app you use and signs you in. Then one screen asks what you want to do: set up your account, check what you already have, or open Tools.
   - **Tools:** a new screen for everything that is not installing. Copy to another profile, use the same setup in Stremio and Nuvio, watched history, backups, order addons and catalogs, reset the account, and export or import your choices.

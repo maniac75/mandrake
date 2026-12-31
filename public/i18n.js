@@ -814,6 +814,7 @@ Deja Stremio o Nuvio listo en pocos minutos. Con respaldo, y nada cambia hasta q
 Configurar mi cuenta	Set up my account
 Eliges idioma y Debrid; lo demás queda con lo recomendado. Antes de instalar ves el plan.	You choose language and Debrid; everything else uses the recommended values. You see the plan before installing.
 Prefiero elegir todo paso a paso	I'd rather choose everything step by step
+Rápida: eliges idioma y Debrid, lo demás queda con lo recomendado. Paso a paso: eliges todo. Antes de instalar ves el plan.	Quick: you choose language and Debrid, everything else uses the recommended values. Step by step: you choose everything. You see the plan before installing.
 Ya la configuré antes	I already set it up
 Revisa que tus complementos respondan y ponlos al día, sin empezar de nuevo.	Check that your addons respond and bring them up to date, without starting over.
 Herramientas	Tools
