@@ -260,6 +260,7 @@ dialog.toolDialog .dialogHeader{position:sticky;top:-22px;z-index:2;background:v
 .profilePick{margin:12px 0 4px;border-top:2px solid var(--rule);padding-top:10px}
 .profilePick label{font-weight:700}
 .keepOrderCheck{margin:8px 0 4px}
+#cgTracker,#cgTracker+label{cursor:default}
 #catalogGroups.locked{filter:blur(1.5px);opacity:.5;pointer-events:none;user-select:none}
 /* Results format preview: mimics a row of Stremio's stream list. */
 .formatPreview{display:grid;gap:8px}

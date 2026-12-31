@@ -1131,10 +1131,13 @@ var keepHomeOrder=false;
 function catalogOrderState(){
   return catalogOrderTouched?Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;}):null;
 }
+// «Tus listas» is always on while a tracker is connected: the box shows it, but cannot be unticked.
+document.getElementById('cgTracker').addEventListener('click',function(e){e.preventDefault();});
 function syncTrackerRow(){
   var any=['traktTokenKey','simklTokenKey','malTokenKey'].some(function(id){var el=document.getElementById(id);return el&&el.value.trim();});
   var row=document.getElementById('cgTrackerRow');
   if(row&&row.hidden===any){row.hidden=!any;syncCatalogOrderButtons();}
+  var note=document.getElementById('trackerGroupNote');if(note)note.hidden=!any;
 }
 function syncCatalogOrderButtons(){
   var rows=document.querySelectorAll('#catalogGroups>.check:not([hidden])');

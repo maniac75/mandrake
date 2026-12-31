@@ -555,6 +555,7 @@ Elige un respaldo…	Choose a backup…
 Restaurar este respaldo	Restore this backup
 Archivos locales de Stremio: se conserva salvo que lo desmarques.	Stremio local files: kept unless you untick it.
 Tus listas (Trakt, Simkl, MyAnimeList)	Your lists (Trakt, Simkl, MyAnimeList)
+«Tus listas» va siempre mientras tengas Trakt, Simkl o MyAnimeList conectado.	“Your lists” is always included while Trakt, Simkl or MyAnimeList is connected.
 Extra opcional: Subtitle Sync	Optional extra: Subtitle Sync
 Ajusta los subtítulos al archivo exacto que estás viendo. Se configura aparte, con una cuenta gratuita de OpenSubtitles.	Fits subtitles to the exact file you are watching. You set it up separately, with a free OpenSubtitles account.
 Abrir subtitlesync.stream ↗	Open subtitlesync.stream ↗
