@@ -646,7 +646,7 @@ AnimeAV1, Henaojara, TioAnime, Latanime y más, con catálogos y streams.	AnimeA
 OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.	Useful for older content in Spanish from Spain. Automated with TorBox or AllDebrid.
 Otra base de torrents; útil como redundancia.	Another torrent database; useful as a fallback.
-Enlaces directos de sitios web, sin torrents. Funciona sin Debrid y, si usas TorBox, lo aprovecha. Se instala con permiso de su autor, sin pasar por su verificación.	Direct links from websites, no torrents. Works without Debrid and uses TorBox if you have it. Installed with its author's permission, skipping its verification step.
+Enlaces directos de sitios web, sin torrents. Funciona sin Debrid y, si usas TorBox, lo aprovecha.	Direct links from websites, no torrents. Works without Debrid and uses TorBox if you have it.
 Ya tienes tu propio HdHub: se conserva tal como está.	You already have your own HdHub: it is kept as it is.
 Una URL	One URL
 por línea	per line
