@@ -1,5 +1,7 @@
 # Mandrake — setup wizard for Stremio & Nuvio
 
+[![Mandrake: guide and wizard for Stremio + Nuvio](public/preview-afiche-en.png)](https://mandrake.maniac75.com)
+
 A step-by-step setup wizard for **Stremio** and **Nuvio**: connect your account, take a verified backup, pick add-ons, review every change, then apply. Built for Spanish-speaking users (UI in Spanish and English).
 
 **Live:** <https://mandrake.maniac75.com> · **Beginner guide (ES):** <https://mandrake.maniac75.com/guia> · **More by maniac75:** <https://maniac75.com>
