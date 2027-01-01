@@ -646,6 +646,8 @@ AnimeAV1, Henaojara, TioAnime, Latanime y más, con catálogos y streams.	AnimeA
 OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Útil para contenido antiguo en español de España. Automatizado con TorBox o AllDebrid.	Useful for older content in Spanish from Spain. Automated with TorBox or AllDebrid.
 Otra base de torrents; útil como redundancia.	Another torrent database; useful as a fallback.
+Enlaces directos de sitios web, sin torrents. Funciona sin Debrid y, si usas TorBox, lo aprovecha. Se instala con permiso de su autor, sin pasar por su verificación.	Direct links from websites, no torrents. Works without Debrid and uses TorBox if you have it. Installed with its author's permission, skipping its verification step.
+Ya tienes tu propio HdHub: se conserva tal como está.	You already have your own HdHub: it is kept as it is.
 Una URL	One URL
 por línea	per line
 Validar URLs	Validate URLs
@@ -771,7 +773,7 @@ Mandrake · asistente de configuración para Stremio y Nuvio · creado por	Mandr
 Ese respaldo sólo guarda el orden del inicio, no tus complementos	That backup only holds the home screen order, not your addons
 Restaurar una configuración anterior	Restore a previous setup
 Colecciones de inicio en Nuvio	Nuvio home collections
-AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Esta puede sumar resultados que AIOStreams no encuentra.	AIOStreams already searches Torrentio, Comet, MediaFusion and other sources, so there is no need to install them separately. This one can add results AIOStreams does not find.
+AIOStreams ya consulta Torrentio, Comet, MediaFusion y otras fuentes, así que no hace falta instalarlas aparte. Estas pueden sumar resultados que AIOStreams no encuentra.	AIOStreams already searches Torrentio, Comet, MediaFusion and other sources, so there is no need to install them separately. These can add results AIOStreams does not find.
 ¿Tienes más perfiles en Nuvio?	Do you have more Nuvio profiles?
 Copia esta misma configuración a otros perfiles de la cuenta. Antes de cambiar cada perfil, el wizard guarda su respaldo.	Copy this same setup to other profiles on the account. Before changing each profile, the wizard saves its backup.
 Aplicar a los perfiles marcados	Apply to the selected profiles

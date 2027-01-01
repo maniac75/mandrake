@@ -444,7 +444,7 @@ function collect(){
     openSubtitles:document.getElementById('openSubtitles').checked,
     subSync:document.getElementById('subSync').checked,
     stores:free?false:document.getElementById('stores').checked,
-    standaloneAddons:Array.from(document.querySelectorAll('.standaloneAddon:checked')).map(function(x){return x.value;}).filter(function(x){return !free||freeStandaloneAddons.has(x);}),
+    standaloneAddons:Array.from(document.querySelectorAll('.standaloneAddon:checked')).map(function(x){return x.value;}).filter(function(x){return (!free||freeStandaloneAddons.has(x))&&(x!=='hdhub'||hdhubAvailable);}),
     customAddons:document.getElementById('customAddons').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean),
     keepIndices:analysisDone
       ?Array.from(document.querySelectorAll('.keepExisting:checked')).map(function(x){return Number(x.value);})
@@ -832,6 +832,12 @@ async function health(){
     a.textContent=d.aio&&d.aio.online?'AIOStreams destino '+d.aio.version+' · '+d.aio.channel:aioOnBackup?'AIOStreams: servidor de respaldo':'AIOStreams destino offline';
     a.className=d.aio&&(d.aio.online||aioOnBackup)?'pill good':'pill bad';
     latestTamtaro=d.tamtaro||null;
+    // A server without HdHub's shared secret cannot install it: don't offer it.
+    if(d.hdhub===false){
+      hdhubAvailable=false;
+      document.getElementById('saHdhub').closest('.check').hidden=true;
+      document.getElementById('hdhubLink').hidden=true;
+    }
     if(d.aio&&typeof d.aio.tmdb==='boolean'){aioInstanceHasTmdb=d.aio.tmdb;syncMetadataModes();}
     var t=document.getElementById('tamStatus');
     t.textContent=d.tamtaro?'Tamtaro '+d.tamtaro:'Tamtaro ?';

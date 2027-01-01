@@ -1,7 +1,8 @@
 // Key validation and config for AIOMetadata, subtitles (SubSense, SubSync, SubMaker) and addon URL utilities.
 import crypto from 'node:crypto';
 import {
-  AIOMETA_BASE, BOOTSTRAPPER_LOCALE_URL, COMMUNITY_LISTS, COUNTRY_CATALOGS, POSTERSPLUS_BASE, STUDIO_CATALOGS, SUBMAKER_BASE,
+  AIOMETA_BASE, BOOTSTRAPPER_LOCALE_URL, COMMUNITY_LISTS, COUNTRY_CATALOGS, HDHUB_BASE, HDHUB_CONTENT, HDHUB_ID, HDHUB_SALT,
+  POSTERSPLUS_BASE, STUDIO_CATALOGS, SUBMAKER_BASE,
   SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE, SUBSYNC_CODES, logError
 } from './config.js';
 import { bootstrapperLocale, deepClone, deepMerge, fetchJson, randomSecret } from './accounts.js';
@@ -462,6 +463,54 @@ async function buildSubSyncAddon(options) {
   return { transportUrl, transportName: '', manifest, flags: {} };
 }
 
+// HdHub's config segment (base64url JSON) from an install link; null when it is not one.
+function hdhubConfigOf(url) {
+  const m = String(url || '').match(/^https?:\/\/[^/]+\/([A-Za-z0-9_-]{8,4000})\/manifest\.json$/);
+  if (!m) return null;
+  try {
+    const data = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8'));
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+  } catch { return null; }
+}
+
+// True for an HdHub that this wizard installed (its link carries our signed token). One the user set up
+// on HdHub's own page, with their verification or donation key, is theirs and is never replaced.
+function isWizardHdHub(addon) {
+  return /^mdk_/.test(String(hdhubConfigOf(addon?.transportUrl)?.mandrake_token || ''));
+}
+
+// Token format given by HdHub's author: mdk_<ms timestamp>.<nonce>.<first 32 hex of HMAC-SHA256(salt, "ts.nonce")>.
+function hdhubToken(salt, now = Date.now(), nonce = crypto.randomBytes(6).toString('hex')) {
+  const ts = String(now);
+  const sig = crypto.createHmac('sha256', salt).update(ts + '.' + nonce).digest('hex').slice(0, 32);
+  return 'mdk_' + ts + '.' + nonce + '.' + sig;
+}
+
+function hdhubUrl(options) {
+  if (!HDHUB_SALT) throw new Error('HdHub no está disponible en este servidor');
+  const torbox = (options.debrids || []).find(d => d.service === 'torbox')?.key || '';
+  const config = {
+    // HdHub only takes TorBox, and only in its own key format.
+    torbox: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(torbox) ? torbox : 'unset',
+    qualities: options.no4k ? '1080p,720p,480p' : '2160p,1080p,720p,480p',
+    sort: 'desc',
+    // No home rows: the wizard already builds the home screen.
+    catalogs: ''
+  };
+  const content = HDHUB_CONTENT[options.language];
+  if (content) config.content = content;
+  config.mandrake_token = hdhubToken(HDHUB_SALT);
+  const segment = Buffer.from(JSON.stringify(config)).toString('base64url');
+  return HDHUB_BASE + '/' + segment + '/manifest.json';
+}
+
+async function buildHdHubAddon(options) {
+  const transportUrl = hdhubUrl(options);
+  const manifest = await fetchJson(transportUrl, {}, 20000);
+  if (manifest?.id !== HDHUB_ID) throw new Error('HdHub respondió un manifiesto inesperado');
+  return { transportUrl, transportName: 'http', manifest };
+}
+
 function randomAddonUserId() {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   const bytes = crypto.randomBytes(8);
@@ -579,7 +628,7 @@ async function manifestAddon(addon, overrideUrl) {
 }
 
 export {
-  applyKeptCatalogs, buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
-  customAddonFromUrl, debridExpiry, decodeTransportData, encodeTransportData, handleValidateKey, keptCatalogsFrom, manifestAddon,
+  applyKeptCatalogs, buildHdHubAddon, buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
+  customAddonFromUrl, hdhubConfigOf, hdhubToken, hdhubUrl, isWizardHdHub, debridExpiry, decodeTransportData, encodeTransportData, handleValidateKey, keptCatalogsFrom, manifestAddon,
   normalizeManifestUrl, presetAddon, validateMetadataOptions
 };

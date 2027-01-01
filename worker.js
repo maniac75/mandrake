@@ -205,7 +205,7 @@ export default {
 
     if (!configured) {
       if (!env.BACKUP_KEY) return reply(500, { error: 'Falta configurar BACKUP_KEY en el servidor' });
-      core.configure({ backupKey: env.BACKUP_KEY });
+      core.configure({ backupKey: env.BACKUP_KEY, hdhubSalt: env.HDHUB_SALT || '' });
       configured = true;
     }
 

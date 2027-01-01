@@ -1,6 +1,6 @@
 // «Revisar y actualizar» (Review and update), service status, tests and targeted fixes.
 import {
-  ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_BACKUP_BASE, AIO_BASE, AIO_PREF_KEYS, PRESET_URL, RETIRED_ADDONS,
+  ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_BACKUP_BASE, AIO_BASE, AIO_PREF_KEYS, HDHUB_ID, HDHUB_SALT, PRESET_URL, RETIRED_ADDONS,
   SUBMAKER_BASE, SUBSENSE_BASE, SUBSYNC_BASE, TAMTARO_URL, TEST_TITLE, WIZARD_VERSION, logError
 } from './config.js';
 import {
@@ -50,6 +50,8 @@ async function computeHealth() {
       tmdb: !!(aio.settings?.metadata?.tmdb?.accessToken || aio.settings?.metadata?.tmdb?.apiKey)
     } : { online: false, backup: await fetchJson(AIO_BACKUP_BASE + '/api/v1/status', {}, 8000).then(r => !!r?.data, () => false) },
     tamtaro,
+    // Can this server sign HdHub install links? Without the shared secret the page does not offer HdHub.
+    hdhub: !!HDHUB_SALT,
     metadata: metaResult.status === 'fulfilled' ? {
       tmdb: metaResult.value.hasBuiltInTmdb === true,
       tvdb: metaResult.value.hasBuiltInTvdb === true
@@ -506,6 +508,8 @@ async function handleRetrySkipped(body) {
       } catch (error) { logError('Reintento de Store:', error.message); missing.push('Store (' + entry.service + ')'); }
     }
   }
+  // HdHub already there: its server is not asked for another signed link.
+  if (have.has(HDHUB_ID.toLowerCase())) options.standaloneAddons = (options.standaloneAddons || []).filter(key => key !== 'hdhub');
   if ((options.standaloneAddons || []).length) {
     const built = await buildStandaloneAddons(preset, options);
     for (const addon of built) {

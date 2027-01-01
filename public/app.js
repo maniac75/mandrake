@@ -67,7 +67,9 @@ var serviceApiLinks = {
   debrider:'https://debrider.app/',
   easynews:'https://www.easynews.com/'
 };
-var freeStandaloneAddons = new Set(['torrentsdb','cometa','animes']);
+var freeStandaloneAddons = new Set(['torrentsdb','cometa','animes','hdhub']);
+// False when the server has no shared secret for HdHub (see health()): it is then neither shown nor sent.
+var hdhubAvailable = true;
 var nuvioToken='';
 // Stremio Pro profiles (2026-12-02): the chosen profile travels with each request; the PIN stays only in the page's memory.
 var stremioProfilesList=[],currentProfileId='',profileMode='one',profilePins={},profileError='';

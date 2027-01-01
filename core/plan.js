@@ -1,15 +1,26 @@
 // Optional addons, Watchly, final addon list, form options and change plan.
 import {
-  AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, MANAGED_IDS, MAX_SIZE_CHOICES,
+  AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, HDHUB_ID, MANAGED_IDS, MAX_SIZE_CHOICES,
   POSTERSPLUS_STYLES, PRESET_URL, RESULT_FORMATS, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
 } from './config.js';
 import { deepClone, fetchJson, isArgentinaTvAddon, normalizeCollectionLayout } from './accounts.js';
 import { createAioForPlan } from './aiostreams.js';
 import { isDirectoryAddon, movedAddonUrl } from './directory.js';
 import {
-  buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata,
+  buildHdHubAddon, buildStoreAddon, buildSubMakerAddon, buildSubSenseAddon, buildSubSyncAddon, configureAioMetadata, isWizardHdHub,
   customAddonFromUrl, decodeTransportData, encodeTransportData, manifestAddon, normalizeManifestUrl,
   presetAddon, keptCatalogsFrom } from './services.js';
+
+// Standalone addons for an account. An HdHub the user set up on its own page (their verification or
+// donation key) is theirs: it is carried over as it is, and HdHub's server is not asked for another.
+async function buildStandaloneFor(preset, options, currentAddons) {
+  const selected = options.standaloneAddons || [];
+  const own = selected.includes('hdhub') ? currentAddons.find(a => a?.manifest?.id === HDHUB_ID && !isWizardHdHub(a)) : null;
+  if (!own) return buildStandaloneAddons(preset, options);
+  const out = await buildStandaloneAddons(preset, { ...options, standaloneAddons: selected.filter(key => key !== 'hdhub') });
+  out.push(deepClone(own));
+  return out;
+}
 
 async function buildStandaloneAddons(preset, options) {
   const selected = new Set(options.standaloneAddons || []);
@@ -65,6 +76,17 @@ async function buildStandaloneAddons(preset, options) {
       skipped.push('torrentsdb' + ': ' + String(error?.message || error).slice(0, 120));
       logError('Complemento omitido:', 'torrentsdb', error);
     }
+  }
+
+  // HdHub: direct web sources. Its author accepts the links this server signs (see hdhubUrl).
+  if (selected.has('hdhub')) {
+    // Its server has short outages: one more try before leaving it out.
+    let built = null, failure = null;
+    for (let attempt = 0; attempt < 2 && !built; attempt++) {
+      try { built = await buildHdHubAddon(options); } catch (error) { failure = error; }
+    }
+    if (built) out.push(built);
+    else { skipped.push('HdHub'); logError('Complemento omitido:', 'hdhub', failure); }
   }
 
   if (selected.has('cometa')) {
@@ -284,8 +306,14 @@ function addonPlan(addon, options) {
     ['animes', id === 'com.animeflv.stremio.addon' || low === 'animes', 'AnimES'],
     ['linkanol', id === 'org.spanish.links' || low.includes('linkañol') || low.includes('linkanol'), 'Linkañol'],
     ['latinobrid', id === 'community.latinobrid', 'Latinobrid'],
-    ['castellanobrid', id === 'community.castellanobrid', 'Castellanobrid']
+    ['castellanobrid', id === 'community.castellanobrid', 'Castellanobrid'],
+    ['hdhub', id === HDHUB_ID, 'HdHub']
   ];
+  // An HdHub the user set up on its own page (their verification or donation key) is theirs:
+  // ticking HdHub here keeps it instead of swapping it for the wizard's.
+  if (id === HDHUB_ID && (options.standaloneAddons || []).includes('hdhub') && !isWizardHdHub(addon)) {
+    return { action: 'replace', reason: 'Ya tienes tu propio HdHub: se conserva tal como está.' };
+  }
   const selectedOptional = optionalMatchers.find(
     ([key, match]) => match && (options.standaloneAddons || []).includes(key)
   );
@@ -418,7 +446,7 @@ async function buildDesiredAddons(options, currentAddons, auth) {
     staticDesired.push(kitsu);
   }
 
-  const standalone = await buildStandaloneAddons(preset, options);
+  const standalone = await buildStandaloneFor(preset, options, currentAddons);
   let metadata, metadataReused = false;
   if (options.keepCatalogs) {
     const installed = currentAddons.find(a => /aiometadata/i.test(String(a?.manifest?.name || '') + ' ' + String(a?.transportUrl || '')));
@@ -642,6 +670,6 @@ function configChangePaths(before, after, prefix = '', out = []) {
 }
 
 export {
-  addonPlan, isWatchHubId, buildDesiredAddons, buildStandaloneAddons, configChangePaths, createWatchlyAddon, isManagedAddon,
+  addonPlan, isWatchHubId, buildDesiredAddons, buildStandaloneAddons, buildStandaloneFor, configChangePaths, createWatchlyAddon, isManagedAddon,
   isWatchlyAddon, normalizeOptions, nuvioSettingsPatch
 };

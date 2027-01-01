@@ -119,7 +119,8 @@ async function handleAnalyze(body) {
     ['animes','com.animeflv.stremio.addon','AnimES'],
     ['linkanol','org.spanish.links','Linkañol'],
     ['latinobrid','community.latinobrid','Latinobrid'],
-    ['castellanobrid','community.castellanobrid','Castellanobrid']
+    ['castellanobrid','community.castellanobrid','Castellanobrid'],
+    ['hdhub','com.stremio.HdHub','HdHub']
   ];
   for (const [key,id,label] of standaloneDefs) {
     if ((options.standaloneAddons || []).includes(key)) {

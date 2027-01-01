@@ -2,6 +2,12 @@
 
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
+## 2.1 — 1 Jan 2027
+- **2.1.0** (1 Jan): **HdHub is a new optional source.** [HdHub](https://hdhub.thevolecitor.qzz.io) by TheVolecitor gives direct links from websites, with no torrents. It works without Debrid and uses TorBox if you have it. Tick it in “Extras”, under “Extra sources”; it is off by default.
+  - **All credit goes to TheVolecitor.** He built HdHub, keeps it running for free, and set up a way for Mandrake to install it without the verification step of his page. Thank you!
+  - If HdHub is useful to you, please support him with a donation on [his page](https://hdhub.thevolecitor.qzz.io) and join his Discord from there.
+  - If you already set up HdHub yourself on his page, Mandrake keeps yours as it is.
+
 ## 2.0 — 31 Dec 2026
 - **2.0.3** (31 Dec): “Check & update” now scrolls down to its result. Before, the result appeared below the three options and it looked like nothing had happened. In English, one sentence of that screen was half in Spanish; fixed.
 - **2.0.2** (31 Dec): in “Home catalogs”, the “Your lists” group now shows a ticked box like the others, and a line below explains that it is always included while Trakt, Simkl or MyAnimeList is connected. Before, it had no box and looked broken.

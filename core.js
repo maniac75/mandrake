@@ -4,7 +4,7 @@ import { discordEdit, discordPost, runWatchdog, unstableAddons } from './core/wa
 import { WIZARD_VERSION, configure, logError } from './core/config.js';
 import { handleNuvioCollectionsCatalog, handleTraktStatus, setAddonCollection } from './core/accounts.js';
 import { applyKeptCatalogs, buildStoreAddon, configureAioMetadata, manifestAddon, customAddonFromUrl, debridExpiry, handleValidateKey, keptCatalogsFrom } from './core/services.js';
-import { addonPlan, buildStandaloneAddons, normalizeOptions } from './core/plan.js';
+import { addonPlan, buildStandaloneAddons, buildStandaloneFor, normalizeOptions } from './core/plan.js';
 import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
 import { handleHomeOrder, homeOrderSummary, naturalBoardCount, wizardBoard, restoreHomeOrder, savedHomeOrder } from './core/homeorder.js';
@@ -184,7 +184,7 @@ async function watchdog(env) {
 
 export default { configure, handleApi, WIZARD_VERSION, watchdog,
   // For tests only (test/):
-  buildStandaloneAddons, computeAddonHealth, debridExpiry, findDuplicateAddons,
+  buildStandaloneAddons, _buildStandaloneFor: buildStandaloneFor, computeAddonHealth, debridExpiry, findDuplicateAddons,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
   _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,

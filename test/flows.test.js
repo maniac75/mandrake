@@ -771,3 +771,68 @@ test('health: with the main AIOStreams server down it says whether the backup on
   assert.deepStrictEqual((await health(true)).aio, { online: false, backup: true });
   assert.deepStrictEqual((await health(false)).aio, { online: false, backup: false });
 });
+
+// HdHub: the install link carries a token signed with the shared salt, in the format its author gave.
+test('HdHub: firma el enlace, respeta opciones y conserva el HdHub propio del usuario', async () => {
+  const crypto = await import('node:crypto');
+  const SALT = 'test-salt-not-the-real-one';
+  core.configure({ hdhubSalt: SALT });
+  try {
+    const seen = [];
+    const out = await withFetch(url => { seen.push(url); return J({ id: 'com.stremio.HdHub', name: 'HdHub' }); },
+      () => core.buildStandaloneAddons({ languages: {} }, { standaloneAddons: ['hdhub'], language: 'es-MX', no4k: true,
+        debrids: [{ service: 'torbox', key: '12345678-1234-1234-1234-123456789abc' }] }));
+    assert.strictEqual(out.length, 1);
+    const m = out[0].transportUrl.match(/^https:\/\/hdhub\.thevolecitor\.qzz\.io\/([A-Za-z0-9_-]+)\/manifest\.json$/);
+    assert.ok(m, 'enlace con configuración en base64 para URL');
+    const config = JSON.parse(Buffer.from(m[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+    assert.strictEqual(config.torbox, '12345678-1234-1234-1234-123456789abc');
+    assert.strictEqual(config.qualities, '1080p,720p,480p');
+    assert.strictEqual(config.content, 'latin');
+    assert.strictEqual(config.catalogs, '');
+    const t = config.mandrake_token.match(/^mdk_(\d{13})\.([a-z0-9]{4,48})\.([0-9a-f]{32})$/);
+    assert.ok(t, 'formato mdk_<ts>.<nonce>.<sig>');
+    assert.ok(Math.abs(Date.now() - Number(t[1])) < 60000);
+    assert.strictEqual(t[3], crypto.createHmac('sha256', SALT).update(t[1] + '.' + t[2]).digest('hex').slice(0, 32));
+    assert.ok(!JSON.stringify(config).includes(SALT), 'la sal nunca viaja en el enlace');
+
+    // No TorBox and English: no key, no extra content.
+    const plain = await withFetch(() => J({ id: 'com.stremio.HdHub', name: 'HdHub' }),
+      () => core.buildStandaloneAddons({ languages: {} }, { standaloneAddons: ['hdhub'], language: 'en', debrids: [{ service: 'realdebrid', key: 'x' }] }));
+    const plainConfig = JSON.parse(Buffer.from(plain[0].transportUrl.split('/')[3].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+    assert.strictEqual(plainConfig.torbox, 'unset');
+    assert.ok(!('content' in plainConfig));
+
+    // The server rejects it: HdHub is left out, the rest goes on.
+    const down = await withFetch(() => J({ error: 'no' }, 503),
+      () => core.buildStandaloneAddons({ languages: {} }, { standaloneAddons: ['hdhub'], language: 'en', debrids: [] }));
+    assert.strictEqual(down.length, 0);
+    assert.deepStrictEqual(down.skipped, ['HdHub']);
+
+    // The user's own HdHub (no wizard token) is kept; the wizard's own is replaced.
+    const own = { transportUrl: 'https://hdhub.thevolecitor.qzz.io/' + Buffer.from(JSON.stringify({ torbox: 'unset', donation_key: 'abc' })).toString('base64').replace(/=+$/, '') + '/manifest.json', manifest: { id: 'com.stremio.HdHub', name: 'HdHub' } };
+    assert.match(core._addonPlan(own, { standaloneAddons: ['hdhub'] }).reason, /tu propio HdHub/);
+    assert.match(core._addonPlan(out[0], { standaloneAddons: ['hdhub'] }).reason, /seleccionado/);
+    assert.strictEqual(core._addonPlan(own, { standaloneAddons: [] }).action, 'ask');
+    // It is carried over untouched, and HdHub's server is not asked for another link, so an outage cannot lose it.
+    const kept = await withFetch(() => { throw new Error('no debería pedir nada'); },
+      () => core._buildStandaloneFor({ languages: {} }, { standaloneAddons: ['hdhub'], language: 'en', debrids: [] }, [own]));
+    assert.deepStrictEqual(kept.map(a => a.transportUrl), [own.transportUrl]);
+    assert.deepStrictEqual(kept.skipped, []);
+    // The wizard's own is built again (fresh signature).
+    const renewed = await withFetch(() => J({ id: 'com.stremio.HdHub', name: 'HdHub' }),
+      () => core._buildStandaloneFor({ languages: {} }, { standaloneAddons: ['hdhub'], language: 'en', debrids: [] }, [out[0]]));
+    assert.strictEqual(renewed.length, 1);
+    assert.notStrictEqual(renewed[0].transportUrl, out[0].transportUrl);
+    // The page is told it can offer HdHub only while the server holds the secret.
+    const { handleHealth: withSalt } = await import('../core/review.js?hdhub=1');
+    assert.strictEqual((await withFetch(() => J([]), withSalt)).hdhub, true);
+  } finally { core.configure({ hdhubSalt: '' }); }
+  const { handleHealth: withoutSalt } = await import('../core/review.js?hdhub=0');
+  assert.strictEqual((await withFetch(() => J([]), withoutSalt)).hdhub, false);
+
+  // Without the salt on the server, HdHub is skipped and nothing is asked of its server.
+  const none = await withFetch(() => { throw new Error('no debería pedir nada'); },
+    () => core.buildStandaloneAddons({ languages: {} }, { standaloneAddons: ['hdhub'], language: 'en', debrids: [] }));
+  assert.deepStrictEqual(none.skipped, ['HdHub']);
+});

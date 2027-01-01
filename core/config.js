@@ -6,6 +6,10 @@ let BACKUP_KEY = null;          // 32-byte Buffer, provided by configure()
 
 let RESOLVE_HOST = null;        // optional (Node): resolves DNS to block private IPs
 
+// Shared secret agreed with HdHub's author: it signs the install links this server creates, so his
+// server accepts them without its own verification step. Only ever a server secret, never in the repo.
+let HDHUB_SALT = '';
+
 // Logging without full URLs: they may contain Debrid keys or tokens.
 function logError(...parts) {
   console.error(...parts.map(p => String(p?.message || p).replace(/https?:\/\/([^\/\s'"]+)[^\s'"]*/g, 'https://$1/…')));
@@ -18,6 +22,7 @@ function configure(options) {
     BACKUP_KEY = key;
   }
   if (options.resolveHost) RESOLVE_HOST = options.resolveHost;
+  if (typeof options.hdhubSalt === 'string') HDHUB_SALT = options.hdhubSalt.trim();
 }
 
 // New AIOStreams instances are created on Midnight's stable version. Existing ones are updated on
@@ -36,7 +41,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '2.0.3';
+const WIZARD_VERSION = '2.1.0';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -148,7 +153,15 @@ const SUBMAKER_CODES = { English: 'eng', Spanish: 'spa', Latino: 'spn', Portugue
   French: 'fre', German: 'ger', Italian: 'ita', Dutch: 'dut', Japanese: 'jpn', Korean: 'kor', Chinese: 'chi',
   Russian: 'rus', Arabic: 'ara', Turkish: 'tur', Polish: 'pol' };
 
-const FREE_STANDALONE_ADDONS = new Set(['torrentsdb', 'cometa', 'animes']);
+const FREE_STANDALONE_ADDONS = new Set(['torrentsdb', 'cometa', 'animes', 'hdhub']);
+
+// HdHub (TheVolecitor): direct web sources, no torrents. Installing it normally needs a captcha on its
+// own page; its author lets this wizard install it with a signed token instead (1 Jan 2027).
+const HDHUB_BASE = 'https://hdhub.thevolecitor.qzz.io';
+const HDHUB_ID = 'com.stremio.HdHub';
+// Its extra content sources, by the wizard's content language.
+const HDHUB_CONTENT = { 'es-MX': 'latin', 'es-ES': 'latin', 'pt-BR': 'portuguese', 'pt-PT': 'portuguese',
+  fr: 'french', it: 'italian', de: 'german' };
 
 // Resets the account to the official addons (same as the Bootstrapper's "factory" preset).
 // Requires the prepared backup of the current collection; if anything fails, reverts to the previous collection.
@@ -230,7 +243,8 @@ const ADDON_HEALTH_PRESET = [
 export {
   ADDON_DIRECTORY, ADDON_DIRECTORY_API, ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS,
   AIO_PREF_KEYS, MAX_SIZE_CHOICES, COMMUNITY_LISTS, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
-  CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, MANAGED_IDS, NUVIO_API,
+  CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, HDHUB_BASE, HDHUB_CONTENT, HDHUB_ID, HDHUB_SALT,
+  MANAGED_IDS, NUVIO_API,
   NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
   STREMIO_API, STUDIO_CATALOGS, SUBMAKER_BASE, SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE,
   SUBSYNC_CODES, SUBTITLE_CODES, TAMTARO_URL, TEST_TITLE, WATCHLY_BASE, WATCHLY_LOCALES, WIZARD_VERSION,

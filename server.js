@@ -22,6 +22,7 @@ function loadBackupKey() {
 
 core.configure({
   backupKey: loadBackupKey(),
+  hdhubSalt: process.env.HDHUB_SALT || '',
   resolveHost: async host => (await dns.lookup(host, { all: true })).map(a => a.address)
 });
 
