@@ -111,23 +111,24 @@ function homeOrderAuth(p,extra){
   return Object.assign({},authPayload(),{stremioProfileId:'',stremioPin:''},p.id?profileAuthFields(p.id):{},extra||{});
 }
 // Saves the order chosen in the wizard as Stremio's home order for one profile, so the home screen
-// really shows it. Returns '' when there was nothing to do (free account, or already in that order).
+// really shows it. Returns {text:''} when there was nothing to do (free account, or already in that order).
 // The order the profile had before is kept in the addon backup made before the change: it only fits
 // those addons, so it comes back with them from «Respaldo y restauración».
-async function applyHomeOrder(p){
-  if(document.getElementById('platform').value==='nuvio'||(typeof keepHomeOrder!=='undefined'&&keepHomeOrder))return '';
+async function applyHomeOrder(p,backupId){
+  if(document.getElementById('platform').value==='nuvio'||(typeof keepHomeOrder!=='undefined'&&keepHomeOrder))return {text:''};
   try{
-    var r=await post('/api/home-order',homeOrderAuth(p,{op:'reset'}));
-    if(!r||!r.changed)return '';
-    return 'inicio de Stremio en este orden';
-  }catch(e){return 'no se pudo ordenar el inicio de Stremio ('+e.message+')';}
+    var r=await post('/api/home-order',homeOrderAuth(p,{op:'reset',backupId:backupId||''}));
+    if(!r||!r.changed)return {text:''};
+    return {text:'inicio de Stremio en este orden',before:!!(r.before&&r.before.saved)};
+  }catch(e){return {text:'no se pudo ordenar el inicio de Stremio ('+e.message+')'};}
 }
 // Line for the install result. It goes right under the result, above the «other profiles» block.
-function homeOrderResultLine(text){
+function homeOrderResultLine(r){
+  var text=r.text;
   var line=document.createElement('div');line.className='small';line.id='homeOrderResult';
   var failed=/^no se pudo/.test(text);
   line.innerHTML='<span>'+(failed?'⚠ ':'✓ ')+esc(text.charAt(0).toUpperCase()+text.slice(1))+'.</span>'+
-    (failed?'':' <span>El orden que tenías antes quedó en el respaldo y vuelve junto con tus complementos si lo restauras.</span>');
+    (failed||!r.before?'':' <span>El orden que tenías antes quedó en el respaldo y vuelve junto con tus complementos si lo restauras.</span>');
   return line;
 }
 function addResultLine(box,line){
@@ -162,9 +163,9 @@ async function copyToAllProfiles(state){
       if(pre.backupId)backupVaultAdd(pre.backupId);
       var keep=(pre.targetOnly||[]).map(function(a){return a.url;});
       var r=await profileTransfer('/api/transfer-apply',p,{backupId:pre.backupId,keepTargetUrls:keep});
-      var ho=await applyHomeOrder(p);
-      lines.push(reviewLine('✓','«'+esc(p.name)+'»: '+r.total+' complementos'+(r.watchly==='own'?', con su propio Watchly':'')+(ho?', '+esc(ho):'')+'.'));
-    }catch(e){lines.push(reviewLine('✗','«'+esc(p.name)+'»: no se pudo copiar ('+esc(e.message)+'). Ese perfil quedó como estaba.'+esc(lockedHint(p))));}
+      var ho=await applyHomeOrder(p,pre.backupId);
+      lines.push(reviewLine('✓','«'+esc(p.name)+'»: '+r.total+' complementos'+(r.watchly==='own'?', con su propio Watchly':'')+(ho.text?', '+esc(ho.text):'')+'.'));
+    }catch(e){lines.push(reviewLine('✗','«'+esc(p.name)+'»: no se pudo copiar ('+esc(e.message)+').'+(/No se pudo confirmar la restauración/.test(e.message)?'':' Ese perfil quedó como estaba.')+esc(lockedHint(p))));}
     state.innerHTML=lines.join('');
   }
   state.innerHTML=lines.join('')+'<div class="small">Lo que ya tenían esos perfiles y no es parte de esta configuración se conservó. Cierra y vuelve a abrir Stremio en cada perfil.</div>';
@@ -197,7 +198,7 @@ function openNuvioProfileCopy(){
         all=all.concat(one.results||[]);
       }
       status.innerHTML=all.map(function(x){
-        return x.ok?'✓ '+esc(x.name)+': '+x.total+' complementos'+(x.collections?' y colecciones':'')+(x.settings?', con los ajustes de la app':'')+'.':'✗ '+esc(x.name)+': '+esc(x.error);
+        return x.ok?'✓ '+esc(x.name)+': '+x.total+' complementos'+(x.collections?' y colecciones':'')+(x.settings?', con los ajustes de la app':'')+'.'+(x.collectionsSkipped?' Sus colecciones no se cambiaron porque no se pudieron leer.':''):'✗ '+esc(x.name)+': '+esc(x.error);
       }).join('<br>');
     }catch(e){status.textContent='No se pudo aplicar: '+e.message;}
     finally{setBusy(apply,false);}
@@ -588,7 +589,12 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container, options) 
           status.className='copyDone';
           status.textContent='✓ Listo. Copia completada: '+sourceName+' → '+targetName+'. '+targetName+' tiene '+applied.total+
             ' complementos verificados y utiliza el mismo AIOStreams. '+sourceName+' quedó intacto. Respaldo de '+targetName+': '+(localBackupLabel(applied.backupLabel)||'guardado en este navegador')+'.';
-          if(applied.collections&&applied.collections.applied){
+          if(applied.collections&&!applied.collections.applied){
+            var collectionsWarn=document.createElement('div');collectionsWarn.className='small';
+            collectionsWarn.textContent='⚠ Las colecciones de inicio de Nuvio no se cambiaron: '+applied.collections.error+'.';
+            panel.appendChild(collectionsWarn);
+          }
+          else if(applied.collections){
             var collectionsNote=document.createElement('div');collectionsNote.className='small';
             collectionsNote.textContent='También se agregaron las colecciones de inicio de Nuvio.';
             panel.appendChild(collectionsNote);
@@ -612,11 +618,48 @@ function offerSecondPlatform(sourceAuth, sourceFingerprint, container, options) 
   });
 }
 function isQuickMode(){return document.body.classList.contains('quickMode');}
+// Quick install promises the recommended values for everything it does not ask: what was chosen before in
+// «Paso a paso» is set aside and comes back on leaving. Language, Debrid and keys are not touched.
+var QUICK_CHECKS=['kids','anime','no4k','cachedOnly','removeWatchHub','trailers','subtitles','openSubtitles','subSync','subMaker','stores','watchly',
+  'nuvioCollections','nuvioPinCollections','nuvioSettings','nuvioInstantDebrid'];
+function quickInputs(){
+  return QUICK_CHECKS.map(function(id){return document.getElementById(id);}).concat(Array.from(document.querySelectorAll('.standaloneAddon,.catalogGroup'))).filter(Boolean);
+}
+// In free mode the Debrid-only boxes are off and remember their value for later: that is the one to read and set.
+function choiceOf(el){return el.dataset.freePrevious===undefined?el.checked:el.dataset.freePrevious==='1';}
+function setChoice(el,on){
+  if(el.dataset.freePrevious!==undefined)el.dataset.freePrevious=on?'1':'0';
+  else if(!el.disabled)el.checked=on;
+}
+function syncQuickChoices(){
+  ['subtitles','subMaker'].forEach(function(id){document.getElementById(id).dispatchEvent(new Event('change'));});
+  syncCatalogGroupsHint();
+  if(typeof renderFormatPreview==='function')renderFormatPreview();
+}
+function useRecommended(){
+  var selects=['resultFormat','maxSizeGb'].map(function(id){return document.getElementById(id);});
+  quickChoicesSaved={profile:buildWizardProfile(),preset:document.getElementById('startPreset').value,checks:quickInputs().map(function(el){return [el,choiceOf(el)];}),
+    selects:selects.map(function(el){return [el,el.value];}),order:catalogOrderState(),orderBefore:catalogOrderBeforeKeep,keep:keepHomeOrder};
+  keepHomeOrder=false;catalogOrderBeforeKeep=null;
+  applyPreset('recommended');applyCatalogOrder(null);
+  quickInputs().forEach(function(el){if(!el.classList.contains('catalogGroup'))setChoice(el,el.defaultChecked);});
+  selects.forEach(function(el){var d=Array.from(el.options).find(function(o){return o.defaultSelected;});if(d)el.value=d.value;});
+  syncQuickChoices();
+}
+function bringBackChoices(){
+  var s=quickChoicesSaved;quickChoicesSaved=null;if(!s)return;
+  if(s.preset==='http'||s.preset==='nostreams'){document.getElementById('debridMode').value='free';syncDebridMode(true);}
+  s.checks.forEach(function(x){setChoice(x[0],x[1]);});
+  s.selects.forEach(function(x){x[0].value=x[1];});
+  markPreset(s.preset);
+  keepHomeOrder=s.keep;catalogOrderBeforeKeep=s.orderBefore;applyCatalogOrder(s.order);
+  syncQuickChoices();
+}
 function setQuickMode(on){
   if(on===isQuickMode())return;
   document.body.classList.toggle('quickMode',on);
-  if(on){quickModeSaved=document.body.classList.contains('simpleMode')?'simple':'custom';setWizardMode('simple',false);}
-  else{if(quickModeSaved)setWizardMode(quickModeSaved,false);quickModeSaved=null;}
+  if(on){quickModeSaved=document.body.classList.contains('simpleMode')?'simple':'custom';setWizardMode('simple',false);useRecommended();}
+  else{bringBackChoices();if(quickModeSaved)setWizardMode(quickModeSaved,false);quickModeSaved=null;}
   applyPages();syncFloatingNext();
 }
 async function leaveAccountStep(btn){
@@ -733,6 +776,10 @@ function setupReviewDiagnostics(d){
       var r=await post('/api/watchly-reconnect',collect());
       if(r.backupId)backupVaultAdd(r.backupId);
       var st=r.watchly&&r.watchly.status;
+      if(st==='auth'){
+        document.getElementById('watchlyState').innerHTML=reviewLine('✗','Watchly se volvió a conectar, pero sigue sin acceso a tu historial. Inténtalo de nuevo en unos minutos.');
+        setBusy(wb,false);return;
+      }
       document.getElementById('watchlyState').innerHTML=st==='ok'?reviewLine('✓','Watchly reconectado: sus recomendaciones ya cargan. Cierra y vuelve a abrir '+esc(platformName())+'.')
         :reviewLine('✓','Watchly reconectado. Sus filas pueden tardar unos minutos en llenarse; cierra y vuelve a abrir '+esc(platformName())+'.');
       wb.remove();

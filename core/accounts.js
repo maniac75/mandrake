@@ -394,12 +394,16 @@ async function pullNuvioCollections(auth) {
   }
 }
 
+// [] = the profile has none yet; null = the answer was not understood (never treat that as "has none").
 function normalizeNuvioCollections(data) {
   let value = data;
+  if (value === null || value === undefined) return [];
   if (Array.isArray(value) && value.length === 1 && value[0] && typeof value[0] === 'object' && !Array.isArray(value[0]) &&
       ('collections_json' in value[0] || 'p_collections_json' in value[0])) value = value[0];
   if (value && typeof value === 'object' && !Array.isArray(value)) {
-    value = value.collections_json ?? value.p_collections_json ?? value.collections ?? value;
+    const key = ['collections_json', 'p_collections_json', 'collections'].find(k => k in value);
+    if (key ? value[key] === null : !Object.keys(value).length) return [];
+    value = ['collections_json', 'p_collections_json', 'collections'].map(k => value[k]).find(v => v !== undefined && v !== null) ?? value;
   }
   if (typeof value === 'string') { try { value = JSON.parse(value); } catch { return null; } }
   return Array.isArray(value) ? value : null;
@@ -689,6 +693,22 @@ async function backupCollection(identity, addons, aioSnapshot, extra) {
   });
 }
 
+// Runs a change made after saving a backup. If it fails, the error carries the backup so the browser can keep it:
+// backups live only there, and the message tells the user it was saved.
+async function withBackup(backupId, change) {
+  try { return await change(); }
+  catch (error) { error.backupId = backupId; throw error; }
+}
+
+// Puts the previous list back after a failed change. Returns '' or the warning to add to the error.
+async function putBack(auth, previous) {
+  try { await setAddonCollection(auth, previous); return ''; }
+  catch (error) {
+    logError('Falló la restauración automática:', error.message);
+    return ' No se pudo confirmar la restauración automática; comprueba el perfil antes de reintentar.';
+  }
+}
+
 async function readBackup(token) {
   if (!token) throw new Error('Falta el respaldo');
   const backup = await decryptBackup(token);
@@ -720,5 +740,5 @@ export {
   bootstrapperLocale, buildNuvioCollections, collectionFingerprint, deepClone, deepMerge, fetchJson,
   fingerprintMatches, getAddonCollection, handleNuvioCollectionsCatalog, handleTraktStatus, hashText,
   isArgentinaTvAddon, mergeNuvioSettings, normalizeCollectionLayout, nuvioRpc, nuvioUrlKey, pullNuvioCollections, pullNuvioSettings, pushNuvioCollections, pushNuvioSettings,
-  randomSecret, readBackup, resolveStremioAuth, setAddonCollection, stremioPost, stremioUser, uniqueNuvioAddons
+  randomSecret, readBackup, resolveStremioAuth, setAddonCollection, stremioPost, stremioUser, uniqueNuvioAddons, putBack, withBackup
 };

@@ -87,10 +87,16 @@ async function saveWeights(auth, weights) {
 // list it was made for, so it must come back together with those addons. null when there is none.
 async function savedHomeOrder(auth) {
   if (auth?.platform === 'nuvio') return null;
+  const weights = await readWeights(auth);
+  return weights.board.length || weights.search.length || weights.streams.length ? weights : null;
+}
+
+// The same, as the extra part of an addon backup. A failed read is written down, so that order is not replaced later.
+async function homeOrderForBackup(auth) {
   try {
-    const weights = await readWeights(auth);
-    return weights.board.length || weights.search.length || weights.streams.length ? weights : null;
-  } catch (error) { return null; }
+    const catalogWeights = await savedHomeOrder(auth);
+    return catalogWeights ? { catalogWeights } : null;
+  } catch (error) { return { homeOrderUnread: true }; }
 }
 
 // Puts back the home order kept in an addon backup (best effort: free accounts cannot save one).
@@ -126,6 +132,12 @@ async function handleHomeOrder(body) {
   if (op === 'reset') {
     // Free accounts have no saved home order in Stremio: nothing to do.
     if (!paid || sameWeights(current.board, wanted.board)) return { ok: true, changed: false, paid };
+    // The addon backup made before this change promises to bring the order back.
+    if (body.backupId && current.board.length) {
+      const before = await readBackup(String(body.backupId));
+      if (!accountOwnsBackup(auth, before)) throw new Error('Ese respaldo pertenece a otra cuenta');
+      if (before.homeOrderUnread) throw new Error('el respaldo no pudo guardar el orden que tenías, así que no se cambió');
+    }
     const undoId = await backupCollection(auth.identity, [], null, { kind: 'home-order', catalogWeights: current });
     await saveWeights(auth, { ...current, board: wanted.board });
     const after = await readWeights(auth);
@@ -138,4 +150,4 @@ async function handleHomeOrder(body) {
   throw new Error('Operación desconocida');
 }
 
-export { handleHomeOrder, homeOrderSummary, naturalBoardCount, restoreHomeOrder, savedHomeOrder, wizardBoard };
+export { handleHomeOrder, homeOrderForBackup, homeOrderSummary, naturalBoardCount, restoreHomeOrder, savedHomeOrder, wizardBoard };

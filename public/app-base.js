@@ -478,7 +478,11 @@ async function postRaw(url,body){
     body:JSON.stringify(body)
   });
   var data=await r.json();
-  if(!r.ok) throw new Error(data.error||'Error');
+  if(!r.ok){
+    // The change failed after saving a backup: keep it here, the only place where backups live.
+    if(data.backupId){backupVaultAdd(data.backupId);if(typeof noteBackup==='function')noteBackup(data.backupId);}
+    throw new Error(data.error||'Error');
+  }
   return data;
 }
 function setSetupLocked(locked){

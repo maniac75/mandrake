@@ -325,6 +325,17 @@ El token de lectura de TMDB no tiene el formato esperado (el largo, que empieza 
 Ver detalle	See details
 ✓ 1 complemento actualizado	✓ 1 add-on updated
 Ya estaban al día.	They were already up to date.
+Se conservó el AIOMetadata que ya tenías.	The AIOMetadata you already had was kept.
+Su servidor rechazó la clave compartida de TMDB, así que no se aplicaron los cambios de idioma, catálogos ni seguimiento. Para aplicarlos, agrega tu clave gratuita de TMDB y vuelve a instalar.	Its server rejected the shared TMDB key, so the language, catalog and tracking changes were not applied. To apply them, add your free TMDB key and install again.
+Las colecciones de inicio de Nuvio no se cambiaron.	The Nuvio home collections were not changed.
+el respaldo no pudo guardar las colecciones que tenías, así que no se cambiaron	the backup could not save the collections you had, so they were not changed
+El respaldo no pudo guardar las colecciones que tenías, así que no se cambiaron.	The backup could not save the collections you had, so they were not changed.
+el respaldo no pudo guardar el orden que tenías, así que no se cambió	the backup could not save the order you had, so it was not changed
+Sus colecciones no se cambiaron porque no se pudieron leer.	Its collections were not changed because they could not be read.
+Watchly se volvió a conectar, pero sigue sin acceso a tu historial. Inténtalo de nuevo en unos minutos.	Watchly was connected again, but it still has no access to your history. Try again in a few minutes.
+No se encontraron versiones nuevas.	No new versions were found.
+No se pudo confirmar la restauración automática; comprueba el perfil antes de reintentar.	The automatic restore could not be confirmed; check the profile before trying again.
+el perfil no quedó igual al de origen.	the profile did not end up matching the source.
 ✓ No hay complementos caídos ni retirados.	✓ No broken or retired add-ons.
 Nuvio lee la versión al día de cada complemento por sí solo: no hace falta actualizar.	Nuvio reads each add-on's current version by itself: no update needed.
 Los complementos cambiaron desde la revisión. Vuelve a revisar antes de actualizar.	Your add-ons changed since the check. Check again before updating.
@@ -1150,6 +1161,16 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^No se pudo hacer la prueba ahora\. Tu configuración ya quedó aplicada; puedes probarla abriendo (.+)\.$/,'The test could not run right now. Your setup is already applied; you can try it by opening $1.'],
     [/^Respaldo: (.+)\. Cierra y vuelve a abrir Stremio para verlos\.$/,'Backup: $1. Close and reopen Stremio to see them.'],
     [/^No se pudo actualizar: ([\s\S]+)$/,function(m,a){return 'Could not update: '+translate(a);}],
+    [/^No se pudo actualizar AIOStreams y no se pudo confirmar que volviera a como estaba; su configuración anterior está en tu respaldo\. ([\s\S]*)$/,function(m,a){return 'Could not update AIOStreams, and could not confirm that it went back to how it was; its previous settings are in your backup. '+translate(a);}],
+    [/^Colección (Stremio|Nuvio) restaurada \((\d+) complementos\)\.$/,'$1 add-on list restored ($2 add-ons).'],
+    [/^([^:]+): (\d+) complementos( y colecciones)?(, con los ajustes de la app)?\.$/,function(m,a,b,c,d){return a+': '+b+' add-ons'+(c?' and collections':'')+(d?', with the app settings':'')+'.';}],
+    [/^[Nn]o se pudo ordenar el inicio de Stremio \(([\s\S]*)\)\.?$/,function(m,a){return 'The Stremio home could not be ordered ('+translate(a)+').';}],
+    [/^Se conservó el que ya tenías de: (.*)\.$/,'The one you already had was kept: $1.'],
+    [/^No respondieron, así que no se pudo comprobar su versión: ([^✓✗⚠]*)\.$/,'Did not respond, so their version could not be checked: $1.'],
+    [/^No se pudo restaurar: ((?:las colecciones de inicio de Nuvio|los ajustes de la app Nuvio|el orden del inicio)(?:, (?:las colecciones de inicio de Nuvio|los ajustes de la app Nuvio|el orden del inicio))*)\.$/,function(m,a){return 'Could not be restored: '+a.replace('las colecciones de inicio de Nuvio','the Nuvio home collections').replace('los ajustes de la app Nuvio','the Nuvio app settings').replace('el orden del inicio','the home order')+'.';}],
+    [/^Las colecciones de inicio de Nuvio no se cambiaron: ([\s\S]*)\.$/,function(m,a){return 'The Nuvio home collections were not changed: '+translate(a)+'.';}],
+    [/^Colecciones de inicio de Nuvio: no se cambiaron \(([\s\S]*)\)$/,function(m,a){return 'Nuvio home collections: not changed ('+translate(a)+')';}],
+    [/^✗ «(.+?)»: no se pudo copiar \(([\s\S]*?)\)\.( Ese perfil quedó como estaba\.)?$/,function(m,a,b,c){return '✗ “'+a+'”: could not copy ('+translate(b)+').'+(c?' That profile was left as it was.':'');}],
     [/^No se pudo actualizar AIOStreams; se dejó como estaba\. ([\s\S]*)$/,'Could not update AIOStreams; it was left as it was. $1'],
     [/^No se pudo leer tu AIOStreams: ([\s\S]*)$/,'Could not read your AIOStreams: $1'],
     [/^Configuración: (?:Tamtaro (\S+)|versión actual) →$/,function(m,v){return 'Configuration: '+(v?'Tamtaro '+v:'current version')+' →';}],
@@ -1163,8 +1184,9 @@ No se pudo comprobar ahora. Comprueba la clave en el sitio del servicio.	Could n
     [/^Complementos instalados \((.*)\)$/,'Installed addons ($1)'],
     [/^(.*) · (\d+) complementos$/,'$1 · $2 addons'],
     [/^Actualiza de una vez (.*)\. Antes de cada cambio se guarda un respaldo\. Si prefieres ir por partes, usa los bloques de más abajo\.$/,function(m,a){return 'Updates in one go: '+a.replace(/(\d+) complementos? con versión nueva/,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' with a new version';}).replace('tu AIOStreams (plantilla Tamtaro vigente; conserva tus servicios, claves y formato)','your AIOStreams (current Tamtaro template; keeps your services, keys and format)').replace(' y ',' and ')+'. A backup is saved before each change. If you\'d rather go step by step, use the blocks below.';}],
-    [/^(?:✓|✗|⚠) (?:\d+ complementos? actualizados?\.|Los complementos ya estaban al día\.|AIOStreams actualizado\.|AIOStreams: |Complementos: )[\s\S]*$/,function(m){return m
+    [/^(?:✓|✗|⚠) (?:\d+ complementos? actualizados?\.|Los complementos ya estaban al día\.|AIOStreams actualizado\.|AIOStreams: |Complementos: |No respondieron, )[\s\S]*$/,function(m){return m
       .replace(/(\d+) complementos? actualizados?\./g,function(x,n){return n+(n==='1'?' add-on':' add-ons')+' updated.';})
+      .replace('No respondieron, así que no se pudo comprobar su versión: ','Did not respond, so their version could not be checked: ')
       .replace('Los complementos ya estaban al día.','The add-ons were already up to date.')
       .replace('AIOStreams actualizado.','AIOStreams updated.')
       .replace('AIOStreams: falta su clave de edición. Escríbela abajo, en «AIOStreams: ponerlo al día», y pulsa de nuevo.','AIOStreams: its edit key is missing. Enter it below, under “AIOStreams: bring it up to date”, and press again.')

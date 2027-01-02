@@ -5,9 +5,9 @@ import {
   SUBMAKER_BASE, SUBSENSE_BASE, SUBSYNC_BASE, TAMTARO_URL, TEST_TITLE, WIZARD_VERSION, logError
 } from './config.js';
 import {
-  assertPublicUrl, backupCollection, backupLabel, collectionFingerprint, deepClone, fetchJson,
+  addonSummary, assertPublicUrl, backupCollection, backupLabel, collectionFingerprint, deepClone, fetchJson,
   fingerprintMatches, getAddonCollection, nuvioUrlKey, pullNuvioCollections, readBackup, resolveStremioAuth,
-  setAddonCollection, uniqueNuvioAddons
+  setAddonCollection, uniqueNuvioAddons, withBackup
 } from './accounts.js';
 import { basicAuth, buildAioConfig, friendlyAioError, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import {
@@ -15,7 +15,7 @@ import {
   presetAddon
 } from './services.js';
 import { isDirectoryAddon, movedAddonUrl } from './directory.js';
-import { buildStandaloneAddons, configChangePaths, createWatchlyAddon, isWatchlyAddon, normalizeOptions } from './plan.js';
+import { buildStandaloneAddons, configChangePaths, createWatchlyAddon, isWatchlyAddon, normalizeOptions, replaceableKind } from './plan.js';
 import { findAioAddon } from './setup.js';
 
 let HEALTH_CACHE = null;
@@ -138,29 +138,35 @@ async function handleRefreshAddons(body) {
   const candidates = current.map((addon, index) => ({ addon, index }))
     .filter(x => !isSystemAddon(x.addon) && wanted.has(normalizeManifestUrl(x.addon?.transportUrl))).slice(0, 40);
   if (!candidates.length) throw new Error('Elige al menos un complemento para actualizar');
+  const unreachable = [];
   const fresh = await Promise.all(candidates.map(async ({ addon, index }) => {
     try {
       const data = await fetchJson(normalizeManifestUrl(addon.transportUrl), {}, 9000);
       const live = data?.id ? data : data?.manifest;
+      if (!live?.id) throw new Error('sin manifiesto');
       const update = manifestUpdate(addon.manifest, live);
       return update ? { index, live, update, name: addon?.manifest?.name || addonHost(addon) } : null;
-    } catch { return null; }
+    } catch { unreachable.push(String(addon?.manifest?.name || addonHost(addon)).slice(0, 60)); return null; }
   }));
   const changes = fresh.filter(Boolean);
-  if (!changes.length) return { ok: true, updated: [], total: current.length, message: 'Ya estaban al día.' };
+  if (!changes.length) return { ok: true, updated: [], unreachable, total: current.length,
+    message: unreachable.length ? 'No se encontraron versiones nuevas.' : 'Ya estaban al día.' };
   const backupId = await backupCollection(auth.identity, current, null, null);
   const next = current.map(a => deepClone(a));
   for (const c of changes) next[c.index].manifest = c.live;
-  await setAddonCollection(auth, next);
-  const after = await getAddonCollection(auth);
-  const pending = changes.filter(c => {
-    const a = after.find(x => normalizeManifestUrl(x?.transportUrl) === normalizeManifestUrl(current[c.index].transportUrl));
-    return !a || manifestUpdate(a.manifest, c.live);
+  const after = await withBackup(backupId, async () => {
+    await setAddonCollection(auth, next);
+    const saved = await getAddonCollection(auth);
+    const pending = changes.filter(c => {
+      const a = saved.find(x => normalizeManifestUrl(x?.transportUrl) === normalizeManifestUrl(current[c.index].transportUrl));
+      return !a || manifestUpdate(a.manifest, c.live);
+    });
+    if (pending.length) throw new Error('Stremio no guardó todas las actualizaciones; tu respaldo quedó guardado.');
+    return saved;
   });
-  if (pending.length) throw new Error('Stremio no guardó todas las actualizaciones; tu respaldo quedó guardado.');
   const backup = await readBackup(backupId);
   console.log(JSON.stringify({ event: 'refresh_addons_result', platform: 'stremio', ok: true, updated: changes.length }));
-  return { ok: true, updated: changes.map(c => ({ name: c.name, from: c.update.from, to: c.update.to, contentOnly: !!c.update.contentOnly })),
+  return { ok: true, updated: changes.map(c => ({ name: c.name, from: c.update.from, to: c.update.to, contentOnly: !!c.update.contentOnly })), unreachable,
     total: after.length, backupId, backupLabel: backupLabel(backup) };
 }
 
@@ -265,8 +271,10 @@ async function handleAioUpdate(body) {
       await setAddonCollection(auth, next);
     }
   } catch (error) {
-    try { await rollbackAioChange(rollback); } catch (e) { logError('Falló rollback AIOStreams:', e.message); }
-    throw new Error('No se pudo actualizar AIOStreams; se dejó como estaba. ' + friendlyAioError(error));
+    let undone = true;
+    try { await rollbackAioChange(rollback); } catch (e) { undone = false; logError('Falló rollback AIOStreams:', e.message); }
+    throw Object.assign(new Error((undone ? 'No se pudo actualizar AIOStreams; se dejó como estaba. '
+      : 'No se pudo actualizar AIOStreams y no se pudo confirmar que volviera a como estaba; su configuración anterior está en tu respaldo. ') + friendlyAioError(error)), { backupId });
   }
   const backup = await readBackup(backupId);
   console.log(JSON.stringify({ event: 'aio_update_result', platform: auth.platform || 'stremio', ok: true, from: preview.fromVersion, to: preview.toVersion }));
@@ -339,12 +347,18 @@ async function checkWatchlyAccess(addon) {
 async function saveCollectionWithBackup(auth, current, next) {
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
   const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
-  let after;
-  try { await setAddonCollection(auth, next); after = await getAddonCollection(auth); }
-  catch (error) {
-    if (auth.platform !== 'nuvio') throw error;
-    after = await getAddonCollection(auth);
-  }
+  const after = await withBackup(backupId, async () => {
+    let saved;
+    try { await setAddonCollection(auth, next); saved = await getAddonCollection(auth); }
+    catch (error) {
+      // On Nuvio the save may return an error even though it wrote: the list decides.
+      if (auth.platform !== 'nuvio') throw error;
+      saved = await getAddonCollection(auth);
+    }
+    const urls = list => JSON.stringify((auth.platform === 'nuvio' ? uniqueNuvioAddons(list) : list).map(nuvioUrlKey).sort());
+    if (urls(saved) !== urls(next)) throw new Error('No se pudo comprobar el cambio; tu respaldo quedó guardado.');
+    return saved;
+  });
   const backup = await readBackup(backupId);
   return { after, backupId, backupLabel: backupLabel(backup) };
 }
@@ -376,8 +390,6 @@ async function handleAioMetadataUpdate(body) {
   const fresh = await configureAioMetadata(preset, options);
   const next = current.slice(); next[index] = fresh;
   const saved = await saveCollectionWithBackup(auth, current, next);
-  const ok = saved.after.some(a => normalizeManifestUrl(a.transportUrl) === normalizeManifestUrl(fresh.transportUrl));
-  if (!ok) throw new Error('No se pudo comprobar el cambio; tu respaldo quedó guardado.');
   console.log(JSON.stringify({ event: 'aiometadata_update_result', platform: auth.platform || 'stremio', ok: true,
     tracking: !!(options.simklTokenId && options.simklTrack) || !!(options.malTokenId && options.malTrack) }));
   return { ok: true, backupId: saved.backupId, backupLabel: saved.backupLabel,
@@ -473,12 +485,20 @@ async function handleRetrySkipped(body) {
   const preset = await fetchJson(PRESET_URL);
   const idOf = a => String(a?.manifest?.id || '').trim().toLowerCase();
   const hostOf = url => { try { return new URL(url).host.toLowerCase(); } catch { return ''; } };
-  const have = new Set(current.map(idOf).filter(Boolean));
-  const hasHost = host => current.some(a => addonHost(a) === host);
+  // Kept by the install only because their replacement did not answer: they do not count as already there.
+  const previous = new Set((Array.isArray(body.keptPreviousUrls) ? body.keptPreviousUrls : []).map(String));
+  const isPrevious = a => previous.has(String(a?.transportUrl || '')) && !!replaceableKind(a);
+  const settled = current.filter(a => !isPrevious(a));
+  const have = new Set(settled.map(idOf).filter(Boolean));
+  const hasHost = host => settled.some(a => addonHost(a) === host);
   const next = current.slice();
   const added = [], missing = [];
   const addedUrls = [];
-  const add = addon => { next.push(addon); addedUrls.push(String(addon.transportUrl || '')); added.push(String(addon?.manifest?.name || addonHost(addon)).slice(0, 60)); have.add(idOf(addon)); };
+  const add = addon => {
+    const kind = replaceableKind(addon), old = kind ? next.findIndex(a => isPrevious(a) && replaceableKind(a) === kind) : -1;
+    if (old >= 0) next[old] = addon; else next.push(addon);
+    addedUrls.push(String(addon.transportUrl || '')); added.push(String(addon?.manifest?.name || addonHost(addon)).slice(0, 60)); have.add(idOf(addon));
+  };
 
   if (options.subtitles) {
     const subsenseHost = hostOf(SUBSENSE_BASE);
@@ -525,24 +545,27 @@ async function handleRetrySkipped(body) {
 
   if (!added.length) {
     console.log(JSON.stringify({ event: 'retry_skipped_result', platform: auth.platform || 'stremio', ok: true, added: 0, missing: missing.length }));
-    return { ok: true, added: [], missing, total: current.length };
+    return { ok: true, added: [], missing, addons: addonSummary(current), total: current.length };
   }
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
   const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
-  let after;
-  try { await setAddonCollection(auth, next); after = await getAddonCollection(auth); }
-  catch (error) {
-    // On Nuvio the save may return an error even though it wrote: verify before treating it as failed.
-    if (auth.platform !== 'nuvio') throw error;
-    after = await getAddonCollection(auth);
-  }
-  const afterUrls = new Set(after.map(a => String(a.transportUrl || '')));
-  if (after.length < current.length || addedUrls.some(url => !afterUrls.has(url))) {
-    throw new Error('La cuenta no quedó como se esperaba; tu respaldo quedó guardado y puedes restaurarlo.');
-  }
+  const after = await withBackup(backupId, async () => {
+    let saved;
+    try { await setAddonCollection(auth, next); saved = await getAddonCollection(auth); }
+    catch (error) {
+      // On Nuvio the save may return an error even though it wrote: verify before treating it as failed.
+      if (auth.platform !== 'nuvio') throw error;
+      saved = await getAddonCollection(auth);
+    }
+    const savedUrls = new Set(saved.map(a => String(a.transportUrl || '')));
+    if (saved.length < current.length || addedUrls.some(url => !savedUrls.has(url))) {
+      throw new Error('La cuenta no quedó como se esperaba; tu respaldo quedó guardado y puedes restaurarlo.');
+    }
+    return saved;
+  });
   const backup = await readBackup(backupId);
   console.log(JSON.stringify({ event: 'retry_skipped_result', platform: auth.platform || 'stremio', ok: true, added: added.length, missing: missing.length }));
-  return { ok: true, added, missing, total: after.length, backupId, backupLabel: backupLabel(backup) };
+  return { ok: true, added, missing, addons: addonSummary(after), total: after.length, backupId, backupLabel: backupLabel(backup) };
 }
 
 // Removes chosen addons (down or retired), with a verified prior backup.
@@ -559,10 +582,12 @@ async function handleRemoveAddons(body) {
   const keep = current.filter(a => !removable.includes(a));
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
   const backupId = await backupCollection(auth.identity, current, null, auth.platform === 'nuvio' ? { nuvioCollections } : null);
-  await setAddonCollection(auth, keep);
-  const after = await getAddonCollection(auth);
-  const stillThere = after.filter(a => remove.has(nuvioUrlKey(a)));
-  if (stillThere.length) throw new Error('No se pudieron quitar todos; tu respaldo quedó guardado.');
+  const after = await withBackup(backupId, async () => {
+    await setAddonCollection(auth, keep);
+    const saved = await getAddonCollection(auth);
+    if (saved.some(a => remove.has(nuvioUrlKey(a)))) throw new Error('No se pudieron quitar todos; tu respaldo quedó guardado.');
+    return saved;
+  });
   const backup = await readBackup(backupId);
   console.log(JSON.stringify({ event: 'remove_addons_result', platform: auth.platform || 'stremio', ok: true, removed: removable.length }));
   return { ok: true, removed: removable.map(a => a?.manifest?.name || addonHost(a)), total: after.length,

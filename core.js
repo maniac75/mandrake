@@ -84,7 +84,8 @@ async function handleApi(method, pathname, body, context) {
     const safe = String(error?.message || error).replace(/https?:\/\/([^\/\s'"]+)[^\s'"]*/g, 'https://$1/…');
     logError(new Date().toISOString(), method, pathname, safe);
     recordStep(pathname, body, false, started, error, context);
-    return { status: 400, body: { error: error?.message || 'Error inesperado' } };
+    // A change that failed after saving a backup hands it over: it is only kept in the user's browser.
+    return { status: 400, body: { error: error?.message || 'Error inesperado', ...(error?.backupId ? { backupId: error.backupId } : {}) } };
   }
 }
 

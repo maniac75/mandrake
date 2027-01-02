@@ -8,8 +8,8 @@ import {
 } from './accounts.js';
 import { basicAuth, buildAioConfig, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import { validateMetadataOptions } from './services.js';
-import { savedHomeOrder } from './homeorder.js';
-import { addonPlan, isWatchHubId, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch } from './plan.js';
+import { homeOrderForBackup } from './homeorder.js';
+import { addonPlan, isWatchHubId, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch, replacementMissing } from './plan.js';
 
 async function handleAnalyze(body) {
   const options = normalizeOptions(body);
@@ -221,9 +221,8 @@ async function handleBackup(body) {
   const aio = await readAioSnapshot(current, body.aioConfig);
   const nuvioCollections = auth.platform === 'nuvio' ? await pullNuvioCollections(auth) : null;
   const nuvioSettings = auth.platform === 'nuvio' ? await pullNuvioSettings(auth) : null;
-  const catalogWeights = await savedHomeOrder(auth);
   const backupId = await backupCollection(auth.identity, current, aio.snapshot,
-    auth.platform === 'nuvio' ? { nuvioCollections, nuvioSettings } : catalogWeights ? { catalogWeights } : null);
+    auth.platform === 'nuvio' ? { nuvioCollections, nuvioSettings } : await homeOrderForBackup(auth));
   const verified = await readBackup(backupId);
   const fingerprint = collectionFingerprint(current);
 
@@ -290,16 +289,19 @@ async function handleConfigure(body) {
     const selected = Array.isArray(options.keepIndices) ? new Set(options.keepIndices) : null;
     const seen = new Set(desiredIds);
     const installingArgentinaTv = built.desired.some(isArgentinaTvAddon);
+    const keptPrevious = [];
     const preserved = current.filter((addon, index) => {
       if (installingArgentinaTv && isArgentinaTvAddon(addon)) return false;
-      if (selected ? !selected.has(index) : (
+      const orphan = replacementMissing(addon, built.desired, options);
+      if (!orphan && (selected ? !selected.has(index) : (
         // "No sources": without an explicit choice, stream addons (AIOStreams included) are kept.
         (isManagedAddon(addon) && !addonPlan(addon, options).keep) ||
         (options.removeWatchHub && isWatchHubId(String(addon?.manifest?.id || '')))
-      )) return false;
+      ))) return false;
       const key = identity(addon);
       if (!key || seen.has(key)) return false;
       seen.add(key);
+      if (orphan) keptPrevious.push({ name: String(addon?.manifest?.name || ''), url: String(addon.transportUrl || '') });
       return true;
     });
     const managedCount = auth.platform === 'nuvio'
@@ -328,6 +330,8 @@ async function handleConfigure(body) {
     if (auth.platform === 'nuvio' && options.nuvioCollections) {
       try {
         const list = await buildNuvioCollections(options);
+        // They replace the ones in the profile: only if the backup managed to save those.
+        if (list.length && !Array.isArray(preparedBackup.nuvioCollections)) throw new Error('el respaldo no pudo guardar las colecciones que tenías, así que no se cambiaron');
         if (list.length) { await pushNuvioCollections(auth, list); collections = { applied: true, count: list.length }; }
       } catch (error) {
         logError('Colecciones Nuvio:', error);
@@ -379,6 +383,7 @@ async function handleConfigure(body) {
       } : null,
       metadataReused: built.metadataReused,
       skippedAddons: built.skippedAddons,
+      keptPrevious,
       keptCatalogs: built.keptCatalogs, keptMissing: built.keptMissing,
       watchly: options.watchly ? { installed: built.watchlyInstalled, reused: built.watchlyReused } : null,
       sourceFingerprint: collectionFingerprint(installed)
@@ -393,7 +398,8 @@ async function handleConfigure(body) {
       }
     }
     let aioRollbackFailed = false;
-    try { await rollbackAioChange(built.aio?.rollback); }
+    // If the previous list could not be put back, the account may already point to the new AIOStreams: deleting it would break it.
+    if (!restoreFailed) try { await rollbackAioChange(built.aio?.rollback); }
     catch (rollbackError) {
       aioRollbackFailed = true;
       logError('Falló rollback AIOStreams:', rollbackError.message);

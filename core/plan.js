@@ -227,6 +227,48 @@ async function buildStandaloneAddons(preset, options) {
   return result;
 }
 
+// Optional sources the wizard can install, and how to recognise each one.
+function optionalAddon(addon) {
+  const id = String(addon?.manifest?.id || ''), low = String(addon?.manifest?.name || '').toLowerCase();
+  const found = [
+    ['torrentsdb', id === 'com.torrentsdb.addon', 'TorrentsDB'],
+    ['peerflix', id === 'com.keopps.peerflix', 'Peerflix'],
+    ['cometa', id === 'stremio.cometa.fast' || low.startsWith('cometa'), 'Cometa'],
+    ['animes', id === 'com.animeflv.stremio.addon' || low === 'animes', 'AnimES'],
+    ['linkanol', id === 'org.spanish.links' || low.includes('linkañol') || low.includes('linkanol'), 'Linkañol'],
+    ['latinobrid', id === 'community.latinobrid', 'Latinobrid'],
+    ['castellanobrid', id === 'community.castellanobrid', 'Castellanobrid'],
+    ['hdhub', id === HDHUB_ID, 'HdHub'],
+    ['fenixflix', id === FENIXFLIX_ID, 'FenixFlix']
+  ].find(([, match]) => match);
+  return found ? { key: found[0], name: found[2] } : null;
+}
+
+function isStoreAddon(addon) {
+  const id = String(addon?.manifest?.id || ''), low = String(addon?.manifest?.name || '').toLowerCase();
+  return low.startsWith('store |') || (id.includes('stremthru') && low.includes('store'));
+}
+
+// What an installed addon is for the wizard, to pair it with its replacement (ids and links change with the settings).
+// Only the ones the install can go on without: the rest are always installed again.
+function replaceableKind(addon) {
+  const id = addon?.manifest?.id;
+  if (id === 'community.subsync' || id === 'com.stremio.submaker') return id;
+  if (isStoreAddon(addon)) {
+    try { return 'store:' + decodeTransportData(addon.transportUrl).data.store_name; } catch { return null; }
+  }
+  return optionalAddon(addon)?.key || null;
+}
+
+// The plan was to replace this addon, but its replacement could not be built (its server did not answer):
+// the working one must stay. A Store of a Debrid that is no longer chosen does not count.
+function replacementMissing(addon, desired, options) {
+  if (addonPlan(addon, options).action !== 'replace') return false;
+  const kind = replaceableKind(addon);
+  if (!kind || desired.some(other => replaceableKind(other) === kind)) return false;
+  return !kind.startsWith('store:') || options.debrids.some(d => 'store:' + d.service === kind);
+}
+
 function isManagedAddon(addon) {
   const id = addon?.manifest?.id || '';
   const name = String(addon?.manifest?.name || '').toLowerCase();
@@ -234,7 +276,7 @@ function isManagedAddon(addon) {
   if (MANAGED_IDS.has(id) || isArgentinaTvAddon(addon)) return true;
   if (name.startsWith('aiostreams') || url.includes('aiostreams')) return true;
   if (name.startsWith('aiometadata') || url.includes('aiometadata')) return true;
-  if (name.startsWith('store |') || (id.includes('stremthru') && name.includes('store'))) return true;
+  if (isStoreAddon(addon)) return true;
   return false;
 }
 
@@ -314,36 +356,23 @@ function addonPlan(addon, options) {
   if (isArgentinaTvAddon(addon)) {
     return { action: 'remove', reason: 'Argentina TV fue retirado.' };
   }
-  if (low.startsWith('store |') || (id.includes('stremthru') && low.includes('store'))) {
+  if (isStoreAddon(addon)) {
     if (keepStream) return keepStream;
     return options.stores
       ? { action: 'replace', reason: 'Se recrea según los Debrid seleccionados.' }
       : { action: 'remove', reason: 'Stores están desactivados.' };
   }
 
-  const optionalMatchers = [
-    ['torrentsdb', id === 'com.torrentsdb.addon', 'TorrentsDB'],
-    ['peerflix', id === 'com.keopps.peerflix', 'Peerflix'],
-    ['cometa', id === 'stremio.cometa.fast' || low.startsWith('cometa'), 'Cometa'],
-    ['animes', id === 'com.animeflv.stremio.addon' || low === 'animes', 'AnimES'],
-    ['linkanol', id === 'org.spanish.links' || low.includes('linkañol') || low.includes('linkanol'), 'Linkañol'],
-    ['latinobrid', id === 'community.latinobrid', 'Latinobrid'],
-    ['castellanobrid', id === 'community.castellanobrid', 'Castellanobrid'],
-    ['hdhub', id === HDHUB_ID, 'HdHub'],
-    ['fenixflix', id === FENIXFLIX_ID, 'FenixFlix']
-  ];
   // Set up by the user with their own access: ticking it here keeps theirs instead of swapping it.
   const ownKey = ownAccessKey(addon);
   if (ownKey && (options.standaloneAddons || []).includes(ownKey)) {
     return { action: 'replace', reason: 'Ya tienes tu propio ' + (ownKey === 'hdhub' ? 'HdHub' : 'FenixFlix') + ': se conserva tal como está.' };
   }
-  const selectedOptional = optionalMatchers.find(
-    ([key, match]) => match && (options.standaloneAddons || []).includes(key)
-  );
-  if (selectedOptional) {
+  const optional = optionalAddon(addon);
+  if (optional && (options.standaloneAddons || []).includes(optional.key)) {
     return {
       action: 'replace',
-      reason: selectedOptional[2] + ' está seleccionado y se actualizará con la configuración del wizard.'
+      reason: optional.name + ' está seleccionado y se actualizará con la configuración del wizard.'
     };
   }
 
@@ -693,6 +722,6 @@ function configChangePaths(before, after, prefix = '', out = []) {
 }
 
 export {
-  addonPlan, isWatchHubId, buildDesiredAddons, buildStandaloneAddons, buildStandaloneFor, configChangePaths, createWatchlyAddon, isManagedAddon,
+  addonPlan, isWatchHubId, replaceableKind, replacementMissing, buildDesiredAddons, buildStandaloneAddons, buildStandaloneFor, configChangePaths, createWatchlyAddon, isManagedAddon,
   isWatchlyAddon, normalizeOptions, nuvioSettingsPatch
 };

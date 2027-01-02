@@ -371,8 +371,8 @@ document.getElementById('restoreBtn').addEventListener('click',async function(){
     setSetupLocked(true);
     resetWizardStep(2);
     document.getElementById('nextBackup').hidden=true;
-    box.className='result note good show';
-    box.textContent='✓ Colección '+platformName()+' restaurada ('+d.restored+' complementos). '+(d.homeOrderRestored?'También volvió el orden del inicio que tenías. ':'')+(d.aioConfig?'La configuración interna de AIOStreams está en la exportación descargable y debe importarse en AIOStreams. ':'El respaldo no contiene configuración interna de AIOStreams. ')+(d.collectionsRestored?'También se restauraron las colecciones de inicio de Nuvio. ':'')+'Crea un nuevo respaldo para continuar.';
+    box.className='result note show '+(d.notRestored&&d.notRestored.length?'warn':'good');
+    box.textContent='✓ Colección '+platformName()+' restaurada ('+d.restored+' complementos). '+(d.homeOrderRestored?'También volvió el orden del inicio que tenías. ':'')+(d.aioConfig?'La configuración interna de AIOStreams está en la exportación descargable y debe importarse en AIOStreams. ':'El respaldo no contiene configuración interna de AIOStreams. ')+(d.collectionsRestored?'También se restauraron las colecciones de inicio de Nuvio. ':'')+(d.notRestored&&d.notRestored.length?'⚠ No se pudo restaurar: '+d.notRestored.map(function(k){return {collections:'las colecciones de inicio de Nuvio',settings:'los ajustes de la app Nuvio',homeOrder:'el orden del inicio'}[k]||k;}).join(', ')+'. ':'')+'Crea un nuevo respaldo para continuar.';
     if(d.aioConfig){
       var a=document.createElement('button');a.className='secondary';a.textContent='Descargar configuración AIOStreams anterior';
       a.addEventListener('click',function(){downloadJsonFile('AIOStreams-config-restaurada.json',d.aioConfig);});
@@ -635,7 +635,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     var d=await post('/api/configure',/[?&]prueba=reintento\b/.test(location.search)?Object.assign({},c,{simulateSkipped:true}):c);
     // The draft (without keys) is kept so that, on return, the checkboxes stay as they were left.
     saveDraft();trackView('done');
-    lastConfigureOptions=c;
+    lastConfigureOptions=c;lastKeptPrevious=d.keptPrevious||[];
     noteBackup(d.backupId);
     lastRecovery=d.aio&&d.aio.recovery;
     showInstalledAddons(d.addons);
@@ -643,7 +643,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
 
     var details=[
       'Copia de seguridad: '+(localBackupLabel(d.backupLabel)||'guardada en este navegador'),
-      d.collections?(d.collections.applied?'Colecciones de inicio de Nuvio: '+d.collections.count+' agregadas':'Colecciones de inicio de Nuvio: no se pudieron agregar'):'Colecciones de inicio de Nuvio: no aplica',
+      d.collections?(d.collections.applied?'Colecciones de inicio de Nuvio: '+d.collections.count+' agregadas':'Colecciones de inicio de Nuvio: no se cambiaron ('+d.collections.error+')'):'Colecciones de inicio de Nuvio: no aplica',
       d.nuvioSettings?(d.nuvioSettings.applied?'Ajustes de la app Nuvio: listos'+(d.nuvioSettings.instantDebrid&&d.nuvioSettings.instantDebrid.length?' (con Debrid instantáneo)':''):'Ajustes de la app Nuvio: no se pudieron aplicar ('+d.nuvioSettings.error+')'):null,
       d.aio?'AIOStreams: Tamtaro '+d.aio.templateVersion+' · formato '+resultFormatLabel(c.resultFormat):'AIOStreams: no se instaló (modo sin fuentes)',
       'Verificación '+platformName()+': '+(d.verification&&d.verification.collection?'correcta':'no confirmada'),
@@ -671,10 +671,12 @@ document.getElementById('configureBtn').addEventListener('click',async function(
     box.className='result note good show';
     box.innerHTML='<div class="successBanner" role="status"><div class="successIcon" aria-hidden="true">✓</div><div><h2>¡Lo lograste! '+platformName()+' está configurado</h2><p>Se instalaron <span id="installedTotal">'+d.total+'</span> complementos: '+d.managed+' configurados por el wizard y '+d.preserved+' conservados. La colección quedó verificada en tu cuenta.</p></div></div>'+
       (d.aio&&d.aio.backupServer?'<div class="note"><b>Tu AIOStreams quedó en el servidor de respaldo</b><div class="small">El servidor principal no respondía. El de respaldo usa el mismo programa y la misma configuración: no tienes que hacer nada.</div></div>':'')+
-      (d.skippedAddons&&d.skippedAddons.length?'<div class="note skippedNote" id="skippedNote"><b id="skippedTitle">Terminando la instalación…</b><div class="small" id="skippedIntro">Algunos servicios tardaron en responder. El wizard los está instalando ahora; no tienes que hacer nada.</div><ul class="small" id="skippedList">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="actions"><button class="primary" id="retrySkippedBtn" type="button" hidden>Reintentar lo que faltó</button></div><div class="small" id="retrySkippedStatus" role="status"></div></div>':'')+
+      (d.skippedAddons&&d.skippedAddons.length?'<div class="note skippedNote" id="skippedNote"><b id="skippedTitle">Terminando la instalación…</b><div class="small" id="skippedIntro">Algunos servicios tardaron en responder. El wizard los está instalando ahora; no tienes que hacer nada.</div><div class="small" id="keptPreviousNote"'+(lastKeptPrevious.length?'':' hidden')+'>'+esc(keptPreviousText())+'</div><ul class="small" id="skippedList">'+d.skippedAddons.map(function(x){return '<li>'+esc(String(x).replace(/: .*$/,''))+'</li>';}).join('')+'</ul><div class="actions"><button class="primary" id="retrySkippedBtn" type="button" hidden>Reintentar lo que faltó</button></div><div class="small" id="retrySkippedStatus" role="status"></div></div>':'')+
       '<div class="note setupTest" id="setupTest"><div class="small" id="setupTestStatus" role="status"></div><button class="linkButton" id="setupTestBtn" type="button" hidden>Probar de nuevo</button></div>'+
       recoveryHtml+
       (d.collections&&d.collections.applied?'<div class="small" style="margin:10px 0">En Nuvio verás además nuevas filas en el inicio: Ver ahora, Géneros, Décadas y más.</div>':'')+
+      (d.collections&&!d.collections.applied?'<div class="note"><b>Las colecciones de inicio de Nuvio no se cambiaron.</b><div class="small">'+esc(d.collections.error.charAt(0).toUpperCase()+d.collections.error.slice(1))+'.</div></div>':'')+
+      (d.metadataReused?'<div class="note"><b>Se conservó el AIOMetadata que ya tenías.</b><div class="small">Su servidor rechazó la clave compartida de TMDB, así que no se aplicaron los cambios de idioma, catálogos ni seguimiento. Para aplicarlos, agrega tu clave gratuita de TMDB y vuelve a instalar.</div></div>':'')+
       watchlyResultHtml(d)+
       (d.platform==='nuvio'?fusionBadgesHtml():'')+
       '<div class="nextSteps" id="otherAppRow"><h3>¿Y ahora?</h3><ul>'+
@@ -739,7 +741,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
       kl.textContent='✓ Catálogos conservados: '+d.keptCatalogs+'.'+(d.keptMissing&&d.keptMissing.length?' No se pudieron conservar (agregados a mano): '+d.keptMissing.join(', ')+'.':'');
       addResultLine(box,kl);
     }
-    applyHomeOrder(profileById(currentProfileId)||{id:'',name:''}).then(function(text){if(text)addResultLine(box,homeOrderResultLine(text));});
+    applyHomeOrder(profileById(currentProfileId)||{id:'',name:''},d.backupId).then(function(r){if(r.text)addResultLine(box,homeOrderResultLine(r));});
 
     backupReady=false;
     preparedBackupId='';
@@ -822,7 +824,7 @@ document.getElementById('profileInput').addEventListener('change',async function
 });
 // Quick install: language and Debrid on a single screen, then the plan; everything else uses the recommended
 // values (Simple mode's, without asking for TMDB). «Paso a paso» is the usual full walkthrough.
-var quickModeSaved=null;
+var quickModeSaved=null,quickChoicesSaved=null;
 document.getElementById('quickExit').addEventListener('click',function(){setQuickMode(false);goToPage(1);});
 document.getElementById('quickInstallBtn').addEventListener('click',function(){setQuickMode(true);leaveAccountStep(this);});
 document.getElementById('nextAccount').addEventListener('click',function(){setQuickMode(false);leaveAccountStep(this);});
@@ -896,7 +898,7 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
     // Updates the checked addons. Returns how many were updated; throws on failure.
     var runRefresh=async function(){
       var urls=Array.from(box.querySelectorAll('.refreshAddon:checked')).map(function(x){return x.value;});
-      if(!urls.length)return 0;
+      if(!urls.length)return {updated:0,unreachable:[]};
       setBusy(refreshBtn,true,'Actualizando…');
       try{
         var r=await post('/api/refresh-addons',Object.assign({},authPayload(),{urls:urls,sourceFingerprint:d.sourceFingerprint}));
@@ -908,9 +910,10 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
             '<details style="margin-top:6px"><summary class="small">Ver detalle</summary><ul class="small" style="margin:6px 0;padding-left:18px">'+
             r.updated.map(function(u){return '<li>'+esc(u.name)+(u.contentOnly||!u.to?'':' → '+esc(u.to))+'</li>';}).join('')+'</ul></details></div>';
         }else{
-          sec.innerHTML='<div class="note good" style="margin-top:14px">✓ '+esc(r.message||'Ya estaban al día.')+'</div>';
+          sec.innerHTML='<div class="note'+(r.unreachable.length?'':' good')+'" style="margin-top:14px">'+(r.unreachable.length?'ⓘ ':'✓ ')+esc(r.message||'Ya estaban al día.')+'</div>';
         }
-        return r.updated.length;
+        if(r.unreachable.length)sec.insertAdjacentHTML('beforeend','<div class="small" style="margin-top:6px">⚠ No respondieron, así que no se pudo comprobar su versión: '+esc(r.unreachable.join(', '))+'.</div>');
+        return {updated:r.updated.length,unreachable:r.unreachable};
       }catch(e){setBusy(refreshBtn,false);throw e;}
     };
     if(refreshBtn)refreshBtn.addEventListener('click',function(){
@@ -927,7 +930,12 @@ document.getElementById('checkSetupBtn').addEventListener('click',async function
       try{
         if(refreshBtn&&document.getElementById('refreshAddonsBtn')){
           out.textContent='Actualizando complementos…';
-          try{var n=await runRefresh();lines.push(n?'✓ '+(n===1?'1 complemento actualizado':n+' complementos actualizados')+'.':'✓ Los complementos ya estaban al día.');}
+          try{
+            var done1=await runRefresh(),n=done1.updated;
+            if(n)lines.push('✓ '+(n===1?'1 complemento actualizado':n+' complementos actualizados')+'.');
+            else if(!done1.unreachable.length)lines.push('✓ Los complementos ya estaban al día.');
+            if(done1.unreachable.length)lines.push('⚠ No respondieron, así que no se pudo comprobar su versión: '+done1.unreachable.join(', ')+'.');
+          }
           catch(e){lines.push('✗ Complementos: '+e.message);}
         }
         if(aio){
@@ -1138,7 +1146,7 @@ document.getElementById('withDebridBtn').addEventListener('click',function(){if(
 var CATALOG_ORDER_DEFAULT=Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;});
 var catalogOrderTouched=false;
 // «No ordenar catálogos…» switch: the catalog groups are locked and the wizard leaves Stremio's saved home order alone.
-var keepHomeOrder=false;
+var keepHomeOrder=false,catalogOrderBeforeKeep=null;
 function catalogOrderState(){
   return catalogOrderTouched?Array.from(document.querySelectorAll('#catalogGroups .catalogGroup')).map(function(x){return x.value;}):null;
 }
@@ -1199,11 +1207,13 @@ document.getElementById('catalogOrderReset').addEventListener('click',function()
 function syncKeepCatalogs(){
   var has=document.getElementById('platform').value!=='nuvio'&&(typeof installedAddons!=='undefined'?installedAddons:[]).some(function(x){return /aiometadata/i.test(JSON.stringify(x||{}));});
   document.getElementById('keepHomeOrder').closest('.check').hidden=!has;
-  if(!has&&keepHomeOrder){keepHomeOrder=false;syncCatalogOrderButtons();}
+  if(!has&&keepHomeOrder){keepHomeOrder=false;applyCatalogOrder(catalogOrderBeforeKeep);catalogOrderBeforeKeep=null;}
 }
 document.getElementById('keepHomeOrder').addEventListener('change',function(){
   keepHomeOrder=this.checked;
-  if(keepHomeOrder)applyCatalogOrder(null);else syncCatalogOrderButtons();
+  // The order the user had made comes back if they untick it.
+  if(keepHomeOrder){catalogOrderBeforeKeep=catalogOrderState();applyCatalogOrder(null);}
+  else{applyCatalogOrder(catalogOrderBeforeKeep);catalogOrderBeforeKeep=null;}
   if(backupReady)clearReview('Cambiaste el orden de los catálogos: revisa nuevamente el plan.');
 });
 syncCatalogOrderButtons();
@@ -1331,7 +1341,7 @@ document.getElementById('draftReset').addEventListener('click',function(e){e.pre
 restoreDraft();
 // Retry what was missing: re-requests only the services that didn't respond on apply. Uses that apply's
 // options and keys, which stay in memory while the page is open (the server doesn't store them).
-var lastConfigureOptions=null,serviceHealth=null;
+var lastConfigureOptions=null,lastKeptPrevious=[],serviceHealth=null;
 // Optional services health: if one doesn't respond, warn beforehand and don't allow choosing it, instead of failing on apply.
 var HEALTH_INPUTS={subsync:'#subSync',submaker:'#subMaker',watchly:'#watchly'};
 ['peerflix','cometa','animes','latinobrid','linkanol','castellanobrid','torrentsdb'].forEach(function(k){HEALTH_INPUTS[k]='.standaloneAddon[value="'+k+'"]';});

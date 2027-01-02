@@ -3,6 +3,16 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 2.2 — 2 Jan 2027
+- **2.2.2** (2 Jan): **Mandrake now tells you when something did not go as planned.** A review of every step found places where a failure was hidden or the message said more than was true:
+  - Nuvio collections are only replaced if the backup managed to save the ones you had. Installing, copying to another profile and copying from Stremio all follow this.
+  - If a change fails after the backup was made, that backup now stays in your browser so you can restore it. Before, the message said it was saved but it never reached you.
+  - If an optional add-on you already had does not respond during an install, the one you had is kept and replaced once the new one answers. Before, you were left without it.
+  - Restoring a backup says what could not be brought back: collections, app settings or the home order.
+  - “Check & update” names the add-ons that did not respond instead of saying everything was up to date.
+  - Reconnecting Watchly on Nuvio, updating AIOStreams, and undoing a failed change no longer report success unless it was confirmed.
+  - “Quick install” really uses the recommended settings, even if you had picked others in “Step by step”. Your own choices come back when you leave it.
+  - Going back to a starting point shows the SubSense keys again, and unticking “keep my catalog order” brings back the order you had made.
+  - Opening Mandrake with http:// now always moves to https://.
 - **2.2.1** (2 Jan): FenixFlix could not be installed from the website because its server refuses requests from ours. Mandrake now adds it without asking that server; your Stremio or Nuvio connects to it directly.
 - **2.2.0** (2 Jan): **FenixFlix is a new optional source for Brazil.** [FenixFlix](https://fenixflix.fenixhub.online/configure) gives direct links to movies and series dubbed or subtitled in Brazilian Portuguese. It works without an account or Debrid. Choose Português (Brasil) as the language and tick it in “Extras”, under “Extra sources”; it is off by default.
   - If you already use FenixFlix with your own supporter link, Mandrake keeps yours as it is.

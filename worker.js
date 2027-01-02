@@ -180,6 +180,11 @@ async function countInstall(env, info) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Public addresses only over https (local use has no certificate). 308 keeps the method of anything that is not a page.
+    if (url.protocol === 'http:' && (url.hostname === SITE_HOST || url.hostname === new URL(NEW_ORIGIN).hostname || MOVED_HOSTS.has(url.hostname))) {
+      url.protocol = 'https:';
+      return Response.redirect(url.href, request.method === 'GET' || request.method === 'HEAD' ? 301 : 308);
+    }
     if (url.hostname === SITE_HOST) return serveSite(request, env, url);
     if (url.pathname === SITE_PREFIX || url.pathname.startsWith(SITE_PREFIX + '/')) return reply(404, { error: 'No encontrado' });
     const moved = legacyRedirect(request, url);

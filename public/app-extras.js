@@ -133,7 +133,7 @@ function applyPreset(name){
   else if(isFreeMode()&&['http','nostreams'].indexOf(document.getElementById('startPreset').value)>=0){document.getElementById('debridMode').value='debrid';syncDebridMode(true);}
   setChecked('kids',false);setChecked('no4k',false);document.getElementById('maxSizeGb').value='0';setChecked('cachedOnly',false);setChecked('removeWatchHub',true);
   setChecked('anime',name==='full');
-  setChecked('trailers',name!=='minimal');setChecked('subtitles',true);setChecked('openSubtitles',name!=='minimal');
+  setChecked('trailers',name!=='minimal');setChecked('subtitles',true);document.getElementById('subtitles').dispatchEvent(new Event('change'));setChecked('openSubtitles',name!=='minimal');
   setChecked('stores',name!=='minimal'&&name!=='http'&&name!=='nostreams');
   document.querySelectorAll('.standaloneAddon').forEach(function(x){
     if(x.disabled)return;
@@ -427,7 +427,10 @@ async function setupAioUpdate(d){
     askKey:function(){showManual();document.getElementById('aioUpdateBox').scrollIntoView({block:'center',behavior:'smooth'});pass.focus();}};
 }
 function saveDraft(){
-  try{var p=buildWizardProfile();p.languageTouched=draftLangTouched;
+  try{var p=buildWizardProfile();
+    // During the quick install the draft keeps what was chosen in «Paso a paso», with the language and Debrid of now.
+    if(quickChoicesSaved)p=Object.assign({},quickChoicesSaved.profile,{language:p.language,noDebrid:p.noDebrid,debridServices:p.debridServices});
+    p.languageTouched=draftLangTouched;
     localStorage.setItem(DRAFT_KEY,JSON.stringify({t:Date.now(),profile:p}));}catch(_){}
 }
 function clearDraft(){clearTimeout(draftTimer);try{localStorage.removeItem(DRAFT_KEY);}catch(_){}}
@@ -477,12 +480,22 @@ function applyStepPages(){
 }
 // Asks the server to re-query only what was missing. Returns {added, missing, total}.
 async function requestRetrySkipped(){
-  var d=await post('/api/retry-skipped',Object.assign({},lastConfigureOptions,authPayload(),{simulateSkipped:false}));
+  var d=await post('/api/retry-skipped',Object.assign({},lastConfigureOptions,authPayload(),{simulateSkipped:false,keptPreviousUrls:lastKeptPrevious.map(function(x){return x.url;})}));
+  lastKeptPrevious=lastKeptPrevious.filter(function(x){return (d.addons||[]).some(function(a){return a.url===x.url;});});
+  keptPreviousNote();
   var total=document.getElementById('installedTotal');
   if(total&&d.total&&d.added&&d.added.length)total.textContent=d.total;
   var list=document.getElementById('skippedList');
   if(list)list.innerHTML=(d.missing||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
   return d;
+}
+// Addons whose replacement did not answer: the working one stayed. The line goes away once the retry swaps them.
+function keptPreviousText(){
+  return lastKeptPrevious.length?'Se conservó el que ya tenías de: '+lastKeptPrevious.map(function(x){return x.name;}).join(', ')+'.':'';
+}
+function keptPreviousNote(){
+  var el=document.getElementById('keptPreviousNote');if(!el)return;
+  el.textContent=keptPreviousText();el.hidden=!lastKeptPrevious.length;
 }
 function skippedNoteDone(added){
   var note=document.getElementById('skippedNote');if(!note)return;
