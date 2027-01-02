@@ -1,7 +1,8 @@
 // Key validation and config for AIOMetadata, subtitles (SubSense, SubSync, SubMaker) and addon URL utilities.
 import crypto from 'node:crypto';
 import {
-  AIOMETA_BASE, BOOTSTRAPPER_LOCALE_URL, COMMUNITY_LISTS, COUNTRY_CATALOGS, FENIXFLIX_BASE, HDHUB_BASE, HDHUB_CONTENT, HDHUB_ID, HDHUB_SALT,
+  savedManifest,
+  AIOMETA_BASE, BOOTSTRAPPER_LOCALE_URL, COMMUNITY_LISTS, COUNTRY_CATALOGS, HDHUB_BASE, HDHUB_CONTENT, HDHUB_ID, HDHUB_SALT,
   POSTERSPLUS_BASE, STUDIO_CATALOGS, SUBMAKER_BASE,
   SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE, SUBSYNC_CODES, logError
 } from './config.js';
@@ -612,9 +613,7 @@ function encodeTransportData(decoded, data) {
 
 async function manifestAddon(addon, overrideUrl) {
   const url = overrideUrl || addon.transportUrl;
-  // FenixFlix refuses Node's default client name, so the wizard gives its own.
-  const headers = url.startsWith(FENIXFLIX_BASE + '/') ? { 'User-Agent': 'Mandrake' } : {};
-  let manifest = await fetchJson(url, { headers }, 25000);
+  let manifest = savedManifest(url) || await fetchJson(url, {}, 25000);
   if (!manifest?.id || typeof manifest.name !== 'string') {
     // Some public instances rate-limit Cloudflare's shared addresses and answer HTTP 200 with a
     // "rate limit" stream instead of the manifest (Jackettio, 2026-12-16). The user's own device is

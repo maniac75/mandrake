@@ -189,7 +189,7 @@ async function buildStandaloneAddons(preset, options) {
     // By default it falls back to other qualities when there is no match: not when 4K is unwanted.
     if (options.no4k) config.push('fallback=0');
     const url = FENIXFLIX_BASE + '/' + config.join('%7C') + '/manifest.json';
-    out.push(await optional({ transportUrl: url }, url, 'fenixflix'));
+    out.push(await optional({ transportUrl: url }, url));
   }
 
   if (selected.has('linkanol')) {

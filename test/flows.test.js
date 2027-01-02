@@ -845,6 +845,11 @@ test('FenixFlix: instala solo enlaces, respeta «sin 4K» y conserva el acceso p
   const build = (extra, current = []) => withFetch(url => { seen.push(String(url)); return J(manifest); },
     () => core._buildStandaloneFor({ languages: {} }, { ...options, ...extra }, current));
   const [all] = await build({});
+  // Its server refuses Cloudflare: the saved copy is used and nothing is asked.
+  assert.deepStrictEqual(seen, []);
+  assert.deepStrictEqual([all.manifest.id, all.manifest.resources, all.manifest.catalogs], ['com.fenixflix', ['stream'], []]);
+  const { checkInstalledAddon } = await import('../core/review.js');
+  assert.strictEqual((await withFetch(() => { throw new Error('asked'); }, () => checkInstalledAddon(all))).status, 'system');
   assert.strictEqual(all.transportUrl, BASE + 'qualities=4k,1080p,720p,sd%7Caudio=dublado,legendado%7Ccatalogs=none/manifest.json');
   const [no4k] = await build({ no4k: true });
   assert.strictEqual(no4k.transportUrl, BASE + 'qualities=1080p,720p,sd%7Caudio=dublado,legendado%7Ccatalogs=none%7Cfallback=0/manifest.json');

@@ -3,6 +3,7 @@
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
 ## 2.2 — 2 Jan 2027
+- **2.2.1** (2 Jan): FenixFlix could not be installed from the website because its server refuses requests from ours. Mandrake now adds it without asking that server; your Stremio or Nuvio connects to it directly.
 - **2.2.0** (2 Jan): **FenixFlix is a new optional source for Brazil.** [FenixFlix](https://fenixflix.fenixhub.online/configure) gives direct links to movies and series dubbed or subtitled in Brazilian Portuguese. It works without an account or Debrid. Choose Português (Brasil) as the language and tick it in “Extras”, under “Extra sources”; it is off by default.
   - If you already use FenixFlix with your own supporter link, Mandrake keeps yours as it is.
 

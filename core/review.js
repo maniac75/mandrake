@@ -1,5 +1,6 @@
 // «Revisar y actualizar» (Review and update), service status, tests and targeted fixes.
 import {
+  savedManifest,
   ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_BACKUP_BASE, AIO_BASE, AIO_PREF_KEYS, HDHUB_ID, HDHUB_SALT, PRESET_URL, RETIRED_ADDONS,
   SUBMAKER_BASE, SUBSENSE_BASE, SUBSYNC_BASE, TAMTARO_URL, TEST_TITLE, WIZARD_VERSION, logError
 } from './config.js';
@@ -78,7 +79,8 @@ async function checkInstalledAddon(addon) {
   const url = normalizeManifestUrl(addon?.transportUrl);
   const retired = RETIRED_ADDONS.find(r => r.match(id, host));
   if (retired) return { url, name, host, status: 'retired', detail: 'Ya no se mantiene; el wizard dejó de ofrecerlo.' };
-  if (isSystemAddon(addon)) return { url, name, host, status: 'system' };
+  // Not checkable from here (see savedManifest): saying «No responde» would be wrong.
+  if (isSystemAddon(addon) || savedManifest(url)) return { url, name, host, status: 'system' };
   if (addon?._nuvio && !addon._manifestSkipped) {
     return addon._manifestFailed ? { url, name, host, status: 'down', detail: 'No responde' } : { url, name, host, status: 'ok' };
   }
@@ -589,7 +591,7 @@ function unexpectedDetail(data) {
 async function checkAddonTarget(target) {
   const started = Date.now();
   try {
-    const data = await fetchJson(target.url, { headers: target.headers || {} }, target.timeout || 12000);
+    const data = await fetchJson(target.url, {}, target.timeout || 12000);
     const ok = target.expect ? !!target.expect(data) : !!(data && (data.id || data.manifest?.id));
     // A public instance may rate-limit Cloudflare's shared addresses (Jackettio does, 2026-12-13):
     // it is answering, and users reach it from their own address, so this is not an outage.
@@ -646,7 +648,7 @@ async function handleAddonHealth() {
 }
 
 export {
-  aioKeysFromConfig, checkAddonTarget, findDuplicateAddons, computeAddonHealth, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
+  aioKeysFromConfig, checkAddonTarget, checkInstalledAddon, findDuplicateAddons, computeAddonHealth, handleAddonHealth, handleAioMetadataUpdate, handleAioUpdate,
   handleCheckSetup, handleHealth, handleRefreshAddons, handleRemoveAddons, handleRemoveDuplicates,
   handleRetrySkipped, handleTestSetup, handleWatchlyReconnect, isAioMetadataAddon, manifestUpdate,
   summarizeTestStreams, summarizeTestSubtitles

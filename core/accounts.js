@@ -1,6 +1,7 @@
 // Networking, Stremio and Nuvio accounts (session, profiles, addon lists and collections) and encrypted backups.
 import crypto from 'node:crypto';
 import {
+  savedManifest,
   BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, NUVIO_API, NUVIO_PUBLIC_KEY, PRESET_URL,
   RESOLVE_HOST, STREMIO_API, logError
 } from './config.js';
@@ -320,7 +321,7 @@ async function getAddonCollection(auth, options = {}) {
       let manifest, manifestFailed = false, manifestSkipped = false;
       // options.manifests === false: only the stored rows (a cheap check after a change).
       if (index < MAX_MANIFESTS && options.manifests !== false) {
-        try { manifest = await fetchJson(url, {}, 9000); }
+        try { manifest = savedManifest(url) || await fetchJson(url, {}, 9000); }
         catch { manifestFailed = true; }
       } else manifestSkipped = true;
       if (!manifest) manifest = { id: 'nuvio.existing.' + hashText(url || index), name: row.name || 'Complemento Nuvio', catalogs: [] };
