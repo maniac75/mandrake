@@ -298,6 +298,30 @@ test('home order: it is not changed when the backup could not save the previous 
   });
 });
 
+test('restoring a backup made without a home order takes away the one saved later', async () => {
+  const none = { board: [], search: [], streams: [] };
+  const s = stremio([CINEMETA], (u, body, opt, me) => {
+    if (!u.endsWith('/api/premiumPrefs/saveCatalogWeights')) return null;
+    me.saves = (me.saves || 0) + 1;
+    if (me.refuse) return J({ error: { message: 'no' } });
+    me.user.premiumPrefs = { catalogWeights: body.catalogWeights };
+    return J({ result: { success: true } });
+  });
+  await withFetch(s.handler, async () => {
+    const { backupId } = await api('/api/backup', S);
+    // Nothing was ordered since: nothing to save (free accounts cannot) and nothing to warn about.
+    const idle = await api('/api/restore', { ...S, backupId });
+    assert.deepStrictEqual([idle.homeOrderRestored, idle.notRestored, s.saves], [false, [], undefined]);
+    s.user.premiumPrefs = { catalogWeights: { board: [2, 1], search: [], streams: [] } };
+    const done = await api('/api/restore', { ...S, backupId });
+    assert.deepStrictEqual(s.user.premiumPrefs.catalogWeights, none);
+    assert.deepStrictEqual([done.homeOrderRestored, done.notRestored], [true, []]);
+    s.user.premiumPrefs = { catalogWeights: { board: [2, 1], search: [], streams: [] } };
+    s.refuse = true;
+    assert.deepStrictEqual((await api('/api/restore', { ...S, backupId })).notRestored, ['homeOrder']);
+  });
+});
+
 test('the new AIOStreams is not deleted while the account may still point to it', async () => {
   const run = async restoreWorks => {
     let sets = 0;

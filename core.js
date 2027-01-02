@@ -7,7 +7,7 @@ import { applyKeptCatalogs, buildStoreAddon, configureAioMetadata, manifestAddon
 import { addonPlan, buildStandaloneAddons, buildStandaloneFor, normalizeOptions } from './core/plan.js';
 import { applyMaxSize, handleTemplateHealth, languageProfile, tamtaroContractProblems } from './core/aiostreams.js';
 import { handleAnalyze, handleBackup, handleConfigure, handleConnect } from './core/setup.js';
-import { handleHomeOrder, homeOrderSummary, naturalBoardCount, wizardBoard, restoreHomeOrder, savedHomeOrder } from './core/homeorder.js';
+import { handleHomeOrder, homeOrderSummary, naturalBoardCount, wizardBoard, restoreHomeOrder, homeOrderForBackup } from './core/homeorder.js';
 import {
   handleFactoryReset, handleNuvioApplyProfiles, handleOrganize, handleRestore,
   handleRestoreJson, handleTransferApply, handleTransferCheck, handleTransferPreview
@@ -189,6 +189,6 @@ export default { configure, handleApi, WIZARD_VERSION, watchdog,
   _normalizeOptions: normalizeOptions, _errorReason: errorReason, _aioKeysFromConfig: aioKeysFromConfig, _summarizeTestStreams: summarizeTestStreams,
   _summarizeTestSubtitles: summarizeTestSubtitles, _manifestUpdate: manifestUpdate, _languageProfile: languageProfile, _tamtaroContractProblems: tamtaroContractProblems, _applyMaxSize: applyMaxSize, _addonPlan: addonPlan, _configureAioMetadata: configureAioMetadata,
   _handleHomeOrder: handleHomeOrder, _homeOrderSummary: homeOrderSummary, _naturalBoardCount: naturalBoardCount, _wizardBoard: wizardBoard,
-  _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _unstableAddons: unstableAddons, _checkAddonTarget: checkAddonTarget, _savedHomeOrder: savedHomeOrder,
+  _restoreHomeOrder: restoreHomeOrder, _runWatchdog: runWatchdog, _unstableAddons: unstableAddons, _checkAddonTarget: checkAddonTarget, _homeOrderForBackup: homeOrderForBackup,
   _applyKeptCatalogs: applyKeptCatalogs, _keptCatalogsFrom: keptCatalogsFrom,
   _setAddonCollection: setAddonCollection, _buildStoreAddon: buildStoreAddon, _manifestAddon: manifestAddon };

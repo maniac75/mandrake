@@ -8,6 +8,7 @@ What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. 
   - If a change fails after the backup was made, that backup now stays in your browser so you can restore it. Before, the message said it was saved but it never reached you.
   - If an optional add-on you already had does not respond during an install, the one you had is kept and replaced once the new one answers. Before, you were left without it.
   - Restoring a backup says what could not be brought back: collections, app settings or the home order.
+  - Restoring a backup made when Stremio had no custom home order now removes the order saved afterwards. Before, that later order stayed.
   - “Check & update” names the add-ons that did not respond instead of saying everything was up to date.
   - Reconnecting Watchly on Nuvio, updating AIOStreams, and undoing a failed change no longer report success unless it was confirmed.
   - “Quick install” really uses the recommended settings, even if you had picked others in “Step by step”. Your own choices come back when you leave it.

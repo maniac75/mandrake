@@ -485,12 +485,12 @@ test('home order travels with the addon backup: saved before the change, put bac
   };
   try {
     const auth = { platform: 'stremio', authKey: 'k' };
-    assert.deepStrictEqual(await core._savedHomeOrder(auth), weights);
-    assert.strictEqual(await core._savedHomeOrder({ platform: 'nuvio' }), null);
+    assert.deepStrictEqual(await core._homeOrderForBackup(auth), { catalogWeights: weights });
+    assert.strictEqual(await core._homeOrderForBackup({ platform: 'nuvio' }), null);
     saved = { board: [1, 2, 3], search: [], streams: [] };               // the wizard reordered the home
     assert.strictEqual(await core._restoreHomeOrder(auth, weights), true);
     assert.deepStrictEqual(saved, weights);
-    assert.strictEqual(await core._restoreHomeOrder(auth, null), false);  // old backups carry no order
+    assert.strictEqual(await core._restoreHomeOrder(auth, null), null);  // old backups carry no order
     assert.strictEqual(savedCalls.length, 1);
   } finally { global.fetch = original; }
 });

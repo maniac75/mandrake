@@ -83,27 +83,22 @@ async function saveWeights(auth, weights) {
   return data;
 }
 
-// The home order saved in a Stremio account, to keep inside an addon backup: it only fits the addon
-// list it was made for, so it must come back together with those addons. null when there is none.
-async function savedHomeOrder(auth) {
-  if (auth?.platform === 'nuvio') return null;
-  const weights = await readWeights(auth);
-  return weights.board.length || weights.search.length || weights.streams.length ? weights : null;
-}
-
-// The same, as the extra part of an addon backup. A failed read is written down, so that order is not replaced later.
+// The home order saved in a Stremio account, as the extra part of an addon backup: it only fits the addon
+// list it was made for, so it must come back together with those addons. Having none is kept too (empty lists):
+// otherwise a later order would stay after restoring. A failed read is written down, so that order is not replaced.
 async function homeOrderForBackup(auth) {
-  try {
-    const catalogWeights = await savedHomeOrder(auth);
-    return catalogWeights ? { catalogWeights } : null;
-  } catch (error) { return { homeOrderUnread: true }; }
+  if (auth?.platform === 'nuvio') return null;
+  try { return { catalogWeights: await readWeights(auth) }; }
+  catch (error) { return { homeOrderUnread: true }; }
 }
 
 // Puts back the home order kept in an addon backup (best effort: free accounts cannot save one).
+// true: done; false: it could not be done; null: nothing to do.
 async function restoreHomeOrder(auth, saved) {
-  if (auth?.platform === 'nuvio' || !saved) return false;
+  if (auth?.platform === 'nuvio' || !saved) return null;
   try {
-    const wanted = cleanWeights(saved);
+    const wanted = cleanWeights(saved), none = cleanWeights(null);
+    if (sameWeights(wanted, none) && sameWeights(await readWeights(auth), none)) return null;
     await saveWeights(auth, wanted);
     return sameWeights(await readWeights(auth), wanted);
   } catch (error) { return false; }
@@ -150,4 +145,4 @@ async function handleHomeOrder(body) {
   throw new Error('Operación desconocida');
 }
 
-export { handleHomeOrder, homeOrderForBackup, homeOrderSummary, naturalBoardCount, restoreHomeOrder, savedHomeOrder, wizardBoard };
+export { handleHomeOrder, homeOrderForBackup, homeOrderSummary, naturalBoardCount, restoreHomeOrder, wizardBoard };

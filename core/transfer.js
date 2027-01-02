@@ -334,7 +334,7 @@ async function handleRestore(body) {
   const homeOrderRestored = await restoreHomeOrder(auth, backup.catalogWeights);
   // What the backup should have brought back and did not: a failed write, or something it could not read when it was made.
   const notRestored = [];
-  if (auth.platform !== 'nuvio' && (backup.homeOrderUnread || (backup.catalogWeights && !homeOrderRestored))) notRestored.push('homeOrder');
+  if (auth.platform !== 'nuvio' && (backup.homeOrderUnread || homeOrderRestored === false)) notRestored.push('homeOrder');
   if (auth.platform === 'nuvio' && backup.nuvioCollections === null) notRestored.push('collections');
   if (auth.platform === 'nuvio' && backup.nuvioSettings === null) notRestored.push('settings');
   let collectionsRestored = false;
@@ -347,7 +347,7 @@ async function handleRestore(body) {
     try { settingsRestored = (await pushNuvioSettings(auth, backup.nuvioSettings)).length > 0; }
     catch (error) { logError('No se restauraron los ajustes Nuvio:', error); notRestored.push('settings'); }
   }
-  return { ok: true, restored: backup.addons.length, createdAt: backup.createdAt, collectionsRestored, settingsRestored, homeOrderRestored, notRestored,
+  return { ok: true, restored: backup.addons.length, createdAt: backup.createdAt, collectionsRestored, settingsRestored, homeOrderRestored: homeOrderRestored === true, notRestored,
     aioConfig: backup.aioSnapshot?.config || null,
     aioHost: backup.aioSnapshot?.host || null };
 }
