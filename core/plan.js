@@ -1,6 +1,6 @@
 // Optional addons, Watchly, final addon list, form options and change plan.
 import {
-  AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FREE_STANDALONE_ADDONS, HDHUB_ID, MANAGED_IDS, MAX_SIZE_CHOICES,
+  AIO_AUDIO_LANGUAGES, CATALOG_GROUPS, CLASSIC_DEBRIDS, CONTENT_LANGUAGES, FENIXFLIX_BASE, FENIXFLIX_ID, FREE_STANDALONE_ADDONS, HDHUB_ID, MANAGED_IDS, MAX_SIZE_CHOICES,
   POSTERSPLUS_STYLES, PRESET_URL, RESULT_FORMATS, SUBTITLE_CODES, WATCHLY_BASE, WATCHLY_LOCALES, logError
 } from './config.js';
 import { deepClone, fetchJson, isArgentinaTvAddon, normalizeCollectionLayout } from './accounts.js';
@@ -11,14 +11,27 @@ import {
   customAddonFromUrl, decodeTransportData, encodeTransportData, manifestAddon, normalizeManifestUrl,
   presetAddon, keptCatalogsFrom } from './services.js';
 
-// Standalone addons for an account. An HdHub the user set up on its own page (their verification or
-// donation key) is theirs: it is carried over as it is, and HdHub's server is not asked for another.
+// Addons the user set up on the addon's own page with personal access (HdHub: their verification or
+// donation key; FenixFlix: their supporter token). Returns the option key, or null.
+function ownAccessKey(addon) {
+  const id = addon?.manifest?.id;
+  if (id === HDHUB_ID && !isWizardHdHub(addon)) return 'hdhub';
+  if (id === FENIXFLIX_ID && /\/tok_[^/]*\//.test(String(addon.transportUrl || ''))) return 'fenixflix';
+  return null;
+}
+
+// Standalone addons for an account. Those with the user's own access are carried over as they are,
+// and their server is not asked for another.
 async function buildStandaloneFor(preset, options, currentAddons) {
   const selected = options.standaloneAddons || [];
-  const own = selected.includes('hdhub') ? currentAddons.find(a => a?.manifest?.id === HDHUB_ID && !isWizardHdHub(a)) : null;
-  if (!own) return buildStandaloneAddons(preset, options);
-  const out = await buildStandaloneAddons(preset, { ...options, standaloneAddons: selected.filter(key => key !== 'hdhub') });
-  out.push(deepClone(own));
+  const own = new Map();
+  for (const addon of currentAddons) {
+    const key = ownAccessKey(addon);
+    if (key && selected.includes(key) && !own.has(key)) own.set(key, addon);
+  }
+  if (!own.size) return buildStandaloneAddons(preset, options);
+  const out = await buildStandaloneAddons(preset, { ...options, standaloneAddons: selected.filter(key => !own.has(key)) });
+  for (const addon of own.values()) out.push(deepClone(addon));
   return out;
 }
 
@@ -170,6 +183,15 @@ async function buildStandaloneAddons(preset, options) {
     }
   }
 
+  // FenixFlix: streams only, without its own home rows.
+  if (selected.has('fenixflix')) {
+    const config = ['qualities=' + (options.no4k ? '' : '4k,') + '1080p,720p,sd', 'audio=dublado,legendado', 'catalogs=none'];
+    // By default it falls back to other qualities when there is no match: not when 4K is unwanted.
+    if (options.no4k) config.push('fallback=0');
+    const url = FENIXFLIX_BASE + '/' + config.join('%7C') + '/manifest.json';
+    out.push(await optional({ transportUrl: url }, url, 'fenixflix'));
+  }
+
   if (selected.has('linkanol')) {
     try {
       const linkDebrid =
@@ -307,12 +329,13 @@ function addonPlan(addon, options) {
     ['linkanol', id === 'org.spanish.links' || low.includes('linkañol') || low.includes('linkanol'), 'Linkañol'],
     ['latinobrid', id === 'community.latinobrid', 'Latinobrid'],
     ['castellanobrid', id === 'community.castellanobrid', 'Castellanobrid'],
-    ['hdhub', id === HDHUB_ID, 'HdHub']
+    ['hdhub', id === HDHUB_ID, 'HdHub'],
+    ['fenixflix', id === FENIXFLIX_ID, 'FenixFlix']
   ];
-  // An HdHub the user set up on its own page (their verification or donation key) is theirs:
-  // ticking HdHub here keeps it instead of swapping it for the wizard's.
-  if (id === HDHUB_ID && (options.standaloneAddons || []).includes('hdhub') && !isWizardHdHub(addon)) {
-    return { action: 'replace', reason: 'Ya tienes tu propio HdHub: se conserva tal como está.' };
+  // Set up by the user with their own access: ticking it here keeps theirs instead of swapping it.
+  const ownKey = ownAccessKey(addon);
+  if (ownKey && (options.standaloneAddons || []).includes(ownKey)) {
+    return { action: 'replace', reason: 'Ya tienes tu propio ' + (ownKey === 'hdhub' ? 'HdHub' : 'FenixFlix') + ': se conserva tal como está.' };
   }
   const selectedOptional = optionalMatchers.find(
     ([key, match]) => match && (options.standaloneAddons || []).includes(key)

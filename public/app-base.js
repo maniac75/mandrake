@@ -222,6 +222,7 @@ function applyWizardProfile(p){
     var el=document.getElementById(id);
     if(el&&el.options&&p[id]&&Array.from(el.options).some(function(x){return x.value===p[id];}))el.value=p[id];
   });
+  syncFenixflix();
   setLanguageOrder(p.audioLanguages,p.subtitleLanguages);
   if(p.catalogGroups&&typeof p.catalogGroups==='object')document.querySelectorAll('.catalogGroup').forEach(function(x){if(x.value in p.catalogGroups)x.checked=p.catalogGroups[x.value]===true;});
   if(typeof applyCatalogOrder==='function')applyCatalogOrder(Array.isArray(p.catalogOrder)?p.catalogOrder:null);
@@ -444,7 +445,7 @@ function collect(){
     openSubtitles:document.getElementById('openSubtitles').checked,
     subSync:document.getElementById('subSync').checked,
     stores:free?false:document.getElementById('stores').checked,
-    standaloneAddons:Array.from(document.querySelectorAll('.standaloneAddon:checked')).map(function(x){return x.value;}).filter(function(x){return (!free||freeStandaloneAddons.has(x))&&(x!=='hdhub'||hdhubAvailable);}),
+    standaloneAddons:Array.from(document.querySelectorAll('.standaloneAddon:checked')).map(function(x){return x.value;}).filter(function(x){return (!free||freeStandaloneAddons.has(x))&&(x!=='hdhub'||hdhubAvailable)&&(x!=='fenixflix'||document.getElementById('language').value==='pt-BR');}),
     customAddons:document.getElementById('customAddons').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean),
     keepIndices:analysisDone
       ?Array.from(document.querySelectorAll('.keepExisting:checked')).map(function(x){return Number(x.value);})

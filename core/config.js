@@ -41,7 +41,7 @@ const AIOMETA_BASE = 'https://aiometadata.elfhosted.com';
 
 const STREMIO_API = 'https://api.strem.io/api';
 
-const WIZARD_VERSION = '2.1.0';
+const WIZARD_VERSION = '2.2.0';
 
 const NUVIO_API = 'https://api.nuvio.tv';
 
@@ -153,7 +153,11 @@ const SUBMAKER_CODES = { English: 'eng', Spanish: 'spa', Latino: 'spn', Portugue
   French: 'fre', German: 'ger', Italian: 'ita', Dutch: 'dut', Japanese: 'jpn', Korean: 'kor', Chinese: 'chi',
   Russian: 'rus', Arabic: 'ara', Turkish: 'tur', Polish: 'pol' };
 
-const FREE_STANDALONE_ADDONS = new Set(['torrentsdb', 'cometa', 'animes', 'hdhub']);
+const FREE_STANDALONE_ADDONS = new Set(['torrentsdb', 'cometa', 'animes', 'hdhub', 'fenixflix']);
+
+// FenixFlix: direct web links dubbed or subtitled in Brazilian Portuguese. No account or key needed.
+const FENIXFLIX_BASE = 'https://fenixflix.fenixhub.online';
+const FENIXFLIX_ID = 'com.fenixflix';
 
 // HdHub (TheVolecitor): direct web sources, no torrents. Installing it normally needs a captcha on its
 // own page; its author lets this wizard install it with a signed token instead (1 Jan 2027).
@@ -222,7 +226,8 @@ const ADDON_HEALTH_STATIC = [
   { key: 'castellanobrid', name: 'Castellanobrid', url: 'https://castellanobrid.stremx.net/manifest.json' },
   // AnimES can take several seconds to answer the first request after being idle.
   { key: 'animes', name: 'AnimES', url: 'https://eb33844c60da-animeflv-stremio-addon.baby-beamup.club/onAirCatalogs=animeav1/manifest.json', timeout: 25000 },
-  { key: 'linkanol', name: 'Linkañol', url: 'https://8bcec99c5d97-spanish-links-addon.baby-beamup.club/manifest.json' }
+  { key: 'linkanol', name: 'Linkañol', url: 'https://8bcec99c5d97-spanish-links-addon.baby-beamup.club/manifest.json' },
+  { key: 'fenixflix', name: 'FenixFlix', url: FENIXFLIX_BASE + '/manifest.json', headers: { 'User-Agent': 'Mandrake' }, expect: d => d?.id === FENIXFLIX_ID }
 ];
 
 // Public directory asked for an addon's new address when ours fails (core/directory.js). `domain`: the
@@ -232,7 +237,8 @@ const ADDON_DIRECTORY_API = 'https://stremio-addons.net/api/v0/addons/';
 const ADDON_DIRECTORY = {
   animes: { uuid: 'a6a8d1d8-e564-42dc-bd55-0f027b8ca494', id: 'com.animeflv.stremio.addon' },
   latinobrid: { uuid: 'b79853eb-1cf9-49a7-b8c1-d027b966b4e1', id: 'community.latinobrid', domain: 'stremx.net' },
-  castellanobrid: { uuid: '78d2c504-5bda-414e-a92e-d0f8e1a37dfc', id: 'community.castellanobrid', domain: 'stremx.net' }
+  castellanobrid: { uuid: '78d2c504-5bda-414e-a92e-d0f8e1a37dfc', id: 'community.castellanobrid', domain: 'stremx.net' },
+  fenixflix: { uuid: '2317be84-200d-45df-8889-e64f3cdb1dd9', id: FENIXFLIX_ID }
 };
 
 const ADDON_HEALTH_PRESET = [
@@ -243,7 +249,7 @@ const ADDON_HEALTH_PRESET = [
 export {
   ADDON_DIRECTORY, ADDON_DIRECTORY_API, ADDON_HEALTH_PRESET, ADDON_HEALTH_STATIC, AIOMETA_BASE, AIO_AUDIO_LANGUAGES, AIO_BACKUP_BASE, AIO_BASE, AIO_HOSTS,
   AIO_PREF_KEYS, MAX_SIZE_CHOICES, COMMUNITY_LISTS, BACKUP_KEY, BACKUP_RETENTION_DAYS, BOOTSTRAPPER_LOCALE_URL, CATALOG_GROUPS, CLASSIC_DEBRIDS,
-  CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FREE_STANDALONE_ADDONS, HDHUB_BASE, HDHUB_CONTENT, HDHUB_ID, HDHUB_SALT,
+  CONTENT_LANGUAGES, COUNTRY_CATALOGS, FACTORY_KEYS, FENIXFLIX_BASE, FENIXFLIX_ID, FREE_STANDALONE_ADDONS, HDHUB_BASE, HDHUB_CONTENT, HDHUB_ID, HDHUB_SALT,
   MANAGED_IDS, NUVIO_API,
   NUVIO_PUBLIC_KEY, POSTERSPLUS_BASE, POSTERSPLUS_STYLES, PRESET_URL, REMOVE, RESULT_FORMATS, RESOLVE_HOST, RETIRED_ADDONS,
   STREMIO_API, STUDIO_CATALOGS, SUBMAKER_BASE, SUBMAKER_CODES, SUBSENSE_BASE, SUBSENSE_CODES, SUBSYNC_BASE,

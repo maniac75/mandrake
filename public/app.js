@@ -67,7 +67,7 @@ var serviceApiLinks = {
   debrider:'https://debrider.app/',
   easynews:'https://www.easynews.com/'
 };
-var freeStandaloneAddons = new Set(['torrentsdb','cometa','animes','hdhub']);
+var freeStandaloneAddons = new Set(['torrentsdb','cometa','animes','hdhub','fenixflix']);
 // False when the server has no shared secret for HdHub (see health()): it is then neither shown nor sent.
 var hdhubAvailable = true;
 var nuvioToken='';
@@ -1075,6 +1075,14 @@ document.getElementById('language').addEventListener('change',function(){
   // With a custom audio and subtitle order, the lists don't follow the language: warn and offer to change them.
   document.getElementById('languageOrderNotice').hidden=!languageOrderCustomized;
 });
+// FenixFlix only has Brazilian Portuguese: it is offered (and sent) with that content language alone.
+function syncFenixflix(){
+  var on=document.getElementById('language').value==='pt-BR';
+  document.getElementById('saFenixflix').closest('.check').hidden=!on;
+  document.getElementById('fenixflixLink').hidden=!on;
+}
+document.getElementById('language').addEventListener('change',syncFenixflix);
+syncFenixflix();
 document.getElementById('languageOrderUseNew').addEventListener('click',function(e){
   e.preventDefault();document.getElementById('resetLanguageOrder').click();
 });
@@ -1326,7 +1334,7 @@ restoreDraft();
 var lastConfigureOptions=null,serviceHealth=null;
 // Optional services health: if one doesn't respond, warn beforehand and don't allow choosing it, instead of failing on apply.
 var HEALTH_INPUTS={subsync:'#subSync',submaker:'#subMaker',watchly:'#watchly'};
-['peerflix','cometa','animes','latinobrid','linkanol','castellanobrid','torrentsdb'].forEach(function(k){HEALTH_INPUTS[k]='.standaloneAddon[value="'+k+'"]';});
+['peerflix','cometa','animes','latinobrid','linkanol','castellanobrid','torrentsdb','fenixflix'].forEach(function(k){HEALTH_INPUTS[k]='.standaloneAddon[value="'+k+'"]';});
 // Automatic test at the end: the server asks the AIOStreams and a subtitle addon on the account for a
 // well-known film and returns only how many results there were. Changes nothing.
 var setupTestRun=0;

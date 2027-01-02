@@ -2,6 +2,10 @@
 
 What changed in each version of Mandrake, the setup wizard for Stremio & Nuvio. Newest first. Small fixes are grouped with the version they belong to.
 
+## 2.2 — 2 Jan 2027
+- **2.2.0** (2 Jan): **FenixFlix is a new optional source for Brazil.** [FenixFlix](https://fenixflix.fenixhub.online/configure) gives direct links to movies and series dubbed or subtitled in Brazilian Portuguese. It works without an account or Debrid. Choose Português (Brasil) as the language and tick it in “Extras”, under “Extra sources”; it is off by default.
+  - If you already use FenixFlix with your own supporter link, Mandrake keeps yours as it is.
+
 ## 2.1 — 1 Jan 2027
 - **2.1.0** (1 Jan): **HdHub is a new optional source.** [HdHub](https://hdhub.thevolecitor.qzz.io) by TheVolecitor gives direct links from websites, with no torrents. It works without Debrid and uses TorBox if you have it. Tick it in “Extras”, under “Extra sources”; it is off by default.
   - **All credit goes to TheVolecitor.** He built HdHub, keeps it running for free, and set up a way for Mandrake to install it without the verification step of his page. Thank you!

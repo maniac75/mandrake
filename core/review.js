@@ -589,7 +589,7 @@ function unexpectedDetail(data) {
 async function checkAddonTarget(target) {
   const started = Date.now();
   try {
-    const data = await fetchJson(target.url, {}, target.timeout || 12000);
+    const data = await fetchJson(target.url, { headers: target.headers || {} }, target.timeout || 12000);
     const ok = target.expect ? !!target.expect(data) : !!(data && (data.id || data.manifest?.id));
     // A public instance may rate-limit Cloudflare's shared addresses (Jackettio does, 2026-12-13):
     // it is answering, and users reach it from their own address, so this is not an outage.

@@ -26,9 +26,9 @@
 <title>Configura Stremio y Nuvio paso a paso, gratis | Mandrake</title>
 <link rel="canonical" href="https://mandrake.maniac75.com/">
 <script>document.title=document.documentElement.lang==='en'?'Stremio & Nuvio setup wizard, free | Mandrake':'Configura Stremio y Nuvio paso a paso, gratis | Mandrake';</script>
-<link rel="stylesheet" href="/wizard.css?v=201000">
+<link rel="stylesheet" href="/wizard.css?v=202000">
 <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/afiche.css?v=201000">
+<link rel="stylesheet" href="/afiche.css?v=202000">
 <script src="/moved.js"></script>
 </head>
 <body>
@@ -375,10 +375,12 @@
   <div class="checks" id="advancedAddons">
     <div class="check"><input class="standaloneAddon" type="checkbox" value="torrentsdb" id="saTdb"><label for="saTdb"><b>TorrentsDB</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Otra base de torrents; útil como redundancia.</div></label></div>
     <div class="check"><input class="standaloneAddon" type="checkbox" value="hdhub" id="saHdhub"><label for="saHdhub"><b>HdHub</b> <span class="rec-tag tag-opt">OPCIONAL</span><div class="small">Enlaces directos de sitios web, sin torrents. Funciona sin Debrid y, si usas TorBox, lo aprovecha.</div></label></div>
+    <div class="check" hidden><input class="standaloneAddon" type="checkbox" value="fenixflix" id="saFenixflix"><label for="saFenixflix"><b>FenixFlix</b> <span class="rec-tag tag-opt">PORTUGUÉS DE BRASIL</span><div class="small">Películas y series dobladas o subtituladas en portugués de Brasil, con enlaces directos. Funciona sin cuenta ni Debrid.</div></label></div>
   </div>
   <div class="linkrow">
     <a class="link" href="https://torrentsdb.com" target="_blank" rel="noreferrer noopener">TorrentsDB ↗</a>
     <a class="link" id="hdhubLink" href="https://hdhub.thevolecitor.qzz.io" target="_blank" rel="noreferrer noopener">HdHub ↗</a>
+    <a class="link" id="fenixflixLink" href="https://fenixflix.fenixhub.online/configure" target="_blank" rel="noreferrer noopener" hidden>FenixFlix ↗</a>
   </div>
   </div>
   <div class="optGroup"><h3 class="optTitle">Agregar un complemento por URL</h3>
@@ -417,7 +419,7 @@
 
 </div>
 <button class="floatingNext primary" id="floatingNext" type="button" hidden aria-label="Continuar al siguiente paso">Continuar →</button>
-<footer><span>Mandrake · asistente de configuración para Stremio y Nuvio · creado por <a class="appsFooterLink" href="https://maniac75.com/es/">maniac75</a> · 2026 · <span id="siteVersion" class="notranslate" translate="no">v2.1.0</span> · <a class="changelogLink" href="https://github.com/maniac75/mandrake/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a></span>
+<footer><span>Mandrake · asistente de configuración para Stremio y Nuvio · creado por <a class="appsFooterLink" href="https://maniac75.com/es/">maniac75</a> · 2026 · <span id="siteVersion" class="notranslate" translate="no">v2.2.0</span> · <a class="changelogLink" href="https://github.com/maniac75/mandrake/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a></span>
 <div class="tmdbCredit">Este sitio usa TMDB y las API de TMDB, pero no está avalado, certificado ni aprobado de otro modo por TMDB.</div>
   <div class="footerNote">Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wizard no aloja ni enlaza contenido: sólo configura complementos de terceros en tu cuenta.</div>
   <div class="footerSupport"><span>¿Te sirvió? Apoya el proyecto:</span> <a class="link" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">Ko-fi</a> · <a class="link" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a> · <a class="link" href="https://github.com/maniac75/mandrake" target="_blank" rel="noopener noreferrer">Código fuente</a></div>
@@ -430,6 +432,6 @@
 <script src="/app-flows.js"></script>
 <script src="/app-extras.js"></script>
 <script src="/app.js"></script>
-<script src="/i18n.js?v=201000"></script>
+<script src="/i18n.js?v=202000"></script>
 </body>
 </html>

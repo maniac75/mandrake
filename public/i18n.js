@@ -648,6 +648,11 @@ OPCIONAL CASTELLANO	OPTIONAL SPANISH
 Otra base de torrents; útil como redundancia.	Another torrent database; useful as a fallback.
 Enlaces directos de sitios web, sin torrents. Funciona sin Debrid y, si usas TorBox, lo aprovecha.	Direct links from websites, no torrents. Works without Debrid and uses TorBox if you have it.
 Ya tienes tu propio HdHub: se conserva tal como está.	You already have your own HdHub: it is kept as it is.
+Complemento standalone seleccionado como respaldo o alternativa.	Standalone addon selected as a fallback or alternative.
+Complemento de la comunidad española seleccionado.	Addon from the Spanish-speaking community selected.
+Ya tienes tu propio FenixFlix: se conserva tal como está.	You already have your own FenixFlix: it is kept as it is.
+PORTUGUÉS DE BRASIL	BRAZILIAN PORTUGUESE
+Películas y series dobladas o subtituladas en portugués de Brasil, con enlaces directos. Funciona sin cuenta ni Debrid.	Movies and series dubbed or subtitled in Brazilian Portuguese, with direct links. Works without an account or Debrid.
 Una URL	One URL
 por línea	per line
 Validar URLs	Validate URLs

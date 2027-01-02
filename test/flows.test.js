@@ -836,3 +836,23 @@ test('HdHub: firma el enlace, respeta opciones y conserva el HdHub propio del us
     () => core.buildStandaloneAddons({ languages: {} }, { standaloneAddons: ['hdhub'], language: 'en', debrids: [] }));
   assert.deepStrictEqual(none.skipped, ['HdHub']);
 });
+
+// FenixFlix: streams only, no home rows; a supporter's own link is never replaced.
+test('FenixFlix: instala solo enlaces, respeta «sin 4K» y conserva el acceso propio', async () => {
+  const BASE = 'https://fenixflix.fenixhub.online/';
+  const manifest = { id: 'com.fenixflix', name: 'FenixFlix' }, seen = [];
+  const options = { standaloneAddons: ['fenixflix'], language: 'pt-BR', debrids: [] };
+  const build = (extra, current = []) => withFetch(url => { seen.push(String(url)); return J(manifest); },
+    () => core._buildStandaloneFor({ languages: {} }, { ...options, ...extra }, current));
+  const [all] = await build({});
+  assert.strictEqual(all.transportUrl, BASE + 'qualities=4k,1080p,720p,sd%7Caudio=dublado,legendado%7Ccatalogs=none/manifest.json');
+  const [no4k] = await build({ no4k: true });
+  assert.strictEqual(no4k.transportUrl, BASE + 'qualities=1080p,720p,sd%7Caudio=dublado,legendado%7Ccatalogs=none%7Cfallback=0/manifest.json');
+  assert.match(core._addonPlan(all, options).reason, /seleccionado/);
+  seen.length = 0;
+  const own = { transportUrl: BASE + 'tok_example/manifest.json', manifest };
+  assert.match(core._addonPlan(own, options).reason, /tu propio FenixFlix/);
+  assert.deepStrictEqual([...await build({}, [own])], [own]);
+  assert.deepStrictEqual(seen, []);
+  assert.deepStrictEqual(core._normalizeOptions({ debrids: [], noDebrid: true, standaloneAddons: ['fenixflix'] }).standaloneAddons, ['fenixflix']);
+});

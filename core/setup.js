@@ -120,7 +120,8 @@ async function handleAnalyze(body) {
     ['linkanol','org.spanish.links','Linkañol'],
     ['latinobrid','community.latinobrid','Latinobrid'],
     ['castellanobrid','community.castellanobrid','Castellanobrid'],
-    ['hdhub','com.stremio.HdHub','HdHub']
+    ['hdhub','com.stremio.HdHub','HdHub'],
+    ['fenixflix','com.fenixflix','FenixFlix']
   ];
   for (const [key,id,label] of standaloneDefs) {
     if ((options.standaloneAddons || []).includes(key)) {
