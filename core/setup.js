@@ -9,7 +9,7 @@ import {
 import { basicAuth, buildAioConfig, parseAioManifest, rollbackAioChange } from './aiostreams.js';
 import { validateMetadataOptions } from './services.js';
 import { homeOrderForBackup } from './homeorder.js';
-import { addonPlan, isWatchHubId, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch, replacementMissing } from './plan.js';
+import { addonPlan, countedAddons, isWatchHubId, buildDesiredAddons, configChangePaths, isManagedAddon, isWatchlyAddon, normalizeOptions, nuvioSettingsPatch, replacementMissing } from './plan.js';
 
 async function handleAnalyze(body) {
   const options = normalizeOptions(body);
@@ -369,6 +369,7 @@ async function handleConfigure(body) {
       backupLabel: backupLabel(preparedBackup),
       total: finalAddons.length,
       managed: managedCount,
+      countedAddons: countedAddons(built.desired),
       preserved: finalAddons.length - managedCount,
       addons: addonSummary(installed),
       verification: { collection: true,

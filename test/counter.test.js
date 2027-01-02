@@ -49,3 +49,19 @@ test('install counter: keeps a daily record by platform and country, and failed 
   assert.deepStrictEqual(day, { ok: 4, failed: 1, stremio: 3, nuvio: 1, countries: { CL: 2, GB: 1, '??': 1 } });
   assert.match(chileDay(new Date('2026-12-20T02:00:00Z')), /^2026-12-19$/);   // 23:00 in Chile
 });
+
+test('install counter: counts each add-on once per install, and later additions or outgoing links without adding an install', async () => {
+  const kv = fakeKV(10);
+  const counter = new InstallCounter(fakeState(), { STATS: kv });
+  const post = info => counter.fetch(new Request('https://counter/add', { method: 'POST', body: JSON.stringify(info) }));
+  await post({ ok: true, platform: 'stremio', country: 'CL', addons: ['aiostreams', 'hdhub', 'hdhub'] });
+  await post({ ok: true, platform: 'nuvio', country: 'CL', addons: ['aiostreams'] });
+  await post({ ok: false, platform: 'nuvio', country: 'CL', addons: ['fenixflix'] });
+  await post({ install: false, addons: ['hdhub', 'https://example.com/?key=secret', '__proto__', 7] });
+  await post({ install: false, link: 'subtitlesync' });
+  await post({ install: false, link: 'https://example.com/' });
+  const day = JSON.parse(kv.data.get(DAY_PREFIX + chileDay()));
+  assert.deepStrictEqual(day, { ok: 2, failed: 1, stremio: 1, nuvio: 1, countries: { CL: 2 },
+    addons: { aiostreams: 2, hdhub: 2 }, links: { subtitlesync: 1 } });
+  assert.strictEqual(kv.data.get('installs'), '12');
+});

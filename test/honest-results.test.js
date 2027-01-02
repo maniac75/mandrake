@@ -367,3 +367,61 @@ test('plain http goes to https on the public addresses, and local use is untouch
   assert.strictEqual((await ask('https://mandrake.maniac75.com/')).status, 200);
   assert.strictEqual((await ask('http://localhost:8787/')).status, 200);
 });
+
+// What the Worker sends to the install counter, from a whole install through the real routes.
+async function viaWorker(run) {
+  const sent = [], pending = [];
+  const env = { BACKUP_KEY: crypto.randomBytes(32).toString('base64'), INSTALL_COUNTER: { idFromName: n => n,
+    get: () => ({ fetch: async (_, opt) => { sent.push(JSON.parse(opt.body)); return Response.json({}); } }) } };
+  const call = async (path, body) => {
+    const res = await worker.fetch(new Request('https://mandrake.maniac75.com' + path, { method: 'POST', body: JSON.stringify(body) }), env,
+      { waitUntil: p => pending.push(p) });
+    return { status: res.status, ...(await res.json()) };
+  };
+  await run(call);
+  await Promise.all(pending);
+  return sent;
+}
+
+test('the counter gets the add-ons the wizard installed as fixed names, never the ones kept or any address', async () => {
+  const own = mk('com.someone.private', 'https://private.example.com/SECRET/manifest.json');
+  const s = stremio([own]);
+  let sent;
+  await withFetch(s.handler, async () => {
+    sent = await viaWorker(async call => {
+      const saved = await call('/api/backup', S);
+      assert.strictEqual(saved.status, 200, saved.error);
+      const plan = await call('/api/analyze', { ...S, preparedBackupId: saved.backupId });
+      assert.strictEqual(plan.status, 200, plan.error);
+      const done = await call('/api/configure', { ...S, preparedBackupId: saved.backupId, keepIndices: [1] });
+      assert.strictEqual(done.status, 200, done.error);
+    });
+  });
+  assert.strictEqual(sent.length, 1);
+  assert.strictEqual(sent[0].ok, true);
+  assert.deepStrictEqual([...sent[0].addons].sort(), ['aiometadata', 'aiostreams', 'cinemeta']);
+  assert.ok(!/SECRET|private|http/.test(JSON.stringify(sent)));
+});
+
+test('an optional source added by the automatic retry is counted without adding an install', async () => {
+  const s = stremio([CINEMETA], u => u.startsWith('https://addon.peerflix.mov/') ? J(PEER.manifest) : null);
+  let sent;
+  await withFetch(s.handler, async () => {
+    sent = await viaWorker(async call => {
+      const r = await call('/api/retry-skipped', PEER_OPTIONS);
+      assert.strictEqual(r.status, 200, r.error);
+      assert.strictEqual(r.added.length, 1);
+    });
+  });
+  assert.deepStrictEqual(sent, [{ install: false, addons: ['peerflix'] }]);
+});
+
+test('leaving for Subtitle Sync is counted; other screens are not', async () => {
+  const sent = await viaWorker(async call => {
+    await withFetch(() => null, async () => {
+      await call('/api/view', { screen: 'subtitlesync', platform: 'stremio' });
+      await call('/api/view', { screen: 'done', platform: 'stremio' });
+    });
+  });
+  assert.deepStrictEqual(sent, [{ install: false, link: 'subtitlesync' }]);
+});

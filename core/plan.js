@@ -269,6 +269,26 @@ function replacementMissing(addon, desired, options) {
   return !kind.startsWith('store:') || options.debrids.some(d => 'store:' + d.service === kind);
 }
 
+// Fixed names for the anonymous add-on counter. An addon the user added by its link is only 'custom':
+// its name and address are never counted.
+const COUNTED_IDS = {
+  'com.linvo.cinemeta': 'cinemeta', 'org.streailer.trailer': 'streailer', 'com.subsense.nepiraw': 'subsense',
+  'community.opensubtitlesv3.pro': 'opensubtitlespro', 'community.subsync': 'subsync', 'com.stremio.submaker': 'submaker',
+  'community.anime.kitsu': 'kitsu'
+};
+function countedAddons(addons) {
+  return [...new Set(addons.map(addon => {
+    const id = String(addon?.manifest?.id || '');
+    if (Object.hasOwn(COUNTED_IDS, id)) return COUNTED_IDS[id];
+    if (isWatchlyAddon(addon)) return 'watchly';
+    if (isStoreAddon(addon)) return 'store';
+    const name = String(addon?.manifest?.name || '') + ' ' + String(addon?.transportUrl || '');
+    if (/aiometadata/i.test(name)) return 'aiometadata';
+    if (/aiostreams/i.test(name)) return 'aiostreams';
+    return optionalAddon(addon)?.key || 'custom';
+  }))];
+}
+
 function isManagedAddon(addon) {
   const id = addon?.manifest?.id || '';
   const name = String(addon?.manifest?.name || '').toLowerCase();
@@ -722,6 +742,6 @@ function configChangePaths(before, after, prefix = '', out = []) {
 }
 
 export {
-  addonPlan, isWatchHubId, replaceableKind, replacementMissing, buildDesiredAddons, buildStandaloneAddons, buildStandaloneFor, configChangePaths, createWatchlyAddon, isManagedAddon,
+  addonPlan, countedAddons, isWatchHubId, replaceableKind, replacementMissing, buildDesiredAddons, buildStandaloneAddons, buildStandaloneFor, configChangePaths, createWatchlyAddon, isManagedAddon,
   isWatchlyAddon, normalizeOptions, nuvioSettingsPatch
 };

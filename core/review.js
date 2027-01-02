@@ -15,7 +15,7 @@ import {
   presetAddon
 } from './services.js';
 import { isDirectoryAddon, movedAddonUrl } from './directory.js';
-import { buildStandaloneAddons, configChangePaths, createWatchlyAddon, isWatchlyAddon, normalizeOptions, replaceableKind } from './plan.js';
+import { buildStandaloneAddons, configChangePaths, countedAddons, createWatchlyAddon, isWatchlyAddon, normalizeOptions, replaceableKind } from './plan.js';
 import { findAioAddon } from './setup.js';
 
 let HEALTH_CACHE = null;
@@ -493,10 +493,11 @@ async function handleRetrySkipped(body) {
   const hasHost = host => settled.some(a => addonHost(a) === host);
   const next = current.slice();
   const added = [], missing = [];
-  const addedUrls = [];
+  const addedUrls = [], newAddons = [];
   const add = addon => {
     const kind = replaceableKind(addon), old = kind ? next.findIndex(a => isPrevious(a) && replaceableKind(a) === kind) : -1;
     if (old >= 0) next[old] = addon; else next.push(addon);
+    newAddons.push(addon);
     addedUrls.push(String(addon.transportUrl || '')); added.push(String(addon?.manifest?.name || addonHost(addon)).slice(0, 60)); have.add(idOf(addon));
   };
 
@@ -565,7 +566,7 @@ async function handleRetrySkipped(body) {
   });
   const backup = await readBackup(backupId);
   console.log(JSON.stringify({ event: 'retry_skipped_result', platform: auth.platform || 'stremio', ok: true, added: added.length, missing: missing.length }));
-  return { ok: true, added, missing, addons: addonSummary(after), total: after.length, backupId, backupLabel: backupLabel(backup) };
+  return { ok: true, added, countedAddons: countedAddons(newAddons), missing, addons: addonSummary(after), total: after.length, backupId, backupLabel: backupLabel(backup) };
 }
 
 // Removes chosen addons (down or retired), with a verified prior backup.

@@ -167,7 +167,7 @@ async function readStatsDetail(env) {
 
 // Each install is added by the InstallCounter Durable Object (one at a time, nothing lost),
 // which mirrors the total to KV for readInstalls.
-// It also keeps the permanent daily record (platform, 2-letter country, failed installs).
+// It also keeps the permanent daily record (platform, 2-letter country, failed installs, add-ons, outgoing links).
 async function countInstall(env, info) {
   if (!env.INSTALL_COUNTER) return;
   try {
@@ -234,7 +234,14 @@ export default {
     const result = await core.handleApi(request.method, url.pathname, body, { country: request.cf?.country, store: env.STATS });
     if (request.method === 'POST' && url.pathname === '/api/configure' && result) {
       const platform = body?.platform === 'nuvio' ? 'nuvio' : 'stremio';  // same default as normalizeOptions
-      ctx.waitUntil(countInstall(env, { ok: result.status === 200, platform, country: request.cf?.country || null }));
+      ctx.waitUntil(countInstall(env, { ok: result.status === 200, platform, country: request.cf?.country || null, addons: result.body?.countedAddons || [] }));
+    }
+    // Add-ons that only went in with the retry: the install itself was already counted.
+    if (request.method === 'POST' && url.pathname === '/api/retry-skipped' && result?.body?.countedAddons?.length) {
+      ctx.waitUntil(countInstall(env, { install: false, addons: result.body.countedAddons }));
+    }
+    if (request.method === 'POST' && url.pathname === '/api/view' && body?.screen === 'subtitlesync') {
+      ctx.waitUntil(countInstall(env, { install: false, link: 'subtitlesync' }));
     }
     return result ? reply(result.status, result.body) : reply(404, { error: 'No encontrado' });
   },

@@ -688,6 +688,7 @@ document.getElementById('configureBtn').addEventListener('click',async function(
         '<div class="supportButtons"><a class="kofi" href="https://ko-fi.com/maniac75" target="_blank" rel="noopener noreferrer">☕ Apoyar en Ko-fi</a>'+
         '<a class="ghs" href="https://github.com/sponsors/maniac75" target="_blank" rel="noopener noreferrer">♥ GitHub Sponsors</a></div></div>';
 
+    document.querySelector('.nextSteps a[href*="subtitlesync"]').addEventListener('click',function(){trackView('subtitlesync');});
     var retryBtn=document.getElementById('retrySkippedBtn');
     if(retryBtn)retryBtn.addEventListener('click',retrySkipped);
     document.getElementById('setupTestBtn').addEventListener('click',runSetupTest);
