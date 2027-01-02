@@ -667,6 +667,7 @@ Proyecto independiente y no oficial, sin relación con Stremio ni Nuvio. El wiza
 Código fuente	Source code
 ¿Dudas o problemas?	Questions or problems?
 Únete al Discord	Join the Discord
+Canal de Telegram	Telegram channel (Spanish)
 Continuar →	Continue →
 Correo de Nuvio	Nuvio email
 Contraseña de Nuvio	Nuvio password
